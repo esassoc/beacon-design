@@ -1,0 +1,429 @@
+---
+// <BcnGhgDataGrids> — GHG Emissions "Data" tab: the three record sets every daily-report
+// estimate is built from — the Equipment inventory, the Emission Factor sets, and the
+// standing Assumptions. A sibling of Site Clearance's Data tab: one two-band filter card
+// whose View pivot swaps the grid, each grid teal-headed with the CSV / count strip welded
+// under it.
+//
+// Each grid mounts lazily, the first time its pane has a width (ResizeObserver): the page
+// hosts this in an esa-tab-layout panel, and AG Grid measures zero while hidden.
+//
+// Rows open the page's side panels by event, not by route — the planner owns the panels:
+//   ghg:open-equipment  { unitId, mode: 'view' }
+//   ghg:open-factor     { factorSetId }
+//   ghg:open-assumption { assumptionId }
+//
+// Factor values are illustrative (see the data module), so the Equipment and Emission
+// Factors views carry a quiet neutral esa-badge saying so.
+//
+// bcn-lego-checked: no esa-* data-grid lego exists (esa-card is a box, esa-link-column a
+// card of links); Beacon's lists ARE AG Grid, which this spoke ships as the shared kit
+// src/lib/beacon-grid.ts (theme, linkRenderer, mountBeaconGrid). The filter card is
+// bcn-filter-bar composing esa-button-toggle, esa-text-field, esa-button (chrome icon-only),
+// esa-filter-dropdown and esa-filter-clear-button; the note is esa-badge; each strip is
+// bcn-grid-footer. What is left below is pane/grid-host geometry, the footer weld (the port
+// of site-clearance's .table-footer glue) and the injected-cell looks AG Grid renders
+// outside Astro's scope.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import FilterClearButton from '@esa/ecology/esa-filter-clear-button.astro';
+import BcnFilterBar from './BcnFilterBar.astro';
+import BcnGridFooter from './BcnGridFooter.astro';
+import {
+  ASSUMPTIONS,
+  EQUIPMENT,
+  FACTOR_SETS,
+  contractorName,
+  factorSet,
+  type Assumption,
+  type EquipmentUnit,
+  type FactorSet,
+} from '../../data/ghg-emissions';
+
+interface Props {
+  equipment?: EquipmentUnit[];
+  factorSets?: FactorSet[];
+  assumptions?: Assumption[];
+  /** View shown first. */
+  initialView?: 'equipment' | 'factors' | 'assumptions';
+  /** Accessible name for the section. */
+  label?: string;
+}
+
+const {
+  equipment = EQUIPMENT,
+  factorSets = FACTOR_SETS,
+  assumptions = ASSUMPTIONS,
+  initialView = 'equipment',
+  label = 'GHG data',
+} = Astro.props;
+
+const DASH = '—';
+const num = (n: number) => n.toLocaleString('en-US');
+const co2Label = (fs: FactorSet | null) =>
+  !fs ? DASH : fs.co2Unit === 'g/mi' ? `${num(fs.co2)} / mi` : num(fs.co2);
+
+const equipmentRows = equipment.map((u) => {
+  const fs = factorSet(u.factorSetId);
+  return {
+    id: u.id,
+    type: u.type,
+    contractor: contractorName(u.contractorId),
+    fuel: u.fuel,
+    hp: u.horsepower,
+    tier: u.tier || DASH,
+    loadFactor: fs?.loadFactor ?? null,
+    co2: co2Label(fs),
+    onSite: u.onSiteFrom,
+  };
+});
+
+const factorRows = factorSets.map((f) => ({
+  id: f.id,
+  name: f.name,
+  fuel: f.fuel,
+  tier: f.tier || DASH,
+  co2: co2Label(f),
+  ch4: f.ch4,
+  n2o: f.n2o,
+  loadFactor: f.loadFactor,
+  source: f.source,
+  units: equipment.filter((u) => u.factorSetId === f.id).length,
+}));
+
+const assumptionRows = assumptions.map((x) => ({
+  id: x.id,
+  name: x.name,
+  appliesWhen: x.appliesWhen,
+  rule: x.rule,
+  setBy: x.setBy,
+  effective: x.effective,
+  days: x.daysApplied,
+}));
+
+const opts = (xs: string[]) =>
+  [...new Set(xs)].filter((v) => v && v !== DASH).map((v) => ({ value: v, label: v }));
+
+// Facets per view: key = row field filtered on.
+const FACETS = {
+  equipment: [
+    { field: 'contractor', label: 'Contractor', options: opts(equipmentRows.map((r) => r.contractor)) },
+    { field: 'fuel', label: 'Fuel', options: opts(equipmentRows.map((r) => r.fuel)) },
+    { field: 'onSite', label: 'On Site', options: opts(equipmentRows.map((r) => r.onSite)) },
+  ],
+  factors: [
+    { field: 'fuel', label: 'Fuel', options: opts(factorRows.map((r) => r.fuel)) },
+    { field: 'tier', label: 'Engine Tier', options: opts(factorRows.map((r) => r.tier)) },
+    { field: 'source', label: 'Source', options: opts(factorRows.map((r) => r.source)) },
+  ],
+  assumptions: [{ field: 'setBy', label: 'Set By', options: opts(assumptionRows.map((r) => r.setBy)) }],
+} as const;
+
+const VIEWS = [
+  { value: 'equipment', label: 'Equipment', search: 'Search equipment…', prefix: 'gde', illustrative: true, total: equipmentRows.length },
+  { value: 'factors', label: 'Emission Factors', search: 'Search factor sets…', prefix: 'gdf', illustrative: true, total: factorRows.length },
+  { value: 'assumptions', label: 'Assumptions', search: 'Search assumptions…', prefix: 'gda', illustrative: false, total: assumptionRows.length },
+] as const;
+const first = VIEWS.find((v) => v.value === initialView) ?? VIEWS[0];
+
+const payload = {
+  views: VIEWS,
+  facets: FACETS,
+  rows: { equipment: equipmentRows, factors: factorRows, assumptions: assumptionRows },
+};
+---
+
+<section class="bcn-ghgd stack" data-gap="md" data-ghgd data-view={first.value} aria-label={label}>
+  <BcnFilterBar leadLabel="View">
+    <esa-button-toggle slot="lead" value={first.value} size="md" data-ghgd-view></esa-button-toggle>
+    <Fragment slot="search">
+      <esa-text-field placeholder={first.search} size="md" data-ghgd-search></esa-text-field>
+      <span data-ghgd-search-clear hidden>
+        <EsaButton variant="chrome" iconOnly icon="x" label="Clear search" size="sm" />
+      </span>
+    </Fragment>
+
+    {
+      VIEWS.flatMap((v) =>
+        FACETS[v.value].map((f) => (
+          <esa-filter-dropdown
+            label={f.label}
+            multiple
+            size="sm"
+            data-ghgd-facet={f.field}
+            data-ghgd-for={v.value}
+            hidden={v.value !== first.value ? true : undefined}
+          />
+        )),
+      )
+    }
+
+    <span slot="actions" class="cluster" data-gap="md">
+      <span data-ghgd-illustrative hidden={!first.illustrative}>
+        <EsaBadge variant="neutral" size="sm" value="Illustrative factor values" />
+      </span>
+      <span data-ghgd-clear-filters><FilterClearButton /></span>
+    </span>
+  </BcnFilterBar>
+
+  {
+    VIEWS.map((v) => (
+      <div class="bcn-ghgd__pane" data-ghgd-pane={v.value} hidden={v.value !== first.value}>
+        <div class="bcn-ghgd__host" {...{ [`data-${v.prefix}-host`]: true }} />
+        <div class="bcn-ghgd__foot">
+          <BcnGridFooter prefix={v.prefix} total={v.total} downloadLabel="Download as CSV" />
+        </div>
+      </div>
+    ))
+  }
+
+  <script type="application/json" data-ghgd-data set:html={JSON.stringify(payload)}></script>
+</section>
+
+<script>
+  import type { ColDef, GridApi, GridOptions, ICellRendererParams, IRowNode } from 'ag-grid-community';
+  import { beaconTheme, linkRenderer, mountBeaconGrid } from '../../lib/beacon-grid';
+  import '@esa/ecology/esa-text-field';
+  import '@esa/ecology/esa-button-toggle';
+  import '@esa/ecology/esa-filter-dropdown';
+
+  type ViewKey = 'equipment' | 'factors' | 'assumptions';
+  type Option = { value: string; label: string };
+  type Row = Record<string, unknown> & { id: string };
+  interface ViewMeta {
+    value: ViewKey;
+    label: string;
+    search: string;
+    prefix: string;
+    illustrative: boolean;
+    total: number;
+  }
+  interface Payload {
+    views: ViewMeta[];
+    facets: Record<ViewKey, { field: string; label: string; options: Option[] }[]>;
+    rows: Record<ViewKey, Row[]>;
+  }
+  /** esa-filter-dropdown exposes no public clear(); `_selected` is its own state field. */
+  type FilterDropdownEl = HTMLElement & { options: Option[]; _selected: string[] };
+  type ToggleEl = HTMLElement & { options: Option[]; value: string };
+  type SearchEl = HTMLElement & { value: string; placeholder: string };
+
+  const DASH = '—';
+  const dash = (p: { value: unknown }) => (p.value == null || p.value === '' ? DASH : String(p.value));
+  const fixed = (d: number) => (p: { value: unknown }) => (typeof p.value === 'number' ? p.value.toFixed(d) : DASH);
+  const quiet = { 'bcn-ghgd__quiet': (p: { value: unknown }) => p.value == null || p.value === '' || p.value === DASH };
+
+  const emit = (name: string, detail: Record<string, string>) =>
+    document.dispatchEvent(new CustomEvent(name, { detail }));
+
+  // Link-styled first cell (beacon-grid's linkRenderer: href="#", default prevented);
+  // the row click carries the action, so the whole row is the target.
+  const COLUMNS: Record<ViewKey, ColDef<Row>[]> = {
+    equipment: [
+      { field: 'id', headerName: 'Unit', flex: 0.8, minWidth: 100, cellRenderer: linkRenderer },
+      { field: 'type', headerName: 'Equipment Type', flex: 1.6, minWidth: 190 },
+      { field: 'contractor', headerName: 'Contractor', flex: 1.5, minWidth: 190 },
+      { field: 'fuel', headerName: 'Fuel', flex: 1, minWidth: 140 },
+      { field: 'hp', headerName: 'HP', flex: 0.6, minWidth: 90, type: 'numericColumn', valueFormatter: dash, cellClassRules: quiet },
+      { field: 'tier', headerName: 'Engine Tier', flex: 1, minWidth: 130, cellClassRules: quiet },
+      {
+        field: 'loadFactor',
+        headerName: 'Load Factor',
+        flex: 0.8,
+        minWidth: 110,
+        type: 'numericColumn',
+        filter: false,
+        valueFormatter: fixed(2),
+        cellClassRules: quiet,
+      },
+      { field: 'co2', headerName: 'CO2 g/bhp-hr', flex: 1, minWidth: 130, type: 'numericColumn', cellClassRules: quiet },
+    ],
+    factors: [
+      { field: 'name', headerName: 'Factor Set', flex: 2.2, minWidth: 260, cellRenderer: linkRenderer },
+      { field: 'fuel', headerName: 'Fuel', flex: 1, minWidth: 140 },
+      { field: 'tier', headerName: 'Engine Tier', flex: 1, minWidth: 130, cellClassRules: quiet },
+      { field: 'co2', headerName: 'CO2 g/bhp-hr', flex: 1, minWidth: 130, type: 'numericColumn' },
+      { field: 'ch4', headerName: 'CH4', flex: 0.6, minWidth: 90, type: 'numericColumn', filter: false, valueFormatter: fixed(3) },
+      { field: 'n2o', headerName: 'N2O', flex: 0.6, minWidth: 90, type: 'numericColumn', filter: false, valueFormatter: fixed(3) },
+      {
+        field: 'loadFactor',
+        headerName: 'Load Factor',
+        flex: 0.8,
+        minWidth: 110,
+        type: 'numericColumn',
+        filter: false,
+        valueFormatter: fixed(2),
+        cellClassRules: quiet,
+      },
+      { field: 'source', headerName: 'Source', flex: 1, minWidth: 130 },
+      { field: 'units', headerName: 'Units', flex: 0.6, minWidth: 90, type: 'numericColumn', filter: false },
+    ],
+    assumptions: [
+      { field: 'name', headerName: 'Assumption', flex: 1.4, minWidth: 190, cellRenderer: linkRenderer },
+      { field: 'appliesWhen', headerName: 'Applies When', flex: 2, minWidth: 240 },
+      { field: 'rule', headerName: 'Rule', flex: 2.4, minWidth: 260 },
+      { field: 'setBy', headerName: 'Set By', flex: 1.2, minWidth: 170 },
+      { field: 'effective', headerName: 'Effective', flex: 0.9, minWidth: 120 },
+      { field: 'days', headerName: 'Days', flex: 0.5, minWidth: 80, type: 'numericColumn', filter: false },
+    ],
+  };
+
+  const OPEN: Record<ViewKey, (r: Row) => void> = {
+    equipment: (r) => emit('ghg:open-equipment', { unitId: r.id, mode: 'view' }),
+    factors: (r) => emit('ghg:open-factor', { factorSetId: r.id }),
+    assumptions: (r) => emit('ghg:open-assumption', { assumptionId: r.id }),
+  };
+
+  for (const mount of document.querySelectorAll<HTMLElement>('[data-ghgd]')) {
+    const dataEl = mount.querySelector('[data-ghgd-data]');
+    if (!dataEl) continue;
+    const { views, facets, rows } = JSON.parse(dataEl.textContent || '{}') as Payload;
+
+    let view = (mount.dataset.view as ViewKey) ?? 'equipment';
+    let searchText = '';
+    const apis: Partial<Record<ViewKey, GridApi<Row>>> = {};
+    // Facet selections, per view then per field.
+    const selected: Record<ViewKey, Record<string, string[]>> = { equipment: {}, factors: {}, assumptions: {} };
+
+    const dropdowns = [...mount.querySelectorAll<FilterDropdownEl>('[data-ghgd-facet]')];
+    for (const dd of dropdowns) {
+      const v = dd.dataset.ghgdFor as ViewKey;
+      const field = dd.dataset.ghgdFacet ?? '';
+      dd.options = facets[v]?.find((f) => f.field === field)?.options ?? [];
+      dd.addEventListener('selection-change', (e) => {
+        selected[v][field] = ((e as CustomEvent).detail?.value as string[]) ?? [];
+        apis[v]?.onFilterChanged();
+      });
+    }
+
+    const hasFacet = (v: ViewKey) => Object.values(selected[v]).some((s) => s.length);
+    const passes = (v: ViewKey, r: Row) =>
+      Object.entries(selected[v]).every(([field, vals]) => !vals.length || vals.includes(String(r[field] ?? '')));
+
+    // ── Lazy mount: each pane's grid is created the first time it has a width ──
+    function ensureGrid(v: ViewKey) {
+      if (apis[v]) return;
+      const meta = views.find((x) => x.value === v);
+      const pane = mount.querySelector<HTMLElement>(`[data-ghgd-pane="${v}"]`);
+      if (!meta || !pane || pane.hidden || pane.clientWidth === 0) return;
+      const gridOptions: GridOptions<Row> = {
+        theme: beaconTheme,
+        rowData: rows[v],
+        columnDefs: COLUMNS[v],
+        defaultColDef: {
+          sortable: true,
+          resizable: true,
+          filter: true,
+          suppressHeaderMenuButton: true,
+          // A clipped column NAME reads as a defect; headers wrap, cells don't.
+          wrapHeaderText: true,
+          autoHeaderHeight: true,
+        },
+        quickFilterText: searchText,
+        isExternalFilterPresent: () => hasFacet(v),
+        doesExternalFilterPass: (node: IRowNode<Row>) => !node.data || passes(v, node.data),
+        onRowClicked: (e) => e.data && OPEN[v](e.data),
+      };
+      const handle = mountBeaconGrid<Row>({
+        mount: pane,
+        prefix: meta.prefix,
+        gridOptions,
+        csvName: `ghg-${v}.csv`,
+        totalRows: () => rows[v].length,
+      });
+      if (handle) apis[v] = handle.api;
+    }
+
+    const ro = new ResizeObserver(() => ensureGrid(view));
+    for (const pane of mount.querySelectorAll<HTMLElement>('[data-ghgd-pane]')) ro.observe(pane);
+    document.addEventListener('ghg:tab-shown', () => requestAnimationFrame(() => ensureGrid(view)));
+    ensureGrid(view);
+
+    // ── Search: one field, every mounted grid; a grid mounted later picks it up ──
+    const search = mount.querySelector<SearchEl>('[data-ghgd-search]');
+    const searchClear = mount.querySelector<HTMLElement>('[data-ghgd-search-clear]');
+    const setSearch = (value: string) => {
+      searchText = value;
+      for (const api of Object.values(apis)) api?.setGridOption('quickFilterText', value);
+      if (searchClear) searchClear.hidden = !value;
+    };
+    search?.addEventListener('change', (e) => setSearch((e as CustomEvent).detail?.value ?? search.value ?? ''));
+    searchClear?.addEventListener('click', () => {
+      if (search) search.value = '';
+      setSearch('');
+    });
+
+    // ── View pivot ──
+    const toggle = mount.querySelector<ToggleEl>('[data-ghgd-view]');
+    const illustrative = mount.querySelector<HTMLElement>('[data-ghgd-illustrative]');
+    if (toggle) toggle.options = views.map((v) => ({ value: v.value, label: v.label }));
+    toggle?.addEventListener('change', (e) => {
+      const next = (((e as CustomEvent).detail?.value as string) ?? toggle.value) as ViewKey;
+      const meta = views.find((x) => x.value === next);
+      if (!meta) return;
+      view = next;
+      mount.dataset.view = next;
+      for (const pane of mount.querySelectorAll<HTMLElement>('[data-ghgd-pane]')) pane.hidden = pane.dataset.ghgdPane !== next;
+      for (const dd of dropdowns) dd.hidden = dd.dataset.ghgdFor !== next;
+      if (illustrative) illustrative.hidden = !meta.illustrative;
+      if (search) search.placeholder = meta.search;
+      requestAnimationFrame(() => ensureGrid(next));
+    });
+
+    // ── Clear all: every view's facets and column filters ──
+    mount.querySelector('[data-ghgd-clear-filters]')?.addEventListener('click', () => {
+      for (const v of Object.keys(selected) as ViewKey[]) selected[v] = {};
+      for (const dd of dropdowns) dd._selected = [];
+      for (const api of Object.values(apis)) {
+        api?.setFilterModel(null);
+        api?.onFilterChanged();
+      }
+    });
+  }
+</script>
+
+<style>
+  /* bcn-lego-checked: pane/grid-host geometry, the footer weld under each grid (the port
+     of site-clearance's .table-footer glue — bcn-grid-footer is the row, this is its
+     frame), and the cell looks AG Grid injects outside Astro's scope. See the header note. */
+
+  .bcn-ghgd__pane[hidden],
+  .bcn-ghgd :global(esa-filter-dropdown[hidden]),
+  .bcn-ghgd [data-ghgd-illustrative][hidden] {
+    display: none;
+  }
+
+  /* Fixed scrollport, matching Site Clearance's Data grid. */
+  .bcn-ghgd__host {
+    inline-size: 100%;
+    block-size: calc(100vh - 430px);
+    min-block-size: 520px;
+  }
+
+  /* beaconTheme squares the grid's bottom corners for exactly this strip. */
+  .bcn-ghgd__foot {
+    padding: var(--spacing-200) var(--spacing-400);
+    background: var(--color-background-default);
+    border: 1px solid var(--color-border-default);
+    border-block-start: 0;
+    border-radius: 0 0 var(--radius-100) var(--radius-100);
+  }
+
+  .bcn-ghgd :global(.ag-row) {
+    cursor: pointer;
+  }
+
+  .bcn-ghgd :global(.bcn-grid-name) {
+    color: var(--color-content-link);
+    text-decoration: underline;
+    font-weight: var(--typography-font-weight-medium);
+  }
+  .bcn-ghgd :global(.bcn-grid-name:hover) {
+    color: var(--color-background-brand-hover);
+  }
+
+  /* An em-dash placeholder is genuine absence, so it alone recedes. */
+  .bcn-ghgd :global(.bcn-ghgd__quiet) {
+    color: var(--bcn-content-muted);
+  }
+</style>

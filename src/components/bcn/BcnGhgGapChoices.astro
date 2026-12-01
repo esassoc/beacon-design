@@ -1,0 +1,188 @@
+---
+// <BcnGhgGapChoices> — the content of a missing term's click popover in a daily report's
+// estimate: which piece is missing, the report words Beacon read for it, and three ways
+// to fill it. Rendered into BcnEquationStrip's `gap` slot, so the strip owns the
+// esa-popover; this component owns only the panel body.
+//
+// The choices follow Andy's "Ask User Questions" rows: a bordered row per option, a small
+// number key, a title and a one-line description. The third (create a rule) is the
+// suggested one: brand border and a faint brand tint.
+//
+// Hooks (the page wires them):
+//   data-ghg-open-assumption="new:<id>" + data-ghg-report + data-ghg-unit  on choice 3
+//   data-ghg-gap-choice="existing" | "day-only" | "create"                 on every choice
+// Any choice closes the popover it sits in (by toggling the strip's own trigger).
+//
+// bcn-lego-checked: no esa-* lego renders a two-line numbered option row. esa-button is a
+// one-line label (icon + text, nowrap); esa-radio-group is a form value, not an action
+// list; esa-dropdown-menu items are single-line menu entries. Checked Beacon (no triage
+// chooser in prod). The rows are plain <button>s styled here; bcn-ghg-gap-choices is the
+// reusable home for the triage panel.
+import { assumption } from '../../data/ghg-emissions';
+import type { Term } from '../../data/ghg-emissions';
+
+interface Props {
+  /** The unit whose term is missing, e.g. "GN-01". */
+  unitId: string;
+  /** The unit's type name, e.g. "Generator, 60 kW" (accessible name of the panel). */
+  unitLabel: string;
+  /** The report text Beacon read for this unit. */
+  quote: string;
+  /** The report the gap is on, e.g. "DR-0115". */
+  reportId: string;
+}
+const { unitId, unitLabel, quote, reportId } = Astro.props;
+
+// The phrase that needs a rule: the report's words after the unit description.
+const phrase = (quote.includes(':') ? quote.slice(quote.lastIndexOf(':') + 1) : quote).trim().replace(/\.$/, '');
+
+// Choice 1 names the standing rule nearest to this situation and writes its method.
+const existing = assumption('mobilized');
+const methodText = existing
+  ? existing.method
+      .map((p) => {
+        if (typeof p === 'string') return p;
+        const t = p as Term;
+        return /\bh\b|hours/.test(t.label) && /^\d/.test(t.value) ? `${t.value} h` : t.value;
+      })
+      .join(' ')
+  : '';
+
+const choices = [
+  { key: 'existing', title: 'Use an existing assumption', desc: existing ? `${existing.name}: ${methodText}` : '' },
+  { key: 'day-only', title: 'Enter hours for this day only', desc: `A value and a reason, for ${reportId}` },
+  { key: 'create', title: 'Create an assumption', desc: `A rule for “${phrase}”, for this and later reports`, suggested: true },
+];
+---
+
+<div class="bcn-gapc" data-ghg-gap-choices={unitId} aria-label={`Hours for ${unitId}, ${unitLabel}`} role="group">
+  <strong class="bcn-gapc__title">Hours for {unitId}</strong>
+  <blockquote class="bcn-gapc__quote">{quote}</blockquote>
+  <p class="bcn-gapc__state">No assumption covers “{phrase}” yet.</p>
+  <div class="bcn-gapc__opts">
+    {
+      choices.map((c, i) => (
+        <button
+          type="button"
+          class:list={['bcn-gapc__opt', c.suggested && 'bcn-gapc__opt--suggested']}
+          data-ghg-gap-choice={c.key}
+          data-ghg-open-assumption={c.key === 'create' ? `new:full-shift` : undefined}
+          data-ghg-report={c.key === 'create' ? reportId : undefined}
+          data-ghg-unit={c.key === 'create' ? unitId : undefined}
+        >
+          <span class="bcn-gapc__key" aria-hidden="true">{i + 1}</span>
+          <span class="bcn-gapc__text">
+            <span class="bcn-gapc__opt-title">{c.title}</span>
+            <span class="bcn-gapc__opt-desc">{c.desc}</span>
+          </span>
+        </button>
+      ))
+    }
+  </div>
+</div>
+
+<script>
+  // A choice closes the popover it sits in. esa-popover's hide() is private; its trigger
+  // toggles, so clicking the trigger is the public way to close it (focus returns there).
+  document.addEventListener('click', (e) => {
+    const opt = (e.target as Element | null)?.closest?.('[data-ghg-gap-choice]');
+    if (!opt) return;
+    const pop = opt.closest('esa-popover') as (HTMLElement & { open?: boolean }) | null;
+    if (!pop?.open) return;
+    const trigger = pop.querySelector<HTMLElement>(':scope > [data-eq-term]');
+    // Defer so the page's own delegated handler for this click sees the original target.
+    setTimeout(() => trigger?.click(), 0);
+  });
+</script>
+
+<style>
+  .bcn-gapc {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-200);
+  }
+  .bcn-gapc__title {
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+  .bcn-gapc__quote {
+    margin: 0;
+    padding: var(--spacing-150) var(--spacing-200);
+    border-radius: var(--radius-100);
+    background: color-mix(in srgb, var(--color-commitment) 10%, white);
+    font-family: var(--font-decorative, var(--typography-font-family-sans));
+    font-size: 0.71875rem;
+    line-height: 1.5;
+    color: var(--color-content-default);
+  }
+  .bcn-gapc__state {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-gapc__opts {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-150);
+  }
+  .bcn-gapc__opt {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-200);
+    inline-size: 100%;
+    margin: 0;
+    padding: var(--spacing-200);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-200);
+    background: var(--color-background-elevation-raised);
+    color: var(--color-content-default);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .bcn-gapc__opt:hover {
+    background: var(--color-background-default);
+  }
+  .bcn-gapc__opt--suggested {
+    border-color: var(--color-background-brand);
+    background: color-mix(in srgb, var(--color-background-brand) 5%, var(--color-background-elevation-raised));
+  }
+  .bcn-gapc__opt--suggested:hover {
+    background: color-mix(in srgb, var(--color-background-brand) 10%, var(--color-background-elevation-raised));
+  }
+  .bcn-gapc__opt:focus-visible {
+    outline: 2px solid var(--color-border-default-focus);
+    outline-offset: 1px;
+  }
+  .bcn-gapc__key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    inline-size: 18px;
+    block-size: 18px;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-100);
+    background: var(--color-background-default);
+    color: var(--color-content-default-secondary);
+    font-size: 0.6875rem;
+    font-weight: var(--typography-font-weight-medium);
+    line-height: 1;
+  }
+  .bcn-gapc__text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-inline-size: 0;
+  }
+  .bcn-gapc__opt-title {
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-medium);
+    line-height: 18px;
+  }
+  .bcn-gapc__opt-desc {
+    font-size: 0.71875rem;
+    color: var(--color-content-default-secondary);
+  }
+</style>

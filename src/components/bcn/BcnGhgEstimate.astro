@@ -1,0 +1,578 @@
+---
+// <BcnGhgEstimate> — a contractor daily report's emissions estimate: the main column of
+// the report detail page. A header band with the day's total and how many units it
+// counts, a table with one equation strip per unit, and the standing assumptions the
+// strips used.
+//
+// Runtime (client script below, listening on document; DOM writes stay inside this
+// component's root):
+//   ghg:assumption-saved  { assumptionId }       a line whose hours were missing takes the
+//                                                saved rule's hours; its rule joins
+//                                                Assumptions Applied
+//   ghg:equipment-saved   { unitId, horsepower } the unit's hp piece becomes known; with
+//                                                hours known too, its tons are computed and
+//                                                added to the total and the count
+//   → ghg:day-ready       { reportId, ready }    ready:false at load, ready:true once every
+//                                                line has a result (the page's Lock Day)
+// The alternate strips for a pending line are SSR'd into <template>s and swapped in, so
+// every strip stays a real BcnEquationStrip (pieces, popovers, gap slot).
+//
+// Hooks the page wires: data-ghg-open-equipment + data-ghg-mode on "Add horsepower";
+// data-ghg-open-assumption="<id>" on each "Change"; BcnGhgGapChoices carries its own.
+//
+// bcn-lego-checked: esa-card was the shell to use, but it sets overflow: hidden and
+// esa-popover positions absolutely, so the strips' term popovers and the gap chooser
+// would clip at the card edge; this is a bordered section instead. No esa-* table lego
+// fits (esa-grid is the full AG Grid). Checked Beacon (no estimate UI in prod). The
+// pieces ARE BcnEquationStrip, the badges esa-badge / BcnCommitmentBadge, the buttons
+// esa-button. bcn-ghg-estimate is the reusable home.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnCommitmentBadge from './BcnCommitmentBadge.astro';
+import BcnEquationStrip from './BcnEquationStrip.astro';
+import BcnGhgGapChoices from './BcnGhgGapChoices.astro';
+import {
+  unit,
+  assumption,
+  strip,
+  BASIS_LABEL,
+  FULL_SHIFT_DRAFT,
+  GN_HOURS_FULL_SHIFT,
+  PROJECT,
+} from '../../data/ghg-emissions';
+import type { Assumption, DailyReport, StripPart, Term, UnitBasis } from '../../data/ghg-emissions';
+
+interface Props {
+  report: DailyReport;
+}
+const { report } = Astro.props;
+const lines = report.lines ?? [];
+
+const isTerm = (p: StripPart): p is Term => typeof p !== 'string';
+const idxOf = (parts: StripPart[], test: (t: Term) => boolean) => parts.findIndex((p) => isTerm(p) && test(p));
+const termAt = (parts: StripPart[], i: number) => (i >= 0 ? (parts[i] as Term) : null);
+
+const BASIS_TONE: Record<UnitBasis, 'neutral' | 'info'> = {
+  logged: 'neutral',
+  mobilized: 'info',
+  'not-reported': 'info',
+  'fuel-based': 'neutral',
+};
+
+const counted = lines.filter((l) => l.tons !== null).length;
+const fmtTons = (n: number) => n.toFixed(2);
+
+interface Variant {
+  key: string;
+  parts: StripPart[];
+  gap: boolean;
+}
+
+const rows = lines.map((line) => {
+  const u = unit(line.unitId);
+  const parts = line.parts;
+  const hpIdx = idxOf(parts, (t) => t.label === 'hp');
+  const hoursIdx = idxOf(parts, (t) => t.label === 'hours');
+  const resultIdx = idxOf(parts, (t) => t.kind === 'result');
+  const hpMissing = termAt(parts, hpIdx)?.kind === 'missing';
+  const hoursMissing = termAt(parts, hoursIdx)?.kind === 'missing';
+  const pending = line.tons === null;
+  const lf = Number(termAt(parts, idxOf(parts, (t) => t.label === 'load factor'))?.value ?? 0);
+  const co2 = Number(termAt(parts, idxOf(parts, (t) => t.label === 'g/bhp-hr'))?.value ?? 0);
+
+  // Alternate strips for a pending line: each combination of hp known / hours filled.
+  // hp is SSR'd as a placeholder and written at runtime from the saved value.
+  const variants: Variant[] = [];
+  if (pending) {
+    const filled = strip(1, lf, GN_HOURS_FULL_SHIFT, co2, '').parts;
+    const swap = (over: Record<number, StripPart>) => parts.map((p, i) => over[i] ?? p);
+    const hpKnown = filled[hpIdx];
+    const resultKnown = filled[resultIdx];
+    for (const hp of hpMissing ? [false, true] : [true]) {
+      for (const hours of hoursMissing ? [false, true] : [true]) {
+        const over: Record<number, StripPart> = {};
+        if (hp && hpMissing) over[hpIdx] = hpKnown;
+        if (hours && hoursMissing) over[hoursIdx] = GN_HOURS_FULL_SHIFT;
+        if (hp && hours) over[resultIdx] = resultKnown;
+        variants.push({ key: `hp-${hp ? 1 : 0} h-${hours ? 1 : 0}`, parts: swap(over), gap: hoursMissing && !hours });
+      }
+    }
+  }
+
+  return {
+    line,
+    unitType: u?.type ?? line.unitId,
+    isNew: !!u?.isNew,
+    hpMissing,
+    hoursMissing,
+    pending,
+    hpIdx,
+    hoursIdx,
+    resultIdx,
+    lf,
+    co2,
+    variants,
+  };
+});
+
+// Assumptions used by the lines, in line order; a pending line's rule rows are hidden
+// until its rule is saved.
+const used = rows
+  .filter((r) => r.line.assumptionId)
+  .map((r) => ({ unitId: r.line.unitId, a: assumption(r.line.assumptionId!) }))
+  .filter((x): x is { unitId: string; a: Assumption } => x.a !== null);
+const drafts = rows.filter((r) => r.hoursMissing).map((r) => ({ unitId: r.line.unitId, a: FULL_SHIFT_DRAFT }));
+
+const total = fmtTons(report.tons);
+const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.eirYearEstimate.toLocaleString('en-US')} t`;
+---
+
+<section
+  class="bcn-ghgest"
+  data-ghg-estimate={report.id}
+  data-ghg-base-total={report.tons}
+  data-ghg-base-counted={counted}
+  data-ghg-lines={lines.length}
+  aria-label={`Estimated emissions from ${report.id}`}
+>
+  <header class="bcn-ghgest__band">
+    <div class="bcn-ghgest__figure">
+      <span class="bcn-ghgest__eyeline">Estimated emissions from {report.id}</span>
+      <span class="bcn-ghgest__totalrow">
+        <span class="bcn-ghgest__total" data-ghg-total>{total}</span>
+        <span class="bcn-ghgest__unit">{'t CO2e  ·  '}<span data-ghg-counted>{counted}</span>{` of ${lines.length} units counted`}</span>
+      </span>
+    </div>
+    <div class="bcn-ghgest__context">
+      <EsaBadge value="Illustrative factors" variant="neutral" size="sm" />
+      <span class="bcn-ghgest__ytd">{ytd}</span>
+    </div>
+  </header>
+
+  <table class="bcn-ghgest__table">
+    <colgroup>
+      <col class="bcn-ghgest__col-unit" />
+      <col />
+      <col class="bcn-ghgest__col-basis" />
+    </colgroup>
+    <thead>
+      <tr>
+        <th scope="col">Unit</th>
+        <th scope="col">Calculation</th>
+        <th scope="col">Basis</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        rows.map((r) => (
+          <tr
+            data-ghg-line={r.line.unitId}
+            data-ghg-pending={r.pending ? '' : undefined}
+            data-ghg-hp-missing={r.hpMissing ? '' : undefined}
+            data-ghg-hours-missing={r.hoursMissing ? '' : undefined}
+            data-ghg-fills-with={r.hoursMissing ? FULL_SHIFT_DRAFT.id : undefined}
+            data-ghg-hp-idx={r.hpIdx}
+            data-ghg-result-idx={r.resultIdx}
+            data-ghg-lf={r.lf}
+            data-ghg-co2={r.co2}
+            data-ghg-hours-value={GN_HOURS_FULL_SHIFT.value}
+          >
+            <td>
+              <span class="bcn-ghgest__unitcell">
+                {r.isNew ? <BcnCommitmentBadge code="New" size="sm" tone="neutral" /> : <BcnCommitmentBadge code={r.line.unitId} size="sm" />}
+                <span class="bcn-ghgest__unitname" title={r.unitType}>{r.unitType}</span>
+              </span>
+            </td>
+            <td data-ghg-calc>
+              {r.hoursMissing ? (
+                <BcnEquationStrip parts={r.line.parts} gapIndex={r.hoursIdx}>
+                  <BcnGhgGapChoices
+                    slot="gap"
+                    unitId={r.line.unitId}
+                    unitLabel={r.unitType}
+                    quote={r.line.reportText ?? ''}
+                    reportId={report.id}
+                  />
+                </BcnEquationStrip>
+              ) : (
+                <BcnEquationStrip parts={r.line.parts} />
+              )}
+              {r.variants.map((v) => (
+                <template data-ghg-variant={v.key}>
+                  {v.gap ? (
+                    <BcnEquationStrip parts={v.parts} gapIndex={r.hoursIdx}>
+                      <BcnGhgGapChoices
+                        slot="gap"
+                        unitId={r.line.unitId}
+                        unitLabel={r.unitType}
+                        quote={r.line.reportText ?? ''}
+                        reportId={report.id}
+                      />
+                    </BcnEquationStrip>
+                  ) : (
+                    <BcnEquationStrip parts={v.parts} />
+                  )}
+                </template>
+              ))}
+            </td>
+            <td>
+              {r.hpMissing ? (
+                <>
+                  <span data-ghg-basis-pending>
+                    <EsaButton
+                      variant="ghost"
+                      size="xs"
+                      icon="plus"
+                      data-ghg-open-equipment={r.line.unitId}
+                      data-ghg-mode="edit"
+                    >
+                      Add horsepower
+                    </EsaButton>
+                  </span>
+                  <span data-ghg-basis-done hidden>
+                    {r.hoursMissing ? (
+                      <EsaBadge value="Full Shift" variant="info" size="sm" />
+                    ) : (
+                      <EsaBadge value={BASIS_LABEL[r.line.basis]} variant={BASIS_TONE[r.line.basis]} size="sm" />
+                    )}
+                  </span>
+                </>
+              ) : (
+                <EsaBadge value={BASIS_LABEL[r.line.basis]} variant={BASIS_TONE[r.line.basis]} size="sm" />
+              )}
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+
+  <div class="bcn-ghgest__rules">
+    <h3 class="bcn-ghgest__rules-title">Assumptions Applied</h3>
+    <ul class="bcn-ghgest__rulelist">
+      {
+        used.map((x) => (
+          <li class="bcn-ghgest__rule" data-ghg-assumption-row={x.a.id}>
+            <BcnCommitmentBadge code={x.unitId} size="sm" />
+            <span class="bcn-ghgest__rulename">{x.a.name}</span>
+            <span class="bcn-ghgest__rulemethod"><BcnEquationStrip parts={x.a.method} /></span>
+            <span class="bcn-ghgest__rulesource" title={x.a.source}>{x.a.source}</span>
+            <EsaButton variant="ghost" size="xs" data-ghg-open-assumption={x.a.id}>Change</EsaButton>
+          </li>
+        ))
+      }
+      {
+        drafts.map((x) => (
+          <li class="bcn-ghgest__rule" data-ghg-assumption-row={x.a.id} data-ghg-assumption-unit={x.unitId} hidden>
+            {unit(x.unitId)?.isNew ? <BcnCommitmentBadge code="New" size="sm" tone="neutral" /> : <BcnCommitmentBadge code={x.unitId} size="sm" />}
+            <span class="bcn-ghgest__rulename">{x.a.name}</span>
+            <span class="bcn-ghgest__rulemethod"><BcnEquationStrip parts={x.a.method} /></span>
+            <span class="bcn-ghgest__rulesource" title={x.a.source}>{x.a.source}</span>
+            <EsaButton variant="ghost" size="xs" data-ghg-open-assumption={x.a.id}>Change</EsaButton>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  interface LineState {
+    hp: number | null;
+    hours: boolean;
+    tons: number | null;
+  }
+
+  const roots = document.querySelectorAll<HTMLElement>('[data-ghg-estimate]');
+
+  roots.forEach((root) => {
+    const reportId = root.dataset.ghgEstimate ?? '';
+    const baseTotal = Number(root.dataset.ghgBaseTotal ?? 0);
+    const baseCounted = Number(root.dataset.ghgBaseCounted ?? 0);
+    const lineCount = Number(root.dataset.ghgLines ?? 0);
+    const pendingRows = Array.from(root.querySelectorAll<HTMLElement>('tr[data-ghg-pending]'));
+    const state = new Map<HTMLElement, LineState>();
+    pendingRows.forEach((row) =>
+      state.set(row, {
+        hp: null,
+        hours: !row.hasAttribute('data-ghg-hours-missing'),
+        tons: null,
+      }),
+    );
+    // hp may already be known on a pending line (only its hours missing).
+    pendingRows.forEach((row) => {
+      if (!row.hasAttribute('data-ghg-hp-missing')) state.get(row)!.hp = NaN;
+    });
+
+    let lastReady: boolean | null = null;
+    const dispatchReady = (ready: boolean) => {
+      if (ready === lastReady) return;
+      lastReady = ready;
+      document.dispatchEvent(new CustomEvent('ghg:day-ready', { detail: { reportId, ready } }));
+    };
+
+    /** Write a term's value into a strip piece and its definition popover. */
+    const setTerm = (eq: Element, i: number, value: string, label: string) => {
+      const piece = eq.querySelector(`[data-eq-term="${i}"]`);
+      if (!piece) return;
+      const v = piece.querySelector('.bcn-eq__value');
+      if (v) v.textContent = value;
+      const pop = piece.parentElement?.tagName === 'ESA-POPOVER' ? piece.parentElement : null;
+      const dd = pop?.querySelector('.bcn-eq__def-facts dd');
+      if (dd) dd.textContent = `${value} ${label}`;
+    };
+
+    /** Keep the strip's accessible summary in step with its pieces. */
+    const relabel = (eq: Element) => {
+      const text = Array.from(eq.children)
+        .map((el) => {
+          const piece = el.matches('[data-eq-term]') ? el : el.querySelector('[data-eq-term]');
+          if (!piece) return el.textContent?.trim() ?? '';
+          const v = piece.querySelector('.bcn-eq__value')?.textContent ?? '';
+          const l = piece.querySelector('.bcn-eq__label')?.textContent ?? '';
+          return `${v} ${l}`;
+        })
+        .join(' ');
+      eq.setAttribute('aria-label', text);
+    };
+
+    const renderRow = (row: HTMLElement) => {
+      const s = state.get(row)!;
+      const hpKnown = s.hp !== null;
+      const key = `hp-${hpKnown ? 1 : 0} h-${s.hours ? 1 : 0}`;
+      const tpl = row.querySelector<HTMLTemplateElement>(`template[data-ghg-variant="${key}"]`);
+      const cell = row.querySelector<HTMLElement>('[data-ghg-calc]');
+      if (!tpl || !cell) return;
+      cell.querySelector(':scope > .bcn-eq')?.remove();
+      const eq = document.importNode(tpl.content, true).firstElementChild;
+      if (!eq) return;
+      cell.prepend(eq);
+
+      const hpIdx = Number(row.dataset.ghgHpIdx);
+      const resultIdx = Number(row.dataset.ghgResultIdx);
+      const hasHpValue = s.hp !== null && !Number.isNaN(s.hp);
+      if (hasHpValue) setTerm(eq, hpIdx, String(s.hp), 'hp');
+
+      s.tons = null;
+      if (hasHpValue && s.hours) {
+        const lf = Number(row.dataset.ghgLf);
+        const co2 = Number(row.dataset.ghgCo2);
+        const h = Number(row.dataset.ghgHoursValue);
+        s.tons = (s.hp! * lf * h * co2) / 1_000_000;
+        setTerm(eq, resultIdx, s.tons.toFixed(2), 't CO2e');
+      }
+      relabel(eq);
+
+      // Basis: once hp is in the inventory, the "Add horsepower" action gives way to the badge.
+      const pendingBasis = row.querySelector<HTMLElement>('[data-ghg-basis-pending]');
+      const doneBasis = row.querySelector<HTMLElement>('[data-ghg-basis-done]');
+      if (pendingBasis && doneBasis) {
+        pendingBasis.hidden = hasHpValue;
+        doneBasis.hidden = !hasHpValue;
+      }
+    };
+
+    const renderTotals = () => {
+      const resolved = pendingRows.map((r) => state.get(r)!.tons).filter((t): t is number => t !== null);
+      const total = baseTotal + resolved.reduce((sum, t) => sum + t, 0);
+      const counted = baseCounted + resolved.length;
+      const totalEl = root.querySelector('[data-ghg-total]');
+      const countedEl = root.querySelector('[data-ghg-counted]');
+      if (totalEl) totalEl.textContent = total.toFixed(2);
+      if (countedEl) countedEl.textContent = String(counted);
+      dispatchReady(counted >= lineCount);
+    };
+
+    document.addEventListener('ghg:assumption-saved', (e) => {
+      const id = (e as CustomEvent<{ assumptionId?: string }>).detail?.assumptionId;
+      if (!id) return;
+      let changed = false;
+      pendingRows.forEach((row) => {
+        if (row.dataset.ghgFillsWith !== id) return;
+        const s = state.get(row)!;
+        if (!s.hours) {
+          s.hours = true;
+          changed = true;
+          renderRow(row);
+        }
+        root
+          .querySelectorAll<HTMLElement>(`[data-ghg-assumption-row="${id}"][data-ghg-assumption-unit="${row.dataset.ghgLine}"]`)
+          .forEach((li) => (li.hidden = false));
+      });
+      if (changed) renderTotals();
+    });
+
+    document.addEventListener('ghg:equipment-saved', (e) => {
+      const d = (e as CustomEvent<{ unitId?: string; horsepower?: number }>).detail;
+      if (!d?.unitId || d.horsepower == null || Number.isNaN(Number(d.horsepower))) return;
+      const row = pendingRows.find((r) => r.dataset.ghgLine === d.unitId && r.hasAttribute('data-ghg-hp-missing'));
+      if (!row) return;
+      state.get(row)!.hp = Number(d.horsepower);
+      renderRow(row);
+      renderTotals();
+    });
+
+    // Initial state, after the page's listeners have had a chance to register.
+    setTimeout(() => dispatchReady(baseCounted >= lineCount), 0);
+  });
+</script>
+
+<style>
+  .bcn-ghgest {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-200);
+    background: var(--color-background-elevation-raised);
+    color: var(--color-content-default);
+  }
+
+  /* Header band: the figure left, its context right. */
+  .bcn-ghgest__band {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-400);
+    padding: var(--spacing-400) var(--spacing-500);
+  }
+  .bcn-ghgest__figure {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-100);
+    min-inline-size: 0;
+  }
+  .bcn-ghgest__eyeline {
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ghgest__totalrow {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-200);
+    flex-wrap: wrap;
+  }
+  .bcn-ghgest__total {
+    font-family: var(--font-decorative, var(--typography-font-family-sans));
+    font-size: 1.25rem;
+    font-weight: var(--typography-font-weight-semibold);
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-ghgest__unit {
+    font-size: 0.8125rem;
+    color: var(--color-content-default-secondary);
+    white-space: pre;
+  }
+  .bcn-ghgest__context {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--spacing-150);
+    flex-shrink: 0;
+  }
+  .bcn-ghgest__ytd {
+    font-size: 0.75rem;
+    color: var(--color-content-default-secondary);
+  }
+
+  /* The table. */
+  .bcn-ghgest__table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+  .bcn-ghgest__col-unit {
+    inline-size: 216px;
+  }
+  .bcn-ghgest__col-basis {
+    inline-size: 128px;
+  }
+  .bcn-ghgest__table th {
+    padding: var(--spacing-150) var(--spacing-300);
+    border-block: 1px solid var(--color-border-default);
+    background: var(--color-background-elevation-sunken);
+    font-size: 0.75rem;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+    text-align: start;
+  }
+  .bcn-ghgest__table th:first-child,
+  .bcn-ghgest__table td:first-child {
+    padding-inline-start: var(--spacing-500);
+  }
+  .bcn-ghgest__table td {
+    block-size: 44px;
+    padding: var(--spacing-150) var(--spacing-300);
+    border-block-end: 1px solid var(--color-border-default-subtle);
+    vertical-align: middle;
+  }
+  .bcn-ghgest__table tbody tr:nth-child(even) td {
+    background: var(--color-background-default);
+  }
+  .bcn-ghgest__table tbody tr:last-child td {
+    border-block-end: 0;
+  }
+  .bcn-ghgest__unitcell {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-150);
+    min-inline-size: 0;
+  }
+  .bcn-ghgest__unitname {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-medium);
+  }
+
+  /* Assumptions Applied. */
+  .bcn-ghgest__rules {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-200);
+    padding: var(--spacing-400) var(--spacing-500);
+    border-block-start: 1px solid var(--color-border-default);
+  }
+  .bcn-ghgest__rules-title {
+    margin: 0;
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-ghgest__rulelist {
+    display: grid;
+    grid-template-columns: auto 134px auto minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--spacing-300);
+    row-gap: var(--spacing-200);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bcn-ghgest__rule {
+    display: contents;
+  }
+  .bcn-ghgest__rule[hidden] {
+    display: none;
+  }
+  .bcn-ghgest__rulename {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.78125rem;
+    font-weight: var(--typography-font-weight-medium);
+  }
+  .bcn-ghgest__rulemethod {
+    display: flex;
+  }
+  .bcn-ghgest__rulesource {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.75rem;
+    color: var(--color-content-default-tertiary);
+  }
+</style>

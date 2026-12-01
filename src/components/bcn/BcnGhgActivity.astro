@@ -1,0 +1,358 @@
+---
+// <BcnGhgActivity> — the GHG Emissions "Activity" tab. The sibling of Site Clearance's
+// Activity feed: a filters band, events grouped by date as slim bordered rows, and a
+// sticky Upcoming rail on the right.
+//
+// Server-rendered from ACTIVITY and UPCOMING (props default to the data module). The
+// only client code is the filter: each row carries data-type / data-contractor and the
+// script hides what the two dropdowns rule out, then any date group left empty.
+//
+// Row anatomy (the Site Clearance entry row): [ID badge] Type  detail  (chip) ... meta
+//                                                         "quote"
+// Rule and factor events take the neutral badge tone; events with an href make the ID
+// badge the link to the report.
+//
+// bcn-lego-checked: no esa-* lego is an activity-feed row or a date-grouped feed. esa-card
+// is a titled section frame, too heavy for a 40px event row (Site Clearance and Andy's
+// slim-card rule both use a bordered row, not a card); BcnFeed / BcnFeedRecord are the
+// Feed workspace's obligation records with their own glyph and link anatomy, and
+// BcnTrackingEvent is the Permit Tracker's history row. Composed inside: BcnFilterBar +
+// esa-filter-dropdown + esa-filter-clear-button for the band, BcnCommitmentBadge for every
+// ID, esa-pill (non-removable, sm) for the status chip, esa-empty-state for a filtered-empty
+// feed. The bespoke CSS is only the row and rail geometry.
+import EsaPill from '@esa/ecology/esa-pill.astro';
+import EsaEmptyState from '@esa/ecology/esa-empty-state.astro';
+import FilterClearButton from '@esa/ecology/esa-filter-clear-button.astro';
+import BcnFilterBar from './BcnFilterBar.astro';
+import BcnCommitmentBadge from './BcnCommitmentBadge.astro';
+import { ACTIVITY, UPCOMING, CONTRACTORS, unit, contractorName } from '../../data/ghg-emissions';
+import type { ActivityEvent } from '../../data/ghg-emissions';
+
+interface UpcomingItem {
+  id: string;
+  isRule?: boolean;
+  what: string;
+  when: string;
+}
+
+interface Props {
+  /** Date groups, newest first. */
+  groups?: { date: string; events: ActivityEvent[] }[];
+  /** Upcoming rail rows, soonest first. Empty hides the rail. */
+  upcoming?: UpcomingItem[];
+}
+
+const { groups = ACTIVITY, upcoming = UPCOMING } = Astro.props;
+
+// Contractor per event, for the Contractor filter: named in the detail, or the owner of
+// the unit the event is about. Rule and factor events belong to no contractor.
+const contractorOf = (ev: ActivityEvent): string => {
+  if (ev.isRule) return '';
+  const named = CONTRACTORS.find((c) => ev.detail.includes(c.name));
+  if (named) return named.id;
+  return unit(ev.id)?.contractorId ?? '';
+};
+
+const allEvents = groups.flatMap((g) => g.events);
+const typeOptions = [...new Set(allEvents.map((e) => e.type))].map((t) => ({ value: t, label: t }));
+const contractorOptions = CONTRACTORS.filter((c) => allEvents.some((e) => contractorOf(e) === c.id)).map((c) => ({
+  value: c.id,
+  label: contractorName(c.id),
+}));
+---
+
+<section class="bcn-ghg-act" aria-label="Activity" data-ghg-activity>
+  <div class="bcn-ghg-act__main">
+    <BcnFilterBar compact>
+      <esa-filter-dropdown
+        data-ghg-filter="type"
+        name="type"
+        label="Type"
+        multiple
+        size="sm"
+        options={JSON.stringify(typeOptions)}
+      ></esa-filter-dropdown>
+      <esa-filter-dropdown
+        data-ghg-filter="contractor"
+        name="contractor"
+        label="Contractor"
+        multiple
+        size="sm"
+        options={JSON.stringify(contractorOptions)}
+      ></esa-filter-dropdown>
+      <span slot="actions"><FilterClearButton /></span>
+    </BcnFilterBar>
+
+    <div class="bcn-ghg-act__groups">
+      {groups.map((group) => (
+        <section class="bcn-ghg-act__day" data-ghg-day>
+          <h3 class="bcn-ghg-act__date">{group.date}</h3>
+          <ul class="bcn-ghg-act__list">
+            {group.events.map((ev) => (
+              <li class="bcn-ghg-act__row" data-type={ev.type} data-contractor={contractorOf(ev)}>
+                {ev.href ? (
+                  <a class="bcn-ghg-act__id-link" href={ev.href}>
+                    <BcnCommitmentBadge code={ev.id} size="sm" tone={ev.isRule ? 'neutral' : 'commitment'} />
+                  </a>
+                ) : (
+                  <BcnCommitmentBadge code={ev.id} size="sm" tone={ev.isRule ? 'neutral' : 'commitment'} />
+                )}
+                <div class="bcn-ghg-act__body">
+                  <div class="bcn-ghg-act__line">
+                    <span class="bcn-ghg-act__type">{ev.type}</span>
+                    <span class="bcn-ghg-act__detail">{ev.detail}</span>
+                    {ev.status && (
+                      <span class="bcn-ghg-act__chip">
+                        <EsaPill label={ev.status.label} variant={ev.status.tone} size="sm" removable={false} />
+                      </span>
+                    )}
+                  </div>
+                  {ev.quote && <p class="bcn-ghg-act__quote">{ev.quote}</p>}
+                </div>
+                <span class="bcn-ghg-act__meta">{ev.meta}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      <div class="bcn-ghg-act__empty" data-ghg-empty hidden>
+        <EsaEmptyState title="No activity matches the filters" description="Clear the filters." size="sm" />
+      </div>
+    </div>
+  </div>
+
+  {upcoming.length > 0 && (
+    <aside class="bcn-ghg-act__rail" aria-label="Upcoming">
+      <h3 class="bcn-ghg-act__rail-heading">Upcoming</h3>
+      <ul class="bcn-ghg-act__up-list">
+        {upcoming.map((item) => (
+          <li class="bcn-ghg-act__up">
+            <BcnCommitmentBadge code={item.id} size="sm" tone={item.isRule ? 'neutral' : 'commitment'} />
+            <div class="bcn-ghg-act__up-body">
+              <span class="bcn-ghg-act__up-what">{item.what}</span>
+              <span class="bcn-ghg-act__up-when">{item.when}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </aside>
+  )}
+</section>
+
+<script>
+  import '@esa/ecology/esa-filter-dropdown';
+
+  type Dropdown = HTMLElement & { _selected: string[] };
+
+  document.querySelectorAll<HTMLElement>('[data-ghg-activity]').forEach((root) => {
+    const dropdowns = [...root.querySelectorAll<Dropdown>('[data-ghg-filter]')];
+    const rows = [...root.querySelectorAll<HTMLElement>('.bcn-ghg-act__row')];
+    const days = [...root.querySelectorAll<HTMLElement>('[data-ghg-day]')];
+    const empty = root.querySelector<HTMLElement>('[data-ghg-empty]');
+
+    const selected = (key: string): string[] =>
+      dropdowns.find((d) => d.dataset.ghgFilter === key)?._selected ?? [];
+
+    const apply = () => {
+      const types = selected('type');
+      const contractors = selected('contractor');
+      for (const row of rows) {
+        const show =
+          (!types.length || types.includes(row.dataset.type ?? '')) &&
+          (!contractors.length || contractors.includes(row.dataset.contractor ?? ''));
+        row.hidden = !show;
+      }
+      let any = false;
+      for (const day of days) {
+        const visible = [...day.querySelectorAll<HTMLElement>('.bcn-ghg-act__row')].some((r) => !r.hidden);
+        day.hidden = !visible;
+        any ||= visible;
+      }
+      if (empty) empty.hidden = any;
+    };
+
+    root.addEventListener('selection-change', apply);
+    root.addEventListener('esa-filter-clear', () => {
+      for (const d of dropdowns) d._selected = [];
+      apply();
+    });
+  });
+</script>
+
+<style>
+  .bcn-ghg-act {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    align-items: start;
+    gap: var(--spacing-500);
+  }
+  @media (max-width: 1100px) {
+    .bcn-ghg-act {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .bcn-ghg-act__rail {
+      position: static;
+      order: -1;
+    }
+  }
+  .bcn-ghg-act__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-500);
+    min-width: 0;
+  }
+  .bcn-ghg-act__groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-500);
+  }
+  .bcn-ghg-act__day[hidden],
+  .bcn-ghg-act__row[hidden],
+  .bcn-ghg-act__empty[hidden] {
+    display: none;
+  }
+  .bcn-ghg-act__date {
+    margin: 0 0 var(--spacing-200);
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-act__list,
+  .bcn-ghg-act__up-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .bcn-ghg-act__list {
+    gap: var(--spacing-200);
+  }
+
+  /* Event row — slim bordered row, Site Clearance's entry anatomy */
+  .bcn-ghg-act__row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-300);
+    padding: var(--spacing-250) var(--spacing-300);
+    background: var(--color-background-elevation-raised);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-300);
+  }
+  .bcn-ghg-act__row > :global(.bcn-cbadge),
+  .bcn-ghg-act__id-link {
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  /* Rule names ride the badge too ("Generator Sets, 75 to 100 hp"); cap them so the
+     type and detail keep the row. */
+  .bcn-ghg-act__row > :global(.bcn-cbadge) {
+    max-width: 16rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bcn-ghg-act__id-link {
+    display: inline-flex;
+    border-radius: var(--radius-100);
+    text-decoration: none;
+  }
+  .bcn-ghg-act__id-link:hover :global(.bcn-cbadge) {
+    text-decoration: underline;
+  }
+  .bcn-ghg-act__id-link:focus-visible {
+    outline: 2px solid var(--color-border-default-focus);
+    outline-offset: 2px;
+  }
+  .bcn-ghg-act__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .bcn-ghg-act__line {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-200);
+    min-width: 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+  }
+  .bcn-ghg-act__type {
+    flex-shrink: 0;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-act__detail {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ghg-act__chip {
+    flex-shrink: 0;
+    display: inline-flex;
+  }
+  .bcn-ghg-act__quote {
+    margin: 0;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-act__meta {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    line-height: 1.6;
+    color: var(--color-content-default-secondary);
+    white-space: nowrap;
+    text-align: right;
+  }
+
+  /* Upcoming rail */
+  .bcn-ghg-act__rail {
+    position: sticky;
+    top: var(--spacing-400);
+    padding: var(--spacing-300) var(--spacing-400);
+    background: var(--color-background-elevation-raised);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-300);
+  }
+  .bcn-ghg-act__rail-heading {
+    margin: 0 0 var(--spacing-100);
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-act__up {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-250);
+    padding: var(--spacing-200) 0;
+  }
+  .bcn-ghg-act__up + .bcn-ghg-act__up {
+    border-top: 1px solid var(--color-border-default-subtle);
+  }
+  .bcn-ghg-act__up > :global(.bcn-cbadge) {
+    margin-top: 1px;
+  }
+  .bcn-ghg-act__up-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .bcn-ghg-act__up-what {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: pre;
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-act__up-when {
+    font-size: 0.75rem;
+    color: var(--color-content-default-secondary);
+  }
+</style>

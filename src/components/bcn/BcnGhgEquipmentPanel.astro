@@ -1,0 +1,313 @@
+---
+// <BcnGhgEquipmentPanel> — one equipment unit in a right slide-in side panel (GHG Emissions).
+// Two modes over the same unit: VIEW (read-only facts + its emission factor set, footer
+// "Edit Details") and EDIT (the form, footer Save then Cancel). Mounted ONCE per page;
+// opens from anywhere through document-level delegation:
+//   click  [data-ghg-open-equipment="<unitId>"]  (+ data-ghg-mode="edit")
+//   event  document 'ghg:open-equipment'  { unitId, mode?: 'view' | 'edit' }
+// Save dispatches document 'ghg:equipment-saved' { unitId, horsepower } and closes.
+// The factor row's Change button carries data-ghg-open-factor, so BcnGhgFactorPanel
+// opens STACKED over this panel (it adds .is-under here: the card slides aside).
+//
+// bcn-lego-checked: the shell IS esa-side-dialog; fields ARE esa-text-field / esa-select;
+// the status IS esa-badge; buttons ARE esa-button; read-only facts ARE BcnKeyValue.
+// The emission-factor row (name over meta, trailing Change) has no esa- lego: esa-card
+// is a padded container with its own header anatomy, BcnLinkRowCard is a whole-row link.
+// Checked Beacon (no GHG UI in prod). The row CSS below is composition glue for this panel.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnKeyValue from './BcnKeyValue.astro';
+import { CONTRACTORS, EQUIPMENT, FACTOR_SETS } from '../../data/ghg-emissions';
+
+interface Props {
+  /** Unit ids the panel can open; defaults to the whole inventory. */
+  unitIds?: string[];
+}
+const { unitIds } = Astro.props;
+
+const units = unitIds ? EQUIPMENT.filter((u) => unitIds.includes(u.id)) : EQUIPMENT;
+const factors = FACTOR_SETS.map((f) => ({
+  id: f.id,
+  name: f.name,
+  meta: [f.source, `CO2 ${f.co2} ${f.co2Unit}`, f.loadFactor !== null ? `load factor ${f.loadFactor}` : null, 'illustrative']
+    .filter(Boolean)
+    .join('  ·  '),
+}));
+const payload = { units, contractors: CONTRACTORS, factors };
+
+const json = (v: unknown) => JSON.stringify(v);
+const contractorOptions = CONTRACTORS.map((c) => ({ value: c.id, label: c.name }));
+const fuelOptions = ['Diesel', 'Renewable Diesel', 'Hybrid', 'Electric'].map((f) => ({ value: f, label: f }));
+const tierOptions = [...new Set(['Tier 3', 'Tier 4 Interim', 'Tier 4 Final', ...EQUIPMENT.map((u) => u.tier).filter(Boolean)])].map((t) => ({ value: t, label: t }));
+---
+
+<div class="bcn-ghg-eq" data-bcn-ghg-equipment>
+  <script type="application/json" data-ghg-eq-data set:html={json(payload)}></script>
+
+  <esa-side-dialog class="bcn-ghg-eq__dialog" size="md">
+    <div slot="header" class="bcn-ghg-eq__head">
+      <div class="cluster" data-gap="xs">
+        <h2 class="bcn-ghg-eq__title typography-title" data-eqp="title"></h2>
+        <span data-eqp="badge" hidden><EsaBadge value="Incomplete" variant="warning" size="sm" /></span>
+      </div>
+      <p class="bcn-ghg-eq__sub typography-body-sm" data-eqp="sub"></p>
+    </div>
+
+    <div class="stack" data-gap="lg">
+      <!-- VIEW -->
+      <div class="bcn-ghg-eq__grid" data-eqp="view">
+        <BcnKeyValue label="Equipment Type"><span class="bcn-ghg-eq__val" data-eqp="v-type"></span></BcnKeyValue>
+        <BcnKeyValue label="Contractor"><span class="bcn-ghg-eq__val" data-eqp="v-contractor"></span></BcnKeyValue>
+        <BcnKeyValue label="Horsepower"><span class="bcn-ghg-eq__val" data-eqp="v-hp"></span></BcnKeyValue>
+        <BcnKeyValue label="Fuel"><span class="bcn-ghg-eq__val" data-eqp="v-fuel"></span></BcnKeyValue>
+        <BcnKeyValue label="Engine Tier or Model Year"><span class="bcn-ghg-eq__val" data-eqp="v-tier"></span></BcnKeyValue>
+        <BcnKeyValue label="On Site From"><span class="bcn-ghg-eq__val" data-eqp="v-onsite"></span></BcnKeyValue>
+      </div>
+
+      <!-- EDIT -->
+      <form class="bcn-ghg-eq__grid" data-eqp="form" novalidate hidden>
+        <esa-text-field data-eqp="f-type" label="Equipment Type" size="sm"></esa-text-field>
+        <esa-select data-eqp="f-contractor" label="Contractor" size="sm" options={json(contractorOptions)}></esa-select>
+        <esa-text-field data-eqp="f-hp" label="Horsepower" type="number" inputmode="numeric" suffix="hp" help-text="From the submittal or CARB DOORS" size="sm"></esa-text-field>
+        <esa-select data-eqp="f-fuel" label="Fuel" size="sm" options={json(fuelOptions)}></esa-select>
+        <esa-select data-eqp="f-tier" label="Engine Tier or Model Year" placeholder="Select" size="sm" options={json(tierOptions)}></esa-select>
+        <esa-text-field data-eqp="f-onsite" label="On Site From" size="sm"></esa-text-field>
+      </form>
+
+      <section class="stack" data-gap="xs" aria-labelledby="ghg-eq-factors-heading">
+        <h3 class="bcn-ghg-eq__heading typography-label-md-strong" id="ghg-eq-factors-heading">Emission Factors</h3>
+        <div class="bcn-ghg-eq__factor">
+          <div class="bcn-ghg-eq__factor-text">
+            <span class="bcn-ghg-eq__factor-name" data-eqp="fs-name"></span>
+            <span class="bcn-ghg-eq__factor-meta" data-eqp="fs-meta"></span>
+          </div>
+          <span data-eqp="fs-change-wrap">
+            <EsaButton variant="ghost" size="sm" data-eqp="fs-change" data-ghg-open-factor="">Change</EsaButton>
+          </span>
+        </div>
+      </section>
+    </div>
+
+    <div slot="footer" class="bcn-ghg-eq__foot">
+      <div class="cluster" data-gap="xs" data-justify="end" data-eqp="foot-view">
+        <EsaButton variant="secondary" appearance="outline" data-eqp="edit">Edit Details</EsaButton>
+      </div>
+      <div class="cluster" data-gap="xs" data-justify="end" data-eqp="foot-edit" hidden>
+        <EsaButton variant="primary" data-eqp="save">Save</EsaButton>
+        <EsaButton variant="secondary" appearance="outline" data-eqp="cancel">Cancel</EsaButton>
+      </div>
+    </div>
+  </esa-side-dialog>
+</div>
+
+<script>
+  import '@esa/ecology/esa-side-dialog';
+  import '@esa/ecology/esa-text-field';
+  import '@esa/ecology/esa-select';
+
+  interface Unit {
+    id: string;
+    isNew?: boolean;
+    type: string;
+    contractorId: string;
+    fuel: string;
+    horsepower: number | null;
+    tier: string;
+    factorSetId: string | null;
+    onSiteFrom: string;
+  }
+  interface Payload {
+    units: Unit[];
+    contractors: { id: string; name: string }[];
+    factors: { id: string; name: string; meta: string }[];
+  }
+  type Mode = 'view' | 'edit';
+  type Field = HTMLElement & { value: string; errorText: string; focus(): void };
+  type Dialog = HTMLElement & { open: boolean; show(): void; close(): void; requestUpdate(): void };
+
+  const root = document.querySelector<HTMLElement>('[data-bcn-ghg-equipment]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const data = JSON.parse(root.querySelector('[data-ghg-eq-data]')?.textContent ?? '{}') as Payload;
+    const dialog = root.querySelector('esa-side-dialog') as Dialog;
+    const $ = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector(`[data-eqp="${key}"]`) as T;
+    const SEP = '  ·  ';
+    const contractorName = (id: string) => data.contractors.find((c) => c.id === id)?.name ?? id;
+
+    let current: Unit | null = null;
+    let openedInEdit = false;
+
+    function fill(u: Unit) {
+      $('title').textContent = u.id;
+      $('badge').hidden = u.horsepower !== null;
+      $('sub').textContent = [u.type, contractorName(u.contractorId), u.isNew ? 'Added from DR-0115' : `On site since ${u.onSiteFrom}`].join(SEP);
+
+      $('v-type').textContent = u.type;
+      $('v-contractor').textContent = contractorName(u.contractorId);
+      $('v-hp').textContent = u.horsepower === null ? '—' : `${u.horsepower} hp`;
+      $('v-fuel').textContent = u.fuel;
+      $('v-tier').textContent = u.tier || '—';
+      $('v-onsite').textContent = u.onSiteFrom;
+
+      $<Field>('f-type').value = u.type;
+      $<Field>('f-contractor').value = u.contractorId;
+      const hp = $<Field>('f-hp');
+      hp.value = u.horsepower === null ? '' : String(u.horsepower);
+      hp.errorText = '';
+      $<Field>('f-fuel').value = u.fuel;
+      $<Field>('f-tier').value = u.tier || (null as unknown as string);
+      $<Field>('f-onsite').value = u.onSiteFrom;
+
+      const set = data.factors.find((f) => f.id === u.factorSetId);
+      $('fs-name').textContent = set ? set.name : 'No Factor Set';
+      $('fs-meta').textContent = set ? set.meta : `${u.fuel}${SEP}not counted`;
+      $('fs-change-wrap').hidden = !set;
+      $('fs-change').setAttribute('data-ghg-open-factor', set?.id ?? '');
+      dialog.requestUpdate(); // refresh the dialog's accessible name from the new title
+    }
+
+    function setMode(mode: Mode) {
+      $('view').hidden = mode !== 'view';
+      $('foot-view').hidden = mode !== 'view';
+      $('form').hidden = mode !== 'edit';
+      $('foot-edit').hidden = mode !== 'edit';
+      if (mode === 'edit') setTimeout(() => $<Field>('f-hp').focus(), 260); // after the slide-in
+    }
+
+    function open(unitId: string, mode: Mode = 'view') {
+      const u = data.units.find((x) => x.id === unitId);
+      if (!u) return;
+      current = u;
+      openedInEdit = mode === 'edit';
+      fill(u);
+      setMode(mode);
+      if (!dialog.open) dialog.show();
+    }
+
+    function save() {
+      if (!current) return;
+      const hpField = $<Field>('f-hp');
+      const raw = String(hpField.value ?? '').trim();
+      const horsepower = Number(raw);
+      if (!raw || !Number.isFinite(horsepower) || horsepower <= 0) {
+        hpField.errorText = 'Enter the rated horsepower';
+        hpField.focus();
+        return;
+      }
+      current.horsepower = horsepower;
+      current.type = String($<Field>('f-type').value || current.type);
+      current.contractorId = String($<Field>('f-contractor').value || current.contractorId);
+      current.fuel = String($<Field>('f-fuel').value || current.fuel);
+      current.tier = String($<Field>('f-tier').value || current.tier);
+      current.onSiteFrom = String($<Field>('f-onsite').value || current.onSiteFrom);
+      document.dispatchEvent(new CustomEvent('ghg:equipment-saved', { detail: { unitId: current.id, horsepower } }));
+      dialog.close();
+    }
+
+    // Triggers anywhere on the page (composedPath reaches into shadow roots too).
+    document.addEventListener('click', (e) => {
+      const trigger = e.composedPath().find(
+        (n): n is HTMLElement => n instanceof HTMLElement && n.hasAttribute('data-ghg-open-equipment'),
+      );
+      if (!trigger) return;
+      e.preventDefault();
+      open(trigger.getAttribute('data-ghg-open-equipment') ?? '', trigger.dataset.ghgMode === 'edit' ? 'edit' : 'view');
+    });
+    document.addEventListener('ghg:open-equipment', (e) => {
+      const d = (e as CustomEvent<{ unitId: string; mode?: Mode }>).detail;
+      if (d?.unitId) open(d.unitId, d.mode === 'edit' ? 'edit' : 'view');
+    });
+
+    $('edit').addEventListener('click', () => setMode('edit'));
+    $('save').addEventListener('click', save);
+    $('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      save();
+    });
+    $('cancel').addEventListener('click', () => {
+      if (openedInEdit || !current) dialog.close();
+      else {
+        fill(current);
+        setMode('view');
+      }
+    });
+    dialog.addEventListener('close', (e) => {
+      if (e.target !== dialog) return;
+      dialog.classList.remove('is-under');
+      current = null;
+    });
+  }
+</script>
+
+<style>
+  /* The legos set their own display; inside this panel `hidden` must always win. */
+  .bcn-ghg-eq :global([hidden]) { display: none !important; }
+
+  .bcn-ghg-eq__dialog { --side-dialog-width: 600px; }
+  /* Stacked under the factor panel: the card slides aside to peek out (the lego's own
+     eased inset transition). BcnGhgFactorPanel toggles the class. */
+  .bcn-ghg-eq__dialog.is-under { --side-dialog-inset: 44px; }
+
+  /* ── Header: title + badge, one-line subtitle ── */
+  .bcn-ghg-eq__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-050);
+    flex: 1;
+    min-width: 0;
+  }
+  .bcn-ghg-eq__title { margin: 0; color: var(--color-content-default); }
+  .bcn-ghg-eq__sub {
+    margin: 0;
+    color: var(--color-content-default-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* ── Two-column facts / form ── */
+  .bcn-ghg-eq__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-400) var(--spacing-400);
+    margin: 0;
+    align-items: start;
+  }
+  .bcn-ghg-eq__val {
+    font-size: var(--typography-label-md-font-size);
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+
+  .bcn-ghg-eq__heading { margin: 0; color: var(--color-content-default); }
+
+  /* ── Emission factor row: name over meta, Change trailing ── */
+  .bcn-ghg-eq__factor {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-300);
+    padding: var(--spacing-250) var(--spacing-300);
+    border: 1px solid var(--color-border-default-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-background-elevation-raised);
+  }
+  .bcn-ghg-eq__factor-text {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-050);
+    flex: 1;
+    min-width: 0;
+  }
+  .bcn-ghg-eq__factor-name {
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-eq__factor-meta {
+    font-size: 0.8125rem;
+    color: var(--color-content-default-secondary);
+  }
+
+  .bcn-ghg-eq__foot { width: 100%; }
+</style>

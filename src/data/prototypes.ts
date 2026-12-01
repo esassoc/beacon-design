@@ -9,7 +9,7 @@
 export type PrototypeStatus = 'live' | 'in-progress' | 'planned' | 'archived';
 
 /** The tenant an effort was built for. 'platform' = ships to every tenant. */
-export type PrototypeTenant = 'dcp' | 'prologis' | 'aws' | 'beale' | 'esa' | 'platform';
+export type PrototypeTenant = 'dcp' | 'prologis' | 'aws' | 'beale' | 'vw' | 'esa' | 'platform';
 
 /** Display labels for the tenant facet. 'platform' borrows the product's own phrase. */
 export const TENANT_LABEL: Record<PrototypeTenant, string> = {
@@ -17,6 +17,7 @@ export const TENANT_LABEL: Record<PrototypeTenant, string> = {
   prologis: 'Prologis',
   aws: 'AWS',
   beale: 'Beale',
+  vw: 'Valley Water',
   esa: 'ESA internal',
   platform: 'All tenants',
 };
@@ -89,6 +90,31 @@ export function allPrototypeEfforts(): PrototypeEffort[] {
 }
 
 export const prototypeGroups: PrototypeGroup[] = [
+  {
+    slug: 'ghg-emissions',
+    tenant: 'vw',
+    title: 'GHG Emissions',
+    description:
+      "Monitoring › GHG Emissions: contractor daily reports become the construction-year GHG estimate an EIR mitigation measure requires, each unit's math written as an equation strip and every assumption kept and editable.",
+    pages: [
+      {
+        slug: 'ghg-emissions-index',
+        title: 'GHG Emissions',
+        description: 'Daily Reports (the triage queue), Data (Equipment, Emission Factors, Assumptions), Year Summary against the EIR estimate, and Activity; records open in right slide-in panels.',
+        route: '/prototypes/ghg-emissions',
+        createdAt: '2026-12-01',
+        status: 'in-progress',
+      },
+      {
+        slug: 'ghg-emissions-report',
+        title: 'Daily Report DR-0115',
+        description: "One report as equation strips beside the source document; the generator's missing hours open the triage choices, and a new assumption applies on save.",
+        route: '/prototypes/ghg-emissions/reports/dr-0115',
+        createdAt: '2026-12-01',
+        status: 'in-progress',
+      },
+    ],
+  },
   {
     slug: 'permit-tracker',
     tenant: 'esa',

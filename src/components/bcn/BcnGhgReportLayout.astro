@@ -1,0 +1,33 @@
+---
+// <BcnGhgReportLayout> — the daily report page's split: the estimate is primary and
+// fills the width; the source document is a narrower reference column on the right
+// (Andy's rule: no two equal competing regions). Composes the `.sidebar` layout
+// primitive from @esa/tokens/layouts.css with the aside on the end side; under the
+// primitive's content-min it stacks, report below.
+//
+// Slots: default — the estimate (BcnGhgEstimate); aside — the source document.
+interface Props {
+  /** Aside width; the approved screens use 360px. */
+  asideWidth?: string;
+}
+const { asideWidth = '22.5rem' } = Astro.props;
+---
+
+<div class="sidebar bcn-ghg-split" data-side="end" style={`--sidebar-width: ${asideWidth}; --gap: var(--spacing-500);`}>
+  <div class="bcn-ghg-split__aside"><slot name="aside" /></div>
+  <div class="bcn-ghg-split__main"><slot /></div>
+</div>
+
+<style>
+  /* bcn-lego-checked: composition glue only. The split IS the .sidebar primitive; this
+     pins both columns to the top (the estimate hugs its rows while the document is
+     taller) and caps the document at the viewport so it reads as a reference pane. */
+  .bcn-ghg-split {
+    align-items: flex-start;
+  }
+  .bcn-ghg-split__aside {
+    position: sticky;
+    inset-block-start: var(--spacing-400);
+    block-size: min(40rem, calc(100vh - 8rem));
+  }
+</style>

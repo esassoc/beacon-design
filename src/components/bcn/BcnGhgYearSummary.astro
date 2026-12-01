@@ -1,0 +1,446 @@
+---
+// <BcnGhgYearSummary> — the GHG Emissions "Year Summary" tab. The sibling of Permit
+// Tracking's Executive Summary: a headline card (big figure + sentence, two icon KPIs,
+// a donut by data basis with its legend, an "As of" stamp) over a card of horizontal
+// stacked bars, one per work area.
+//
+// Server-rendered from the data module; every input is a prop defaulting to it, so a
+// host can pass a different construction year without touching this file.
+//
+// COLOR: one hue family, sub-levels as shades. Data basis is a single category
+// (where a ton came from), so Logged / Assumed / Fuel-based are dark / mid / light
+// steps of the brand teal, mixed from the semantic --color-background-brand rather
+// than read off the raw ramp. The donut and every work-area bar read the SAME three
+// private tokens, so the legend keys both charts.
+//
+// bcn-lego-checked: BcnVizDonut has no center label and its legend carries no share
+// column (both are this card's spec: "82%" over "logged" in the hole, tons + percent per
+// row); BcnVizMeter is one 14px bar normalized to its OWN total with a legend per bar,
+// while these rows must share one scale (the largest area) and no legend; esa-progress-bar
+// is single-fill; esa-chart is the AG Charts wrapper ruled out for micro-viz. Checked
+// Beacon prod: no donut or segmented bar component. KPIs reuse esa-stat + esa-icon and
+// both frames are esa-card; the bespoke parts are only the ring and the bar tracks.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaStat from '@esa/ecology/esa-stat.astro';
+import EsaIcon from '@esa/ecology/esa-icon.astro';
+import { PROJECT, BASIS_SHARE, WORK_AREAS } from '../../data/ghg-emissions';
+
+interface BasisSlice {
+  key: string;
+  label: string;
+  tons: number;
+}
+
+interface WorkArea {
+  name: string;
+  who: string;
+  /** Logged, Assumed, Fuel-based tons, in that order. null = no reports yet. */
+  parts: readonly number[] | null;
+  total: string;
+  note: string;
+}
+
+interface Props {
+  /** Year-to-date tons, the headline figure. */
+  yearToDate?: number;
+  /** Count of daily reports behind the figure. */
+  reportCount?: number;
+  /** Tons estimated in the past 7 days. */
+  pastSevenDays?: number;
+  /** The EIR estimate for this construction year, in tons. */
+  eirYearEstimate?: number;
+  /** "Year 1" — names the construction year in the sentence and the EIR stat. */
+  yearLabel?: string;
+  basis?: readonly BasisSlice[];
+  workAreas?: readonly WorkArea[];
+  /** "Jan 15, 2027" */
+  asOf?: string;
+  /** Report still pending at the stamp, e.g. "DR-0115". Omitted renders no pending note. */
+  pending?: string;
+}
+
+const {
+  yearToDate = PROJECT.yearToDate,
+  reportCount = 20,
+  pastSevenDays = PROJECT.pastSevenDays,
+  eirYearEstimate = PROJECT.eirYearEstimate,
+  yearLabel = PROJECT.component,
+  basis = BASIS_SHARE,
+  workAreas = WORK_AREAS,
+  asOf = PROJECT.asOf,
+  pending = 'DR-0115',
+} = Astro.props;
+
+const fmtTons = (t: number) => t.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const SHADES = ['var(--_shade-1)', 'var(--_shade-2)', 'var(--_shade-3)'];
+
+// Donut — shares off the same total the arcs are drawn from.
+const basisTotal = basis.reduce((s, b) => s + b.tons, 0);
+const pctOf = (t: number) => (basisTotal > 0 ? Math.round((t / basisTotal) * 100) : 0);
+const RADIUS = 46;
+const CIRC = 2 * Math.PI * RADIUS;
+let drawn = 0;
+const arcs = basis.map((b, i) => {
+  const len = basisTotal > 0 ? (b.tons / basisTotal) * CIRC : 0;
+  const arc = { dash: `${len.toFixed(2)} ${(CIRC - len).toFixed(2)}`, offset: (-drawn).toFixed(2), color: SHADES[i] };
+  drawn += len;
+  return arc;
+});
+const lead = basis[0];
+
+// Work-area bars share ONE scale: the largest area's summed parts.
+const maxArea = Math.max(0, ...workAreas.map((a) => (a.parts ? a.parts.reduce((s, p) => s + p, 0) : 0)));
+const widthOf = (t: number) => (maxArea > 0 ? `${((t / maxArea) * 100).toFixed(2)}%` : '0%');
+---
+
+<section class="bcn-ghg-sum stack" data-gap="lg" aria-label="Year summary">
+  <EsaCard>
+    <div class="bcn-ghg-sum__hero">
+      <div class="bcn-ghg-sum__figures">
+        <div class="bcn-ghg-sum__headline">
+          <p class="bcn-ghg-sum__figure">
+            <span class="bcn-ghg-sum__value">{fmtTons(yearToDate)}</span>
+            <span class="bcn-ghg-sum__unit">t CO<sub>2</sub>e</span>
+          </p>
+          <p class="bcn-ghg-sum__sentence">
+            estimated for construction {yearLabel} so far, from {reportCount} daily reports
+          </p>
+        </div>
+        <div class="bcn-ghg-sum__kpis">
+          <div class="bcn-ghg-sum__kpi">
+            <span class="bcn-ghg-sum__kpi-slot">
+              <span class="bcn-ghg-sum__kpi-icon">
+                <EsaIcon name="trending-up" size="sm" paths="<polyline points='22 7 13.5 15.5 8.5 10.5 2 17'/><polyline points='16 7 22 7 22 13'/>" />
+              </span>
+            </span>
+            <EsaStat value={`+${fmtTons(pastSevenDays)} t`} label="estimated in the past 7 days" />
+          </div>
+          <div class="bcn-ghg-sum__kpi">
+            <span class="bcn-ghg-sum__kpi-slot">
+              <span class="bcn-ghg-sum__kpi-icon">
+                <EsaIcon name="flag" size="sm" paths="<path d='M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z'/><line x1='4' y1='22' x2='4' y2='15'/>" />
+              </span>
+            </span>
+            <EsaStat
+              value={`${eirYearEstimate.toLocaleString('en-US')} t`}
+              label={`EIR estimate for ${yearLabel}`}
+              sub="offsets for the year are sized to it"
+            />
+          </div>
+        </div>
+      </div>
+
+      <div class="bcn-ghg-sum__donut-wrap">
+        <div class="bcn-ghg-sum__donut">
+          <svg viewBox="0 0 120 120" width="168" height="168" aria-hidden="true">
+            <circle cx="60" cy="60" r={RADIUS} fill="none" stroke="var(--color-background-elevation-sunken)" stroke-width="22" />
+            <g transform="rotate(-90 60 60)">
+              {arcs.map((a) => (
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={RADIUS}
+                  fill="none"
+                  style={`stroke: ${a.color};`}
+                  stroke-width="22"
+                  stroke-dasharray={a.dash}
+                  stroke-dashoffset={a.offset}
+                />
+              ))}
+            </g>
+          </svg>
+          {lead && (
+            <div class="bcn-ghg-sum__donut-hole">
+              <span class="bcn-ghg-sum__donut-pct">{pctOf(lead.tons)}%</span>
+              <span class="bcn-ghg-sum__donut-cap">{lead.label.toLowerCase()}</span>
+            </div>
+          )}
+        </div>
+        <ul class="bcn-ghg-sum__legend" aria-label="Emissions by data basis">
+          {basis.map((b, i) => (
+            <li class="bcn-ghg-sum__legend-row">
+              <span class="bcn-ghg-sum__dot" style={`--_c: ${SHADES[i]};`}></span>
+              <span class="bcn-ghg-sum__legend-label">{b.label}</span>
+              <span class="bcn-ghg-sum__legend-tons">{fmtTons(b.tons)} t</span>
+              <span class="bcn-ghg-sum__legend-pct">{pctOf(b.tons)}%</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+    <p class="bcn-ghg-sum__asof">As of {asOf}.{pending && ` ${pending} pending.`}</p>
+  </EsaCard>
+
+  <EsaCard title="Emissions by Work Area">
+    <ul class="bcn-ghg-sum__areas">
+      {workAreas.map((area) => (
+        <li class="bcn-ghg-sum__area">
+          <div class="bcn-ghg-sum__area-head">
+            <div class="bcn-ghg-sum__area-id">
+              <span class="bcn-ghg-sum__area-name">{area.name}</span>
+              <span class="bcn-ghg-sum__area-who">{area.who}</span>
+            </div>
+            <span class:list={['bcn-ghg-sum__area-total', !area.parts && 'bcn-ghg-sum__area-total--empty']}>
+              <span class="bcn-ghg-sum__area-tons">{area.total}</span>
+              <span class="bcn-ghg-sum__area-note">{`  ·  ${area.note}`}</span>
+            </span>
+          </div>
+          <div class="bcn-ghg-sum__track" aria-hidden="true">
+            {area.parts?.map((p, i) => (
+              <span class="bcn-ghg-sum__seg" style={`width: ${widthOf(p)}; --_c: ${SHADES[i]};`}></span>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </EsaCard>
+</section>
+
+<style>
+  .bcn-ghg-sum {
+    /* One hue, three shades: data basis is one category, its levels are steps. */
+    --_shade-1: var(--color-background-brand, #005862);
+    --_shade-2: color-mix(in srgb, var(--color-background-brand, #005862) 58%, white);
+    --_shade-3: color-mix(in srgb, var(--color-background-brand, #005862) 28%, white);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  /* Hero: figures left, donut right */
+  .bcn-ghg-sum__hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--spacing-600);
+    align-items: center;
+  }
+  @media (max-width: 820px) {
+    .bcn-ghg-sum__hero {
+      grid-template-columns: 1fr;
+    }
+  }
+  .bcn-ghg-sum__figures {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-500);
+  }
+  .bcn-ghg-sum__headline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-100);
+  }
+  .bcn-ghg-sum__figure {
+    margin: 0;
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-200);
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-sum__value {
+    font-family: var(--typography-font-family-display, var(--typography-font-family-sans));
+    font-size: clamp(3rem, 7vw, 4.25rem);
+    font-weight: var(--typography-font-weight-bold);
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-ghg-sum__unit {
+    font-size: var(--font-size-500);
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ghg-sum__unit sub {
+    font-size: 0.7em;
+    vertical-align: baseline;
+    position: relative;
+    top: 0.2em;
+  }
+  .bcn-ghg-sum__sentence {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--color-content-default-secondary);
+  }
+
+  .bcn-ghg-sum__kpis {
+    display: flex;
+    gap: var(--spacing-600);
+    flex-wrap: wrap;
+  }
+  .bcn-ghg-sum__kpi {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-250);
+  }
+  /* Slot sized to esa-stat's value line so the circle centers on the value. */
+  .bcn-ghg-sum__kpi-slot {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    height: calc(var(--font-size-700, 2.25rem) * 1.3);
+  }
+  .bcn-ghg-sum__kpi-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-full);
+    background: var(--color-background-elevation-sunken);
+    color: var(--color-content-default-tertiary);
+  }
+
+  /* Donut + legend */
+  .bcn-ghg-sum__donut-wrap {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-500);
+  }
+  @media (max-width: 560px) {
+    .bcn-ghg-sum__donut-wrap {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+  .bcn-ghg-sum__donut {
+    position: relative;
+    width: 168px;
+    height: 168px;
+    flex-shrink: 0;
+  }
+  .bcn-ghg-sum__donut svg {
+    display: block;
+  }
+  .bcn-ghg-sum__donut-hole {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+  }
+  .bcn-ghg-sum__donut-pct {
+    font-family: var(--typography-font-family-display, var(--typography-font-family-sans));
+    font-size: var(--font-size-500);
+    font-weight: var(--typography-font-weight-bold);
+    line-height: 1;
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-sum__donut-cap {
+    font-size: 0.75rem;
+    color: var(--color-content-default-tertiary);
+  }
+  .bcn-ghg-sum__legend {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-150);
+    min-width: 0;
+  }
+  .bcn-ghg-sum__legend-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: var(--spacing-200);
+    font-size: 0.875rem;
+    white-space: nowrap;
+  }
+  .bcn-ghg-sum__dot {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--radius-full);
+    background: var(--_c);
+  }
+  .bcn-ghg-sum__legend-label {
+    color: var(--color-content-default-secondary);
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bcn-ghg-sum__legend-tons {
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .bcn-ghg-sum__legend-pct {
+    min-width: 34px;
+    text-align: right;
+    color: var(--color-content-default-tertiary);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bcn-ghg-sum__asof {
+    margin: var(--spacing-400) 0 0;
+    text-align: right;
+    font-size: 0.75rem;
+    color: var(--color-content-default-tertiary);
+  }
+
+  /* Work-area rows */
+  .bcn-ghg-sum__areas {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-400);
+  }
+  .bcn-ghg-sum__area {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-150);
+  }
+  .bcn-ghg-sum__area-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--spacing-300);
+  }
+  .bcn-ghg-sum__area-id {
+    display: flex;
+    align-items: baseline;
+    gap: var(--spacing-200);
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .bcn-ghg-sum__area-name {
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-sum__area-who {
+    font-size: 0.8125rem;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ghg-sum__area-total {
+    flex-shrink: 0;
+    font-size: 0.8125rem;
+    white-space: pre;
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-ghg-sum__area-tons {
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-sum__area-note {
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ghg-sum__area-total--empty .bcn-ghg-sum__area-tons {
+    font-weight: var(--typography-font-weight-regular);
+    color: var(--color-content-default-tertiary);
+  }
+  .bcn-ghg-sum__track {
+    display: flex;
+    height: 10px;
+    border-radius: var(--radius-100);
+    overflow: hidden;
+    background: var(--color-background-elevation-sunken);
+  }
+  .bcn-ghg-sum__seg {
+    height: 100%;
+    background: var(--_c);
+  }
+  .bcn-ghg-sum__seg + .bcn-ghg-sum__seg {
+    box-shadow: inset 1px 0 0 var(--color-background-elevation-raised);
+  }
+</style>

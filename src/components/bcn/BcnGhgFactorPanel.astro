@@ -1,0 +1,227 @@
+---
+// <BcnGhgFactorPanel> — one emission factor set in a right slide-in side panel (GHG Emissions).
+// Mounted ONCE per page; opens from anywhere through document-level delegation:
+//   click  [data-ghg-open-factor="<factorSetId>"]
+//   event  document 'ghg:open-factor'  { factorSetId }
+// When BcnGhgEquipmentPanel is open, this panel opens STACKED on top of it (Site Clearance's
+// parent → child mechanics): the under card gets .is-under (slides aside through the lego's
+// own --side-dialog-inset), this card gets .is-stacked (no second backdrop), and a back
+// button returns to the equipment panel. Every FACTOR_SETS variant is SSR'd and toggled,
+// so the unit badges stay real components.
+//
+// bcn-lego-checked: the shell IS esa-side-dialog; badges ARE esa-badge; back and footer ARE
+// esa-button; facts ARE BcnKeyValue; unit ids ARE BcnCommitmentBadge. The unit and version
+// rows are plain list rows (badge + text), no esa- list-row lego exists; checked Beacon
+// (no GHG UI in prod). The CSS below is layout glue for this panel.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnKeyValue from './BcnKeyValue.astro';
+import BcnCommitmentBadge from './BcnCommitmentBadge.astro';
+import { EQUIPMENT, FACTOR_SETS, contractorName } from '../../data/ghg-emissions';
+
+interface Props {
+  /** Factor set ids to render; defaults to every set. */
+  factorSetIds?: string[];
+}
+const { factorSetIds } = Astro.props;
+const sets = factorSetIds ? FACTOR_SETS.filter((f) => factorSetIds.includes(f.id)) : FACTOR_SETS;
+const SEP = '  ·  ';
+---
+
+<div class="bcn-ghg-fs" data-bcn-ghg-factor>
+  <!-- Header variants wait here; the open one moves into the header slot, so the
+       dialog's accessible name reads only the open set. -->
+  <div data-fsp="heads" hidden>
+    {
+      sets.map((f) => (
+        <div class="bcn-ghg-fs__head" data-fs-variant={f.id}>
+          <div class="cluster" data-gap="xs">
+            <h2 class="bcn-ghg-fs__title typography-title">{f.name}</h2>
+            <EsaBadge value={`Version ${f.version}`} variant="neutral" size="sm" />
+            <EsaBadge value="Illustrative" variant="neutral" size="sm" />
+          </div>
+          <p class="bcn-ghg-fs__sub typography-body-sm">{[f.source, f.fuel, f.tier].join(SEP)}</p>
+        </div>
+      ))
+    }
+  </div>
+  <esa-side-dialog class="bcn-ghg-fs__dialog" size="md">
+    <div slot="header" class="bcn-ghg-fs__headwrap">
+      <span data-fsp="back" hidden>
+        <EsaButton variant="chrome" iconOnly icon="chevron-left" label="Back to equipment" size="sm" data-fsp="back-btn" />
+      </span>
+      <div class="bcn-ghg-fs__headslot" data-fsp="headslot"></div>
+    </div>
+
+    {
+      sets.map((f) => {
+        const users = EQUIPMENT.filter((u) => u.factorSetId === f.id);
+        const unit = f.co2Unit;
+        return (
+          <div class="stack" data-gap="lg" data-fs-variant={f.id} hidden>
+            <div class="bcn-ghg-fs__facts">
+              <BcnKeyValue label="CO2" value={`${f.co2} ${unit}`} />
+              <BcnKeyValue label="CH4" value={`${f.ch4} ${unit}`} />
+              <BcnKeyValue label="N2O" value={`${f.n2o} ${unit}`} />
+              <BcnKeyValue label="Load Factor" value={f.loadFactor !== null ? String(f.loadFactor) : '—'} />
+              <BcnKeyValue label="Warming Potentials" value="1, 25, 298 (AR4)" />
+              <BcnKeyValue label="Source" value={`CARB ${f.source}`} />
+            </div>
+
+            <section class="stack" data-gap="xs">
+              <h3 class="bcn-ghg-fs__heading typography-label-md-strong">Units Using This Set</h3>
+              {users.length ? (
+                <ul class="bcn-ghg-fs__list">
+                  {users.map((u) => (
+                    <li class="bcn-ghg-fs__row">
+                      <BcnCommitmentBadge code={u.id} size="sm" />
+                      <span class="bcn-ghg-fs__row-main">{u.type}</span>
+                      <span class="bcn-ghg-fs__row-meta">{contractorName(u.contractorId)}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p class="bcn-ghg-fs__row-meta">None</p>
+              )}
+            </section>
+
+            <section class="stack" data-gap="xs">
+              <h3 class="bcn-ghg-fs__heading typography-label-md-strong">Versions</h3>
+              <ul class="bcn-ghg-fs__list">
+                <li class="bcn-ghg-fs__row">
+                  <span class="bcn-ghg-fs__row-main">Version {f.version}</span>
+                  <span class="bcn-ghg-fs__row-meta">{[f.setOn, f.setBy].join(SEP)}</span>
+                </li>
+              </ul>
+            </section>
+          </div>
+        );
+      })
+    }
+
+    <div slot="footer" class="cluster" data-gap="xs" data-justify="end">
+      <EsaButton variant="secondary" appearance="outline" data-fsp="edit">Edit Factors</EsaButton>
+    </div>
+  </esa-side-dialog>
+</div>
+
+<script>
+  import '@esa/ecology/esa-side-dialog';
+
+  type Dialog = HTMLElement & { open: boolean; show(): void; close(): void; requestUpdate(): void };
+
+  const root = document.querySelector<HTMLElement>('[data-bcn-ghg-factor]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const dialog = root.querySelector('esa-side-dialog') as Dialog;
+    const back = root.querySelector<HTMLElement>('[data-fsp="back"]')!;
+    const equipmentDialog = () =>
+      document.querySelector<Dialog>('[data-bcn-ghg-equipment] esa-side-dialog');
+
+    const heads = root.querySelector<HTMLElement>('[data-fsp="heads"]')!;
+    const headSlot = root.querySelector<HTMLElement>('[data-fsp="headslot"]')!;
+
+    function open(id: string) {
+      const head = heads.querySelector<HTMLElement>(`[data-fs-variant="${id}"]`) ??
+        headSlot.querySelector<HTMLElement>(`[data-fs-variant="${id}"]`);
+      if (!head) return;
+      heads.append(...headSlot.children);
+      headSlot.append(head);
+      root.querySelectorAll<HTMLElement>('esa-side-dialog > [data-fs-variant]').forEach((v) => (v.hidden = v.dataset.fsVariant !== id));
+      // Card-stack over the equipment panel: the under card slides aside, this card
+      // brings no second backdrop, and Back returns to it.
+      const under = equipmentDialog();
+      const stacked = !!under?.open;
+      dialog.classList.toggle('is-stacked', stacked);
+      under?.classList.toggle('is-under', stacked);
+      back.hidden = !stacked;
+      dialog.requestUpdate();
+      if (!dialog.open) dialog.show();
+    }
+
+    document.addEventListener('click', (e) => {
+      const trigger = e.composedPath().find(
+        (n): n is HTMLElement => n instanceof HTMLElement && n.hasAttribute('data-ghg-open-factor'),
+      );
+      const id = trigger?.getAttribute('data-ghg-open-factor');
+      if (!id) return;
+      e.preventDefault();
+      open(id);
+    });
+    document.addEventListener('ghg:open-factor', (e) => {
+      const id = (e as CustomEvent<{ factorSetId: string }>).detail?.factorSetId;
+      if (id) open(id);
+    });
+
+    root.querySelector('[data-fsp="back-btn"]')?.addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', (e) => {
+      if (e.target !== dialog) return;
+      equipmentDialog()?.classList.remove('is-under');
+      dialog.classList.remove('is-stacked');
+    });
+  }
+</script>
+
+<style>
+  /* The legos set their own display; inside this panel `hidden` must always win. */
+  .bcn-ghg-fs :global([hidden]) { display: none !important; }
+
+  /* Narrower than the equipment panel so the under card peeks out when stacked. */
+  .bcn-ghg-fs__dialog { --side-dialog-width: 540px; }
+  /* Stacked over the equipment panel: no second backdrop, so the page doesn't double-dim. */
+  .bcn-ghg-fs__dialog.is-stacked {
+    --color-background-overlay-backdrop: transparent;
+    --side-dialog-backdrop-filter: none;
+  }
+
+  /* ── Header: [back] title + badges over a one-line subtitle ── */
+  .bcn-ghg-fs__headwrap {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-200);
+    flex: 1;
+    min-width: 0;
+  }
+  .bcn-ghg-fs__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-050);
+    flex: 1;
+    min-width: 0;
+  }
+  .bcn-ghg-fs__title { margin: 0; color: var(--color-content-default); }
+  .bcn-ghg-fs__sub { margin: 0; color: var(--color-content-default-secondary); }
+
+  .bcn-ghg-fs__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-400);
+  }
+
+  .bcn-ghg-fs__heading { margin: 0; color: var(--color-content-default); }
+
+  /* ── Unit / version rows: hairline-separated, badge + text + quiet meta ── */
+  .bcn-ghg-fs__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bcn-ghg-fs__row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-200);
+    padding-block: var(--spacing-200);
+    border-block-end: 1px solid var(--color-border-default-subtle);
+  }
+  .bcn-ghg-fs__row:last-child { border-block-end: 0; }
+  .bcn-ghg-fs__row-main {
+    font-size: 0.875rem;
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-fs__row-meta {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-content-default-secondary);
+  }
+</style>

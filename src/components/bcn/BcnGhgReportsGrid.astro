@@ -1,0 +1,324 @@
+---
+// <BcnGhgReportsGrid> — GHG Emissions "Daily Reports" tab: the triage queue of contractor
+// daily reports. A sibling of Site Clearance's Data tab: the two-band filter card, then the
+// teal-header Beacon grid with 44px rows and the CSV / record-count strip welded under it.
+//
+// Status is a View pivot (All / Needs a Look / Locked), not a dropdown: it is the one axis
+// a person works the queue by. Contractor and Work Area are facets. Every report ID is a
+// real <a> to its detail page; the row click is convenience on top of it.
+//
+// The status chips are CLONED from SSR'd esa-badge templates (warning / info / neutral),
+// so the cells carry the lego's own scoped look instead of a hand-copied chip.
+//
+// Mounting is deferred until the host has a width (ResizeObserver): the page hosts this in
+// an esa-tab-layout panel, and AG Grid measures zero inside a hidden panel.
+//
+// bcn-lego-checked: no esa-* data-grid lego exists (esa-card is a box, esa-link-column a
+// card of links); Beacon's lists ARE AG Grid, which this spoke ships as the shared kit
+// src/lib/beacon-grid.ts (theme + mountBeaconGrid). The filter card is bcn-filter-bar
+// composing esa-button-toggle, esa-text-field, esa-button (chrome icon-only), esa-filter-dropdown and
+// esa-filter-clear-button; the chips are esa-badge; the strip is bcn-grid-footer. What is
+// left below is grid-host geometry, the footer weld (the port of site-clearance's
+// .table-footer glue) and the injected-cell looks AG Grid renders outside Astro's scope.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import FilterClearButton from '@esa/ecology/esa-filter-clear-button.astro';
+import BcnFilterBar from './BcnFilterBar.astro';
+import BcnGridFooter from './BcnGridFooter.astro';
+import {
+  CONTRACTORS,
+  DAILY_REPORTS,
+  STATUS_LABEL,
+  contractorName,
+  reportLink,
+  type DailyReport,
+} from '../../data/ghg-emissions';
+
+interface Props {
+  /** Reports to list, newest first. Defaults to the fixture queue. */
+  reports?: DailyReport[];
+  /** Accessible name for the section. */
+  label?: string;
+}
+
+const { reports = DAILY_REPORTS, label = 'Daily reports' } = Astro.props;
+
+const workAreaOf = (contractorId: string) => CONTRACTORS.find((c) => c.id === contractorId)?.workArea ?? '';
+
+// Data order is the default sort (newest first); AG Grid keeps rowData order until sorted.
+const rows = reports.map((r) => ({
+  id: r.id,
+  href: reportLink(r.id),
+  date: r.date,
+  dateLabel: r.dateLabel,
+  contractor: contractorName(r.contractorId),
+  workArea: workAreaOf(r.contractorId),
+  status: r.status,
+  statusLabel: STATUS_LABEL[r.status],
+  units: r.units,
+  assumed: r.assumed,
+  tons: r.tons,
+}));
+
+const uniq = (xs: string[]) => [...new Set(xs)].filter(Boolean);
+const facets = {
+  contractor: uniq(rows.map((r) => r.contractor)).map((v) => ({ value: v, label: v })),
+  workArea: uniq(rows.map((r) => r.workArea)).map((v) => ({ value: v, label: v })),
+};
+---
+
+<section class="bcn-ghgr stack" data-gap="md" data-ghgr aria-label={label}>
+  <BcnFilterBar leadLabel="View">
+    <esa-button-toggle slot="lead" value="all" size="md" data-ghgr-view></esa-button-toggle>
+    <Fragment slot="search">
+      <esa-text-field placeholder="Search reports…" size="md" data-gr-search></esa-text-field>
+      <span data-gr-search-clear hidden>
+        <EsaButton variant="chrome" iconOnly icon="x" label="Clear search" size="sm" />
+      </span>
+    </Fragment>
+
+    <esa-filter-dropdown label="Contractor" multiple size="sm" data-ghgr-facet="contractor"></esa-filter-dropdown>
+    <esa-filter-dropdown label="Work Area" multiple size="sm" data-ghgr-facet="workArea"></esa-filter-dropdown>
+
+    <span slot="actions" data-gr-clear-filters><FilterClearButton /></span>
+  </BcnFilterBar>
+
+  <div>
+    <div class="bcn-ghgr__host" data-gr-host></div>
+    <div class="bcn-ghgr__foot">
+      <BcnGridFooter prefix="gr" total={rows.length} downloadLabel="Download as CSV" />
+    </div>
+  </div>
+
+  <script type="application/json" data-ghgr-data set:html={JSON.stringify({ rows, facets })}></script>
+
+  <!-- Cell templates: cloned into AG Grid cells so they keep esa-badge's scoped styles. -->
+  <template data-ghgr-tpl="needs-look"><EsaBadge variant="warning" size="sm" value={STATUS_LABEL['needs-look']} /></template>
+  <template data-ghgr-tpl="ready"><EsaBadge variant="info" size="sm" value={STATUS_LABEL.ready} /></template>
+  <template data-ghgr-tpl="locked"><EsaBadge variant="neutral" size="sm" value={STATUS_LABEL.locked} /></template>
+</section>
+
+<script>
+  import type { ColDef, GridOptions, ICellRendererParams, IRowNode } from 'ag-grid-community';
+  import { beaconTheme, mountBeaconGrid, type BeaconGridHandle } from '../../lib/beacon-grid';
+  import '@esa/ecology/esa-text-field';
+  import '@esa/ecology/esa-button-toggle';
+  import '@esa/ecology/esa-filter-dropdown';
+
+  interface Row {
+    id: string;
+    href: string;
+    date: string;
+    dateLabel: string;
+    contractor: string;
+    workArea: string;
+    status: 'needs-look' | 'ready' | 'locked';
+    statusLabel: string;
+    units: number;
+    assumed: string;
+    tons: number;
+  }
+  type Option = { value: string; label: string };
+  type FacetKey = 'contractor' | 'workArea';
+  /** esa-filter-dropdown exposes no public clear(); `_selected` is its own state field. */
+  type FilterDropdownEl = HTMLElement & { options: Option[]; _selected: string[] };
+  type ToggleEl = HTMLElement & { options: Option[]; value: string };
+
+  const EM_DASH = '—';
+
+  for (const mount of document.querySelectorAll<HTMLElement>('[data-ghgr]')) {
+    const dataEl = mount.querySelector('[data-ghgr-data]');
+    const host = mount.querySelector<HTMLElement>('[data-gr-host]');
+    if (!dataEl || !host) continue;
+    const { rows, facets } = JSON.parse(dataEl.textContent || '{}') as {
+      rows: Row[];
+      facets: Record<FacetKey, Option[]>;
+    };
+
+    // ── Filter state: the View pivot + two facets, all external to AG Grid ──
+    let view = 'all';
+    const selected: Record<FacetKey, string[]> = { contractor: [], workArea: [] };
+
+    const toggle = mount.querySelector<ToggleEl>('[data-ghgr-view]');
+    if (toggle) {
+      toggle.options = [
+        { value: 'all', label: 'All' },
+        { value: 'needs-look', label: 'Needs a Look' },
+        { value: 'locked', label: 'Locked' },
+      ];
+    }
+    const dropdowns = [...mount.querySelectorAll<FilterDropdownEl>('[data-ghgr-facet]')];
+    for (const dd of dropdowns) {
+      const key = dd.dataset.ghgrFacet as FacetKey;
+      dd.options = facets[key] ?? [];
+    }
+
+    const passes = (r: Row) =>
+      (view === 'all' || r.status === view) &&
+      (!selected.contractor.length || selected.contractor.includes(r.contractor)) &&
+      (!selected.workArea.length || selected.workArea.includes(r.workArea));
+
+    // ── Cell renderers ──
+    const reportRenderer = (p: ICellRendererParams<Row>) => {
+      const a = document.createElement('a');
+      a.className = 'bcn-ghgr__link';
+      a.href = p.data?.href ?? '#';
+      a.textContent = String(p.value ?? '');
+      return a;
+    };
+    const statusRenderer = (p: ICellRendererParams<Row>) => {
+      const tpl = mount.querySelector<HTMLTemplateElement>(`[data-ghgr-tpl="${p.data?.status}"]`);
+      return (tpl?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined) ?? String(p.value ?? '');
+    };
+    const dash = (p: { value: unknown }) => (p.value == null || p.value === '' ? EM_DASH : String(p.value));
+
+    const columnDefs: ColDef<Row>[] = [
+      { field: 'id', headerName: 'Report', flex: 1, minWidth: 120, cellRenderer: reportRenderer },
+      {
+        field: 'dateLabel',
+        headerName: 'Date',
+        flex: 1,
+        minWidth: 130,
+        // Sorts by the ISO date, not the label ("Jan 8" would land after "Jan 15").
+        comparator: (_a, _b, na, nb) => (na.data?.date ?? '').localeCompare(nb.data?.date ?? ''),
+      },
+      { field: 'contractor', headerName: 'Contractor', flex: 1.6, minWidth: 200 },
+      {
+        field: 'statusLabel',
+        headerName: 'Status',
+        flex: 1,
+        minWidth: 140,
+        cellRenderer: statusRenderer,
+        cellClass: 'bcn-ghgr__chip-cell',
+      },
+      { field: 'units', headerName: 'Units', flex: 0.6, minWidth: 90, type: 'numericColumn', filter: false },
+      {
+        field: 'assumed',
+        headerName: 'Assumed',
+        flex: 0.8,
+        minWidth: 110,
+        valueFormatter: dash,
+        cellClassRules: { 'bcn-ghgr__quiet': (p) => !p.value || p.value === EM_DASH },
+      },
+      {
+        field: 'tons',
+        headerName: 't CO2e',
+        flex: 0.8,
+        minWidth: 100,
+        type: 'numericColumn',
+        filter: false,
+        valueFormatter: (p) => (typeof p.value === 'number' ? p.value.toFixed(2) : EM_DASH),
+      },
+    ];
+
+    const gridOptions: GridOptions<Row> = {
+      theme: beaconTheme,
+      rowData: rows,
+      columnDefs,
+      defaultColDef: {
+        sortable: true,
+        resizable: true,
+        filter: true,
+        suppressHeaderMenuButton: true,
+        wrapHeaderText: true,
+        autoHeaderHeight: true,
+      },
+      isExternalFilterPresent: () => view !== 'all' || !!selected.contractor.length || !!selected.workArea.length,
+      doesExternalFilterPass: (node: IRowNode<Row>) => !node.data || passes(node.data),
+      onRowClicked: (e) => {
+        // A click on the link itself already navigates; don't double it.
+        if ((e.event?.target as HTMLElement | null)?.closest('a')) return;
+        if (e.data?.href) window.location.href = e.data.href;
+      },
+    };
+
+    // Deferred mount: AG Grid measures zero inside a hidden tab panel, so wait for width.
+    let handle: BeaconGridHandle<Row> | null = null;
+    const tryMount = () => {
+      if (handle || host.clientWidth === 0) return;
+      handle = mountBeaconGrid<Row>({
+        mount,
+        prefix: 'gr',
+        gridOptions,
+        csvName: 'ghg-daily-reports.csv',
+        totalRows: () => rows.length,
+      });
+    };
+    const ro = new ResizeObserver(() => {
+      tryMount();
+      if (handle) ro.disconnect();
+    });
+    ro.observe(host);
+    document.addEventListener('ghg:tab-shown', () => requestAnimationFrame(tryMount));
+    tryMount();
+
+    const refilter = () => handle?.api.onFilterChanged();
+
+    toggle?.addEventListener('change', (e) => {
+      view = ((e as CustomEvent).detail?.value as string) ?? toggle.value ?? 'all';
+      refilter();
+    });
+    for (const dd of dropdowns) {
+      dd.addEventListener('selection-change', (e) => {
+        const key = dd.dataset.ghgrFacet as FacetKey;
+        selected[key] = ((e as CustomEvent).detail?.value as string[]) ?? [];
+        refilter();
+      });
+    }
+    // Column filters are cleared by mountBeaconGrid's own [data-gr-clear-filters] handler;
+    // the facets are this component's state, so they reset here. The View pivot stays put —
+    // it is a view, not a filter.
+    mount.querySelector('[data-gr-clear-filters]')?.addEventListener('click', () => {
+      selected.contractor = [];
+      selected.workArea = [];
+      for (const dd of dropdowns) dd._selected = [];
+      refilter();
+    });
+  }
+</script>
+
+<style>
+  /* bcn-lego-checked: grid-host geometry, the footer weld under the grid (the port of
+     site-clearance's .table-footer glue — bcn-grid-footer is the row, this is its frame),
+     and the cell looks AG Grid injects outside Astro's scope. See the header note. */
+
+  /* Fixed scrollport, matching Site Clearance's Data grid: the frame holds its height
+     through every filter so the page below never jumps. */
+  .bcn-ghgr__host {
+    inline-size: 100%;
+    block-size: calc(100vh - 430px);
+    min-block-size: 520px;
+  }
+
+  /* beaconTheme squares the grid's bottom corners for exactly this strip. */
+  .bcn-ghgr__foot {
+    padding: var(--spacing-200) var(--spacing-400);
+    background: var(--color-background-default);
+    border: 1px solid var(--color-border-default);
+    border-block-start: 0;
+    border-radius: 0 0 var(--radius-100) var(--radius-100);
+  }
+
+  .bcn-ghgr :global(.ag-row) {
+    cursor: pointer;
+  }
+
+  .bcn-ghgr :global(.bcn-ghgr__link) {
+    color: var(--color-content-link);
+    text-decoration: underline;
+    font-weight: var(--typography-font-weight-medium);
+  }
+  .bcn-ghgr :global(.bcn-ghgr__link:hover) {
+    color: var(--color-background-brand-hover);
+  }
+
+  .bcn-ghgr :global(.ag-cell.bcn-ghgr__chip-cell) {
+    display: flex;
+    align-items: center;
+  }
+
+  /* An em-dash placeholder is genuine absence, so it alone recedes. */
+  .bcn-ghgr :global(.bcn-ghgr__quiet) {
+    color: var(--bcn-content-muted);
+  }
+</style>

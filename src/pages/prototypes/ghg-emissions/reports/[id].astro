@@ -1,0 +1,122 @@
+---
+// GHG Emissions — one daily report: what it adds to the construction year, written as
+// equation strips (horsepower × load factor × hours × CO2 factor = t CO2e) beside the
+// source document Beacon read. Missing terms are where triage happens: the generator's
+// "ran full shift" opens the choice popover, and "Create an assumption" opens the new
+// rule panel; saving it applies at once (no approval step, Andy 2026-11-30).
+// A document you review gets a page; records (unit, factor set, assumption) open in the
+// right slide-in panels, the same ones the Data tab uses.
+import AppShell from '../../../../layouts/AppShell.astro';
+import PageLayout from '../../../../layouts/PageLayout.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnGhgEstimate from '../../../../components/bcn/BcnGhgEstimate.astro';
+import BcnGhgSourceReport from '../../../../components/bcn/BcnGhgSourceReport.astro';
+import BcnGhgReportLayout from '../../../../components/bcn/BcnGhgReportLayout.astro';
+import BcnGhgEquipmentPanel from '../../../../components/bcn/BcnGhgEquipmentPanel.astro';
+import BcnGhgFactorPanel from '../../../../components/bcn/BcnGhgFactorPanel.astro';
+import BcnGhgAssumptionPanel from '../../../../components/bcn/BcnGhgAssumptionPanel.astro';
+import {
+  DAILY_REPORTS,
+  DR_0115_DOCUMENT,
+  MAP_PINNED,
+  MONITORING_NAV,
+  PROJECT,
+  contractorName,
+  linesFor,
+  reportLink,
+  unit,
+} from '../../../../data/ghg-emissions';
+import { withBase } from '../../../../lib/base';
+
+export function getStaticPaths() {
+  return DAILY_REPORTS.map((r) => ({ params: { id: r.id.toLowerCase() } }));
+}
+
+const { id } = Astro.params;
+const index = DAILY_REPORTS.findIndex((r) => r.id.toLowerCase() === id);
+const base = DAILY_REPORTS[index];
+const report = { ...base, lines: linesFor(base) };
+// The queue runs newest first, so "previous day" is the next row down.
+const older = DAILY_REPORTS[index + 1];
+const newer = DAILY_REPORTS[index - 1];
+const locked = report.status === 'locked';
+
+// Reports without a hand-built document get one written from their lines.
+const doc =
+  report.id === 'DR-0115'
+    ? DR_0115_DOCUMENT
+    : {
+        ...DR_0115_DOCUMENT,
+        file: report.file,
+        letterhead: contractorName(report.contractorId).toUpperCase(),
+        title: `Daily Construction Report No. ${report.id.slice(3)}`,
+        header: `Anderson Dam Seismic Retrofit Project. Date: ${report.dateLabel}. Shift: 7:00 to 17:30.`,
+        equipment: report.lines.map((l) => ({ unitId: l.unitId, isNew: unit(l.unitId)?.isNew, text: l.reportText ?? '' })),
+      };
+---
+
+<!-- manifest:
+  layout: stack(lg)
+  sections:
+    - estimate and source split -> bcn-ghg-report-layout
+    - estimate card (total, equation strips, assumptions applied) -> bcn-ghg-estimate
+    - source document -> bcn-ghg-source-report
+    - equipment panel -> bcn-ghg-equipment-panel
+    - factor set panel -> bcn-ghg-factor-panel
+    - assumption panel -> bcn-ghg-assumption-panel
+-->
+<AppShell
+  title={`Daily Report ${report.id} — GHG Emissions`}
+  activeNavId="ghg-emissions"
+  expandedSections={['monitoring']}
+  sectionItems={{ monitoring: MONITORING_NAV }}
+  tenantName={PROJECT.tenant}
+  projectName={PROJECT.project}
+>
+  <PageLayout
+    title={`Daily Report ${report.id}`}
+    icon="map-pinned"
+    iconPaths={MAP_PINNED}
+    iconColor="var(--color-content-brand)"
+    breadcrumbs={[
+      { label: PROJECT.project, href: '#project' },
+      { label: 'GHG Emissions', href: withBase('/prototypes/ghg-emissions') },
+      { label: report.id },
+    ]}
+  >
+    <span slot="title-badge" class="typography-body-md" style="color: var(--color-content-default-secondary)">
+      {contractorName(report.contractorId)}  ·  {report.dateLabel}
+    </span>
+    <span slot="utilities">
+      <EsaButton variant="ghost" size="sm" iconOnly icon="chevron-left" label="Previous report" href={older ? reportLink(older.id) : undefined} disabled={!older} />
+      <EsaButton variant="ghost" size="sm" iconOnly icon="chevron-right" label="Next report" href={newer ? reportLink(newer.id) : undefined} disabled={!newer} />
+      <span data-ghg-lock>
+        <EsaButton variant="primary" size="sm" disabled>{locked ? 'Locked' : 'Lock Day'}</EsaButton>
+      </span>
+    </span>
+
+    <BcnGhgReportLayout>
+      <BcnGhgEstimate report={report} />
+      <BcnGhgSourceReport doc={doc} slot="aside" />
+    </BcnGhgReportLayout>
+  </PageLayout>
+
+  <BcnGhgEquipmentPanel />
+  <BcnGhgFactorPanel />
+  <BcnGhgAssumptionPanel />
+</AppShell>
+
+<script>
+  // Lock Day enables once every unit on the report has a result (BcnGhgEstimate says so).
+  // EsaButton renders a .esa-button wrapper (which carries the disabled look) around a
+  // native <button>; both have to change together.
+  const wrap = document.querySelector('[data-ghg-lock]');
+  const shell = wrap?.querySelector<HTMLElement>('.esa-button');
+  const native = wrap?.querySelector<HTMLButtonElement>('button');
+  document.addEventListener('ghg:day-ready', (e) => {
+    const ready = Boolean((e as CustomEvent).detail?.ready);
+    if (!shell || !native || native.textContent?.trim() === 'Locked') return;
+    shell.classList.toggle('esa-button--disabled', !ready);
+    native.disabled = !ready;
+  });
+</script>
