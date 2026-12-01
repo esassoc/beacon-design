@@ -3,7 +3,7 @@
 // daily reports. A sibling of Site Clearance's Data tab: the two-band filter card, then the
 // teal-header Beacon grid with 44px rows and the CSV / record-count strip welded under it.
 //
-// Status is a View pivot (All / Needs a Look / Locked), not a dropdown: it is the one axis
+// Status is a View pivot (All / Needs Review / Finalized), not a dropdown: it is the one axis
 // a person works the queue by. Contractor and Work Area are facets. Every report ID is a
 // real <a> to its detail page; the row click is convenience on top of it.
 //
@@ -143,8 +143,8 @@ const facets = {
     if (toggle) {
       toggle.options = [
         { value: 'all', label: 'All' },
-        { value: 'needs-look', label: 'Needs a Look' },
-        { value: 'locked', label: 'Locked' },
+        { value: 'needs-look', label: 'Needs Review' },
+        { value: 'locked', label: 'Finalized' },
       ];
     }
     const dropdowns = [...mount.querySelectorAll<FilterDropdownEl>('[data-ghgr-facet]')];

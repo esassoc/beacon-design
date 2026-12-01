@@ -91,7 +91,7 @@ const doc =
       <EsaButton variant="ghost" size="sm" iconOnly icon="chevron-left" label="Previous report" href={older ? reportLink(older.id) : undefined} disabled={!older} />
       <EsaButton variant="ghost" size="sm" iconOnly icon="chevron-right" label="Next report" href={newer ? reportLink(newer.id) : undefined} disabled={!newer} />
       <span data-ghg-lock>
-        <EsaButton variant="primary" size="sm" disabled>{locked ? 'Locked' : 'Lock Day'}</EsaButton>
+        <EsaButton variant="primary" size="sm" disabled>{locked ? 'Finalized' : 'Finalize Report'}</EsaButton>
       </span>
     </span>
 
@@ -107,7 +107,7 @@ const doc =
 </AppShell>
 
 <script>
-  // Lock Day enables once every unit on the report has a result (BcnGhgEstimate says so).
+  // Finalize Report enables once every unit on the report has a result (BcnGhgEstimate says so).
   // EsaButton renders a .esa-button wrapper (which carries the disabled look) around a
   // native <button>; both have to change together.
   const wrap = document.querySelector('[data-ghg-lock]');
@@ -115,7 +115,7 @@ const doc =
   const native = wrap?.querySelector<HTMLButtonElement>('button');
   document.addEventListener('ghg:day-ready', (e) => {
     const ready = Boolean((e as CustomEvent).detail?.ready);
-    if (!shell || !native || native.textContent?.trim() === 'Locked') return;
+    if (!shell || !native || native.textContent?.trim() === 'Finalized') return;
     shell.classList.toggle('esa-button--disabled', !ready);
     native.disabled = !ready;
   });

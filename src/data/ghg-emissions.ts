@@ -407,7 +407,7 @@ export function linesFor(report: DailyReport): ReportLine[] {
   });
 }
 
-export const STATUS_LABEL: Record<ReportStatus, string> = { 'needs-look': 'Needs a Look', ready: 'Ready', locked: 'Locked' };
+export const STATUS_LABEL: Record<ReportStatus, string> = { 'needs-look': 'Needs Review', ready: 'Ready to Finalize', locked: 'Finalized' };
 export const BASIS_LABEL: Record<UnitBasis, string> = { logged: 'Logged', mobilized: 'Mobilized', 'not-reported': 'Not Reported', 'fuel-based': 'Fuel-based' };
 
 /* ── Year summary ─────────────────────────────────────────────────────── */
@@ -443,23 +443,23 @@ export const ACTIVITY: { date: string; events: ActivityEvent[] }[] = [
   {
     date: 'Jan 15, 2027',
     events: [
-      { id: 'DR-2215', type: 'Report received', detail: 'Granite-Ruiz JV  ·  7 units  ·  1 assumed', meta: '5:10 PM', status: { label: 'Ready', tone: 'info' }, href: reportHref('DR-2215') },
+      { id: 'DR-2215', type: 'Report received', detail: 'Granite-Ruiz JV  ·  7 units  ·  1 assumed', meta: '5:10 PM', status: { label: 'Ready to Finalize', tone: 'info' }, href: reportHref('DR-2215') },
       { id: 'GN-01', type: 'Unit added', detail: 'Generator, 60 kW  ·  from DR-0115', meta: '4:53 PM', status: { label: 'Incomplete', tone: 'warning' } },
-      { id: 'DR-0115', type: 'Report received', detail: 'Northgate Constructors  ·  4 units  ·  2 assumed', meta: '4:52 PM', status: { label: 'Needs a Look', tone: 'warning' }, href: reportHref('DR-0115') },
+      { id: 'DR-0115', type: 'Report received', detail: 'Northgate Constructors  ·  4 units  ·  2 assumed', meta: '4:52 PM', status: { label: 'Needs Review', tone: 'warning' }, href: reportHref('DR-0115') },
     ],
   },
   {
     date: 'Jan 14, 2027',
     events: [
-      { id: 'DR-2214', type: 'Day locked', detail: 'Granite-Ruiz JV  ·  3.87 t', meta: 'M. Ochoa (Valley Water)' },
-      { id: 'DR-0114', type: 'Day locked', detail: 'Northgate Constructors  ·  1.18 t', meta: 'M. Ochoa (Valley Water)' },
+      { id: 'DR-2214', type: 'Report finalized', detail: 'Granite-Ruiz JV  ·  3.87 t', meta: 'M. Ochoa (Valley Water)' },
+      { id: 'DR-0114', type: 'Report finalized', detail: 'Northgate Constructors  ·  1.18 t', meta: 'M. Ochoa (Valley Water)' },
       { id: 'Mobilized, no hours', isRule: true, type: 'Assumption changed', detail: '8 h  →  planned hours × utilization  ·  +0.4 t, 12 days', meta: 'R. Lin (Rincon)', quote: '“Matches the EIR’s own inputs, so actuals compare with Table 3.9-7.”' },
     ],
   },
   {
     date: 'Jan 13, 2027',
     events: [
-      { id: 'DR-2213', type: 'Day locked', detail: 'Granite-Ruiz JV  ·  2.94 t', meta: 'M. Ochoa (Valley Water)' },
+      { id: 'DR-2213', type: 'Report finalized', detail: 'Granite-Ruiz JV  ·  2.94 t', meta: 'M. Ochoa (Valley Water)' },
       { id: 'Generator Sets, 75 to 100 hp', isRule: true, type: 'Factor set added', detail: 'OFFROAD2017  ·  CO2 568 g/bhp-hr', meta: 'R. Lin (Rincon)' },
     ],
   },
