@@ -16,7 +16,7 @@ import BcnGhgActivity from '../../../components/bcn/BcnGhgActivity.astro';
 import BcnGhgEquipmentPanel from '../../../components/bcn/BcnGhgEquipmentPanel.astro';
 import BcnGhgFactorPanel from '../../../components/bcn/BcnGhgFactorPanel.astro';
 import BcnGhgAssumptionPanel from '../../../components/bcn/BcnGhgAssumptionPanel.astro';
-import { MAP_PINNED, MONITORING_NAV, PROJECT, YEAR_COMPONENTS, YEAR_MARKS } from '../../../data/ghg-emissions';
+import { CHART_DECREASING, MONITORING_NAV, PROJECT, YEAR_COMPONENTS, YEAR_MARKS } from '../../../data/ghg-emissions';
 ---
 
 <!-- manifest:
@@ -42,8 +42,8 @@ import { MAP_PINNED, MONITORING_NAV, PROJECT, YEAR_COMPONENTS, YEAR_MARKS } from
 >
   <PageLayout
     title="GHG Emissions"
-    icon="map-pinned"
-    iconPaths={MAP_PINNED}
+    icon="chart-column-decreasing"
+    iconPaths={CHART_DECREASING}
     iconColor="var(--color-content-brand)"
     breadcrumbs={[{ label: PROJECT.project, href: '#project' }, { label: 'GHG Emissions' }]}
   >
