@@ -68,10 +68,10 @@ const facets = {
 ---
 
 <section class="bcn-ghgr stack" data-gap="md" data-ghgr aria-label={label}>
-  <BcnFilterBar leadLabel="View">
-    <esa-button-toggle slot="lead" value="all" size="md" data-ghgr-view></esa-button-toggle>
+  <BcnFilterBar leadLabel="View" compact>
+    <esa-button-toggle slot="lead" value="all" size="sm" data-ghgr-view></esa-button-toggle>
     <Fragment slot="search">
-      <esa-text-field placeholder="Search reports…" size="md" data-gr-search></esa-text-field>
+      <esa-text-field placeholder="Search reports…" size="sm" data-gr-search></esa-text-field>
       <span data-gr-search-clear hidden>
         <EsaButton variant="chrome" iconOnly icon="x" label="Clear search" size="sm" />
       </span>
