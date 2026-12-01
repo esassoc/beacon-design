@@ -1,5 +1,5 @@
 ---
-// <BcnGhgYearSummary> — the GHG Emissions "Year Summary" tab. The sibling of Permit
+// <BcnGhgYearSummary> — the GHG Emissions "Annual Summary" tab. The sibling of Permit
 // Tracking's Executive Summary: a headline card (big figure + sentence, two icon KPIs,
 // a donut by data basis with its legend, an "As of" stamp) over a card of horizontal
 // stacked bars, one per work area.
@@ -93,7 +93,7 @@ const maxArea = Math.max(0, ...workAreas.map((a) => (a.parts ? a.parts.reduce((s
 const widthOf = (t: number) => (maxArea > 0 ? `${((t / maxArea) * 100).toFixed(2)}%` : '0%');
 ---
 
-<section class="bcn-ghg-sum stack" data-gap="lg" aria-label="Year summary">
+<section class="bcn-ghg-sum stack" data-gap="lg" aria-label="Annual summary">
   <EsaCard>
     <div class="bcn-ghg-sum__hero">
       <div class="bcn-ghg-sum__figures">
