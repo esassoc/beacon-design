@@ -12,6 +12,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
 import BcnGhgEstimate from '../../../../components/bcn/BcnGhgEstimate.astro';
 import BcnGhgSourceReport from '../../../../components/bcn/BcnGhgSourceReport.astro';
 import BcnGhgReportLayout from '../../../../components/bcn/BcnGhgReportLayout.astro';
+import BcnGhgReportDetails from '../../../../components/bcn/BcnGhgReportDetails.astro';
 import BcnGhgEquipmentPanel from '../../../../components/bcn/BcnGhgEquipmentPanel.astro';
 import BcnGhgFactorPanel from '../../../../components/bcn/BcnGhgFactorPanel.astro';
 import BcnGhgAssumptionPanel from '../../../../components/bcn/BcnGhgAssumptionPanel.astro';
@@ -39,7 +40,6 @@ const report = { ...base, lines: linesFor(base) };
 // The queue runs newest first, so "previous day" is the next row down.
 const older = DAILY_REPORTS[index + 1];
 const newer = DAILY_REPORTS[index - 1];
-const locked = report.status === 'locked';
 
 // Reports without a hand-built document get one written from their lines.
 const doc =
@@ -59,6 +59,7 @@ const doc =
   layout: stack(lg)
   sections:
     - estimate and source split -> bcn-ghg-report-layout
+    - report details and Finalize Report -> bcn-ghg-report-details
     - estimate card (total, equation strips, assumptions applied) -> bcn-ghg-estimate
     - source document -> bcn-ghg-source-report
     - equipment panel -> bcn-ghg-equipment-panel
@@ -84,20 +85,15 @@ const doc =
       { label: report.id },
     ]}
   >
-    <span slot="title-badge" class="typography-body-md" style="color: var(--color-content-default-secondary)">
-      {contractorName(report.contractorId)}  ·  {report.dateLabel}
-    </span>
     <span slot="utilities">
       <EsaButton variant="ghost" size="sm" iconOnly icon="chevron-left" label="Previous report" href={older ? reportLink(older.id) : undefined} disabled={!older} />
       <EsaButton variant="ghost" size="sm" iconOnly icon="chevron-right" label="Next report" href={newer ? reportLink(newer.id) : undefined} disabled={!newer} />
-      <span data-ghg-lock>
-        <EsaButton variant="primary" size="sm" disabled>{locked ? 'Finalized' : 'Finalize Report'}</EsaButton>
-      </span>
     </span>
 
     <BcnGhgReportLayout>
       <BcnGhgEstimate report={report} />
-      <BcnGhgSourceReport doc={doc} slot="aside" />
+      <BcnGhgReportDetails report={report} slot="details" />
+      <BcnGhgSourceReport doc={doc} slot="document" />
     </BcnGhgReportLayout>
   </PageLayout>
 
@@ -105,21 +101,3 @@ const doc =
   <BcnGhgFactorPanel />
   <BcnGhgAssumptionPanel />
 </AppShell>
-
-<script>
-  // Finalize Report enables once every unit on the report has a result (BcnGhgEstimate says so).
-  // EsaButton renders a .esa-button wrapper (which carries the disabled look) around a
-  // native <button>; both have to change together.
-  const wrap = document.querySelector('[data-ghg-lock]');
-  const shell = wrap?.querySelector<HTMLElement>('.esa-button');
-  const native = wrap?.querySelector<HTMLButtonElement>('button');
-  const setReady = (ready: boolean) => {
-    if (!shell || !native || native.textContent?.trim() === 'Finalized') return;
-    shell.classList.toggle('esa-button--disabled', !ready);
-    native.disabled = !ready;
-  };
-  document.addEventListener('ghg:day-ready', (e) => setReady(Boolean((e as CustomEvent).detail?.ready)));
-  // Module scripts can run after the estimate's first event; read the state it left.
-  const initial = document.querySelector<HTMLElement>('[data-ghg-ready]')?.dataset.ghgReady;
-  if (initial) setReady(initial === 'true');
-</script>

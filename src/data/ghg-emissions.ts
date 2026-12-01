@@ -407,6 +407,46 @@ export function linesFor(report: DailyReport): ReportLine[] {
   });
 }
 
+/** The report page's Details card: everything about the report as a record. */
+export interface ReportDetails {
+  contractor: string;
+  workArea: string;
+  date: string;
+  shift: string;
+  submittedBy: string;
+  received: string;
+  file: string;
+  finalizedBy?: string;
+  finalizedOn?: string;
+}
+
+const SUBMITTERS: Record<string, string> = {
+  ng: 'R. Alvarez, Superintendent',
+  gr: 'T. Okafor, Site Manager',
+};
+const RECEIVED: Record<string, string> = { 'DR-0115': '4:52 PM', 'DR-2215': '5:10 PM' };
+
+/** Day after a report's date, for its sign-off ("Jan 16, 2027"). Deterministic. */
+const nextDayLabel = (iso: string) => {
+  const d = new Date(`${iso}T12:00:00Z`);
+  d.setUTCDate(d.getUTCDate() + 1);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+};
+
+export function reportDetails(r: DailyReport): ReportDetails {
+  const c = CONTRACTORS.find((x) => x.id === r.contractorId);
+  return {
+    contractor: c?.name ?? r.contractorId,
+    workArea: c?.workArea ?? '',
+    date: r.dateLabel,
+    shift: '7:00 to 17:30',
+    submittedBy: SUBMITTERS[r.contractorId] ?? '',
+    received: `${r.dateLabel}, ${RECEIVED[r.id] ?? (r.contractorId === 'ng' ? '4:45 PM' : '5:20 PM')}`,
+    file: r.file,
+    ...(r.status === 'locked' ? { finalizedBy: 'M. Ochoa (Valley Water)', finalizedOn: nextDayLabel(r.date) } : {}),
+  };
+}
+
 export const STATUS_LABEL: Record<ReportStatus, string> = { 'needs-look': 'Needs Review', ready: 'Ready to Finalize', locked: 'Finalized' };
 export const BASIS_LABEL: Record<UnitBasis, string> = { logged: 'Logged', mobilized: 'Mobilized', 'not-reported': 'Not Reported', 'fuel-based': 'Fuel-based' };
 

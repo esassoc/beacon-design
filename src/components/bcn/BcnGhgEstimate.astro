@@ -17,7 +17,8 @@
 // The alternate strips for a pending line are SSR'd into <template>s and swapped in, so
 // every strip stays a real BcnEquationStrip (pieces, popovers, gap slot).
 //
-// Hooks the page wires: data-ghg-open-equipment + data-ghg-mode on "Add horsepower";
+// Hooks the page wires: data-ghg-open-equipment + data-ghg-mode on "Complete Unit" (the
+// unit record is missing a value the line needs: horsepower here, but any field could be);
 // data-ghg-open-assumption="<id>" on each "Change"; BcnGhgGapChoices carries its own.
 //
 // bcn-lego-checked: esa-card was the shell to use, but it sets overflow: hidden and
@@ -222,11 +223,10 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
                     <EsaButton
                       variant="ghost"
                       size="xs"
-                      icon="plus"
                       data-ghg-open-equipment={r.line.unitId}
                       data-ghg-mode="edit"
                     >
-                      Add horsepower
+                      Complete Unit
                     </EsaButton>
                   </span>
                   <span data-ghg-basis-done hidden>
@@ -365,7 +365,7 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
       }
       relabel(eq);
 
-      // Basis: once hp is in the inventory, the "Add horsepower" action gives way to the badge.
+      // Basis: once hp is in the inventory, the "Complete Unit" action gives way to the badge.
       const pendingBasis = row.querySelector<HTMLElement>('[data-ghg-basis-pending]');
       const doneBasis = row.querySelector<HTMLElement>('[data-ghg-basis-done]');
       if (pendingBasis && doneBasis) {
@@ -488,7 +488,7 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
     inline-size: 216px;
   }
   .bcn-ghgest__col-basis {
-    inline-size: 128px;
+    inline-size: 140px;
   }
   .bcn-ghgest__table th {
     padding: var(--spacing-150) var(--spacing-300);

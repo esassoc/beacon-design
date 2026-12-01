@@ -60,7 +60,7 @@ const summary =
       !isTerm(p) ? (
         <span class="bcn-eq__op" aria-hidden="true">{p}</span>
       ) : p.kind === 'missing' && hasGap && (gapIndex === undefined || gapIndex === i) ? (
-        <esa-popover class="bcn-eq__pop" trigger="click" position="bottom" label={`${p.term ?? p.label}: choose how to fill it`}>
+        <esa-popover class="bcn-eq__pop bcn-eq__pop--missing" trigger="click" position="bottom" label={`${p.term ?? p.label}: choose how to fill it`}>
           <button type="button" class="bcn-eq__piece bcn-eq__piece--missing bcn-eq__piece--gap" data-eq-term={i}>
             <span class="bcn-eq__value">{p.value}</span>
             <span class="bcn-eq__label">{p.label}</span>
@@ -70,7 +70,7 @@ const summary =
           </div>
         </esa-popover>
       ) : definitions && p.term ? (
-        <esa-popover class="bcn-eq__pop" trigger="hover" position="bottom">
+        <esa-popover class={`bcn-eq__pop bcn-eq__pop--${p.kind}`} trigger="hover" position="bottom">
           <span class={`bcn-eq__piece bcn-eq__piece--${p.kind}`} tabindex="0" data-eq-term={i}>
             <span class="bcn-eq__value">{p.value}</span>
             <span class="bcn-eq__label">{p.label}</span>
@@ -101,9 +101,11 @@ const summary =
 <style>
   /* The strip: one border around every piece, hairline seams between them. */
   .bcn-eq {
+    --_term-min: 4rem;
+    --_strip-h: 32px;
     display: inline-flex;
     align-items: stretch;
-    block-size: 30px;
+    block-size: var(--_strip-h);
     border: 1px solid var(--color-border-default);
     border-radius: var(--radius-200);
     background: var(--color-background-elevation-raised);
@@ -126,10 +128,28 @@ const summary =
     box-shadow: 0 0 0 1px var(--color-background-brand);
   }
 
-  /* esa-popover wraps a piece; it must not break the strip's seams or height. */
+  /* esa-popover wraps a piece; it must not break the strip's seams or height. Its shadow
+     anchor does not stretch, so a wrapped piece renders only as tall as its text: the
+     HOST carries the piece's fill and centers the anchor, and the piece inside goes
+     transparent. */
   .bcn-eq__pop {
     display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--_term-min);
+    background: var(--color-background-elevation-raised);
   }
+  /* The anchor is a block with a 24px line box; an inline piece would sit on its
+     baseline. A block piece the strip's inner height fills it instead. */
+  .bcn-eq__pop > .bcn-eq__piece {
+    display: flex;
+    block-size: calc(var(--_strip-h) - 2px);
+    background: transparent;
+    min-inline-size: var(--_term-min);
+  }
+  .bcn-eq__pop--assumed { background: var(--color-background-utility-info-subtle); }
+  .bcn-eq__pop--missing { background: var(--color-background-utility-warning-subtle); }
+  .bcn-eq__pop--result { background: var(--color-background-elevation-sunken); }
   .bcn-eq > * + * {
     border-inline-start: 1px solid var(--color-border-default-subtle);
   }
@@ -139,7 +159,8 @@ const summary =
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    min-inline-size: 2rem;
+    /* One minimum width for every term, so the × pieces line up from row to row. */
+    min-inline-size: var(--_term-min);
     padding: 0 var(--spacing-150);
     margin: 0;
     border: 0;
@@ -184,6 +205,9 @@ const summary =
   /* A missing piece that opens the triage choices reads as clickable. */
   .bcn-eq__piece--gap {
     cursor: pointer;
+    align-self: stretch;
+  }
+  .bcn-eq__pop:has(.bcn-eq__piece--gap) {
     box-shadow: inset 0 0 0 1.5px var(--color-border-warning);
   }
   .bcn-eq__piece:focus-visible {
