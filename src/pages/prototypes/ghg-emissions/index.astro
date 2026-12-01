@@ -7,7 +7,6 @@
 // Data: src/data/ghg-emissions.ts.
 import AppShell from '../../../layouts/AppShell.astro';
 import PageLayout from '../../../layouts/PageLayout.astro';
-import EsaButton from '@esa/ecology/esa-button.astro';
 import BcnComponentPicker from '../../../components/bcn/BcnComponentPicker.astro';
 import BcnGhgReportsGrid from '../../../components/bcn/BcnGhgReportsGrid.astro';
 import BcnGhgDataGrids from '../../../components/bcn/BcnGhgDataGrids.astro';
@@ -49,9 +48,6 @@ import { CHART_DECREASING, MONITORING_NAV, PROJECT, YEAR_COMPONENTS, YEAR_MARKS 
   >
     <span slot="title-badge">
       <BcnComponentPicker components={YEAR_COMPONENTS} active={PROJECT.component} marks={YEAR_MARKS} />
-    </span>
-    <span slot="utilities">
-      <EsaButton variant="ghost" appearance="outline" size="sm" icon="download">Export</EsaButton>
     </span>
 
     <esa-tab-layout id="ghg-tabs" appearance="underline">
