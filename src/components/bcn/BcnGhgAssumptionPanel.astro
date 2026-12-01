@@ -24,6 +24,7 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
 import EsaButton from '@esa/ecology/esa-button.astro';
 import BcnEquationStrip from './BcnEquationStrip.astro';
 import BcnCommitmentBadge from './BcnCommitmentBadge.astro';
+import { withBase } from '../../lib/base';
 import {
   ASSUMPTIONS,
   FULL_SHIFT_DRAFT,
@@ -123,9 +124,9 @@ const draft = FULL_SHIFT_DRAFT;
             ></esa-radio-group>
             {used.length > 0 && (
               <section class="stack" data-gap="xs">
-                <h3 class="bcn-ghg-as__heading typography-label-md-strong">Used On</h3>
+                <h3 class="bcn-ghg-as__heading typography-label-md-strong">Recent Use</h3>
                 <ul class="bcn-ghg-as__list">
-                  {used.map((r) => (
+                  {used.slice(0, 5).map((r) => (
                     <li class="bcn-ghg-as__row">
                       <span class="bcn-ghg-as__date">{r.date}</span>
                       <BcnCommitmentBadge code={r.unitId} size="sm" tone="record" />
@@ -134,6 +135,12 @@ const draft = FULL_SHIFT_DRAFT;
                     </li>
                   ))}
                 </ul>
+                {/* The full record lives in Daily Reports, filtered to this assumption. */}
+                <span class="bcn-ghg-as__all">
+                  <EsaButton variant="ghost" size="xs" iconRight="arrow-right" href={`${withBase('/prototypes/ghg-emissions')}?assumption=${encodeURIComponent(a.name)}#reports`}>
+                    View All in Daily Reports
+                  </EsaButton>
+                </span>
               </section>
             )}
             {a.replaced && (

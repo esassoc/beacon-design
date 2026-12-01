@@ -31,6 +31,7 @@ import {
   STATUS_LABEL,
   contractorName,
   reportLink,
+  reportUses,
   type DailyReport,
 } from '../../data/ghg-emissions';
 
@@ -58,12 +59,15 @@ const rows = reports.map((r) => ({
   units: r.units,
   assumed: r.assumed,
   tons: r.tons,
+  ...reportUses(r),
 }));
 
 const uniq = (xs: string[]) => [...new Set(xs)].filter(Boolean);
 const facets = {
   contractor: uniq(rows.map((r) => r.contractor)).map((v) => ({ value: v, label: v })),
   workArea: uniq(rows.map((r) => r.workArea)).map((v) => ({ value: v, label: v })),
+  assumption: uniq(rows.flatMap((r) => r.assumptions)).sort().map((v) => ({ value: v, label: v })),
+  factorSet: uniq(rows.flatMap((r) => r.factorSets)).sort().map((v) => ({ value: v, label: v })),
 };
 ---
 
@@ -79,6 +83,8 @@ const facets = {
 
     <esa-filter-dropdown label="Contractor" multiple size="sm" data-ghgr-facet="contractor"></esa-filter-dropdown>
     <esa-filter-dropdown label="Work Area" multiple size="sm" data-ghgr-facet="workArea"></esa-filter-dropdown>
+    <esa-filter-dropdown label="Assumption" multiple size="sm" data-ghgr-facet="assumption"></esa-filter-dropdown>
+    <esa-filter-dropdown label="Factor Set" multiple size="sm" data-ghgr-facet="factorSet"></esa-filter-dropdown>
 
     <span slot="actions" data-gr-clear-filters><FilterClearButton /></span>
   </BcnFilterBar>
@@ -117,9 +123,11 @@ const facets = {
     units: number;
     assumed: string;
     tons: number;
+    assumptions: string[];
+    factorSets: string[];
   }
   type Option = { value: string; label: string };
-  type FacetKey = 'contractor' | 'workArea';
+  type FacetKey = 'contractor' | 'workArea' | 'assumption' | 'factorSet';
   /** esa-filter-dropdown exposes no public clear(); `_selected` is its own state field. */
   type FilterDropdownEl = HTMLElement & { options: Option[]; _selected: string[] };
   type ToggleEl = HTMLElement & { options: Option[]; value: string };
@@ -137,7 +145,7 @@ const facets = {
 
     // ── Filter state: the View pivot + two facets, all external to AG Grid ──
     let view = 'all';
-    const selected: Record<FacetKey, string[]> = { contractor: [], workArea: [] };
+    const selected: Record<FacetKey, string[]> = { contractor: [], workArea: [], assumption: [], factorSet: [] };
 
     const toggle = mount.querySelector<ToggleEl>('[data-ghgr-view]');
     if (toggle) {
@@ -153,11 +161,25 @@ const facets = {
       const key = dd.dataset.ghgrFacet as FacetKey;
       dd.options = facets[key] ?? [];
     }
+    // Arriving from an assumption's or factor set's "View All": open with it selected.
+    const params = new URLSearchParams(location.search);
+    for (const [param, key] of [['assumption', 'assumption'], ['factorSet', 'factorSet']] as const) {
+      const v = params.get(param);
+      if (!v || !(facets[key] ?? []).some((o) => o.value === v)) continue;
+      selected[key] = [v];
+      const dd = dropdowns.find((d) => d.dataset.ghgrFacet === key);
+      if (dd) {
+        dd._selected = [v];
+        (dd as HTMLElement & { requestUpdate?: () => void }).requestUpdate?.();
+      }
+    }
 
     const passes = (r: Row) =>
       (view === 'all' || r.status === view) &&
       (!selected.contractor.length || selected.contractor.includes(r.contractor)) &&
-      (!selected.workArea.length || selected.workArea.includes(r.workArea));
+      (!selected.workArea.length || selected.workArea.includes(r.workArea)) &&
+      (!selected.assumption.length || r.assumptions.some((a) => selected.assumption.includes(a))) &&
+      (!selected.factorSet.length || r.factorSets.some((f) => selected.factorSet.includes(f)));
 
     // ── Cell renderers ──
     const reportRenderer = (p: ICellRendererParams<Row>) => {
@@ -224,7 +246,7 @@ const facets = {
         wrapHeaderText: true,
         autoHeaderHeight: true,
       },
-      isExternalFilterPresent: () => view !== 'all' || !!selected.contractor.length || !!selected.workArea.length,
+      isExternalFilterPresent: () => view !== 'all' || Object.values(selected).some((v) => v.length > 0),
       doesExternalFilterPass: (node: IRowNode<Row>) => !node.data || passes(node.data),
       onRowClicked: (e) => {
         // A click on the link itself already navigates; don't double it.
@@ -272,6 +294,8 @@ const facets = {
     mount.querySelector('[data-gr-clear-filters]')?.addEventListener('click', () => {
       selected.contractor = [];
       selected.workArea = [];
+      selected.assumption = [];
+      selected.factorSet = [];
       for (const dd of dropdowns) dd._selected = [];
       refilter();
     });

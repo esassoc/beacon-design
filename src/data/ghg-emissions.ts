@@ -314,6 +314,9 @@ export const USED_ON: Record<string, { date: string; unitId: string; report: str
     { date: 'Jan 15, 2027', unitId: 'EX-04', report: 'DR-0115', value: '9.0 h' },
     { date: 'Jan 14, 2027', unitId: 'EX-11', report: 'DR-2214', value: '9.0 h' },
     { date: 'Jan 12, 2027', unitId: 'HT-03', report: 'DR-2212', value: '9.0 h' },
+    { date: 'Jan 12, 2027', unitId: 'HT-04', report: 'DR-2212', value: '9.0 h' },
+    { date: 'Jan 11, 2027', unitId: 'CR-01', report: 'DR-2211', value: '9.0 h' },
+    { date: 'Jan 8, 2027', unitId: 'LD-02', report: 'DR-2208', value: '9.0 h' },
   ],
   unreported: [
     { date: 'Jan 15, 2027', unitId: 'WT-01', report: 'DR-0115', value: '0 h' },
@@ -408,6 +411,19 @@ export function linesFor(report: DailyReport): ReportLine[] {
     const s = strip(u.horsepower, lf, hoursLogged(hours), fs.co2, fs.name.split(',')[0].toLowerCase());
     return { unitId: u.id, basis: 'logged' as UnitBasis, reportText: `${u.type}, unit ${u.id}: ${hours.toFixed(1)} hours.`, parts: s.parts, tons: s.tons };
   });
+}
+
+/** The assumptions and factor sets a report's lines use, by name: the Daily Reports
+ *  grid filters on them, and an assumption's "View All" link lands there. */
+export function reportUses(report: DailyReport): { assumptions: string[]; factorSets: string[] } {
+  const lines = linesFor(report);
+  const assumptionIds = new Set<string>(lines.map((l) => l.assumptionId).filter((x): x is string => !!x));
+  for (const [id, uses] of Object.entries(USED_ON)) if (uses.some((u) => u.report === report.id)) assumptionIds.add(id);
+  const factorSetIds = new Set(lines.map((l) => unit(l.unitId)?.factorSetId).filter((x): x is string => !!x));
+  return {
+    assumptions: [...assumptionIds].map((id) => ASSUMPTIONS.find((a) => a.id === id)?.name ?? id),
+    factorSets: [...factorSetIds].map((id) => factorSet(id)?.name ?? id),
+  };
 }
 
 /** The report page's Details card: everything about the report as a record. */
