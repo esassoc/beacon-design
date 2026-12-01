@@ -17,7 +17,9 @@
 import EsaBadge from '@esa/ecology/esa-badge.astro';
 import EsaButton from '@esa/ecology/esa-button.astro';
 import BcnKeyValue from './BcnKeyValue.astro';
+import BcnEquationStrip from './BcnEquationStrip.astro';
 import { CONTRACTORS, EQUIPMENT, FACTOR_SETS } from '../../data/ghg-emissions';
+import type { FactorSet, Term } from '../../data/ghg-emissions';
 
 interface Props {
   /** Unit ids the panel can open; defaults to the whole inventory. */
@@ -26,14 +28,16 @@ interface Props {
 const { unitIds } = Astro.props;
 
 const units = unitIds ? EQUIPMENT.filter((u) => unitIds.includes(u.id)) : EQUIPMENT;
-const factors = FACTOR_SETS.map((f) => ({
-  id: f.id,
-  name: f.name,
-  meta: [f.source, `CO2 ${f.co2} ${f.co2Unit}`, f.loadFactor !== null ? `load factor ${f.loadFactor}` : null, 'illustrative']
-    .filter(Boolean)
-    .join('  ·  '),
-}));
-const payload = { units, contractors: CONTRACTORS, factors };
+const payload = { units, contractors: CONTRACTORS };
+
+// The terms a factor set feeds into a unit's equation, as the same pieces the daily
+// report's strips use, so a reader recognises them there.
+const factorTerms = (f: FactorSet): Term[] => [
+  ...(f.loadFactor !== null
+    ? [{ value: String(f.loadFactor), label: 'load factor', kind: 'known' as const, term: 'Load Factor', definition: 'The share of rated horsepower an engine averages while it runs.', source: `${f.name}, ${f.source}` }]
+    : []),
+  { value: f.co2.toLocaleString('en-US'), label: f.co2Unit, kind: 'known' as const, term: 'CO2 Emission Factor', definition: f.co2Unit === 'g/mi' ? 'Grams of CO2 per mile driven.' : 'Grams of CO2 per horsepower-hour of work.', source: `${f.name}, ${f.source}` },
+];
 
 const json = (v: unknown) => JSON.stringify(v);
 const contractorOptions = CONTRACTORS.map((c) => ({ value: c.id, label: c.name }));
@@ -76,15 +80,29 @@ const tierOptions = [...new Set(['Tier 3', 'Tier 4 Interim', 'Tier 4 Final', ...
 
       <section class="stack" data-gap="xs" aria-labelledby="ghg-eq-factors-heading">
         <h3 class="bcn-ghg-eq__heading typography-label-md-strong" id="ghg-eq-factors-heading">Emission Factors</h3>
-        <div class="bcn-ghg-eq__factor">
-          <div class="bcn-ghg-eq__factor-text">
-            <span class="bcn-ghg-eq__factor-name" data-eqp="fs-name"></span>
-            <span class="bcn-ghg-eq__factor-meta" data-eqp="fs-meta"></span>
-          </div>
-          <span data-eqp="fs-change-wrap">
-            <EsaButton variant="ghost" size="sm" data-eqp="fs-change" data-ghg-open-factor="">Change</EsaButton>
-          </span>
-        </div>
+        {FACTOR_SETS.map((f) => (
+          <article class="bcn-ghg-eq__factor" data-eq-factor={f.id} hidden>
+            <header class="bcn-ghg-eq__factor-head">
+              <span class="bcn-ghg-eq__factor-name">{f.name}</span>
+              <EsaBadge value="Illustrative" variant="neutral" size="sm" />
+              <EsaButton variant="secondary" appearance="outline" size="xs" data-ghg-open-factor={f.id}>Change</EsaButton>
+            </header>
+            <div class="bcn-ghg-eq__factor-terms">
+              <BcnEquationStrip parts={factorTerms(f)} label={`${f.name}: ${factorTerms(f).map((t) => `${t.value} ${t.label}`).join(', ')}`} />
+            </div>
+            <footer class="bcn-ghg-eq__factor-facts">
+              <BcnKeyValue size="sm" label="Source" value={f.source} />
+              <BcnKeyValue size="sm" label="Engine Tier" value={f.tier || '—'} />
+              <BcnKeyValue size="sm" label="Version" value={`v${f.version}, ${f.setOn}`} />
+            </footer>
+          </article>
+        ))}
+        <article class="bcn-ghg-eq__factor" data-eq-factor="" hidden>
+          <header class="bcn-ghg-eq__factor-head">
+            <span class="bcn-ghg-eq__factor-name">No Factor Set</span>
+          </header>
+          <p class="bcn-ghg-eq__factor-none typography-body-sm" data-eqp="fs-none"></p>
+        </article>
       </section>
     </div>
 
@@ -119,7 +137,6 @@ const tierOptions = [...new Set(['Tier 3', 'Tier 4 Interim', 'Tier 4 Final', ...
   interface Payload {
     units: Unit[];
     contractors: { id: string; name: string }[];
-    factors: { id: string; name: string; meta: string }[];
   }
   type Mode = 'view' | 'edit';
   type Field = HTMLElement & { value: string; errorText: string; focus(): void };
@@ -159,11 +176,11 @@ const tierOptions = [...new Set(['Tier 3', 'Tier 4 Interim', 'Tier 4 Final', ...
       $<Field>('f-tier').value = u.tier || (null as unknown as string);
       $<Field>('f-onsite').value = u.onSiteFrom;
 
-      const set = data.factors.find((f) => f.id === u.factorSetId);
-      $('fs-name').textContent = set ? set.name : 'No Factor Set';
-      $('fs-meta').textContent = set ? set.meta : `${u.fuel}${SEP}not counted`;
-      $('fs-change-wrap').hidden = !set;
-      $('fs-change').setAttribute('data-ghg-open-factor', set?.id ?? '');
+      // One card per factor set is rendered; show the unit's (or the "none" card).
+      const cards = [...root.querySelectorAll<HTMLElement>('[data-eq-factor]')];
+      const match = cards.some((c) => c.dataset.eqFactor === u.factorSetId) ? u.factorSetId : '';
+      for (const c of cards) c.hidden = c.dataset.eqFactor !== match;
+      $('fs-none').textContent = `${u.fuel} has no tailpipe factor set, so this unit is not counted.`;
       dialog.requestUpdate(); // refresh the dialog's accessible name from the new title
     }
 
@@ -282,30 +299,42 @@ const tierOptions = [...new Set(['Tier 3', 'Tier 4 Interim', 'Tier 4 Final', ...
 
   .bcn-ghg-eq__heading { margin: 0; color: var(--color-content-default); }
 
-  /* ── Emission factor row: name over meta, Change trailing ── */
+  /* ── Emission factor card: name + Change over the terms the set supplies (the same
+     strip pieces as the report), its provenance in a sunken band of labelled facts ── */
   .bcn-ghg-eq__factor {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-300);
-    padding: var(--spacing-250) var(--spacing-300);
-    border: 1px solid var(--color-border-default-subtle);
-    border-radius: var(--radius-md);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-300);
     background: var(--color-background-elevation-raised);
   }
-  .bcn-ghg-eq__factor-text {
+  .bcn-ghg-eq__factor[hidden] { display: none; }
+  .bcn-ghg-eq__factor-head {
     display: flex;
-    flex-direction: column;
-    gap: var(--spacing-050);
-    flex: 1;
-    min-width: 0;
+    align-items: center;
+    gap: var(--spacing-200);
+    padding: var(--spacing-200) var(--spacing-200) var(--spacing-200) var(--spacing-300);
   }
+  .bcn-ghg-eq__factor-head > :global(.esa-button) { margin-inline-start: auto; }
   .bcn-ghg-eq__factor-name {
     font-size: 0.875rem;
-    font-weight: var(--typography-font-weight-medium);
+    font-weight: var(--typography-font-weight-semibold);
     color: var(--color-content-default);
   }
-  .bcn-ghg-eq__factor-meta {
-    font-size: 0.8125rem;
+  .bcn-ghg-eq__factor-terms {
+    padding: 0 var(--spacing-300) var(--spacing-300);
+  }
+  .bcn-ghg-eq__factor-facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-300);
+    padding: var(--spacing-250) var(--spacing-300);
+    border-block-start: 1px solid var(--color-border-default-subtle);
+    border-end-start-radius: calc(var(--radius-300) - 1px);
+    border-end-end-radius: calc(var(--radius-300) - 1px);
+    background: var(--color-background-elevation-sunken);
+  }
+  .bcn-ghg-eq__factor-none {
+    margin: 0;
+    padding: 0 var(--spacing-300) var(--spacing-300);
     color: var(--color-content-default-secondary);
   }
 

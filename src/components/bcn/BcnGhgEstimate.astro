@@ -39,7 +39,6 @@ import {
   BASIS_LABEL,
   FULL_SHIFT_DRAFT,
   GN_HOURS_FULL_SHIFT,
-  PROJECT,
 } from '../../data/ghg-emissions';
 import type { Assumption, DailyReport, StripPart, Term, UnitBasis } from '../../data/ghg-emissions';
 
@@ -125,7 +124,6 @@ const used = rows
 const drafts = rows.filter((r) => r.hoursMissing).map((r) => ({ unitId: r.line.unitId, a: FULL_SHIFT_DRAFT }));
 
 const total = fmtTons(report.tons);
-const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.eirYearEstimate.toLocaleString('en-US')} t`;
 ---
 
 <section
@@ -141,12 +139,8 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
       <span class="bcn-ghgest__eyeline">Estimated emissions from {report.id}</span>
       <span class="bcn-ghgest__totalrow">
         <span class="bcn-ghgest__total" data-ghg-total>{total}</span>
-        <span class="bcn-ghgest__unit">{'t CO2e  ·  '}<span data-ghg-counted>{counted}</span>{` of ${lines.length} units counted`}</span>
+        <span class="bcn-ghgest__unit">t CO2e</span>
       </span>
-    </div>
-    <div class="bcn-ghgest__context">
-      <EsaBadge value="Illustrative factors" variant="neutral" size="sm" />
-      <span class="bcn-ghgest__ytd">{ytd}</span>
     </div>
   </header>
 
@@ -221,7 +215,8 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
                 <>
                   <span data-ghg-basis-pending>
                     <EsaButton
-                      variant="ghost"
+                      variant="secondary"
+                      appearance="outline"
                       size="xs"
                       data-ghg-open-equipment={r.line.unitId}
                       data-ghg-mode="edit"
@@ -257,7 +252,7 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
             <span class="bcn-ghgest__rulename">{x.a.name}</span>
             <span class="bcn-ghgest__rulemethod"><BcnEquationStrip parts={x.a.method} /></span>
             <span class="bcn-ghgest__rulesource" title={x.a.source}>{x.a.source}</span>
-            <EsaButton variant="ghost" size="xs" data-ghg-open-assumption={x.a.id}>Change</EsaButton>
+            <EsaButton variant="secondary" appearance="outline" size="xs" data-ghg-open-assumption={x.a.id}>Change</EsaButton>
           </li>
         ))
       }
@@ -268,7 +263,7 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
             <span class="bcn-ghgest__rulename">{x.a.name}</span>
             <span class="bcn-ghgest__rulemethod"><BcnEquationStrip parts={x.a.method} /></span>
             <span class="bcn-ghgest__rulesource" title={x.a.source}>{x.a.source}</span>
-            <EsaButton variant="ghost" size="xs" data-ghg-open-assumption={x.a.id}>Change</EsaButton>
+            <EsaButton variant="secondary" appearance="outline" size="xs" data-ghg-open-assumption={x.a.id}>Change</EsaButton>
           </li>
         ))
       }
@@ -465,17 +460,6 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
     font-size: 0.8125rem;
     color: var(--color-content-default-secondary);
     white-space: pre;
-  }
-  .bcn-ghgest__context {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: var(--spacing-150);
-    flex-shrink: 0;
-  }
-  .bcn-ghgest__ytd {
-    font-size: 0.75rem;
-    color: var(--color-content-default-secondary);
   }
 
   /* The table. */
