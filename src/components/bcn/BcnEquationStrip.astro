@@ -13,6 +13,7 @@
 //   missing — needed before the term can count   (warning tint)
 //   result  — the computed value                 (sunken)
 //   adjusted — entered or changed by the reviewer (teal tint)
+//   input   — filled by each daily report, in a source's standing equation (dashed)
 //
 // Hovering a term opens its definition (what it is, its value, where it came from) in an
 // esa-popover. A MISSING term can carry a click popover instead: pass content in the
@@ -216,6 +217,13 @@ const summary =
   }
   .bcn-eq__piece--adjusted .bcn-eq__label {
     color: var(--color-content-brand);
+  }
+  /* A slot each daily report fills (a source's standing equation): no value of its own,
+     a dashed outline where the day's hours or miles go. */
+  .bcn-eq__piece--input {
+    outline: 1px dashed var(--color-border-default);
+    outline-offset: -4px;
+    color: var(--color-content-default-secondary);
   }
   .bcn-eq__piece--result .bcn-eq__value {
     font-weight: var(--typography-font-weight-semibold);

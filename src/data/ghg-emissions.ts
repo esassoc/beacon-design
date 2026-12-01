@@ -18,7 +18,7 @@ import { withBase } from '../lib/base';
 /* ── Types ─────────────────────────────────────────────────────────────── */
 
 /** Where a term's value came from. Drives a piece's color in the equation strip. */
-export type TermKind = 'known' | 'assumed' | 'missing' | 'result' | 'adjusted';
+export type TermKind = 'known' | 'assumed' | 'missing' | 'result' | 'adjusted' | 'input';
 
 export interface Term {
   value: string;
@@ -56,6 +56,14 @@ export interface EquipmentUnit {
   tier: string;
   factorSetId: string | null;
   onSiteFrom: string;
+  /** Where the rated horsepower came from. */
+  hpSource?: string;
+  /** This source's own load factor or CO2 factor, in place of its factor set's. */
+  lfOverride?: number;
+  co2Override?: number;
+  /** The standing rule when a daily report gives no hours or miles (an assumption id);
+   *  absent means the line is left for review. */
+  whenMissing?: string;
 }
 
 export interface FactorSet {
@@ -177,9 +185,9 @@ export const FACTOR_SETS: FactorSet[] = [
 export const factorSet = (id: string | null) => FACTOR_SETS.find((f) => f.id === id) ?? null;
 
 export const EQUIPMENT: EquipmentUnit[] = [
-  { id: 'DZ-02', type: 'Medium Bulldozer', contractorId: 'ng', fuel: 'Diesel', horsepower: 354, tier: 'Tier 4 Final', factorSetId: 'fs-dozer-300', onSiteFrom: 'Jan 4, 2027' },
-  { id: 'EX-04', type: 'Medium Excavator', contractorId: 'ng', fuel: 'Diesel', horsepower: 247, tier: 'Tier 4 Final', factorSetId: 'fs-exc-175', onSiteFrom: 'Jan 4, 2027' },
-  { id: 'WT-01', type: 'Water Truck', contractorId: 'ng', fuel: 'Diesel', horsepower: 300, tier: 'MY 2019', factorSetId: 'fs-watertruck', onSiteFrom: 'Jan 4, 2027' },
+  { id: 'DZ-02', type: 'Medium Bulldozer', contractorId: 'ng', fuel: 'Diesel', horsepower: 354, tier: 'Tier 4 Final', factorSetId: 'fs-dozer-300', onSiteFrom: 'Jan 4, 2027', hpSource: 'Contractor submittal', whenMissing: 'mobilized' },
+  { id: 'EX-04', type: 'Medium Excavator', contractorId: 'ng', fuel: 'Diesel', horsepower: 247, tier: 'Tier 4 Final', factorSetId: 'fs-exc-175', onSiteFrom: 'Jan 4, 2027', hpSource: 'Contractor submittal', whenMissing: 'mobilized' },
+  { id: 'WT-01', type: 'Water Truck', contractorId: 'ng', fuel: 'Diesel', horsepower: 300, tier: 'MY 2019', factorSetId: 'fs-watertruck', onSiteFrom: 'Jan 4, 2027', hpSource: 'CARB DOORS', whenMissing: 'unreported' },
   { id: 'LD-05', type: 'Wheel Loader', contractorId: 'ng', fuel: 'Diesel', horsepower: 320, tier: 'Tier 4 Final', factorSetId: 'fs-loader-300', onSiteFrom: 'Jan 4, 2027' },
   { id: 'EX-07', type: 'Compact Excavator', contractorId: 'ng', fuel: 'Diesel', horsepower: 190, tier: 'Tier 4 Final', factorSetId: 'fs-exc-175', onSiteFrom: 'Jan 11, 2027' },
   { id: 'GN-01', isNew: true, type: 'Generator, 60 kW', contractorId: 'ng', fuel: 'Diesel', horsepower: null, tier: '', factorSetId: 'fs-gen-75', onSiteFrom: 'Jan 15, 2027' },
@@ -187,7 +195,7 @@ export const EQUIPMENT: EquipmentUnit[] = [
   { id: 'HT-03', type: 'Off-Highway Haul Truck', contractorId: 'gr', fuel: 'Diesel', horsepower: 760, tier: 'Tier 4 Final', factorSetId: 'fs-truck-600', onSiteFrom: 'Jan 4, 2027' },
   { id: 'HT-04', type: 'Off-Highway Haul Truck', contractorId: 'gr', fuel: 'Diesel', horsepower: 760, tier: 'Tier 4 Final', factorSetId: 'fs-truck-600', onSiteFrom: 'Jan 4, 2027' },
   { id: 'LD-02', type: 'Wheel Loader', contractorId: 'gr', fuel: 'Renewable Diesel', horsepower: 350, tier: 'Tier 4 Final', factorSetId: 'fs-loader-300', onSiteFrom: 'Jan 4, 2027' },
-  { id: 'CR-01', type: 'Crawler Crane', contractorId: 'gr', fuel: 'Diesel', horsepower: 440, tier: 'Tier 4 Interim', factorSetId: 'fs-crane-300', onSiteFrom: 'Jan 6, 2027' },
+  { id: 'CR-01', type: 'Crawler Crane', contractorId: 'gr', fuel: 'Diesel', horsepower: 440, tier: 'Tier 4 Interim', factorSetId: 'fs-crane-300', onSiteFrom: 'Jan 6, 2027', hpSource: 'Manufacturer specification', lfOverride: 0.29, whenMissing: 'mobilized' },
   { id: 'VF-01', type: 'Ventilation Fan', contractorId: 'gr', fuel: 'Electric', horsepower: 150, tier: '', factorSetId: null, onSiteFrom: 'Jan 4, 2027' },
   { id: 'CP-02', type: 'Air Compressor', contractorId: 'gr', fuel: 'Hybrid', horsepower: 185, tier: 'Tier 4 Final', factorSetId: 'fs-comp-175', onSiteFrom: 'Jan 4, 2027' },
 ];
