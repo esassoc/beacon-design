@@ -153,7 +153,9 @@ const { doc } = Astro.props;
   .bcn-ghgsrc__mark {
     padding: 2px var(--spacing-100);
     border-radius: var(--radius-100);
-    background: color-mix(in srgb, var(--color-commitment) 12%, white);
+    /* The unit badge's teal, lighter: the line reads as belonging to that unit (the
+       commitment purple is reserved for commitments). */
+    background: color-mix(in srgb, var(--color-content-brand) 7%, white);
     box-decoration-break: clone;
     -webkit-box-decoration-break: clone;
   }
