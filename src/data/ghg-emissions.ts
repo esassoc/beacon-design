@@ -410,24 +410,6 @@ export function linesFor(report: DailyReport): ReportLine[] {
   });
 }
 
-/**
- * Units a reviewer can add to a report by hand: the contractor's off-road units with a
- * horsepower and a factor set that are not already on it. Each comes with the strip it
- * would show, hours still to be entered (written in at runtime).
- */
-export function addableUnits(report: DailyReport): { unitId: string; type: string; hp: number; lf: number; co2: number; parts: StripPart[] }[] {
-  const onReport = new Set(linesFor(report).map((l) => l.unitId));
-  return EQUIPMENT.filter(
-    (u) => u.contractorId === report.contractorId && !u.isNew && !onReport.has(u.id) && u.horsepower !== null && factorSet(u.factorSetId)?.co2Unit === 'g/bhp-hr',
-  ).map((u) => {
-    const fs = factorSet(u.factorSetId)!;
-    const lf = fs.loadFactor ?? 0.4;
-    const hours: Term = { value: '0', label: 'hours', kind: 'adjusted', term: 'Hours', definition: 'Engine run time for the day, entered by the reviewer.', source: 'Added by reviewer' };
-    const s = strip(u.horsepower, lf, hours, fs.co2, fs.name.split(',')[0].toLowerCase());
-    return { unitId: u.id, type: u.type, hp: u.horsepower!, lf, co2: fs.co2, parts: s.parts };
-  });
-}
-
 /** The report page's Details card: everything about the report as a record. */
 export interface ReportDetails {
   contractor: string;

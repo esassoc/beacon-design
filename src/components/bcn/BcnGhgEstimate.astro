@@ -29,6 +29,7 @@
 // esa-button. bcn-ghg-estimate is the reusable home.
 import EsaBadge from '@esa/ecology/esa-badge.astro';
 import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaIcon from '@esa/ecology/esa-icon.astro';
 import BcnCommitmentBadge from './BcnCommitmentBadge.astro';
 import BcnEquationStrip from './BcnEquationStrip.astro';
 import BcnGhgGapChoices from './BcnGhgGapChoices.astro';
@@ -36,7 +37,6 @@ import {
   unit,
   assumption,
   strip,
-  addableUnits,
   BASIS_LABEL,
   FULL_SHIFT_DRAFT,
   GN_HOURS_FULL_SHIFT,
@@ -87,6 +87,26 @@ const rows = lines.map((line) => {
   const rate = measure === 'miles' ? Number(termAt(parts, idxOf(parts, (t) => t.label === 'g/mi'))?.value.replace(/,/g, '') ?? 0) : co2;
   const hpValue = hpMissing ? '' : termAt(parts, hpIdx)?.value ?? '';
 
+  // The line as a composition of elements, each with where its value came from: what
+  // the Edit Calculation panel opens on.
+  const actTerm = termAt(parts, measureIdx);
+  const actValue = actTerm && actTerm.kind !== 'missing' ? Number(actTerm.value.replace(/,/g, '')) : null;
+  const fromReport = line.basis === 'logged';
+  const composition = {
+    unitId: line.unitId,
+    measure,
+    factorSetId: u?.factorSetId ?? null,
+    hp: { value: hpMissing ? null : Number(hpValue), how: 'inventory' },
+    lf: { value: measure === 'hours' ? lf : null, how: 'factor-set' },
+    rate: { value: rate, how: 'factor-set' },
+    activity: fromReport
+      ? { value: actValue, how: 'report' }
+      : line.assumptionId
+        ? { value: actValue, how: 'assumption', assumptionId: line.assumptionId }
+        : { value: actValue, how: 'report' },
+  };
+  const reportValue = fromReport ? actValue : null;
+
   // Alternate strips for a pending line: each combination of hp known / hours filled.
   // hp is SSR'd as a placeholder and written at runtime from the saved value.
   const variants: Variant[] = [];
@@ -122,13 +142,37 @@ const rows = lines.map((line) => {
     measureIdx,
     rate,
     hpValue,
+    composition,
+    reportValue,
     variants,
   };
 });
 
 // Reviewer changes (Edit Line, Remove from Report, Add Unit) until the day is finalized.
 const editable = report.status !== 'locked';
-const addable = editable ? addableUnits(report) : [];
+
+// Fresh strips a composed line is rebuilt from, one per shape, with every term's
+// definition so the hover popovers keep working.
+const def = (value: string, label: string, term: string, definition: string, kind: Term['kind'] = 'known'): Term => ({ value, label, kind, term, definition, source: '' });
+const SHAPE_HOURS: StripPart[] = [
+  def('—', 'hp', 'Horsepower', 'Rated engine power of this unit.'),
+  '×',
+  def('—', 'load factor', 'Load Factor', 'The share of rated horsepower an engine averages while it runs.'),
+  '×',
+  def('—', 'hours', 'Hours', 'Engine run time for the day.'),
+  '×',
+  def('—', 'g/bhp-hr', 'CO2 Factor', 'Grams of CO2 per brake horsepower-hour. Illustrative value.'),
+  '=',
+  def('—', 't CO2e', 'Emissions', 'Horsepower × load factor × hours × CO2 factor, divided by 1,000,000 grams per metric ton.', 'result'),
+];
+const SHAPE_MILES: StripPart[] = [
+  def('—', 'miles', 'Miles', 'Distance driven for the day.'),
+  '×',
+  def('—', 'g/mi', 'CO2 Factor', 'Grams of CO2 per mile. Illustrative value.'),
+  '=',
+  def('—', 't CO2e', 'Emissions', 'Miles × CO2 factor, divided by 1,000,000 grams per metric ton.', 'result'),
+];
+const KEBAB = '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>';
 
 // Assumptions used by the lines, in line order; a pending line's rule rows are hidden
 // until its rule is saved.
@@ -157,7 +201,18 @@ const total = fmtTons(report.tons);
         <span class="bcn-ghgest__unit">t CO2e</span>
       </span>
     </div>
+    {editable && (
+      <EsaButton variant="secondary" appearance="outline" size="sm" icon="plus" data-ghg-add-source data-ghg-contractor={report.contractorId}>
+        Add Emission Source
+      </EsaButton>
+    )}
   </header>
+  {editable && (
+    <>
+      <template data-ghg-shape="hours"><BcnEquationStrip parts={SHAPE_HOURS} /></template>
+      <template data-ghg-shape="miles"><BcnEquationStrip parts={SHAPE_MILES} /></template>
+    </>
+  )}
 
   <table class="bcn-ghgest__table">
     <colgroup>
@@ -168,7 +223,7 @@ const total = fmtTons(report.tons);
     </colgroup>
     <thead>
       <tr>
-        <th scope="col">Unit</th>
+        <th scope="col">Emission Source</th>
         <th scope="col">Calculation</th>
         <th scope="col">Basis</th>
         {editable && <th scope="col" aria-label="Line actions"></th>}
@@ -193,6 +248,9 @@ const total = fmtTons(report.tons);
             data-ghg-measure-idx={r.measureIdx}
             data-ghg-rate={r.rate}
             data-ghg-hp={r.hpValue}
+            data-ghg-compose={JSON.stringify(r.composition)}
+            data-ghg-report-value={r.reportValue ?? ''}
+            data-ghg-quote={r.line.reportText ?? ''}
           >
             <td>
               <span class="bcn-ghgest__unitcell">
@@ -265,59 +323,42 @@ const total = fmtTons(report.tons);
             {editable && (
               <td class="bcn-ghgest__menu">
                 <esa-dropdown-menu position="below-end" data-ghg-row-menu>
-                  <EsaButton variant="chrome" iconOnly icon="menu" label={`Actions for ${r.line.unitId}`} size="xs" />
+                  <EsaButton variant="chrome" size="xs" class="bcn-ghgest__kebab" aria-label={`Actions for ${r.line.unitId}`}>
+                    <EsaIcon name="ellipsis-vertical" paths={KEBAB} size="sm" />
+                  </EsaButton>
                 </esa-dropdown-menu>
               </td>
             )}
           </tr>
         ))
       }
-      {
-        addable.map((a) => (
-          <template data-ghg-add-row={a.unitId}>
-            <tr
-              data-ghg-line={a.unitId}
-              data-ghg-added=""
-              data-ghg-tons=""
-              data-ghg-measure="hours"
-              data-ghg-measure-idx="4"
-              data-ghg-result-idx="8"
-              data-ghg-lf={a.lf}
-              data-ghg-rate={a.co2}
-              data-ghg-hp={a.hp}
-            >
-              <td>
-                <span class="bcn-ghgest__unitcell">
-                  <BcnCommitmentBadge code={a.unitId} size="sm" tone="record" />
-                  <span class="bcn-ghgest__unitname" title={a.type}>{a.type}</span>
-                </span>
-              </td>
-              <td data-ghg-calc>
-                <BcnEquationStrip parts={a.parts} />
-              </td>
-              <td>
-                <span data-ghg-basis-orig><EsaBadge value="Added" variant="neutral" size="sm" /></span>
-                <span data-ghg-basis-adjusted hidden><EsaBadge value="Adjusted" variant="neutral" size="sm" /></span>
-                <span data-ghg-basis-removed hidden><EsaBadge value="Removed" variant="neutral" size="sm" /></span>
-              </td>
-              <td class="bcn-ghgest__menu">
-                <esa-dropdown-menu position="below-end" data-ghg-row-menu>
-                  <EsaButton variant="chrome" iconOnly icon="menu" label={`Actions for ${a.unitId}`} size="xs" />
-                </esa-dropdown-menu>
-              </td>
-            </tr>
-          </template>
-        ))
-      }
+      {editable && (
+        <template data-ghg-row-template>
+          <tr data-ghg-line="" data-ghg-added="" data-ghg-tons="">
+            <td>
+              <span class="bcn-ghgest__unitcell">
+                <BcnCommitmentBadge code="—" size="sm" tone="record" />
+                <span class="bcn-ghgest__unitname"></span>
+              </span>
+            </td>
+            <td data-ghg-calc></td>
+            <td>
+              <span data-ghg-basis-orig><EsaBadge value="Added" variant="neutral" size="sm" /></span>
+              <span data-ghg-basis-adjusted hidden><EsaBadge value="Adjusted" variant="neutral" size="sm" /></span>
+              <span data-ghg-basis-removed hidden><EsaBadge value="Removed" variant="neutral" size="sm" /></span>
+            </td>
+            <td class="bcn-ghgest__menu">
+              <esa-dropdown-menu position="below-end" data-ghg-row-menu>
+                <EsaButton variant="chrome" size="xs" class="bcn-ghgest__kebab" aria-label="Line actions">
+                  <EsaIcon name="ellipsis-vertical" paths={KEBAB} size="sm" />
+                </EsaButton>
+              </esa-dropdown-menu>
+            </td>
+          </tr>
+        </template>
+      )}
     </tbody>
     <tfoot>
-      {addable.length > 0 && (
-        <tr class="bcn-ghgest__addline">
-          <td colspan="4">
-            <EsaButton variant="secondary" appearance="outline" size="xs" icon="plus" data-ghg-add-unit>Add Unit</EsaButton>
-          </td>
-        </tr>
-      )}
       <tr class="bcn-ghgest__totalline">
         <td>Total</td>
         <td>
@@ -425,6 +466,8 @@ const total = fmtTons(report.tons);
     };
 
     const renderRow = (row: HTMLElement) => {
+      // Composed by hand (Edit Calculation): the gap templates no longer drive it.
+      if (!row.hasAttribute('data-ghg-pending')) return;
       const s = state.get(row)!;
       const hpKnown = s.hp !== null;
       const key = `hp-${hpKnown ? 1 : 0} h-${s.hours ? 1 : 0}`;
@@ -526,39 +569,85 @@ const total = fmtTons(report.tons);
       if (!menu) return;
       menu.items = row.hasAttribute('data-ghg-removed')
         ? [{ label: 'Restore Line', action: 'restore' }]
-        : row.hasAttribute('data-ghg-pending')
-          ? [{ label: 'Remove Line', action: 'remove', variant: 'danger' }]
-          : [
-              { label: 'Edit Line', action: 'edit' },
-              { label: 'Remove Line', action: 'remove', variant: 'danger' },
-            ];
+        : [
+            { label: 'Edit Calculation', action: 'compose' },
+            { label: 'Remove Line', action: 'remove', variant: 'danger' },
+          ];
     };
 
-    /** Write the day's hours or miles into a line and recompute its tons. */
-    const applyMeasure = (row: HTMLElement, value: number, source: string) => {
-      const eq = row.querySelector('[data-ghg-calc] > .bcn-eq');
-      if (!eq) return;
-      const miles = row.dataset.ghgMeasure === 'miles';
-      const i = Number(row.dataset.ghgMeasureIdx);
-      const resultIdx = Number(row.dataset.ghgResultIdx ?? eq.querySelectorAll('[data-eq-term]').length * 2 - 2);
-      const shown = miles ? String(Math.round(value)) : value.toFixed(1);
-      setTerm(eq, i, shown, miles ? 'miles' : 'hours');
-      setKind(eq, i, 'adjusted');
-      setSource(eq, i, source);
-      const rate = Number(row.dataset.ghgRate);
-      const tons = miles ? (value * rate) / 1_000_000 : (Number(row.dataset.ghgHp) * Number(row.dataset.ghgLf) * value * rate) / 1_000_000;
-      const resultPiece = Array.from(eq.querySelectorAll<HTMLElement>('[data-eq-term]')).pop();
-      if (resultPiece) setTerm(eq, Number(resultPiece.dataset.eqTerm ?? resultIdx), tons.toFixed(2), 't CO2e');
-      row.dataset.ghgTons = String(tons);
+    type How = 'inventory' | 'factor-set' | 'report' | 'assumption' | 'override';
+    interface El { value: number | null; how: How; assumptionId?: string }
+    interface Composition { unitId: string; measure: 'hours' | 'miles'; factorSetId: string | null; hp: El; lf: El; rate: El; activity: El }
+    interface Labels { unitType: string; setName: string; assumptionName: string }
+
+    const kindOf = (el: El) => (el.value === null ? 'missing' : el.how === 'assumption' ? 'assumed' : el.how === 'override' ? 'adjusted' : 'known');
+    const sourceOf = (el: El, l: Labels, reason: string) =>
+      el.how === 'inventory' ? 'Equipment record'
+        : el.how === 'factor-set' ? l.setName
+          : el.how === 'report' ? 'Daily report'
+            : el.how === 'assumption' ? l.assumptionName
+              : `This line only: ${reason}`;
+    const num = (v: number | null, d: number) => (v === null ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
+
+    /** Rebuild a line from a composition: a fresh strip of the right shape, every piece
+     *  valued and coloured by where it came from, the unit cell, and the line's tons. */
+    const applyComposition = (row: HTMLElement, c: Composition, l: Labels, reason: string) => {
+      const tpl = root.querySelector<HTMLTemplateElement>(`template[data-ghg-shape="${c.measure}"]`);
+      const cell = row.querySelector<HTMLElement>('[data-ghg-calc]');
+      const eq = tpl ? document.importNode(tpl.content, true).firstElementChild : null;
+      if (!cell || !eq) return;
+      // A pending line stops being driven by its gap templates once composed by hand.
+      row.removeAttribute('data-ghg-pending');
+      cell.replaceChildren(eq);
+
+      const miles = c.measure === 'miles';
+      const els: [number, El, string, number][] = miles
+        ? [[0, c.activity, 'miles', 0], [2, c.rate, 'g/mi', 0]]
+        : [[0, c.hp, 'hp', 0], [2, c.lf, 'load factor', 2], [4, c.activity, 'hours', 1], [6, c.rate, 'g/bhp-hr', 0]];
+      for (const [i, el, label, d] of els) {
+        setTerm(eq, i, num(el.value, d), label);
+        setKind(eq, i, kindOf(el));
+        setSource(eq, i, sourceOf(el, l, reason));
+      }
+      const a = c.activity.value;
+      const r = c.rate.value;
+      const tons = a === null || r === null ? null
+        : miles ? (a * r) / 1_000_000
+          : c.hp.value === null || c.lf.value === null ? null : (c.hp.value * c.lf.value * a * r) / 1_000_000;
+      setTerm(eq, miles ? 4 : 8, tons === null ? '—' : tons.toFixed(2), 't CO2e');
+      setSource(eq, miles ? 4 : 8, 'Calculated by Beacon');
       relabel(eq);
+
+      row.dataset.ghgLine = c.unitId;
+      row.dataset.ghgTons = tons === null ? '' : String(tons);
+      row.dataset.ghgCompose = JSON.stringify(c);
+      const badge = row.querySelector('.bcn-cbadge');
+      if (badge) {
+        badge.textContent = c.unitId;
+        badge.classList.remove('bcn-cbadge--neutral');
+        badge.classList.add('bcn-cbadge--record');
+      }
+      const name = row.querySelector<HTMLElement>('.bcn-ghgest__unitname');
+      if (name) {
+        name.textContent = l.unitType;
+        name.title = l.unitType;
+      }
+      row.querySelector('[data-ghg-row-menu] button')?.setAttribute('aria-label', `Actions for ${c.unitId}`);
+      // A rule chosen for the hours joins Assumptions Applied when the list carries it.
+      if (c.activity.how === 'assumption' && c.activity.assumptionId) {
+        root
+          .querySelectorAll<HTMLElement>(`[data-ghg-assumption-row="${c.activity.assumptionId}"][data-ghg-assumption-unit="${c.unitId}"]`)
+          .forEach((li) => (li.hidden = false));
+      }
     };
+
+    const onReport = () => lineRows().map((r) => r.dataset.ghgLine ?? '');
 
     root.addEventListener('menu-action', (e) => {
       const action = (e as CustomEvent<string>).detail;
       const row = (e.target as HTMLElement).closest<HTMLElement>('tr[data-ghg-line]');
       if (!row) return;
       const unitId = row.dataset.ghgLine ?? '';
-      const unitLabel = row.querySelector('.bcn-ghgest__unitname')?.textContent ?? '';
       if (action === 'restore') {
         row.removeAttribute('data-ghg-removed');
         delete row.dataset.ghgRemovedWhy;
@@ -567,44 +656,57 @@ const total = fmtTons(report.tons);
         renderTotals();
         return;
       }
-      const eq = row.querySelector('[data-ghg-calc] > .bcn-eq');
-      const value = eq?.querySelector(`[data-eq-term="${row.dataset.ghgMeasureIdx}"] .bcn-eq__value`)?.textContent ?? '';
+      if (action === 'remove') {
+        const unitLabel = row.querySelector('.bcn-ghgest__unitname')?.textContent ?? '';
+        document.dispatchEvent(new CustomEvent('ghg:open-line', { detail: { mode: 'remove', unitId, unitLabel } }));
+        return;
+      }
+      // compose: the line as it stands, with what the report said.
+      const rv = row.dataset.ghgReportValue;
       document.dispatchEvent(
-        new CustomEvent('ghg:open-line', {
-          detail: { mode: action, unitId, unitLabel, measure: row.dataset.ghgMeasure, value },
+        new CustomEvent('ghg:open-calc', {
+          detail: {
+            mode: 'compose',
+            rowId: unitId,
+            composition: JSON.parse(row.dataset.ghgCompose ?? 'null'),
+            quote: row.dataset.ghgQuote ?? '',
+            reportValue: rv ? Number(rv) : null,
+            onReport: onReport(),
+          },
         }),
       );
     });
 
-    root.querySelector('[data-ghg-add-unit]')?.addEventListener('click', () => {
-      document.dispatchEvent(new CustomEvent('ghg:open-line', { detail: { mode: 'add' } }));
+    const addBtn = root.querySelector<HTMLElement>('[data-ghg-add-source]');
+    addBtn?.addEventListener('click', () => {
+      document.dispatchEvent(
+        new CustomEvent('ghg:open-calc', { detail: { mode: 'add', onReport: onReport(), contractorId: addBtn.dataset.ghgContractor } }),
+      );
     });
 
     document.addEventListener('ghg:line-saved', (e) => {
-      const d = (e as CustomEvent<{ mode: 'edit' | 'remove' | 'add'; unitId: string; value?: number; reason: string }>).detail;
-      if (!d?.unitId) return;
-      if (d.mode === 'add') {
-        const tpl = root.querySelector<HTMLTemplateElement>(`template[data-ghg-add-row="${d.unitId}"]`);
-        const tbody = root.querySelector('tbody');
+      const d = (e as CustomEvent<{ mode: 'compose' | 'add' | 'remove'; rowId?: string; unitId?: string; composition?: Composition; labels?: Labels; reason: string }>).detail;
+      if (!d) return;
+      if (d.mode === 'add' && d.composition && d.labels) {
+        const tpl = root.querySelector<HTMLTemplateElement>('template[data-ghg-row-template]');
         const row = tpl ? (document.importNode(tpl.content, true).firstElementChild as HTMLElement | null) : null;
-        if (!tpl || !tbody || !row) return;
+        const tbody = root.querySelector('tbody');
+        if (!row || !tbody) return;
         const last = lineRows().pop();
         if (last) last.after(row);
         else tbody.prepend(row);
-        tpl.remove();
-        applyMeasure(row, d.value ?? 0, `Added by reviewer: ${d.reason}`);
-        if (!root.querySelector('template[data-ghg-add-row]')) root.querySelector<HTMLElement>('.bcn-ghgest__addline')?.setAttribute('hidden', '');
+        applyComposition(row, d.composition, d.labels, d.reason);
         showBasis(row);
         setMenu(row);
         renderTotals();
         return;
       }
-      const row = lineRows().find((r) => r.dataset.ghgLine === d.unitId);
+      const row = lineRows().find((r) => r.dataset.ghgLine === (d.rowId ?? d.unitId));
       if (!row) return;
-      if (d.mode === 'edit') {
-        applyMeasure(row, d.value ?? 0, `Adjusted by reviewer: ${d.reason}`);
+      if (d.mode === 'compose' && d.composition && d.labels) {
+        applyComposition(row, d.composition, d.labels, d.reason);
         row.setAttribute('data-ghg-adjusted', '');
-      } else {
+      } else if (d.mode === 'remove') {
         row.setAttribute('data-ghg-removed', '');
         row.dataset.ghgRemovedWhy = d.reason;
       }
@@ -743,6 +845,11 @@ const total = fmtTons(report.tons);
   .bcn-ghgest__table td.bcn-ghgest__menu {
     padding-inline: 0 var(--spacing-200);
     text-align: end;
+  }
+  /* The kebab: a chrome button carrying a ⋮ glyph (the icon registry has none, so the
+     glyph is esa-icon with Lucide's ellipsis-vertical paths), squared to its icon. */
+  .bcn-ghgest__menu :global(.bcn-ghgest__kebab .esa-button__native) {
+    padding: var(--spacing-100);
   }
   /* A removed line stays in place, faded and struck, out of the total. */
   .bcn-ghgest__table tr[data-ghg-removed] td:not(.bcn-ghgest__menu) > :not([data-ghg-basis-removed]) {

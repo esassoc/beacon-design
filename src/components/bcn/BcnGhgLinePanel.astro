@@ -1,43 +1,30 @@
 ---
-// <BcnGhgLinePanel> — a reviewer's change to one line of a daily report, in a right
-// slide-in side panel (GHG Emissions). The report is the contractor's record, so every
-// change carries a reason and stays visible on the line (Andy, 2026-12-01: "How do I
-// add a row ad hoc if needed? Also remove a row? Also edit a row?"). Three modes:
-//   edit   — the day's hours (or miles) for a line, and why
-//   remove — take the line out of the report's total, and why (Restore puts it back)
-//   add    — a unit from the contractor's inventory, its hours, and why
+// <BcnGhgLinePanel> — take a line off a daily report, with a reason, in a right slide-in
+// side panel (GHG Emissions). The report is the contractor's record, so the line stays
+// visible, faded and out of the total, and Restore Line puts it back. Editing a line's
+// calculation and adding an emission source live in BcnGhgCalcPanel.
 // Mounted ONCE per report page; opens on document 'ghg:open-line'
-//   { mode, unitId?, unitLabel?, measure?: 'hours' | 'miles', value? }
-// and saves with document 'ghg:line-saved' { mode, unitId, value?, reason }.
+//   { mode: 'remove', unitId, unitLabel }
+// and saves with document 'ghg:line-saved' { mode: 'remove', unitId, reason }.
 //
-// bcn-lego-checked: the shell IS esa-side-dialog; the fields ARE esa-select,
-// esa-text-field and esa-textarea; the buttons ARE esa-button; the unit IS
-// BcnCommitmentBadge. The CSS is only the head's badge row.
+// bcn-lego-checked: the shell IS esa-side-dialog; the reason IS esa-textarea; the
+// buttons ARE esa-button. The CSS is only the head.
 import EsaButton from '@esa/ecology/esa-button.astro';
-
-interface Props {
-  /** Units the reviewer can add: the contractor's inventory not on the report. */
-  addable: { unitId: string; type: string }[];
-}
-const { addable } = Astro.props;
-const options = addable.map((u) => ({ value: u.unitId, label: `${u.unitId}  ${u.type}` }));
 ---
 
 <div class="bcn-ghg-line" data-bcn-ghg-line>
   <esa-side-dialog size="sm">
     <div slot="header" class="bcn-ghg-line__head">
-      <h2 class="typography-title" data-lp="title"></h2>
+      <h2 class="typography-title">Remove Line</h2>
       <p class="bcn-ghg-line__sub typography-body-sm" data-lp="sub"></p>
     </div>
 
     <form class="stack" data-gap="md" data-lp="form" novalidate>
-      <esa-select data-lp="unit" label="Unit" size="sm" placeholder="Select a unit" options={JSON.stringify(options)} required></esa-select>
-      <esa-text-field data-lp="value" label="Hours" type="number" inputmode="decimal" suffix="h" size="sm" required></esa-text-field>
       <esa-textarea data-lp="reason" label="Reason" size="sm" rows="3" required></esa-textarea>
     </form>
 
     <div slot="footer" class="cluster" data-gap="xs" data-justify="end">
-      <EsaButton variant="primary" data-lp="save">Save</EsaButton>
+      <EsaButton variant="primary" data-lp="save">Remove Line</EsaButton>
       <EsaButton variant="secondary" appearance="outline" data-lp="cancel">Cancel</EsaButton>
     </div>
   </esa-side-dialog>
@@ -45,20 +32,10 @@ const options = addable.map((u) => ({ value: u.unitId, label: `${u.unitId}  ${u.
 
 <script>
   import '@esa/ecology/esa-side-dialog';
-  import '@esa/ecology/esa-select';
-  import '@esa/ecology/esa-text-field';
   import '@esa/ecology/esa-textarea';
 
-  type Mode = 'edit' | 'remove' | 'add';
-  type Field = HTMLElement & { value: string; errorText: string; label: string; suffix: string; options: { value: string; label: string }[]; focus(): void };
+  type Field = HTMLElement & { value: string; errorText: string; focus(): void };
   type Dialog = HTMLElement & { open: boolean; show(): void; close(): void; requestUpdate(): void };
-  interface OpenDetail {
-    mode: Mode;
-    unitId?: string;
-    unitLabel?: string;
-    measure?: 'hours' | 'miles';
-    value?: string;
-  }
 
   const root = document.querySelector<HTMLElement>('[data-bcn-ghg-line]');
   if (root) init(root);
@@ -66,67 +43,30 @@ const options = addable.map((u) => ({ value: u.unitId, label: `${u.unitId}  ${u.
   function init(root: HTMLElement) {
     const dialog = root.querySelector('esa-side-dialog') as Dialog;
     const $ = <T extends HTMLElement = HTMLElement>(k: string) => root.querySelector(`[data-lp="${k}"]`) as T;
-    const unitF = $<Field>('unit');
-    const valueF = $<Field>('value');
     const reasonF = $<Field>('reason');
-    const saveLabel = () => $('save').querySelector('.esa-button__label');
-    let current: OpenDetail | null = null;
-
-    const TITLES: Record<Mode, string> = { edit: 'Edit Line', remove: 'Remove Line', add: 'Add Unit' };
-    const SAVE: Record<Mode, string> = { edit: 'Save', remove: 'Remove Line', add: 'Add to Report' };
-
-    function open(d: OpenDetail) {
-      current = d;
-      $('title').textContent = TITLES[d.mode];
-      $('sub').textContent = d.mode === 'add' ? 'From the contractor’s equipment inventory' : `${d.unitId ?? ''}, ${d.unitLabel ?? ''}`;
-      unitF.hidden = d.mode !== 'add';
-      valueF.hidden = d.mode === 'remove';
-      const miles = d.measure === 'miles';
-      valueF.label = miles ? 'Miles' : 'Hours';
-      valueF.suffix = miles ? 'mi' : 'h';
-      valueF.value = d.mode === 'edit' ? (d.value ?? '') : '';
-      unitF.value = null as unknown as string;
-      reasonF.value = '';
-      for (const f of [unitF, valueF, reasonF]) f.errorText = '';
-      const label = saveLabel();
-      if (label) label.textContent = SAVE[d.mode];
-      if (!dialog.open) dialog.show();
-      dialog.requestUpdate();
-      setTimeout(() => (d.mode === 'add' ? unitF : d.mode === 'edit' ? valueF : reasonF).focus(), 260);
-    }
-
-    function save() {
-      if (!current) return;
-      let ok = true;
-      const unitId = current.mode === 'add' ? String(unitF.value ?? '') : current.unitId ?? '';
-      if (current.mode === 'add' && !unitId) {
-        unitF.errorText = 'Choose a unit';
-        ok = false;
-      }
-      const raw = String(valueF.value ?? '').trim();
-      const value = Number(raw);
-      if (current.mode !== 'remove' && (!raw || !Number.isFinite(value) || value < 0)) {
-        valueF.errorText = current.measure === 'miles' ? 'Enter the miles driven' : 'Enter the hours run';
-        ok = false;
-      }
-      const reason = String(reasonF.value ?? '').trim();
-      if (!reason) {
-        reasonF.errorText = 'Say why the line changes';
-        ok = false;
-      }
-      if (!ok) return;
-      document.dispatchEvent(
-        new CustomEvent('ghg:line-saved', { detail: { mode: current.mode, unitId, value: current.mode === 'remove' ? undefined : value, reason } }),
-      );
-      // An added unit is on the report now; it is no longer one to add.
-      if (current.mode === 'add') unitF.options = unitF.options.filter((o) => o.value !== unitId);
-      dialog.close();
-    }
+    let unitId = '';
 
     document.addEventListener('ghg:open-line', (e) => {
-      const d = (e as CustomEvent<OpenDetail>).detail;
-      if (d?.mode) open(d);
+      const d = (e as CustomEvent<{ mode: string; unitId: string; unitLabel?: string }>).detail;
+      if (d?.mode !== 'remove') return;
+      unitId = d.unitId;
+      $('sub').textContent = `${d.unitId}, ${d.unitLabel ?? ''}`;
+      reasonF.value = '';
+      reasonF.errorText = '';
+      if (!dialog.open) dialog.show();
+      dialog.requestUpdate();
+      setTimeout(() => reasonF.focus(), 260);
     });
+
+    const save = () => {
+      const reason = String(reasonF.value ?? '').trim();
+      if (!reason) {
+        reasonF.errorText = 'Say why the line comes off the report';
+        return;
+      }
+      document.dispatchEvent(new CustomEvent('ghg:line-saved', { detail: { mode: 'remove', unitId, reason } }));
+      dialog.close();
+    };
     $('save').addEventListener('click', save);
     $('cancel').addEventListener('click', () => dialog.close());
     $('form').addEventListener('submit', (e) => {
@@ -137,10 +77,6 @@ const options = addable.map((u) => ({ value: u.unitId, label: `${u.unitId}  ${u.
 </script>
 
 <style>
-  /* A field host's own display would beat [hidden]. */
-  .bcn-ghg-line [hidden] {
-    display: none;
-  }
   .bcn-ghg-line__head h2 {
     margin: 0;
   }
