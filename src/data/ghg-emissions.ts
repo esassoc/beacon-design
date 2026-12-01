@@ -124,7 +124,6 @@ export interface DailyReport {
 /** Monitoring's links with GHG Emissions among them (AppShell sectionItems). */
 export const MONITORING_NAV = [
   { id: 'mp-dashboard', label: 'Monitoring Portal', href: withBase('/prototypes/monitoring/dashboard') },
-  { id: 'mp-field-documentation', label: 'Notifications & Daily Logs', href: withBase('/prototypes/monitoring/field-documentation') },
   { id: 'ghg-emissions', label: 'GHG Emissions', href: withBase('/prototypes/ghg-emissions') },
   { id: 'mp-data', label: 'Data', href: withBase('/prototypes/monitoring/data') },
 ];
