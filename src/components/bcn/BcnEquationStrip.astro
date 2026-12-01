@@ -12,6 +12,7 @@
 //   assumed — filled by a standing assumption    (info tint)
 //   missing — needed before the term can count   (warning tint)
 //   result  — the computed value                 (sunken)
+//   adjusted — entered or changed by the reviewer (teal tint)
 //
 // Hovering a term opens its definition (what it is, its value, where it came from) in an
 // esa-popover. A MISSING term can carry a click popover instead: pass content in the
@@ -150,6 +151,7 @@ const summary =
   .bcn-eq__pop--assumed { background: var(--color-background-utility-info-subtle); }
   .bcn-eq__pop--missing { background: var(--color-background-utility-warning-subtle); }
   .bcn-eq__pop--result { background: var(--color-background-elevation-sunken); }
+  .bcn-eq__pop--adjusted { background: color-mix(in srgb, var(--color-content-brand) 10%, white); }
   .bcn-eq > * + * {
     border-inline-start: 1px solid var(--color-border-default-subtle);
   }
@@ -197,6 +199,15 @@ const summary =
   }
   .bcn-eq__piece--result {
     background: var(--color-background-elevation-sunken);
+  }
+  /* A value the reviewer entered or changed by hand (Edit Line, Add Unit): the teal the
+     unit badges wear, so it reads as the reviewer's own entry. */
+  .bcn-eq__piece--adjusted {
+    background: color-mix(in srgb, var(--color-content-brand) 10%, white);
+    color: var(--color-content-brand);
+  }
+  .bcn-eq__piece--adjusted .bcn-eq__label {
+    color: var(--color-content-brand);
   }
   .bcn-eq__piece--result .bcn-eq__value {
     font-weight: var(--typography-font-weight-semibold);

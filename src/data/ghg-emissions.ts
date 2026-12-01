@@ -18,7 +18,7 @@ import { withBase } from '../lib/base';
 /* ── Types ─────────────────────────────────────────────────────────────── */
 
 /** Where a term's value came from. Drives a piece's color in the equation strip. */
-export type TermKind = 'known' | 'assumed' | 'missing' | 'result';
+export type TermKind = 'known' | 'assumed' | 'missing' | 'result' | 'adjusted';
 
 export interface Term {
   value: string;
@@ -180,6 +180,8 @@ export const EQUIPMENT: EquipmentUnit[] = [
   { id: 'DZ-02', type: 'Medium Bulldozer', contractorId: 'ng', fuel: 'Diesel', horsepower: 354, tier: 'Tier 4 Final', factorSetId: 'fs-dozer-300', onSiteFrom: 'Jan 4, 2027' },
   { id: 'EX-04', type: 'Medium Excavator', contractorId: 'ng', fuel: 'Diesel', horsepower: 247, tier: 'Tier 4 Final', factorSetId: 'fs-exc-175', onSiteFrom: 'Jan 4, 2027' },
   { id: 'WT-01', type: 'Water Truck', contractorId: 'ng', fuel: 'Diesel', horsepower: 300, tier: 'MY 2019', factorSetId: 'fs-watertruck', onSiteFrom: 'Jan 4, 2027' },
+  { id: 'LD-05', type: 'Wheel Loader', contractorId: 'ng', fuel: 'Diesel', horsepower: 320, tier: 'Tier 4 Final', factorSetId: 'fs-loader-300', onSiteFrom: 'Jan 4, 2027' },
+  { id: 'EX-07', type: 'Compact Excavator', contractorId: 'ng', fuel: 'Diesel', horsepower: 190, tier: 'Tier 4 Final', factorSetId: 'fs-exc-175', onSiteFrom: 'Jan 11, 2027' },
   { id: 'GN-01', isNew: true, type: 'Generator, 60 kW', contractorId: 'ng', fuel: 'Diesel', horsepower: null, tier: '', factorSetId: 'fs-gen-75', onSiteFrom: 'Jan 15, 2027' },
   { id: 'EX-11', type: 'Large Excavator', contractorId: 'gr', fuel: 'Renewable Diesel', horsepower: 505, tier: 'Tier 4 Final', factorSetId: 'fs-exc-300', onSiteFrom: 'Jan 4, 2027' },
   { id: 'HT-03', type: 'Off-Highway Haul Truck', contractorId: 'gr', fuel: 'Diesel', horsepower: 760, tier: 'Tier 4 Final', factorSetId: 'fs-truck-600', onSiteFrom: 'Jan 4, 2027' },
@@ -372,7 +374,8 @@ const R = (id: string, date: string, dateLabel: string, contractorId: string, st
 });
 
 export const DAILY_REPORTS: DailyReport[] = [
-  { ...R('DR-0115', '2027-01-15', 'Jan 15, 2027', 'ng', 'needs-look', 4, '2', 1.06), file: DR_0115_DOCUMENT.file, lines: DR_0115_LINES },
+  // Its total is the sum of its counted lines, so the queue, the header and the Total row agree.
+  { ...R('DR-0115', '2027-01-15', 'Jan 15, 2027', 'ng', 'needs-look', 4, '2', Math.round(DR_0115_LINES.reduce((s, l) => s + (l.tons ?? 0), 0) * 100) / 100), file: DR_0115_DOCUMENT.file, lines: DR_0115_LINES },
   R('DR-2215', '2027-01-15', 'Jan 15, 2027', 'gr', 'ready', 7, '1', 3.42),
   R('DR-0114', '2027-01-14', 'Jan 14, 2027', 'ng', 'locked', 4, '—', 1.18),
   R('DR-2214', '2027-01-14', 'Jan 14, 2027', 'gr', 'locked', 7, '1', 3.87),
@@ -404,6 +407,24 @@ export function linesFor(report: DailyReport): ReportLine[] {
     const hours = Math.round(((share * 1_000_000) / (u.horsepower! * lf * fs.co2)) * 10) / 10;
     const s = strip(u.horsepower, lf, hoursLogged(hours), fs.co2, fs.name.split(',')[0].toLowerCase());
     return { unitId: u.id, basis: 'logged' as UnitBasis, reportText: `${u.type}, unit ${u.id}: ${hours.toFixed(1)} hours.`, parts: s.parts, tons: s.tons };
+  });
+}
+
+/**
+ * Units a reviewer can add to a report by hand: the contractor's off-road units with a
+ * horsepower and a factor set that are not already on it. Each comes with the strip it
+ * would show, hours still to be entered (written in at runtime).
+ */
+export function addableUnits(report: DailyReport): { unitId: string; type: string; hp: number; lf: number; co2: number; parts: StripPart[] }[] {
+  const onReport = new Set(linesFor(report).map((l) => l.unitId));
+  return EQUIPMENT.filter(
+    (u) => u.contractorId === report.contractorId && !u.isNew && !onReport.has(u.id) && u.horsepower !== null && factorSet(u.factorSetId)?.co2Unit === 'g/bhp-hr',
+  ).map((u) => {
+    const fs = factorSet(u.factorSetId)!;
+    const lf = fs.loadFactor ?? 0.4;
+    const hours: Term = { value: '0', label: 'hours', kind: 'adjusted', term: 'Hours', definition: 'Engine run time for the day, entered by the reviewer.', source: 'Added by reviewer' };
+    const s = strip(u.horsepower, lf, hours, fs.co2, fs.name.split(',')[0].toLowerCase());
+    return { unitId: u.id, type: u.type, hp: u.horsepower!, lf, co2: fs.co2, parts: s.parts };
   });
 }
 

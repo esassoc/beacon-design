@@ -36,6 +36,7 @@ import {
   unit,
   assumption,
   strip,
+  addableUnits,
   BASIS_LABEL,
   FULL_SHIFT_DRAFT,
   GN_HOURS_FULL_SHIFT,
@@ -79,6 +80,12 @@ const rows = lines.map((line) => {
   const pending = line.tons === null;
   const lf = Number(termAt(parts, idxOf(parts, (t) => t.label === 'load factor'))?.value ?? 0);
   const co2 = Number(termAt(parts, idxOf(parts, (t) => t.label === 'g/bhp-hr'))?.value ?? 0);
+  // The day's activity term a reviewer can edit: hours for off-road, miles on-road.
+  const milesIdx = idxOf(parts, (t) => t.label === 'miles');
+  const measure: 'hours' | 'miles' = milesIdx >= 0 ? 'miles' : 'hours';
+  const measureIdx = milesIdx >= 0 ? milesIdx : hoursIdx;
+  const rate = measure === 'miles' ? Number(termAt(parts, idxOf(parts, (t) => t.label === 'g/mi'))?.value.replace(/,/g, '') ?? 0) : co2;
+  const hpValue = hpMissing ? '' : termAt(parts, hpIdx)?.value ?? '';
 
   // Alternate strips for a pending line: each combination of hp known / hours filled.
   // hp is SSR'd as a placeholder and written at runtime from the saved value.
@@ -111,9 +118,17 @@ const rows = lines.map((line) => {
     resultIdx,
     lf,
     co2,
+    measure,
+    measureIdx,
+    rate,
+    hpValue,
     variants,
   };
 });
+
+// Reviewer changes (Edit Line, Remove from Report, Add Unit) until the day is finalized.
+const editable = report.status !== 'locked';
+const addable = editable ? addableUnits(report) : [];
 
 // Assumptions used by the lines, in line order; a pending line's rule rows are hidden
 // until its rule is saved.
@@ -149,12 +164,14 @@ const total = fmtTons(report.tons);
       <col class="bcn-ghgest__col-unit" />
       <col />
       <col class="bcn-ghgest__col-basis" />
+      {editable && <col class="bcn-ghgest__col-menu" />}
     </colgroup>
     <thead>
       <tr>
         <th scope="col">Unit</th>
         <th scope="col">Calculation</th>
         <th scope="col">Basis</th>
+        {editable && <th scope="col" aria-label="Line actions"></th>}
       </tr>
     </thead>
     <tbody>
@@ -171,6 +188,11 @@ const total = fmtTons(report.tons);
             data-ghg-lf={r.lf}
             data-ghg-co2={r.co2}
             data-ghg-hours-value={GN_HOURS_FULL_SHIFT.value}
+            data-ghg-tons={r.line.tons ?? ''}
+            data-ghg-measure={r.measure}
+            data-ghg-measure-idx={r.measureIdx}
+            data-ghg-rate={r.rate}
+            data-ghg-hp={r.hpValue}
           >
             <td>
               <span class="bcn-ghgest__unitcell">
@@ -211,6 +233,7 @@ const total = fmtTons(report.tons);
               ))}
             </td>
             <td>
+              <span data-ghg-basis-orig>
               {r.hpMissing ? (
                 <>
                   <span data-ghg-basis-pending>
@@ -235,12 +258,66 @@ const total = fmtTons(report.tons);
               ) : (
                 <EsaBadge value={BASIS_LABEL[r.line.basis]} variant={BASIS_TONE[r.line.basis]} size="sm" />
               )}
+              </span>
+              <span data-ghg-basis-adjusted hidden><EsaBadge value="Adjusted" variant="neutral" size="sm" /></span>
+              <span data-ghg-basis-removed hidden><EsaBadge value="Removed" variant="neutral" size="sm" /></span>
             </td>
+            {editable && (
+              <td class="bcn-ghgest__menu">
+                <esa-dropdown-menu position="below-end" data-ghg-row-menu>
+                  <EsaButton variant="chrome" iconOnly icon="menu" label={`Actions for ${r.line.unitId}`} size="xs" />
+                </esa-dropdown-menu>
+              </td>
+            )}
           </tr>
+        ))
+      }
+      {
+        addable.map((a) => (
+          <template data-ghg-add-row={a.unitId}>
+            <tr
+              data-ghg-line={a.unitId}
+              data-ghg-added=""
+              data-ghg-tons=""
+              data-ghg-measure="hours"
+              data-ghg-measure-idx="4"
+              data-ghg-result-idx="8"
+              data-ghg-lf={a.lf}
+              data-ghg-rate={a.co2}
+              data-ghg-hp={a.hp}
+            >
+              <td>
+                <span class="bcn-ghgest__unitcell">
+                  <BcnCommitmentBadge code={a.unitId} size="sm" tone="record" />
+                  <span class="bcn-ghgest__unitname" title={a.type}>{a.type}</span>
+                </span>
+              </td>
+              <td data-ghg-calc>
+                <BcnEquationStrip parts={a.parts} />
+              </td>
+              <td>
+                <span data-ghg-basis-orig><EsaBadge value="Added" variant="neutral" size="sm" /></span>
+                <span data-ghg-basis-adjusted hidden><EsaBadge value="Adjusted" variant="neutral" size="sm" /></span>
+                <span data-ghg-basis-removed hidden><EsaBadge value="Removed" variant="neutral" size="sm" /></span>
+              </td>
+              <td class="bcn-ghgest__menu">
+                <esa-dropdown-menu position="below-end" data-ghg-row-menu>
+                  <EsaButton variant="chrome" iconOnly icon="menu" label={`Actions for ${a.unitId}`} size="xs" />
+                </esa-dropdown-menu>
+              </td>
+            </tr>
+          </template>
         ))
       }
     </tbody>
     <tfoot>
+      {addable.length > 0 && (
+        <tr class="bcn-ghgest__addline">
+          <td colspan="4">
+            <EsaButton variant="secondary" appearance="outline" size="xs" icon="plus" data-ghg-add-unit>Add Unit</EsaButton>
+          </td>
+        </tr>
+      )}
       <tr class="bcn-ghgest__totalline">
         <td>Total</td>
         <td>
@@ -252,6 +329,7 @@ const total = fmtTons(report.tons);
           />
         </td>
         <td></td>
+        {editable && <td></td>}
       </tr>
     </tfoot>
   </table>
@@ -286,6 +364,8 @@ const total = fmtTons(report.tons);
 </section>
 
 <script>
+  import '@esa/ecology/esa-dropdown-menu';
+
   interface LineState {
     hp: number | null;
     hours: boolean;
@@ -296,9 +376,6 @@ const total = fmtTons(report.tons);
 
   roots.forEach((root) => {
     const reportId = root.dataset.ghgEstimate ?? '';
-    const baseTotal = Number(root.dataset.ghgBaseTotal ?? 0);
-    const baseCounted = Number(root.dataset.ghgBaseCounted ?? 0);
-    const lineCount = Number(root.dataset.ghgLines ?? 0);
     const pendingRows = Array.from(root.querySelectorAll<HTMLElement>('tr[data-ghg-pending]'));
     const state = new Map<HTMLElement, LineState>();
     pendingRows.forEach((row) =>
@@ -372,6 +449,8 @@ const total = fmtTons(report.tons);
         s.tons = (s.hp! * lf * h * co2) / 1_000_000;
         setTerm(eq, resultIdx, s.tons.toFixed(2), 't CO2e');
       }
+      row.dataset.ghgTons = s.tons === null ? '' : String(s.tons);
+      if (hasHpValue) row.dataset.ghgHp = String(s.hp);
       relabel(eq);
 
       // Basis: once hp is in the inventory, the "Complete Unit" action gives way to the badge.
@@ -383,12 +462,14 @@ const total = fmtTons(report.tons);
       }
     };
 
+    // Every line on the report (template rows for units to add are inert, so not matched).
+    const lineRows = () => Array.from(root.querySelectorAll<HTMLElement>('tbody > tr[data-ghg-line]'));
+    const counting = () => lineRows().filter((r) => !r.hasAttribute('data-ghg-removed'));
+    const isReady = () => counting().every((r) => r.dataset.ghgTons !== '');
+
     const renderTotals = () => {
-      const resolved = pendingRows.map((r) => state.get(r)!.tons).filter((t): t is number => t !== null);
-      const total = baseTotal + resolved.reduce((sum, t) => sum + t, 0);
-      const counted = baseCounted + resolved.length;
+      const total = counting().reduce((sum, r) => sum + (r.dataset.ghgTons ? Number(r.dataset.ghgTons) : 0), 0);
       const totalEl = root.querySelector('[data-ghg-total]');
-      const countedEl = root.querySelector('[data-ghg-counted]');
       if (totalEl) totalEl.textContent = total.toFixed(2);
       // The footer's total piece, under the result column.
       const footEq = root.querySelector<HTMLElement>('[data-eq="total"]');
@@ -397,9 +478,142 @@ const total = fmtTons(report.tons);
         footVal.textContent = total.toFixed(2);
         footEq.setAttribute('aria-label', `Total: ${total.toFixed(2)} t CO2e`);
       }
-      if (countedEl) countedEl.textContent = String(counted);
-      dispatchReady(counted >= lineCount);
+      dispatchReady(isReady());
     };
+
+    /* ── Reviewer changes: Edit Line, Remove from Report, Add Unit ───────── */
+
+    /** Change a piece's kind (its colour) in place, on the piece and its popover host. */
+    const setKind = (eq: Element, i: number, kind: string) => {
+      const piece = eq.querySelector<HTMLElement>(`[data-eq-term="${i}"]`);
+      if (!piece) return;
+      piece.className = piece.className.replace(/bcn-eq__piece--(known|assumed|missing|adjusted)/, `bcn-eq__piece--${kind}`);
+      const host = piece.parentElement?.tagName === 'ESA-POPOVER' ? piece.parentElement : null;
+      if (host) host.className = host.className.replace(/bcn-eq__pop--(known|assumed|missing|adjusted)/, `bcn-eq__pop--${kind}`);
+    };
+    /** Rewrite the "From" fact in a piece's definition popover. */
+    const setSource = (eq: Element, i: number, text: string) => {
+      const piece = eq.querySelector(`[data-eq-term="${i}"]`);
+      const facts = piece?.parentElement?.querySelector('.bcn-eq__def-facts');
+      if (!facts) return;
+      const from = Array.from(facts.children).find((d) => d.querySelector('dt')?.textContent === 'From');
+      if (from) from.querySelector('dd')!.textContent = text;
+      else {
+        const div = document.createElement('div');
+        div.innerHTML = '<dt>From</dt><dd></dd>';
+        div.querySelector('dd')!.textContent = text;
+        facts.append(div);
+      }
+    };
+    const showBasis = (row: HTMLElement) => {
+      const removed = row.hasAttribute('data-ghg-removed');
+      const adjusted = row.hasAttribute('data-ghg-adjusted') && !row.hasAttribute('data-ghg-added');
+      const q = (k: string) => row.querySelector<HTMLElement>(`[data-ghg-basis-${k}]`);
+      const orig = q('orig');
+      const adj = q('adjusted');
+      const rem = q('removed');
+      if (orig) orig.hidden = removed || adjusted;
+      if (adj) adj.hidden = removed || !adjusted;
+      if (rem) {
+        rem.hidden = !removed;
+        rem.title = removed ? row.dataset.ghgRemovedWhy ?? '' : '';
+      }
+    };
+
+    type Menu = HTMLElement & { items: { label: string; action: string; variant?: 'default' | 'danger' }[] };
+    const setMenu = (row: HTMLElement) => {
+      const menu = row.querySelector<Menu>('[data-ghg-row-menu]');
+      if (!menu) return;
+      menu.items = row.hasAttribute('data-ghg-removed')
+        ? [{ label: 'Restore Line', action: 'restore' }]
+        : row.hasAttribute('data-ghg-pending')
+          ? [{ label: 'Remove Line', action: 'remove', variant: 'danger' }]
+          : [
+              { label: 'Edit Line', action: 'edit' },
+              { label: 'Remove Line', action: 'remove', variant: 'danger' },
+            ];
+    };
+
+    /** Write the day's hours or miles into a line and recompute its tons. */
+    const applyMeasure = (row: HTMLElement, value: number, source: string) => {
+      const eq = row.querySelector('[data-ghg-calc] > .bcn-eq');
+      if (!eq) return;
+      const miles = row.dataset.ghgMeasure === 'miles';
+      const i = Number(row.dataset.ghgMeasureIdx);
+      const resultIdx = Number(row.dataset.ghgResultIdx ?? eq.querySelectorAll('[data-eq-term]').length * 2 - 2);
+      const shown = miles ? String(Math.round(value)) : value.toFixed(1);
+      setTerm(eq, i, shown, miles ? 'miles' : 'hours');
+      setKind(eq, i, 'adjusted');
+      setSource(eq, i, source);
+      const rate = Number(row.dataset.ghgRate);
+      const tons = miles ? (value * rate) / 1_000_000 : (Number(row.dataset.ghgHp) * Number(row.dataset.ghgLf) * value * rate) / 1_000_000;
+      const resultPiece = Array.from(eq.querySelectorAll<HTMLElement>('[data-eq-term]')).pop();
+      if (resultPiece) setTerm(eq, Number(resultPiece.dataset.eqTerm ?? resultIdx), tons.toFixed(2), 't CO2e');
+      row.dataset.ghgTons = String(tons);
+      relabel(eq);
+    };
+
+    root.addEventListener('menu-action', (e) => {
+      const action = (e as CustomEvent<string>).detail;
+      const row = (e.target as HTMLElement).closest<HTMLElement>('tr[data-ghg-line]');
+      if (!row) return;
+      const unitId = row.dataset.ghgLine ?? '';
+      const unitLabel = row.querySelector('.bcn-ghgest__unitname')?.textContent ?? '';
+      if (action === 'restore') {
+        row.removeAttribute('data-ghg-removed');
+        delete row.dataset.ghgRemovedWhy;
+        showBasis(row);
+        setMenu(row);
+        renderTotals();
+        return;
+      }
+      const eq = row.querySelector('[data-ghg-calc] > .bcn-eq');
+      const value = eq?.querySelector(`[data-eq-term="${row.dataset.ghgMeasureIdx}"] .bcn-eq__value`)?.textContent ?? '';
+      document.dispatchEvent(
+        new CustomEvent('ghg:open-line', {
+          detail: { mode: action, unitId, unitLabel, measure: row.dataset.ghgMeasure, value },
+        }),
+      );
+    });
+
+    root.querySelector('[data-ghg-add-unit]')?.addEventListener('click', () => {
+      document.dispatchEvent(new CustomEvent('ghg:open-line', { detail: { mode: 'add' } }));
+    });
+
+    document.addEventListener('ghg:line-saved', (e) => {
+      const d = (e as CustomEvent<{ mode: 'edit' | 'remove' | 'add'; unitId: string; value?: number; reason: string }>).detail;
+      if (!d?.unitId) return;
+      if (d.mode === 'add') {
+        const tpl = root.querySelector<HTMLTemplateElement>(`template[data-ghg-add-row="${d.unitId}"]`);
+        const tbody = root.querySelector('tbody');
+        const row = tpl ? (document.importNode(tpl.content, true).firstElementChild as HTMLElement | null) : null;
+        if (!tpl || !tbody || !row) return;
+        const last = lineRows().pop();
+        if (last) last.after(row);
+        else tbody.prepend(row);
+        tpl.remove();
+        applyMeasure(row, d.value ?? 0, `Added by reviewer: ${d.reason}`);
+        if (!root.querySelector('template[data-ghg-add-row]')) root.querySelector<HTMLElement>('.bcn-ghgest__addline')?.setAttribute('hidden', '');
+        showBasis(row);
+        setMenu(row);
+        renderTotals();
+        return;
+      }
+      const row = lineRows().find((r) => r.dataset.ghgLine === d.unitId);
+      if (!row) return;
+      if (d.mode === 'edit') {
+        applyMeasure(row, d.value ?? 0, `Adjusted by reviewer: ${d.reason}`);
+        row.setAttribute('data-ghg-adjusted', '');
+      } else {
+        row.setAttribute('data-ghg-removed', '');
+        row.dataset.ghgRemovedWhy = d.reason;
+      }
+      showBasis(row);
+      setMenu(row);
+      renderTotals();
+    });
+
+    customElements.whenDefined('esa-dropdown-menu').then(() => lineRows().forEach(setMenu));
 
     document.addEventListener('ghg:assumption-saved', (e) => {
       const id = (e as CustomEvent<{ assumptionId?: string }>).detail?.assumptionId;
@@ -431,7 +645,7 @@ const total = fmtTons(report.tons);
     });
 
     // Initial state, after the page's listeners have had a chance to register.
-    setTimeout(() => dispatchReady(baseCounted >= lineCount), 0);
+    setTimeout(() => dispatchReady(isReady()), 0);
   });
 </script>
 
@@ -514,11 +728,41 @@ const total = fmtTons(report.tons);
     border-block-end: 1px solid var(--color-border-default-subtle);
     vertical-align: middle;
   }
-  .bcn-ghgest__table tbody tr:nth-child(even) td {
+  /* of-type, not child: the tbody also holds <template>s for units to add. */
+  .bcn-ghgest__table tbody tr:nth-of-type(even) td {
     background: var(--color-background-default);
   }
-  .bcn-ghgest__table tbody tr:last-child td {
+  .bcn-ghgest__table tbody tr:last-of-type td {
     border-block-end: 0;
+  }
+
+  /* Line actions: the row menu, flush right. */
+  .bcn-ghgest__col-menu {
+    inline-size: 44px;
+  }
+  .bcn-ghgest__table td.bcn-ghgest__menu {
+    padding-inline: 0 var(--spacing-200);
+    text-align: end;
+  }
+  /* A removed line stays in place, faded and struck, out of the total. */
+  .bcn-ghgest__table tr[data-ghg-removed] td:not(.bcn-ghgest__menu) > :not([data-ghg-basis-removed]) {
+    opacity: 0.45;
+  }
+  .bcn-ghgest__table tr[data-ghg-removed] .bcn-ghgest__unitname {
+    text-decoration: line-through;
+  }
+  .bcn-ghgest__table [data-ghg-basis-orig][hidden],
+  .bcn-ghgest__table [data-ghg-basis-adjusted][hidden],
+  .bcn-ghgest__table [data-ghg-basis-removed][hidden] {
+    display: none;
+  }
+  .bcn-ghgest__addline td {
+    block-size: auto;
+    border-block-start: 1px solid var(--color-border-default-subtle);
+    border-block-end: 0;
+  }
+  .bcn-ghgest__addline[hidden] {
+    display: none;
   }
   /* Total row: the sum sits under the result pieces. A full strip is four terms and
      four operators before its result (4 × the strip's 4rem term minimum, 4 × an 18px

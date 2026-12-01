@@ -17,9 +17,11 @@ import BcnGhgReportStatus from '../../../../components/bcn/BcnGhgReportStatus.as
 import BcnGhgEquipmentPanel from '../../../../components/bcn/BcnGhgEquipmentPanel.astro';
 import BcnGhgFactorPanel from '../../../../components/bcn/BcnGhgFactorPanel.astro';
 import BcnGhgAssumptionPanel from '../../../../components/bcn/BcnGhgAssumptionPanel.astro';
+import BcnGhgLinePanel from '../../../../components/bcn/BcnGhgLinePanel.astro';
 import {
   DAILY_REPORTS,
   DR_0115_DOCUMENT,
+  addableUnits,
   CHART_DECREASING,
   MONITORING_NAV,
   PROJECT,
@@ -67,6 +69,7 @@ const doc =
     - equipment panel -> bcn-ghg-equipment-panel
     - factor set panel -> bcn-ghg-factor-panel
     - assumption panel -> bcn-ghg-assumption-panel
+    - line panel (edit, remove, add a line) -> bcn-ghg-line-panel
 -->
 <AppShell
   title={`Daily Report ${report.id} — GHG Emissions`}
@@ -103,4 +106,5 @@ const doc =
   <BcnGhgEquipmentPanel />
   <BcnGhgFactorPanel />
   <BcnGhgAssumptionPanel />
+  <BcnGhgLinePanel addable={addableUnits(report)} />
 </AppShell>
