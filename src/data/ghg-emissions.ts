@@ -464,11 +464,3 @@ export const ACTIVITY: { date: string; events: ActivityEvent[] }[] = [
     ],
   },
 ];
-
-export const UPCOMING = [
-  { id: 'DR-0116', what: 'Report expected  ·  Jan 16', when: 'tomorrow' },
-  { id: 'DR-2216', what: 'Report expected  ·  Jan 16', when: 'tomorrow' },
-  { id: 'Q1', isRule: true, what: 'Quarterly review  ·  Mar 31', when: 'in 75 days' },
-  { id: 'Year 2', isRule: true, what: 'Offsets for Year 2  ·  Dec 1', when: 'in 320 days' },
-  { id: 'Year 1', isRule: true, what: 'Monitoring report  ·  Feb 2028', when: 'after Year 1 closes' },
-];

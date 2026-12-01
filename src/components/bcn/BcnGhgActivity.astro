@@ -1,9 +1,9 @@
 ---
 // <BcnGhgActivity> — the GHG Emissions "Activity" tab. The sibling of Site Clearance's
-// Activity feed: a filters band, events grouped by date as slim bordered rows, and a
-// sticky Upcoming rail on the right.
+// Activity feed: a filters band and events grouped by date as slim bordered rows.
+// (The Upcoming rail was removed, Andy 2026-12-01.)
 //
-// Server-rendered from ACTIVITY and UPCOMING (props default to the data module). The
+// Server-rendered from ACTIVITY (the prop defaults to the data module). The
 // only client code is the filter: each row carries data-type / data-contractor and the
 // script hides what the two dropdowns rule out, then any date group left empty.
 //
@@ -19,30 +19,21 @@
 // BcnTrackingEvent is the Permit Tracker's history row. Composed inside: BcnFilterBar +
 // esa-filter-dropdown + esa-filter-clear-button for the band, BcnCommitmentBadge for every
 // ID, esa-pill (non-removable, sm) for the status chip, esa-empty-state for a filtered-empty
-// feed. The bespoke CSS is only the row and rail geometry.
+// feed. The bespoke CSS is only the row geometry.
 import EsaPill from '@esa/ecology/esa-pill.astro';
 import EsaEmptyState from '@esa/ecology/esa-empty-state.astro';
 import FilterClearButton from '@esa/ecology/esa-filter-clear-button.astro';
 import BcnFilterBar from './BcnFilterBar.astro';
 import BcnCommitmentBadge from './BcnCommitmentBadge.astro';
-import { ACTIVITY, UPCOMING, CONTRACTORS, unit, contractorName } from '../../data/ghg-emissions';
+import { ACTIVITY, CONTRACTORS, unit, contractorName } from '../../data/ghg-emissions';
 import type { ActivityEvent } from '../../data/ghg-emissions';
-
-interface UpcomingItem {
-  id: string;
-  isRule?: boolean;
-  what: string;
-  when: string;
-}
 
 interface Props {
   /** Date groups, newest first. */
   groups?: { date: string; events: ActivityEvent[] }[];
-  /** Upcoming rail rows, soonest first. Empty hides the rail. */
-  upcoming?: UpcomingItem[];
 }
 
-const { groups = ACTIVITY, upcoming = UPCOMING } = Astro.props;
+const { groups = ACTIVITY } = Astro.props;
 
 // Contractor per event, for the Contractor filter: named in the detail, or the owner of
 // the unit the event is about. Rule and factor events belong to no contractor.
@@ -121,22 +112,6 @@ const contractorOptions = CONTRACTORS.filter((c) => allEvents.some((e) => contra
     </div>
   </div>
 
-  {upcoming.length > 0 && (
-    <aside class="bcn-ghg-act__rail" aria-label="Upcoming">
-      <h3 class="bcn-ghg-act__rail-heading">Upcoming</h3>
-      <ul class="bcn-ghg-act__up-list">
-        {upcoming.map((item) => (
-          <li class="bcn-ghg-act__up">
-            <BcnCommitmentBadge code={item.id} size="sm" tone={item.isRule ? 'neutral' : 'commitment'} />
-            <div class="bcn-ghg-act__up-body">
-              <span class="bcn-ghg-act__up-what">{item.what}</span>
-              <span class="bcn-ghg-act__up-when">{item.when}</span>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </aside>
-  )}
 </section>
 
 <script>
@@ -180,21 +155,6 @@ const contractorOptions = CONTRACTORS.filter((c) => allEvents.some((e) => contra
 </script>
 
 <style>
-  .bcn-ghg-act {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 300px;
-    align-items: start;
-    gap: var(--spacing-500);
-  }
-  @media (max-width: 1100px) {
-    .bcn-ghg-act {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .bcn-ghg-act__rail {
-      position: static;
-      order: -1;
-    }
-  }
   .bcn-ghg-act__main {
     display: flex;
     flex-direction: column;
@@ -217,8 +177,7 @@ const contractorOptions = CONTRACTORS.filter((c) => allEvents.some((e) => contra
     font-weight: var(--typography-font-weight-medium);
     color: var(--color-content-default);
   }
-  .bcn-ghg-act__list,
-  .bcn-ghg-act__up-list {
+  .bcn-ghg-act__list {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -307,52 +266,5 @@ const contractorOptions = CONTRACTORS.filter((c) => allEvents.some((e) => contra
     color: var(--color-content-default-secondary);
     white-space: nowrap;
     text-align: right;
-  }
-
-  /* Upcoming rail */
-  .bcn-ghg-act__rail {
-    position: sticky;
-    top: var(--spacing-400);
-    padding: var(--spacing-300) var(--spacing-400);
-    background: var(--color-background-elevation-raised);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-300);
-  }
-  .bcn-ghg-act__rail-heading {
-    margin: 0 0 var(--spacing-100);
-    font-size: 0.875rem;
-    font-weight: var(--typography-font-weight-semibold);
-    color: var(--color-content-default);
-  }
-  .bcn-ghg-act__up {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--spacing-250);
-    padding: var(--spacing-200) 0;
-  }
-  .bcn-ghg-act__up + .bcn-ghg-act__up {
-    border-top: 1px solid var(--color-border-default-subtle);
-  }
-  .bcn-ghg-act__up > :global(.bcn-cbadge) {
-    margin-top: 1px;
-  }
-  .bcn-ghg-act__up-body {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-  }
-  .bcn-ghg-act__up-what {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: pre;
-    font-size: 0.8125rem;
-    font-weight: var(--typography-font-weight-medium);
-    color: var(--color-content-default);
-  }
-  .bcn-ghg-act__up-when {
-    font-size: 0.75rem;
-    color: var(--color-content-default-secondary);
   }
 </style>
