@@ -1,9 +1,9 @@
 ---
 // <BcnGhgReportDetails> — the daily report's Details card at the top of the right
 // column, shaped like a publish box (Andy, 2026-12-01: "Like a WordPress publish card.
-// Give all of the details of the report. Move that meta off of the h1."): the status
-// in the header, the report's facts as labelled rows, and the one action (Finalize
-// Report) in the footer.
+// Give all of the details of the report. Move that meta off of the h1."): the report's
+// facts as labelled rows and the one action (Finalize Report) in the footer. The status
+// badge sits beside the H1 (BcnGhgReportStatus); this script drives it.
 //
 // The status is live: BcnGhgEstimate fires ghg:day-ready as gaps are filled, and a
 // Needs Review report flips to Ready to Finalize (and back) with the button enabled to
@@ -13,10 +13,9 @@
 // esa-badge, the rows ARE BcnKeyValue (row layout), the action IS esa-button. The only
 // CSS is the row stack and the footer's full-width button.
 import EsaCard from '@esa/ecology/esa-card.astro';
-import EsaBadge from '@esa/ecology/esa-badge.astro';
 import EsaButton from '@esa/ecology/esa-button.astro';
 import BcnKeyValue from './BcnKeyValue.astro';
-import { STATUS_LABEL, reportDetails } from '../../data/ghg-emissions';
+import { reportDetails } from '../../data/ghg-emissions';
 import type { DailyReport } from '../../data/ghg-emissions';
 
 interface Props {
@@ -25,25 +24,9 @@ interface Props {
 const { report } = Astro.props;
 const d = reportDetails(report);
 const locked = report.status === 'locked';
-const VARIANT = { 'needs-look': 'warning', ready: 'info', locked: 'neutral' } as const;
 ---
 
 <EsaCard title="Details" padding="compact" class="bcn-ghg-details">
-  <span slot="actions" data-ghg-status>
-    {locked ? (
-      <EsaBadge variant="neutral" size="sm" value={STATUS_LABEL.locked} />
-    ) : (
-      <>
-        <span data-ghg-status-when="needs-look" hidden={report.status !== 'needs-look' ? true : undefined}>
-          <EsaBadge variant={VARIANT['needs-look']} size="sm" value={STATUS_LABEL['needs-look']} />
-        </span>
-        <span data-ghg-status-when="ready" hidden={report.status !== 'ready' ? true : undefined}>
-          <EsaBadge variant={VARIANT.ready} size="sm" value={STATUS_LABEL.ready} />
-        </span>
-      </>
-    )}
-  </span>
-
   <div class="bcn-ghg-details__rows">
     <BcnKeyValue layout="row" size="sm" label="Report" value={report.id} />
     <BcnKeyValue layout="row" size="sm" label="Contractor" value={d.contractor} />
@@ -93,8 +76,5 @@ const VARIANT = { 'needs-look': 'warning', ready: 'info', locked: 'neutral' } as
   .bcn-ghg-details__action :global(.esa-button),
   .bcn-ghg-details__action :global(.esa-button__native) {
     inline-size: 100%;
-  }
-  [data-ghg-status-when][hidden] {
-    display: none;
   }
 </style>
