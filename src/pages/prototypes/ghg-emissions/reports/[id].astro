@@ -113,10 +113,13 @@ const doc =
   const wrap = document.querySelector('[data-ghg-lock]');
   const shell = wrap?.querySelector<HTMLElement>('.esa-button');
   const native = wrap?.querySelector<HTMLButtonElement>('button');
-  document.addEventListener('ghg:day-ready', (e) => {
-    const ready = Boolean((e as CustomEvent).detail?.ready);
+  const setReady = (ready: boolean) => {
     if (!shell || !native || native.textContent?.trim() === 'Finalized') return;
     shell.classList.toggle('esa-button--disabled', !ready);
     native.disabled = !ready;
-  });
+  };
+  document.addEventListener('ghg:day-ready', (e) => setReady(Boolean((e as CustomEvent).detail?.ready)));
+  // Module scripts can run after the estimate's first event; read the state it left.
+  const initial = document.querySelector<HTMLElement>('[data-ghg-ready]')?.dataset.ghgReady;
+  if (initial) setReady(initial === 'true');
 </script>

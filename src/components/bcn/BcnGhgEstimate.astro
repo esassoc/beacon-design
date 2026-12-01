@@ -308,6 +308,8 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
     const dispatchReady = (ready: boolean) => {
       if (ready === lastReady) return;
       lastReady = ready;
+      // Also kept on the root, so a host whose script runs after the first event can read it.
+      root.dataset.ghgReady = String(ready);
       document.dispatchEvent(new CustomEvent('ghg:day-ready', { detail: { reportId, ready } }));
     };
 
