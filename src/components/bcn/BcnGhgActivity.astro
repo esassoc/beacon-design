@@ -83,10 +83,10 @@ const contractorOptions = CONTRACTORS.filter((c) => allEvents.some((e) => contra
               <li class="bcn-ghg-act__row" data-type={ev.type} data-contractor={contractorOf(ev)}>
                 {ev.href ? (
                   <a class="bcn-ghg-act__id-link" href={ev.href}>
-                    <BcnCommitmentBadge code={ev.id} size="sm" tone={ev.isRule ? 'neutral' : 'commitment'} />
+                    <BcnCommitmentBadge code={ev.id} size="sm" tone={ev.isRule ? 'neutral' : 'record'} />
                   </a>
                 ) : (
-                  <BcnCommitmentBadge code={ev.id} size="sm" tone={ev.isRule ? 'neutral' : 'commitment'} />
+                  <BcnCommitmentBadge code={ev.id} size="sm" tone={ev.isRule ? 'neutral' : 'record'} />
                 )}
                 <div class="bcn-ghg-act__body">
                   <div class="bcn-ghg-act__line">

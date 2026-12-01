@@ -128,7 +128,7 @@ const draft = FULL_SHIFT_DRAFT;
                   {used.map((r) => (
                     <li class="bcn-ghg-as__row">
                       <span class="bcn-ghg-as__date">{r.date}</span>
-                      <BcnCommitmentBadge code={r.unitId} size="sm" />
+                      <BcnCommitmentBadge code={r.unitId} size="sm" tone="record" />
                       <a class="bcn-ghg-as__link" href={reportLink(r.report)}>{r.report}</a>
                       <span class="bcn-ghg-as__value">{r.value}</span>
                     </li>
@@ -182,7 +182,7 @@ const draft = FULL_SHIFT_DRAFT;
             FULL_SHIFT_MATCHES.map((r) => (
               <li class="bcn-ghg-as__row">
                 <span class="bcn-ghg-as__date">{r.date}</span>
-                <BcnCommitmentBadge code={r.unitId} size="sm" />
+                <BcnCommitmentBadge code={r.unitId} size="sm" tone="record" />
                 <a class="bcn-ghg-as__link" href={reportLink(r.report)}>{r.report}</a>
                 <span class="bcn-ghg-as__value">{r.effect}</span>
               </li>

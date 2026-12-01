@@ -47,7 +47,7 @@ const { doc } = Astro.props;
         doc.equipment.map((e) => (
           <div class="bcn-ghgsrc__line" data-ghg-source-unit={e.unitId}>
             <span class="bcn-ghgsrc__ids">
-              <BcnCommitmentBadge code={e.unitId} size="sm" />
+              <BcnCommitmentBadge code={e.unitId} size="sm" tone="record" />
               {e.isNew && <BcnCommitmentBadge code="New" size="sm" tone="neutral" />}
             </span>
             <span class="bcn-ghgsrc__mark">{e.text}</span>

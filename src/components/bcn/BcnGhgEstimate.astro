@@ -179,7 +179,7 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
           >
             <td>
               <span class="bcn-ghgest__unitcell">
-                {r.isNew ? <BcnCommitmentBadge code="New" size="sm" tone="neutral" /> : <BcnCommitmentBadge code={r.line.unitId} size="sm" />}
+                {r.isNew ? <BcnCommitmentBadge code="New" size="sm" tone="neutral" /> : <BcnCommitmentBadge code={r.line.unitId} size="sm" tone="record" />}
                 <span class="bcn-ghgest__unitname" title={r.unitType}>{r.unitType}</span>
               </span>
             </td>
@@ -253,7 +253,7 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
       {
         used.map((x) => (
           <li class="bcn-ghgest__rule" data-ghg-assumption-row={x.a.id}>
-            <BcnCommitmentBadge code={x.unitId} size="sm" />
+            <BcnCommitmentBadge code={x.unitId} size="sm" tone="record" />
             <span class="bcn-ghgest__rulename">{x.a.name}</span>
             <span class="bcn-ghgest__rulemethod"><BcnEquationStrip parts={x.a.method} /></span>
             <span class="bcn-ghgest__rulesource" title={x.a.source}>{x.a.source}</span>
@@ -264,7 +264,7 @@ const ytd = `Year 1 to date: ${PROJECT.yearToDate} t of the EIR’s ${PROJECT.ei
       {
         drafts.map((x) => (
           <li class="bcn-ghgest__rule" data-ghg-assumption-row={x.a.id} data-ghg-assumption-unit={x.unitId} hidden>
-            {unit(x.unitId)?.isNew ? <BcnCommitmentBadge code="New" size="sm" tone="neutral" /> : <BcnCommitmentBadge code={x.unitId} size="sm" />}
+            {unit(x.unitId)?.isNew ? <BcnCommitmentBadge code="New" size="sm" tone="neutral" /> : <BcnCommitmentBadge code={x.unitId} size="sm" tone="record" />}
             <span class="bcn-ghgest__rulename">{x.a.name}</span>
             <span class="bcn-ghgest__rulemethod"><BcnEquationStrip parts={x.a.method} /></span>
             <span class="bcn-ghgest__rulesource" title={x.a.source}>{x.a.source}</span>

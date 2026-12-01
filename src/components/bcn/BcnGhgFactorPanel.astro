@@ -74,7 +74,7 @@ const SEP = '  ·  ';
                 <ul class="bcn-ghg-fs__list">
                   {users.map((u) => (
                     <li class="bcn-ghg-fs__row">
-                      <BcnCommitmentBadge code={u.id} size="sm" />
+                      <BcnCommitmentBadge code={u.id} size="sm" tone="record" />
                       <span class="bcn-ghg-fs__row-main">{u.type}</span>
                       <span class="bcn-ghg-fs__row-meta">{contractorName(u.contractorId)}</span>
                     </li>
