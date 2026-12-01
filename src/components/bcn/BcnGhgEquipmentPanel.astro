@@ -54,7 +54,6 @@ const tierOptions = [...new Set(['Tier 3', 'Tier 4 Interim', 'Tier 4 Final', ...
         <h2 class="bcn-ghg-eq__title typography-title" data-eqp="title"></h2>
         <span data-eqp="badge" hidden><EsaBadge value="Incomplete" variant="warning" size="sm" /></span>
       </div>
-      <p class="bcn-ghg-eq__sub typography-body-sm" data-eqp="sub"></p>
     </div>
 
     <div class="stack" data-gap="lg">
@@ -149,7 +148,6 @@ const tierOptions = [...new Set(['Tier 3', 'Tier 4 Interim', 'Tier 4 Final', ...
     const data = JSON.parse(root.querySelector('[data-ghg-eq-data]')?.textContent ?? '{}') as Payload;
     const dialog = root.querySelector('esa-side-dialog') as Dialog;
     const $ = <T extends HTMLElement = HTMLElement>(key: string) => root.querySelector(`[data-eqp="${key}"]`) as T;
-    const SEP = '  ·  ';
     const contractorName = (id: string) => data.contractors.find((c) => c.id === id)?.name ?? id;
 
     let current: Unit | null = null;
@@ -158,7 +156,6 @@ const tierOptions = [...new Set(['Tier 3', 'Tier 4 Interim', 'Tier 4 Final', ...
     function fill(u: Unit) {
       $('title').textContent = u.id;
       $('badge').hidden = u.horsepower !== null;
-      $('sub').textContent = [u.type, contractorName(u.contractorId), u.isNew ? 'Added from DR-0115' : `On site since ${u.onSiteFrom}`].join(SEP);
 
       $('v-type').textContent = u.type;
       $('v-contractor').textContent = contractorName(u.contractorId);
