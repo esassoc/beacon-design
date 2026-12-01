@@ -240,6 +240,20 @@ const total = fmtTons(report.tons);
         ))
       }
     </tbody>
+    <tfoot>
+      <tr class="bcn-ghgest__totalline">
+        <td>Total</td>
+        <td>
+          <BcnEquationStrip
+            parts={[{ value: total, label: 't CO2e', kind: 'result' }]}
+            definitions={false}
+            label={`Total: ${total} t CO2e`}
+            hook="total"
+          />
+        </td>
+        <td></td>
+      </tr>
+    </tfoot>
   </table>
 
   <div class="bcn-ghgest__rules">
@@ -376,6 +390,13 @@ const total = fmtTons(report.tons);
       const totalEl = root.querySelector('[data-ghg-total]');
       const countedEl = root.querySelector('[data-ghg-counted]');
       if (totalEl) totalEl.textContent = total.toFixed(2);
+      // The footer's total piece, under the result column.
+      const footEq = root.querySelector<HTMLElement>('[data-eq="total"]');
+      const footVal = footEq?.querySelector('.bcn-eq__value');
+      if (footEq && footVal) {
+        footVal.textContent = total.toFixed(2);
+        footEq.setAttribute('aria-label', `Total: ${total.toFixed(2)} t CO2e`);
+      }
       if (countedEl) countedEl.textContent = String(counted);
       dispatchReady(counted >= lineCount);
     };
@@ -498,6 +519,20 @@ const total = fmtTons(report.tons);
   }
   .bcn-ghgest__table tbody tr:last-child td {
     border-block-end: 0;
+  }
+  /* Total row: the sum sits under the result pieces. A full strip is four terms and
+     four operators before its result (4 × the strip's 4rem term minimum, 4 × an 18px
+     operator plus its 1px seam), so the lone total piece is offset by the same. */
+  .bcn-ghgest__totalline td {
+    border-block: 1px solid var(--color-border-default);
+    border-block-end: 0;
+    background: var(--color-background-elevation-sunken);
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+  .bcn-ghgest__totalline :global(.bcn-eq) {
+    margin-inline-start: calc(4 * 4rem + 4 * 19px);
   }
   .bcn-ghgest__unitcell {
     display: flex;
