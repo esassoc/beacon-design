@@ -502,9 +502,9 @@ export const ACTIVITY: { date: string; events: ActivityEvent[] }[] = [
   {
     date: 'Jan 15, 2027',
     events: [
-      { id: 'DR-2215', type: 'Report received', detail: 'Granite-Ruiz JV  ·  7 units  ·  1 assumed', meta: '5:10 PM', status: { label: 'Ready to Finalize', tone: 'info' }, href: reportHref('DR-2215') },
+      { id: 'DR-2215', type: 'Report received', detail: 'Granite-Ruiz JV  ·  7 sources  ·  1 assumed', meta: '5:10 PM', status: { label: 'Ready to Finalize', tone: 'info' }, href: reportHref('DR-2215') },
       { id: 'GN-01', type: 'Unit added', detail: 'Generator, 60 kW  ·  from DR-0115', meta: '4:53 PM', status: { label: 'Incomplete', tone: 'warning' } },
-      { id: 'DR-0115', type: 'Report received', detail: 'Northgate Constructors  ·  4 units  ·  2 assumed', meta: '4:52 PM', status: { label: 'Needs Review', tone: 'warning' }, href: reportHref('DR-0115') },
+      { id: 'DR-0115', type: 'Report received', detail: 'Northgate Constructors  ·  4 sources  ·  2 assumed', meta: '4:52 PM', status: { label: 'Needs Review', tone: 'warning' }, href: reportHref('DR-0115') },
     ],
   },
   {
