@@ -42,8 +42,11 @@ interface Props {
   /** Index of the missing piece that opens the `gap` popover. Other missing pieces keep
    *  their hover definition (a missing horsepower is fixed in the equipment panel). */
   gapIndex?: number;
+  /** Missing pieces render as buttons (data-eq-missing) for the host to act on: the
+   *  daily report opens Edit Calculation on that element. */
+  missingAction?: boolean;
 }
-const { parts, definitions = true, label, selected = false, hook, gapIndex } = Astro.props;
+const { parts, definitions = true, label, selected = false, hook, gapIndex, missingAction = false } = Astro.props;
 const hasGap = Astro.slots.has('gap');
 const isTerm = (p: StripPart): p is Term => typeof p !== 'string';
 const summary =
@@ -60,6 +63,11 @@ const summary =
     parts.map((p, i) =>
       !isTerm(p) ? (
         <span class="bcn-eq__op" aria-hidden="true">{p}</span>
+      ) : p.kind === 'missing' && missingAction ? (
+        <button type="button" class="bcn-eq__piece bcn-eq__piece--missing bcn-eq__piece--gap bcn-eq__piece--action" data-eq-term={i} data-eq-missing={i} aria-label={`${p.term ?? p.label}: fill it in`}>
+          <span class="bcn-eq__value">{p.value}</span>
+          <span class="bcn-eq__label">{p.label}</span>
+        </button>
       ) : p.kind === 'missing' && hasGap && (gapIndex === undefined || gapIndex === i) ? (
         <esa-popover class="bcn-eq__pop bcn-eq__pop--missing" trigger="click" position="bottom" label={`${p.term ?? p.label}: choose how to fill it`}>
           <button type="button" class="bcn-eq__piece bcn-eq__piece--missing bcn-eq__piece--gap" data-eq-term={i}>
@@ -218,8 +226,12 @@ const summary =
     cursor: pointer;
     align-self: stretch;
   }
-  .bcn-eq__pop:has(.bcn-eq__piece--gap) {
+  .bcn-eq__pop:has(.bcn-eq__piece--gap),
+  .bcn-eq__piece--action {
     box-shadow: inset 0 0 0 1.5px var(--color-border-warning);
+  }
+  .bcn-eq__piece--action:hover {
+    background: color-mix(in srgb, var(--color-background-utility-warning-subtle) 70%, var(--color-border-warning));
   }
   .bcn-eq__piece:focus-visible {
     outline: 2px solid var(--color-border-default-focus);

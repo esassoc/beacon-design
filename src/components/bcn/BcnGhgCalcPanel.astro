@@ -76,17 +76,17 @@ const payload = {
       </section>
 
       <!-- Horsepower (off-road) -->
-      <section class="bcn-ghg-calc__el" data-cp="el-hp">
+      <section class="bcn-ghg-calc__el" data-cp="el-hp" data-cp-focus="hp">
         <header class="bcn-ghg-calc__el-head">
           <h3 class="bcn-ghg-calc__el-name">Horsepower</h3>
           <span data-cp="piece-hp"><BcnEquationStrip parts={[t('—', 'hp')]} definitions={false} /></span>
         </header>
         <esa-radio-group data-cp="hp-how" label="Horsepower from" size="sm"></esa-radio-group>
-        <esa-text-field data-cp="hp-value" label="Horsepower for this line" type="number" inputmode="decimal" suffix="hp" size="sm" hidden></esa-text-field>
+        <esa-text-field data-cp="hp-value" label="Horsepower" type="number" inputmode="decimal" suffix="hp" size="sm" hidden></esa-text-field>
       </section>
 
       <!-- Emission factors -->
-      <section class="bcn-ghg-calc__el">
+      <section class="bcn-ghg-calc__el" data-cp-focus="lf rate">
         <header class="bcn-ghg-calc__el-head">
           <h3 class="bcn-ghg-calc__el-name">Emission Factors</h3>
           <span data-cp="piece-factors-hours"><BcnEquationStrip parts={[t('—', 'load factor'), '×', t('—', 'g/bhp-hr')]} definitions={false} /></span>
@@ -104,7 +104,7 @@ const payload = {
       </section>
 
       <!-- Hours or miles -->
-      <section class="bcn-ghg-calc__el">
+      <section class="bcn-ghg-calc__el" data-cp-focus="activity">
         <header class="bcn-ghg-calc__el-head">
           <h3 class="bcn-ghg-calc__el-name" data-cp="act-name">Hours</h3>
           <span data-cp="piece-act"><BcnEquationStrip parts={[t('—', 'hours')]} definitions={false} /></span>
@@ -113,6 +113,9 @@ const payload = {
         <esa-radio-group data-cp="act-how" label="Hours from" size="sm"></esa-radio-group>
         <esa-select data-cp="act-assumption" label="Assumption" size="sm" hidden></esa-select>
         <esa-text-field data-cp="act-value" label="Hours for this line" type="number" inputmode="decimal" suffix="h" size="sm" hidden></esa-text-field>
+        <div class="bcn-ghg-calc__more" data-cp="new-rule" hidden>
+          <EsaButton variant="secondary" appearance="outline" size="xs" icon="plus" data-cp="new-rule-btn" data-ghg-open-assumption="new:full-shift">Create Assumption</EsaButton>
+        </div>
       </section>
 
       <esa-textarea data-cp="reason" label="Reason" size="sm" rows="3" required></esa-textarea>
@@ -132,7 +135,7 @@ const payload = {
   import '@esa/ecology/esa-text-field';
   import '@esa/ecology/esa-textarea';
 
-  type How = 'inventory' | 'factor-set' | 'report' | 'assumption' | 'override';
+  type How = 'inventory' | 'record-new' | 'factor-set' | 'report' | 'assumption' | 'override';
   interface Composition {
     unitId: string;
     measure: 'hours' | 'miles';
@@ -150,6 +153,8 @@ const payload = {
     reportValue?: number | null;
     onReport: string[];
     contractorId?: string;
+    /** The element to open on: hp, lf, rate or activity. */
+    focus?: string;
   }
   interface Data {
     units: { id: string; type: string; contractor: string; contractorId: string; hp: number | null; factorSetId: string; measure: 'hours' | 'miles' }[];
@@ -246,12 +251,16 @@ const payload = {
       const set = setOf(c.factorSetId);
       const miles = c.measure === 'miles';
 
+      // No horsepower on the record: entering it there fills every line that uses the unit.
       $('hp-how').options = [
-        { value: 'inventory', label: u?.hp != null ? `Equipment record, ${u.hp} hp` : 'Equipment record, not entered', disabled: u?.hp == null },
+        u?.hp != null
+          ? { value: 'inventory', label: `Equipment record, ${u.hp} hp` }
+          : { value: 'record-new', label: 'Add it to the equipment record' },
         { value: 'override', label: 'This line only' },
       ];
       $('hp-how').value = c.hp.how;
-      $('hp-value').hidden = c.hp.how !== 'override';
+      $('hp-value').hidden = c.hp.how !== 'override' && c.hp.how !== 'record-new';
+      $('hp-value').label = c.hp.how === 'record-new' ? 'Rated horsepower' : 'Horsepower for this line';
 
       $('set').options = data.factorSets.filter((f) => (miles ? f.unit === 'g/mi' : f.unit === 'g/bhp-hr')).map((f) => ({ value: f.id, label: f.name }));
       $('set').value = c.factorSetId ?? (null as unknown as string);
@@ -292,6 +301,8 @@ const payload = {
       $('act-value').hidden = c.activity.how !== 'override';
       $('act-value').label = miles ? 'Miles for this line' : 'Hours for this line';
       $('act-value').suffix = miles ? 'mi' : 'h';
+      // The report said something no rule covers yet ("ran full shift"): offer to make one.
+      $('new-rule').hidden = miles || reportValue !== null || !quote;
       paint();
     }
 
@@ -348,9 +359,22 @@ const payload = {
         $('rate-value').value = c.rate.how === 'override' ? String(c.rate.value ?? '') : '';
         $('act-value').value = c.activity.how === 'override' ? String(c.activity.value ?? '') : '';
       }
+      // Opened from a missing piece: preselect the way to fill it, then bring its
+      // section into view and mark it.
+      if (d.focus === 'hp' && c.hp.value === null) c.hp = { value: null, how: unitOf(c.unitId)?.hp == null ? 'record-new' : 'override' };
+      if (d.focus === 'activity' && c.activity.value === null) c.activity = { value: null, how: 'override' };
       choices();
       if (!dialog.open) dialog.show();
       dialog.requestUpdate();
+      root.querySelectorAll<HTMLElement>('[data-cp-focus]').forEach((s) => s.removeAttribute('data-focused'));
+      const section = d.focus ? root.querySelector<HTMLElement>(`[data-cp-focus~="${d.focus}"]`) : null;
+      if (section) {
+        section.setAttribute('data-focused', '');
+        setTimeout(() => {
+          section.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          if (d.focus === 'hp') $('hp-value').focus();
+        }, 280);
+      }
     }
 
     // ── Re-composing as choices change ──
@@ -361,10 +385,10 @@ const payload = {
     on('source', (v) => v && adoptSource(v));
     on('hp-how', (v) => {
       if (!c) return;
-      c.hp = v === 'override' ? { value: n($('hp-value').value), how: 'override' } : { value: unitOf(c.unitId)?.hp ?? null, how: 'inventory' };
+      c.hp = v === 'override' || v === 'record-new' ? { value: n($('hp-value').value), how: v } : { value: unitOf(c.unitId)?.hp ?? null, how: 'inventory' };
       choices();
     });
-    onInput('hp-value', (v) => c && c.hp.how === 'override' && ((c.hp.value = n(v)), paint()));
+    onInput('hp-value', (v) => c && (c.hp.how === 'override' || c.hp.how === 'record-new') && ((c.hp.value = n(v)), paint()));
     on('set', (v) => {
       if (!c || !v) return;
       const set = setOf(v);
@@ -416,7 +440,7 @@ const payload = {
         ['act-value', c.activity],
       ];
       for (const [k, el] of need) {
-        if (el.how === 'override' && el.value === null && !$(k).hidden) {
+        if ((el.how === 'override' || el.how === 'record-new') && el.value === null && !$(k).hidden) {
           $(k).errorText = 'Enter a value';
           ok = false;
         }
@@ -433,6 +457,14 @@ const payload = {
         setName: set ? `${set.name}, ${set.source}` : '',
         assumptionName: data.assumptions.find((a) => a.id === c!.activity.assumptionId)?.name ?? '',
       };
+      // Horsepower entered for the record goes to the record too (the equipment panel and
+      // the Data tab read it from there).
+      if (c.hp.how === 'record-new' && c.hp.value !== null) {
+        const u = unitOf(c.unitId);
+        if (u) u.hp = c.hp.value;
+        document.dispatchEvent(new CustomEvent('ghg:equipment-saved', { detail: { unitId: c.unitId, horsepower: c.hp.value } }));
+        c.hp.how = 'inventory';
+      }
       document.dispatchEvent(new CustomEvent('ghg:line-saved', { detail: { mode: open.mode, rowId: open.rowId, composition: c, labels, reason } }));
       dialog.close();
     }
@@ -443,6 +475,8 @@ const payload = {
     });
     $('save').addEventListener('click', save);
     $('cancel').addEventListener('click', () => dialog.close());
+    // Create Assumption hands off to the assumption panel (its own trigger opens it).
+    $('new-rule-btn').addEventListener('click', () => dialog.close());
   }
 </script>
 
@@ -494,6 +528,14 @@ const payload = {
     font-size: 0.875rem;
     font-weight: var(--typography-font-weight-semibold);
     color: var(--color-content-default);
+  }
+  /* The element a missing piece opened the panel on. */
+  .bcn-ghg-calc__el[data-focused] {
+    border-color: var(--color-border-warning);
+    box-shadow: 0 0 0 1px var(--color-border-warning);
+  }
+  .bcn-ghg-calc__more {
+    display: flex;
   }
   .bcn-ghg-calc__pair {
     display: flex;

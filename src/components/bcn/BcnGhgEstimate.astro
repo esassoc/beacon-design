@@ -15,11 +15,11 @@
 //   → ghg:day-ready       { reportId, ready }    ready:false at load, ready:true once every
 //                                                line has a result (the page's Lock Day)
 // The alternate strips for a pending line are SSR'd into <template>s and swapped in, so
-// every strip stays a real BcnEquationStrip (pieces, popovers, gap slot).
+// every strip stays a real BcnEquationStrip.
 //
-// Hooks the page wires: data-ghg-open-equipment + data-ghg-mode on "Complete Unit" (the
-// unit record is missing a value the line needs: horsepower here, but any field could be);
-// data-ghg-open-assumption="<id>" on each "Change"; BcnGhgGapChoices carries its own.
+// A missing piece (the yellow "?") and "Complete Unit" both open Edit Calculation
+// (BcnGhgCalcPanel) scrolled to the element to fill (Andy, 2026-12-01: "should be a
+// cousin to that side panel"). data-ghg-open-assumption="<id>" on each "Change".
 //
 // bcn-lego-checked: esa-card was the shell to use, but it sets overflow: hidden and
 // esa-popover positions absolutely, so the strips' term popovers and the gap chooser
@@ -32,7 +32,6 @@ import EsaButton from '@esa/ecology/esa-button.astro';
 import EsaIcon from '@esa/ecology/esa-icon.astro';
 import BcnCommitmentBadge from './BcnCommitmentBadge.astro';
 import BcnEquationStrip from './BcnEquationStrip.astro';
-import BcnGhgGapChoices from './BcnGhgGapChoices.astro';
 import {
   unit,
   assumption,
@@ -259,34 +258,10 @@ const total = fmtTons(report.tons);
               </span>
             </td>
             <td data-ghg-calc>
-              {r.hoursMissing ? (
-                <BcnEquationStrip parts={r.line.parts} gapIndex={r.hoursIdx}>
-                  <BcnGhgGapChoices
-                    slot="gap"
-                    unitId={r.line.unitId}
-                    unitLabel={r.unitType}
-                    quote={r.line.reportText ?? ''}
-                    reportId={report.id}
-                  />
-                </BcnEquationStrip>
-              ) : (
-                <BcnEquationStrip parts={r.line.parts} />
-              )}
+              <BcnEquationStrip parts={r.line.parts} missingAction={editable} />
               {r.variants.map((v) => (
                 <template data-ghg-variant={v.key}>
-                  {v.gap ? (
-                    <BcnEquationStrip parts={v.parts} gapIndex={r.hoursIdx}>
-                      <BcnGhgGapChoices
-                        slot="gap"
-                        unitId={r.line.unitId}
-                        unitLabel={r.unitType}
-                        quote={r.line.reportText ?? ''}
-                        reportId={report.id}
-                      />
-                    </BcnEquationStrip>
-                  ) : (
-                    <BcnEquationStrip parts={v.parts} />
-                  )}
+                  <BcnEquationStrip parts={v.parts} missingAction={editable} />
                 </template>
               ))}
             </td>
@@ -299,8 +274,7 @@ const total = fmtTons(report.tons);
                       variant="secondary"
                       appearance="outline"
                       size="xs"
-                      data-ghg-open-equipment={r.line.unitId}
-                      data-ghg-mode="edit"
+                      data-ghg-complete="hp"
                     >
                       Complete Unit
                     </EsaButton>
@@ -608,6 +582,13 @@ const total = fmtTons(report.tons);
         setTerm(eq, i, num(el.value, d), label);
         setKind(eq, i, kindOf(el));
         setSource(eq, i, sourceOf(el, l, reason));
+        // Still missing: the piece opens Edit Calculation on it, like the report's own.
+        const p = eq.querySelector<HTMLElement>(`[data-eq-term="${i}"]`);
+        if (p && el.value === null) {
+          p.dataset.eqMissing = String(i);
+          p.setAttribute('role', 'button');
+          p.classList.add('bcn-eq__piece--action');
+        }
       }
       const a = c.activity.value;
       const r = c.rate.value;
@@ -661,20 +642,41 @@ const total = fmtTons(report.tons);
         document.dispatchEvent(new CustomEvent('ghg:open-line', { detail: { mode: 'remove', unitId, unitLabel } }));
         return;
       }
-      // compose: the line as it stands, with what the report said.
+      openCompose(row);
+    });
+
+    /** Edit Calculation on a line, optionally scrolled to one element. */
+    const openCompose = (row: HTMLElement, focus?: string) => {
       const rv = row.dataset.ghgReportValue;
       document.dispatchEvent(
         new CustomEvent('ghg:open-calc', {
           detail: {
             mode: 'compose',
-            rowId: unitId,
+            rowId: row.dataset.ghgLine ?? '',
             composition: JSON.parse(row.dataset.ghgCompose ?? 'null'),
             quote: row.dataset.ghgQuote ?? '',
             reportValue: rv ? Number(rv) : null,
             onReport: onReport(),
+            focus,
           },
         }),
       );
+    };
+
+    // A missing piece, or Complete Unit, opens Edit Calculation on what is missing.
+    root.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement;
+      const missing = target.closest<HTMLElement>('[data-eq-missing]');
+      const complete = target.closest<HTMLElement>('[data-ghg-complete]');
+      const row = (missing ?? complete)?.closest<HTMLElement>('tr[data-ghg-line]');
+      if (!row) return;
+      e.preventDefault();
+      if (complete) return openCompose(row, complete.dataset.ghgComplete);
+      const i = Number(missing!.dataset.eqMissing);
+      const focus = row.dataset.ghgMeasure === 'miles'
+        ? (i === 0 ? 'activity' : 'rate')
+        : ({ 0: 'hp', 2: 'lf', 4: 'activity', 6: 'rate' } as Record<number, string>)[i];
+      openCompose(row, focus);
     });
 
     const addBtn = root.querySelector<HTMLElement>('[data-ghg-add-source]');
