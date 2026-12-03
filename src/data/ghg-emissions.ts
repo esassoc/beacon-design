@@ -64,7 +64,86 @@ export interface EquipmentUnit {
   /** The standing rule when a daily report gives no hours or miles (an assumption id);
    *  absent means the line is left for review. */
   whenMissing?: string;
+  /** Standing multipliers this source's equation carries (see MODIFIERS). */
+  modifiers?: { id: string; value: number }[];
 }
+
+/* ── Method library: the shapes an equation can take ─────────────────────
+   Maintained by the emissions specialist. A method is an ordered set of typed slots
+   whose units multiply out to t CO2e; it lists the modifiers it allows. Modifiers are
+   unitless multipliers, so adding one never breaks the units. The source picks the
+   method and its standing modifiers; a daily line changes values, never structure. */
+export type MethodId = 'hours' | 'miles' | 'fuel';
+export interface MethodSlot {
+  key: 'hp' | 'lf' | 'activity' | 'rate';
+  label: string;
+  name: string;
+  unit: string;
+}
+export interface Method {
+  id: MethodId;
+  name: string;
+  /** The factor set unit this method takes. */
+  rateUnit: 'g/bhp-hr' | 'g/mi' | 'kg/gal';
+  slots: MethodSlot[];
+  /** Divide the product by this to reach metric tons. */
+  divisor: number;
+  modifiers: string[];
+}
+export const METHODS: Method[] = [
+  {
+    id: 'hours',
+    name: 'Engine hours (off-road equipment)',
+    rateUnit: 'g/bhp-hr',
+    slots: [
+      { key: 'hp', label: 'hp', name: 'Horsepower', unit: 'hp' },
+      { key: 'lf', label: 'load factor', name: 'Load Factor', unit: '' },
+      { key: 'activity', label: 'hours', name: 'Hours', unit: 'h' },
+      { key: 'rate', label: 'g/bhp-hr', name: 'CO2 Factor', unit: 'g/bhp-hr' },
+    ],
+    divisor: 1_000_000,
+    modifiers: ['renewable-diesel', 'deterioration', 'control', 'utilization'],
+  },
+  {
+    id: 'miles',
+    name: 'Miles driven (on-road vehicles)',
+    rateUnit: 'g/mi',
+    slots: [
+      { key: 'activity', label: 'miles', name: 'Miles', unit: 'mi' },
+      { key: 'rate', label: 'g/mi', name: 'CO2 Factor', unit: 'g/mi' },
+    ],
+    divisor: 1_000_000,
+    modifiers: ['renewable-diesel'],
+  },
+  {
+    id: 'fuel',
+    name: 'Fuel used',
+    rateUnit: 'kg/gal',
+    slots: [
+      { key: 'activity', label: 'gallons', name: 'Gallons', unit: 'gal' },
+      { key: 'rate', label: 'kg/gal', name: 'CO2 Factor', unit: 'kg/gal' },
+    ],
+    divisor: 1_000,
+    modifiers: ['renewable-diesel'],
+  },
+];
+export const method = (id: MethodId) => METHODS.find((m) => m.id === id)!;
+
+export interface Modifier {
+  id: string;
+  name: string;
+  /** The short label under its value in a strip. */
+  label: string;
+  value: number;
+  definition: string;
+}
+export const MODIFIERS: Modifier[] = [
+  { id: 'renewable-diesel', name: 'Renewable Diesel Adjustment', label: 'renewable diesel', value: 0.85, definition: 'Share of fossil CO2 left when the unit burns renewable diesel. Illustrative value.' },
+  { id: 'deterioration', name: 'Engine Deterioration', label: 'deterioration', value: 1.05, definition: 'Raises emissions for an engine past its rated hours. Illustrative value.' },
+  { id: 'control', name: 'Emissions Control Device', label: 'control device', value: 0.9, definition: 'Reduction from a retrofit control device. Illustrative value.' },
+  { id: 'utilization', name: 'Utilization', label: 'utilization', value: 0.9, definition: 'Share of reported hours the engine actually ran under load. Illustrative value.' },
+];
+export const modifier = (id: string) => MODIFIERS.find((m) => m.id === id) ?? null;
 
 export interface FactorSet {
   id: string;
@@ -73,11 +152,11 @@ export interface FactorSet {
   tier: string;
   /** g/bhp-hr, or g/mi for on-road. Illustrative. */
   co2: number;
-  co2Unit: 'g/bhp-hr' | 'g/mi';
+  co2Unit: 'g/bhp-hr' | 'g/mi' | 'kg/gal';
   ch4: number;
   n2o: number;
   loadFactor: number | null;
-  source: 'OFFROAD2017' | 'EMFAC2021';
+  source: 'OFFROAD2017' | 'EMFAC2021' | 'EPA GHG Hub';
   version: number;
   setBy: string;
   setOn: string;
@@ -181,8 +260,16 @@ export const FACTOR_SETS: FactorSet[] = [
   { id: 'fs-gen-75', name: 'Generator Sets, 75 to 100 hp', fuel: 'Diesel', tier: 'Tier 4 Final', co2: 568, co2Unit: 'g/bhp-hr', ch4: 0.023, n2o: 0.005, loadFactor: 0.74, source: 'OFFROAD2017', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Jan 13, 2027' },
   { id: 'fs-comp-175', name: 'Air Compressors, 175 to 300 hp', fuel: 'Hybrid', tier: 'Tier 4 Final', co2: 265, co2Unit: 'g/bhp-hr', ch4: 0.011, n2o: 0.002, loadFactor: 0.48, source: 'OFFROAD2017', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Jan 4, 2027' },
   { id: 'fs-watertruck', name: 'Water Trucks, heavy-duty', fuel: 'Diesel', tier: 'MY 2019', co2: 1780, co2Unit: 'g/mi', ch4: 0.005, n2o: 0.05, loadFactor: null, source: 'EMFAC2021', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Jan 4, 2027' },
+  { id: 'fs-diesel-fuel', name: 'Diesel Fuel Combustion', fuel: 'Diesel', tier: '', co2: 10.21, co2Unit: 'kg/gal', ch4: 0.0004, n2o: 0.0001, loadFactor: null, source: 'EPA GHG Hub', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Jan 4, 2027' },
 ];
 export const factorSet = (id: string | null) => FACTOR_SETS.find((f) => f.id === id) ?? null;
+/** The method a factor set implies by its unit. */
+export const methodForUnit = (unit: string | undefined): MethodId => (unit === 'g/mi' ? 'miles' : unit === 'kg/gal' ? 'fuel' : 'hours');
+/** A modifier's term, for a strip. */
+export const modifierTerm = (id: string, value: number, kind: Term['kind'] = 'known', source = 'Emission source'): Term => {
+  const m = modifier(id);
+  return { value: value.toFixed(2), label: m?.label ?? id, kind, term: m?.name ?? id, definition: m?.definition, source };
+};
 
 export const EQUIPMENT: EquipmentUnit[] = [
   { id: 'DZ-02', type: 'Medium Bulldozer', contractorId: 'ng', fuel: 'Diesel', horsepower: 354, tier: 'Tier 4 Final', factorSetId: 'fs-dozer-300', onSiteFrom: 'Jan 4, 2027', hpSource: 'Contractor submittal', whenMissing: 'mobilized' },
@@ -191,11 +278,11 @@ export const EQUIPMENT: EquipmentUnit[] = [
   { id: 'LD-05', type: 'Wheel Loader', contractorId: 'ng', fuel: 'Diesel', horsepower: 320, tier: 'Tier 4 Final', factorSetId: 'fs-loader-300', onSiteFrom: 'Jan 4, 2027' },
   { id: 'EX-07', type: 'Compact Excavator', contractorId: 'ng', fuel: 'Diesel', horsepower: 190, tier: 'Tier 4 Final', factorSetId: 'fs-exc-175', onSiteFrom: 'Jan 11, 2027' },
   { id: 'GN-01', isNew: true, type: 'Generator, 60 kW', contractorId: 'ng', fuel: 'Diesel', horsepower: null, tier: '', factorSetId: 'fs-gen-75', onSiteFrom: 'Jan 15, 2027' },
-  { id: 'EX-11', type: 'Large Excavator', contractorId: 'gr', fuel: 'Renewable Diesel', horsepower: 505, tier: 'Tier 4 Final', factorSetId: 'fs-exc-300', onSiteFrom: 'Jan 4, 2027' },
+  { id: 'EX-11', type: 'Large Excavator', contractorId: 'gr', fuel: 'Renewable Diesel', horsepower: 505, tier: 'Tier 4 Final', factorSetId: 'fs-exc-300', onSiteFrom: 'Jan 4, 2027', hpSource: 'Contractor submittal', modifiers: [{ id: 'renewable-diesel', value: 0.85 }] },
   { id: 'HT-03', type: 'Off-Highway Haul Truck', contractorId: 'gr', fuel: 'Diesel', horsepower: 760, tier: 'Tier 4 Final', factorSetId: 'fs-truck-600', onSiteFrom: 'Jan 4, 2027' },
   { id: 'HT-04', type: 'Off-Highway Haul Truck', contractorId: 'gr', fuel: 'Diesel', horsepower: 760, tier: 'Tier 4 Final', factorSetId: 'fs-truck-600', onSiteFrom: 'Jan 4, 2027' },
-  { id: 'LD-02', type: 'Wheel Loader', contractorId: 'gr', fuel: 'Renewable Diesel', horsepower: 350, tier: 'Tier 4 Final', factorSetId: 'fs-loader-300', onSiteFrom: 'Jan 4, 2027' },
-  { id: 'CR-01', type: 'Crawler Crane', contractorId: 'gr', fuel: 'Diesel', horsepower: 440, tier: 'Tier 4 Interim', factorSetId: 'fs-crane-300', onSiteFrom: 'Jan 6, 2027', hpSource: 'Manufacturer specification', lfOverride: 0.29, whenMissing: 'mobilized' },
+  { id: 'LD-02', type: 'Wheel Loader', contractorId: 'gr', fuel: 'Renewable Diesel', horsepower: 350, tier: 'Tier 4 Final', factorSetId: 'fs-loader-300', onSiteFrom: 'Jan 4, 2027', modifiers: [{ id: 'renewable-diesel', value: 0.85 }] },
+  { id: 'CR-01', type: 'Crawler Crane', contractorId: 'gr', fuel: 'Diesel', horsepower: 440, tier: 'Tier 4 Interim', factorSetId: 'fs-crane-300', onSiteFrom: 'Jan 6, 2027', hpSource: 'Manufacturer specification', lfOverride: 0.29, whenMissing: 'mobilized', modifiers: [{ id: 'deterioration', value: 1.05 }] },
   { id: 'VF-01', type: 'Ventilation Fan', contractorId: 'gr', fuel: 'Electric', horsepower: 150, tier: '', factorSetId: null, onSiteFrom: 'Jan 4, 2027' },
   { id: 'CP-02', type: 'Air Compressor', contractorId: 'gr', fuel: 'Hybrid', horsepower: 185, tier: 'Tier 4 Final', factorSetId: 'fs-comp-175', onSiteFrom: 'Jan 4, 2027' },
 ];
@@ -217,10 +304,19 @@ const hoursLogged = (h: number): Term => ({ value: fmt(h, 1), label: 'hours', ki
 const hoursAssumed = (h: number, assumption: string, why: string): Term => ({ value: h === 0 ? '0' : fmt(h, 1), label: 'hours', kind: 'assumed', term: 'Hours', definition: why, source: assumption });
 const resultTerm = (t: number | null): Term => ({ value: t === null ? '—' : fmt(t), label: 't CO2e', kind: 'result', term: 'Emissions', definition: 'Horsepower × load factor × hours × CO2 factor, divided by 1,000,000 grams per metric ton.', source: 'Calculated by Beacon' });
 
-export function strip(hp: number | null, lf: number, hours: Term, co2: number, setName: string): { parts: StripPart[]; tons: number | null } {
+export function strip(
+  hp: number | null,
+  lf: number,
+  hours: Term,
+  co2: number,
+  setName: string,
+  mods: { id: string; value: number }[] = [],
+): { parts: StripPart[]; tons: number | null } {
   const h = Number(hours.value);
-  const tons = hp === null || Number.isNaN(h) ? null : tonsOf(hp, lf, h, co2);
-  return { parts: [hpTerm(hp), '×', lfTerm(lf, setName), '×', hours, '×', co2Term(co2, setName), '=', resultTerm(tons)], tons };
+  const factor = mods.reduce((p, m) => p * m.value, 1);
+  const tons = hp === null || Number.isNaN(h) ? null : tonsOf(hp, lf, h, co2) * factor;
+  const modParts = mods.flatMap((m): StripPart[] => ['×', modifierTerm(m.id, m.value)]);
+  return { parts: [hpTerm(hp), '×', lfTerm(lf, setName), '×', hours, '×', co2Term(co2, setName), ...modParts, '=', resultTerm(tons)], tons };
 }
 
 /* ── Assumptions (standing rules) ──────────────────────────────────────── */
@@ -414,9 +510,13 @@ export function linesFor(report: DailyReport): ReportLine[] {
   const share = report.tons / Math.max(units.length, 1);
   return units.map((u) => {
     const fs = factorSet(u.factorSetId)!;
-    const lf = fs.loadFactor ?? 0.4;
-    const hours = Math.round(((share * 1_000_000) / (u.horsepower! * lf * fs.co2)) * 10) / 10;
-    const s = strip(u.horsepower, lf, hoursLogged(hours), fs.co2, fs.name.split(',')[0].toLowerCase());
+    // The source's standing equation: its own values where it has them, and its modifiers.
+    const lf = u.lfOverride ?? fs.loadFactor ?? 0.4;
+    const co2 = u.co2Override ?? fs.co2;
+    const mods = u.modifiers ?? [];
+    const factor = mods.reduce((p, m) => p * m.value, 1);
+    const hours = Math.round(((share * 1_000_000) / (u.horsepower! * lf * co2 * factor)) * 10) / 10;
+    const s = strip(u.horsepower, lf, hoursLogged(hours), co2, fs.name.split(',')[0].toLowerCase(), mods);
     return { unitId: u.id, basis: 'logged' as UnitBasis, reportText: `${u.type}, unit ${u.id}: ${hours.toFixed(1)} hours.`, parts: s.parts, tons: s.tons };
   });
 }

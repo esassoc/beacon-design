@@ -36,6 +36,7 @@ import {
   unit,
   assumption,
   strip,
+  factorSet,
   BASIS_LABEL,
   FULL_SHIFT_DRAFT,
   GN_HOURS_FULL_SHIFT,
@@ -96,14 +97,20 @@ const rows = lines.map((line) => {
     measure,
     factorSetId: u?.factorSetId ?? null,
     hp: { value: hpMissing ? null : Number(hpValue), how: 'inventory' },
-    lf: { value: measure === 'hours' ? lf : null, how: 'factor-set' },
-    rate: { value: rate, how: 'factor-set' },
+    lf: { value: measure === 'hours' ? lf : null, how: u?.lfOverride != null ? 'source' : 'factor-set' },
+    rate: { value: rate, how: u?.co2Override != null ? 'source' : 'factor-set' },
     activity: fromReport
       ? { value: actValue, how: 'report' }
       : line.assumptionId
         ? { value: actValue, how: 'assumption', assumptionId: line.assumptionId }
         : { value: actValue, how: 'report' },
+    // The source's standing modifiers ride every line; a line cannot add or drop them.
+    modifiers: (u?.modifiers ?? []).map((m) => ({ ...m, how: 'source' })),
   };
+  const setLabel = (() => {
+    const s = factorSet(u?.factorSetId ?? null);
+    return s ? `${s.name}, ${s.source}` : '';
+  })();
   const reportValue = fromReport ? actValue : null;
 
   // Alternate strips for a pending line: each combination of hp known / hours filled.
@@ -142,6 +149,8 @@ const rows = lines.map((line) => {
     rate,
     hpValue,
     composition,
+    setLabel,
+    assumptionName: line.assumptionId ? assumption(line.assumptionId)?.name ?? '' : '',
     reportValue,
     variants,
   };
@@ -150,27 +159,8 @@ const rows = lines.map((line) => {
 // Reviewer changes (Edit Line, Remove from Report, Add Unit) until the day is finalized.
 const editable = report.status !== 'locked';
 
-// Fresh strips a composed line is rebuilt from, one per shape, with every term's
-// definition so the hover popovers keep working.
-const def = (value: string, label: string, term: string, definition: string, kind: Term['kind'] = 'known'): Term => ({ value, label, kind, term, definition, source: '' });
-const SHAPE_HOURS: StripPart[] = [
-  def('—', 'hp', 'Horsepower', 'Rated engine power of this unit.'),
-  '×',
-  def('—', 'load factor', 'Load Factor', 'The share of rated horsepower an engine averages while it runs.'),
-  '×',
-  def('—', 'hours', 'Hours', 'Engine run time for the day.'),
-  '×',
-  def('—', 'g/bhp-hr', 'CO2 Factor', 'Grams of CO2 per brake horsepower-hour. Illustrative value.'),
-  '=',
-  def('—', 't CO2e', 'Emissions', 'Horsepower × load factor × hours × CO2 factor, divided by 1,000,000 grams per metric ton.', 'result'),
-];
-const SHAPE_MILES: StripPart[] = [
-  def('—', 'miles', 'Miles', 'Distance driven for the day.'),
-  '×',
-  def('—', 'g/mi', 'CO2 Factor', 'Grams of CO2 per mile. Illustrative value.'),
-  '=',
-  def('—', 't CO2e', 'Emissions', 'Miles × CO2 factor, divided by 1,000,000 grams per metric ton.', 'result'),
-];
+// The piece and operator a composed line's strip is built from (lib/ghg-compose).
+const PROTO: StripPart[] = [{ value: '—', label: '', kind: 'known' }, '×'];
 const KEBAB = '<circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/>';
 
 // Assumptions used by the lines, in line order; a pending line's rule rows are hidden
@@ -208,8 +198,7 @@ const total = fmtTons(report.tons);
   </header>
   {editable && (
     <>
-      <template data-ghg-shape="hours"><BcnEquationStrip parts={SHAPE_HOURS} /></template>
-      <template data-ghg-shape="miles"><BcnEquationStrip parts={SHAPE_MILES} /></template>
+      <template data-ghg-proto><BcnEquationStrip parts={PROTO} definitions={false} /></template>
     </>
   )}
 
@@ -248,6 +237,8 @@ const total = fmtTons(report.tons);
             data-ghg-rate={r.rate}
             data-ghg-hp={r.hpValue}
             data-ghg-compose={JSON.stringify(r.composition)}
+            data-ghg-set-name={r.setLabel}
+            data-ghg-assumption-name={r.assumptionName}
             data-ghg-report-value={r.reportValue ?? ''}
             data-ghg-quote={r.line.reportText ?? ''}
           >
@@ -380,6 +371,7 @@ const total = fmtTons(report.tons);
 
 <script>
   import '@esa/ecology/esa-dropdown-menu';
+  import { buildStrip, factorSetOf, itemsFor, tonsOf, type Composition } from '../../lib/ghg-compose';
 
   interface LineState {
     hp: number | null;
@@ -500,28 +492,6 @@ const total = fmtTons(report.tons);
 
     /* ── Reviewer changes: Edit Line, Remove from Report, Add Unit ───────── */
 
-    /** Change a piece's kind (its colour) in place, on the piece and its popover host. */
-    const setKind = (eq: Element, i: number, kind: string) => {
-      const piece = eq.querySelector<HTMLElement>(`[data-eq-term="${i}"]`);
-      if (!piece) return;
-      piece.className = piece.className.replace(/bcn-eq__piece--(known|assumed|missing|adjusted)/, `bcn-eq__piece--${kind}`);
-      const host = piece.parentElement?.tagName === 'ESA-POPOVER' ? piece.parentElement : null;
-      if (host) host.className = host.className.replace(/bcn-eq__pop--(known|assumed|missing|adjusted)/, `bcn-eq__pop--${kind}`);
-    };
-    /** Rewrite the "From" fact in a piece's definition popover. */
-    const setSource = (eq: Element, i: number, text: string) => {
-      const piece = eq.querySelector(`[data-eq-term="${i}"]`);
-      const facts = piece?.parentElement?.querySelector('.bcn-eq__def-facts');
-      if (!facts) return;
-      const from = Array.from(facts.children).find((d) => d.querySelector('dt')?.textContent === 'From');
-      if (from) from.querySelector('dd')!.textContent = text;
-      else {
-        const div = document.createElement('div');
-        div.innerHTML = '<dt>From</dt><dd></dd>';
-        div.querySelector('dd')!.textContent = text;
-        facts.append(div);
-      }
-    };
     const showBasis = (row: HTMLElement) => {
       const removed = row.hasAttribute('data-ghg-removed');
       const adjusted = row.hasAttribute('data-ghg-adjusted') && !row.hasAttribute('data-ghg-added');
@@ -549,55 +519,27 @@ const total = fmtTons(report.tons);
           ];
     };
 
-    type How = 'inventory' | 'factor-set' | 'report' | 'assumption' | 'override';
-    interface El { value: number | null; how: How; assumptionId?: string }
-    interface Composition { unitId: string; measure: 'hours' | 'miles'; factorSetId: string | null; hp: El; lf: El; rate: El; activity: El }
     interface Labels { unitType: string; setName: string; assumptionName: string }
-
-    const kindOf = (el: El) => (el.value === null ? 'missing' : el.how === 'assumption' ? 'assumed' : el.how === 'override' ? 'adjusted' : 'known');
-    const sourceOf = (el: El, l: Labels, reason: string) =>
-      el.how === 'inventory' ? 'Equipment record'
-        : el.how === 'factor-set' ? l.setName
-          : el.how === 'report' ? 'Daily report'
-            : el.how === 'assumption' ? l.assumptionName
-              : `This line only: ${reason}`;
-    const num = (v: number | null, d: number) => (v === null ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
 
     /** Rebuild a line from a composition: a fresh strip of the right shape, every piece
      *  valued and coloured by where it came from, the unit cell, and the line's tons. */
     const applyComposition = (row: HTMLElement, c: Composition, l: Labels, reason: string) => {
-      const tpl = root.querySelector<HTMLTemplateElement>(`template[data-ghg-shape="${c.measure}"]`);
+      const tpl = root.querySelector<HTMLTemplateElement>('template[data-ghg-proto]');
       const cell = row.querySelector<HTMLElement>('[data-ghg-calc]');
-      const eq = tpl ? document.importNode(tpl.content, true).firstElementChild : null;
-      if (!cell || !eq) return;
+      if (!cell || !tpl) return;
       // A pending line stops being driven by its gap templates once composed by hand.
       row.removeAttribute('data-ghg-pending');
+      // The strip from the composition: its method's slots, the source's modifiers, the
+      // result; each piece's hover title says where its value came from.
+      const eq = buildStrip(tpl, itemsFor(c, { names: { setName: l.setName, assumptionName: l.assumptionName, reason } }));
       cell.replaceChildren(eq);
-
-      const miles = c.measure === 'miles';
-      const els: [number, El, string, number][] = miles
-        ? [[0, c.activity, 'miles', 0], [2, c.rate, 'g/mi', 0]]
-        : [[0, c.hp, 'hp', 0], [2, c.lf, 'load factor', 2], [4, c.activity, 'hours', 1], [6, c.rate, 'g/bhp-hr', 0]];
-      for (const [i, el, label, d] of els) {
-        setTerm(eq, i, num(el.value, d), label);
-        setKind(eq, i, kindOf(el));
-        setSource(eq, i, sourceOf(el, l, reason));
-        // Still missing: the piece opens Edit Calculation on it, like the report's own.
-        const p = eq.querySelector<HTMLElement>(`[data-eq-term="${i}"]`);
-        if (p && el.value === null) {
-          p.dataset.eqMissing = String(i);
-          p.setAttribute('role', 'button');
-          p.classList.add('bcn-eq__piece--action');
-        }
-      }
-      const a = c.activity.value;
-      const r = c.rate.value;
-      const tons = a === null || r === null ? null
-        : miles ? (a * r) / 1_000_000
-          : c.hp.value === null || c.lf.value === null ? null : (c.hp.value * c.lf.value * a * r) / 1_000_000;
-      setTerm(eq, miles ? 4 : 8, tons === null ? '—' : tons.toFixed(2), 't CO2e');
-      setSource(eq, miles ? 4 : 8, 'Calculated by Beacon');
-      relabel(eq);
+      // Still missing: the piece opens Edit Calculation on it, like the report's own.
+      eq.querySelectorAll<HTMLElement>('.bcn-eq__piece--missing').forEach((p) => {
+        p.dataset.eqMissing = p.dataset.eqTerm ?? '';
+        p.setAttribute('role', 'button');
+        p.classList.add('bcn-eq__piece--action');
+      });
+      const tons = tonsOf(c);
 
       row.dataset.ghgLine = c.unitId;
       row.dataset.ghgTons = tons === null ? '' : String(tons);
@@ -672,11 +614,40 @@ const total = fmtTons(report.tons);
       if (!row) return;
       e.preventDefault();
       if (complete) return openCompose(row, complete.dataset.ghgComplete);
+      // Built strips name their slot; the report's own strips go by position.
       const i = Number(missing!.dataset.eqMissing);
-      const focus = row.dataset.ghgMeasure === 'miles'
+      const focus = missing!.dataset.slot ?? (row.dataset.ghgMeasure === 'miles'
         ? (i === 0 ? 'activity' : 'rate')
-        : ({ 0: 'hp', 2: 'lf', 4: 'activity', 6: 'rate' } as Record<number, string>)[i];
+        : ({ 0: 'hp', 2: 'lf', 4: 'activity', 6: 'rate' } as Record<number, string>)[i]);
       openCompose(row, focus);
+    });
+
+    // A source's standing equation changed: its lines here follow it, except for any
+    // value set for one line only (and lines still waiting on their gaps).
+    document.addEventListener('ghg:source-saved', (e) => {
+      const d = (e as CustomEvent<{ unitId: string; standing: Composition; setName: string }>).detail;
+      if (!d?.unitId) return;
+      let changed = false;
+      for (const row of lineRows()) {
+        if (row.dataset.ghgLine !== d.unitId || row.hasAttribute('data-ghg-pending')) continue;
+        const c = JSON.parse(row.dataset.ghgCompose ?? 'null') as Composition | null;
+        if (!c || c.measure !== d.standing.measure) continue;
+        const s = d.standing;
+        c.factorSetId = s.factorSetId;
+        if (c.hp.how === 'inventory' || c.hp.how === 'record-new') c.hp = { ...s.hp };
+        if (c.lf.how !== 'override') c.lf = { ...s.lf };
+        if (c.rate.how !== 'override') c.rate = { ...s.rate };
+        c.modifiers = (s.modifiers ?? []).map((m) => ({ ...m }));
+        row.dataset.ghgSetName = d.setName;
+        applyComposition(
+          row,
+          c,
+          { unitType: row.querySelector('.bcn-ghgest__unitname')?.textContent ?? c.unitId, setName: d.setName, assumptionName: row.dataset.ghgAssumptionName ?? '' },
+          '',
+        );
+        changed = true;
+      }
+      if (changed) renderTotals();
     });
 
     const addBtn = root.querySelector<HTMLElement>('[data-ghg-add-source]');
