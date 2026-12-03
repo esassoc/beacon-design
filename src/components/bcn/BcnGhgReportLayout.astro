@@ -4,7 +4,8 @@
 // whole pdf viewer into main column underneath"). The right column is the report's
 // Details card, a publish box that stays in view while you work down the page.
 // Composes the `.sidebar` layout primitive from @esa/tokens/layouts.css with the aside
-// on the end side; under the primitive's content-min it stacks.
+// on the end side. Its content-min is the estimate table's width (50rem), so on a
+// narrower screen the Details card drops below instead of squeezing the strips.
 //
 // Slots: default — the estimate (BcnGhgEstimate); document — the source document
 // (BcnGhgSourceReport), under the estimate; details — the Details card, on the right.
@@ -15,7 +16,7 @@ interface Props {
 const { asideWidth = '20rem' } = Astro.props;
 ---
 
-<div class="sidebar bcn-ghg-split" data-side="end" style={`--sidebar-width: ${asideWidth}; --gap: var(--spacing-500);`}>
+<div class="sidebar bcn-ghg-split" data-side="end" style={`--sidebar-width: ${asideWidth}; --sidebar-content-min: 50rem; --gap: var(--spacing-500);`}>
   <div class="bcn-ghg-split__aside"><slot name="details" /></div>
   <div class="bcn-ghg-split__main stack" data-gap="lg">
     <slot />
