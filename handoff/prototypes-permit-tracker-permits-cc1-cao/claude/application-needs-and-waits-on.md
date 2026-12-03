@@ -19,11 +19,10 @@ The application checklist (the permit type's standard items plus custom ones), t
 
 ## Components
 
-- `bcn-pprq` (spoke) · `src/components/bcn/BcnPermitPrerequisites.astro`
-- `bcn-status-chip` (spoke) · `src/components/bcn/BcnActionTable.astro`
-- `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
-- `esa-checkbox` (hub) · `packages/ecology/src/components/esa-checkbox.ts`
-- `esa-icon` (hub) · `packages/ecology/src/components/esa-icon.astro`
+- `bcn-pprq` (spoke) · `src\components\bcn\BcnPermitPrerequisites.astro`
+- `bcn-status-chip` (spoke) · `src\components\bcn\BcnActionTable.astro`
+- `esa-button` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-button` in the Beacon app
+- `esa-icon` (hub) · `packages\ecology\src\components\esa-collapsible.astro`
 
 ## Markup
 
@@ -164,7 +163,7 @@ _2 repeated elements are collapsed in the markup below; the comments say where._
         ><span class="bcn-pprq__edit" data-req-edit="" data-astro-cid-4yoazefe=""
           ><span
             class="esa-button esa-button--variant-ghost esa-button--appearance-fill esa-button--sm esa-button--icon-only"
-            data-astro-cid-5nhxdd72=""
+            data-astro-cid-ictiiiq6=""
             ><button
               class="esa-button__native typography-microcopy-xs"
               type="button"
@@ -172,9 +171,9 @@ _2 repeated elements are collapsed in the markup below; the comments say where._
               title="Edit requirement"
               data-permit-edit="requirement"
               data-astro-cid-4yoazefe="true"
-              data-astro-cid-5nhxdd72=""
+              data-astro-cid-ictiiiq6=""
             >
-              <span class="esa-icon esa-icon--sm" aria-hidden="true" data-astro-cid-wcwfib5m=""
+              <span class="esa-icon esa-icon--sm" aria-hidden="true" data-astro-cid-wgamdple=""
                 ><svg
                   width="16"
                   height="16"
@@ -185,7 +184,7 @@ _2 repeated elements are collapsed in the markup below; the comments say where._
                   stroke-linecap="round"
                   stroke-linejoin="round"
                   focusable="false"
-                  data-astro-cid-wcwfib5m=""
+                  data-astro-cid-wgamdple=""
                 >
                   <path
                     d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"

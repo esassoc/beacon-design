@@ -19,12 +19,12 @@ The permit's history with the agency (submittal, each review round, issuance, ex
 
 ## Components
 
-- `bcn-ptl` (spoke) · `src/components/bcn/BcnPermitTable.astro`
-- `bcn-status-chip` (spoke) · `src/components/bcn/BcnActionTable.astro`
-- `esa-badge` (hub) · `packages/ecology/src/components/esa-badge.astro` → use `ui-badge` in the Beacon app
-- `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
-- `esa-card` (hub) · `packages/ecology/src/components/esa-card.astro`
-- `esa-icon` (hub) · `packages/ecology/src/components/esa-icon.astro`
+- `bcn-ptl` (spoke) · `src\components\bcn\BcnPermitTable.astro`
+- `bcn-status-chip` (spoke) · `src\components\bcn\BcnActionTable.astro`
+- `esa-badge` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-badge` in the Beacon app
+- `esa-button` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-button` in the Beacon app
+- `esa-card` (hub) · `packages\ecology\src\components\esa-card.astro`
+- `esa-icon` (hub) · `packages\ecology\src\components\esa-collapsible.astro`
 
 ## Markup
 
@@ -130,14 +130,14 @@ _7 repeated elements are collapsed in the markup below; the comments say where._
       <template data-ptl-badge-tpl=""
         ><span
           class="esa-badge esa-badge--warning esa-badge--sm typography-microcopy-xs-strong"
-          data-astro-cid-yahmuvtj=""
-          ><span class="esa-badge__text" data-astro-cid-yahmuvtj="">__BADGE__</span></span
+          data-astro-cid-v3fnotwi=""
+          ><span class="esa-badge__text" data-astro-cid-v3fnotwi="">__BADGE__</span></span
         ></template
       ><template data-ptl-pace-tpl="over"
         ><span
           class="esa-badge esa-badge--danger esa-badge--md typography-microcopy-sm-strong"
-          data-astro-cid-yahmuvtj=""
-          ><span class="esa-badge__text" data-astro-cid-yahmuvtj="">__BADGE__</span></span
+          data-astro-cid-v3fnotwi=""
+          ><span class="esa-badge__text" data-astro-cid-v3fnotwi="">__BADGE__</span></span
         ></template
       ><!-- …and 2 more like this (<template>) -->
     </div>

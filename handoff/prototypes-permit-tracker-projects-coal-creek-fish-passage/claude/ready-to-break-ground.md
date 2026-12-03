@@ -26,12 +26,12 @@ Whether every permit will be issued by construction start: permits issued of tot
 
 ## Components
 
-- `bcn-pr` (spoke) · `src/components/bcn/BcnPermitReadiness.astro`
-- `esa-badge` (hub) · `packages/ecology/src/components/esa-badge.astro` → use `ui-badge` in the Beacon app
-- `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
-- `esa-icon` (hub) · `packages/ecology/src/components/esa-icon.astro`
-- `esa-progress-bar` (hub) · `packages/ecology/src/components/esa-progress-bar.astro`
-- `esa-stat` (hub) · `packages/ecology/src/components/esa-stat.astro`
+- `bcn-pr` (spoke) · `src\components\bcn\BcnPermitReadiness.astro`
+- `esa-badge` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-badge` in the Beacon app
+- `esa-button` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-button` in the Beacon app
+- `esa-icon` (hub) · `packages\ecology\src\components\esa-collapsible.astro`
+- `esa-progress-bar` (hub) · `packages\ecology\src\components\esa-progress-bar.astro`
+- `esa-stat` (hub) · `packages\ecology\src\components\esa-stat.astro`
 
 ## Markup
 

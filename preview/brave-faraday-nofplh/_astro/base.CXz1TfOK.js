@@ -1,1 +1,0 @@
-var e=e=>`/beacon-design/preview/brave-faraday-nofplh/`+e.replace(/^\//,``);export{e as t};

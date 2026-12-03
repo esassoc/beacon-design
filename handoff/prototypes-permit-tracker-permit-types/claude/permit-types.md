@@ -14,10 +14,10 @@ One card per permit type, linking to its page: level, who issues it (the office 
 
 ## Components
 
-- `bcn-key-value` (spoke) · `src/components/bcn/BcnImplementationDialog.astro`
-- `bcn-ptc` (spoke) · `src/components/bcn/BcnPermitTypeCards.astro`
-- `esa-badge` (hub) · `packages/ecology/src/components/esa-badge.astro` → use `ui-badge` in the Beacon app
-- `esa-card` (hub) · `packages/ecology/src/components/esa-card.astro`
+- `bcn-key-value` (spoke) · `src\components\bcn\BcnImplementationDialog.astro`
+- `bcn-ptc` (spoke) · `src\components\bcn\BcnPermitTypeCards.astro`
+- `esa-badge` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-badge` in the Beacon app
+- `esa-card` (hub) · `packages\ecology\src\components\esa-card.astro`
 
 ## Markup
 

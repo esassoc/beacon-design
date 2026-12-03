@@ -19,10 +19,10 @@ What the permit's type says in general (level, how long it stays valid, typical 
 
 ## Components
 
-- `bcn-gl` (spoke) · `src/components/bcn/BcnGoverningLaw.astro`
-- `bcn-pti` (spoke) · `src/components/bcn/BcnPermitTypeInfo.astro`
-- `esa-badge` (hub) · `packages/ecology/src/components/esa-badge.astro` → use `ui-badge` in the Beacon app
-- `esa-card` (hub) · `packages/ecology/src/components/esa-card.astro`
+- `bcn-gl` (spoke) · `src\components\bcn\BcnGoverningLaw.astro`
+- `bcn-pti` (spoke) · `src\components\bcn\BcnPermitTypeInfo.astro`
+- `esa-badge` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-badge` in the Beacon app
+- `esa-card` (hub) · `packages\ecology\src\components\esa-card.astro`
 
 ## Markup
 
@@ -171,14 +171,14 @@ _5 repeated elements are collapsed in the markup below; the comments say where._
   <template data-pti-badge="suggested"
     ><span
       class="esa-badge esa-badge--info esa-badge--md typography-microcopy-sm-strong"
-      data-astro-cid-yahmuvtj=""
-      ><span class="esa-badge__text" data-astro-cid-yahmuvtj="">AI suggested</span></span
+      data-astro-cid-v3fnotwi=""
+      ><span class="esa-badge__text" data-astro-cid-v3fnotwi="">AI suggested</span></span
     ></template
   ><template data-pti-badge="edited"
     ><span
       class="esa-badge esa-badge--warning esa-badge--md typography-microcopy-sm-strong"
-      data-astro-cid-yahmuvtj=""
-      ><span class="esa-badge__text" data-astro-cid-yahmuvtj="">Edited, not validated</span></span
+      data-astro-cid-v3fnotwi=""
+      ><span class="esa-badge__text" data-astro-cid-v3fnotwi="">Edited, not validated</span></span
     ></template
   ><!-- …and 3 more like this (<template>) -->
 </div>

@@ -21,16 +21,15 @@ Every permit on the project as an AG Grid: permit (links to its page), applies t
 
 ## Components
 
-- `bcn-gchrome` (spoke) · `src/components/bcn/BcnGridChrome.astro`
-- `bcn-gfoot` (spoke) · `src/components/bcn/BcnGridFooter.astro`
-- `bcn-ptl` (spoke) · `src/components/bcn/BcnPermitTable.astro`
-- `bcn-status-chip` (spoke) · `src/components/bcn/BcnActionTable.astro`
-- `esa-badge` (hub) · `packages/ecology/src/components/esa-badge.astro` → use `ui-badge` in the Beacon app
-- `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
-- `esa-card` (hub) · `packages/ecology/src/components/esa-card.astro`
-- `esa-filter-dropdown` (hub) · `packages/ecology/src/components/esa-filter-dropdown.ts`
-- `esa-icon` (hub) · `packages/ecology/src/components/esa-icon.astro`
-- `esa-text-field` (hub) · `packages/ecology/src/components/esa-text-field.ts`
+- `bcn-gchrome` (spoke) · `src\components\bcn\BcnGridChrome.astro`
+- `bcn-gfoot` (spoke) · `src\components\bcn\BcnGridFooter.astro`
+- `bcn-ptl` (spoke) · `src\components\bcn\BcnPermitTable.astro`
+- `bcn-status-chip` (spoke) · `src\components\bcn\BcnActionTable.astro`
+- `esa-badge` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-badge` in the Beacon app
+- `esa-button` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-button` in the Beacon app
+- `esa-card` (hub) · `packages\ecology\src\components\esa-card.astro`
+- `esa-filter-dropdown` (hub) · `packages\ecology\src\components\esa-filter-dropdown.ts`
+- `esa-icon` (hub) · `packages\ecology\src\components\esa-collapsible.astro`
 
 ## Markup and styles
 

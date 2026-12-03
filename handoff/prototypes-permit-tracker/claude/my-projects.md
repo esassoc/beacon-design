@@ -25,11 +25,11 @@ Cards for the active projects the current user is on the team of: client, projec
 
 ## Components
 
-- `bcn-ppl` (spoke) · `src/components/bcn/BcnPermitProjectList.astro`
-- `esa-badge` (hub) · `packages/ecology/src/components/esa-badge.astro` → use `ui-badge` in the Beacon app
-- `esa-card` (hub) · `packages/ecology/src/components/esa-card.astro`
-- `esa-empty-state` (hub) · `packages/ecology/src/components/esa-empty-state.astro`
-- `esa-progress-bar` (hub) · `packages/ecology/src/components/esa-progress-bar.astro`
+- `bcn-ppl` (spoke) · `src\components\bcn\BcnPermitProjectList.astro`
+- `esa-badge` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-badge` in the Beacon app
+- `esa-card` (hub) · `packages\ecology\src\components\esa-card.astro`
+- `esa-empty-state` (hub) · `packages\ecology\src\components\esa-empty-state.astro`
+- `esa-progress-bar` (hub) · `packages\ecology\src\components\esa-progress-bar.astro`
 
 ## Markup
 
@@ -46,14 +46,14 @@ _8 repeated elements are collapsed in the markup below; the comments say where._
   <template data-ppl-badge="all-issued"
     ><span
       class="esa-badge esa-badge--success esa-badge--md typography-microcopy-sm-strong"
-      data-astro-cid-yahmuvtj=""
-      ><span class="esa-badge__text" data-astro-cid-yahmuvtj="">All issued</span></span
+      data-astro-cid-v3fnotwi=""
+      ><span class="esa-badge__text" data-astro-cid-v3fnotwi="">All issued</span></span
     ></template
   ><template data-ppl-badge="on-track"
     ><span
       class="esa-badge esa-badge--success esa-badge--md typography-microcopy-sm-strong"
-      data-astro-cid-yahmuvtj=""
-      ><span class="esa-badge__text" data-astro-cid-yahmuvtj="">On track</span></span
+      data-astro-cid-v3fnotwi=""
+      ><span class="esa-badge__text" data-astro-cid-v3fnotwi="">On track</span></span
     ></template
   ><!-- …and 2 more like this (<template>) -->
   <h2 id="bcn-ppl-my-projects" class="bcn-ppl__heading typography-heading-md">My projects</h2>
