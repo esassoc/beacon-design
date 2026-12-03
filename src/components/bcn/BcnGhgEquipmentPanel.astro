@@ -633,10 +633,20 @@ const proto: Term = { value: '—', label: '', kind: 'known' };
   .bcn-ghg-eq__stage :global(.bcn-eq__op) { inline-size: 24px; font-size: 1rem; color: var(--color-content-default-secondary); }
   .bcn-ghg-eq__stage :global([data-slot]) { cursor: pointer; }
   .bcn-ghg-eq__stage :global([data-slot='result']) { cursor: default; }
-  /* The "+" piece: a slim slot that adds a modifier. */
-  .bcn-ghg-eq__stage :global(.bcn-eq__op[data-slot='add']) {
+  /* The "+ add modifier" piece: the action that adds a modifier, in the brand ink on
+     a dashed outline (a slot waiting for a piece). */
+  .bcn-ghg-eq__stage :global(.bcn-eq__piece--add) {
     color: var(--color-content-brand);
+    outline: 1px dashed var(--color-content-brand);
+    outline-offset: -4px;
+  }
+  .bcn-ghg-eq__stage :global(.bcn-eq__piece--add .bcn-eq__value) {
     font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-ghg-eq__stage :global(.bcn-eq__piece--add .bcn-eq__label) {
+    color: var(--color-content-brand);
+  }
+  .bcn-ghg-eq__stage :global(.bcn-eq__piece--add:hover) {
     background: color-mix(in srgb, var(--color-content-brand) 8%, white);
   }
   .bcn-ghg-eq__stage :global(.is-selected) { box-shadow: inset 0 0 0 2px var(--color-background-brand); }

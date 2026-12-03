@@ -243,10 +243,10 @@ const total = fmtTons(report.tons);
             data-ghg-quote={r.line.reportText ?? ''}
           >
             <td>
-              <span class="bcn-ghgest__unitcell">
+              <button type="button" class="bcn-ghgest__unitcell" data-ghg-open-equipment={r.line.unitId} aria-label={`Open emission source ${r.line.unitId}`}>
                 {r.isNew ? <BcnCommitmentBadge code="New" size="sm" tone="neutral" /> : <BcnCommitmentBadge code={r.line.unitId} size="sm" tone="record" />}
                 <span class="bcn-ghgest__unitname" title={r.unitType}>{r.unitType}</span>
-              </span>
+              </button>
             </td>
             <td data-ghg-calc>
               <BcnEquationStrip parts={r.line.parts} missingAction={editable} />
@@ -301,10 +301,10 @@ const total = fmtTons(report.tons);
         <template data-ghg-row-template>
           <tr data-ghg-line="" data-ghg-added="" data-ghg-tons="">
             <td>
-              <span class="bcn-ghgest__unitcell">
+              <button type="button" class="bcn-ghgest__unitcell" data-ghg-open-equipment="">
                 <BcnCommitmentBadge code="—" size="sm" tone="record" />
                 <span class="bcn-ghgest__unitname"></span>
-              </span>
+              </button>
             </td>
             <td data-ghg-calc></td>
             <td>
@@ -515,6 +515,7 @@ const total = fmtTons(report.tons);
         ? [{ label: 'Restore Line', action: 'restore' }]
         : [
             { label: 'Edit Calculation', action: 'compose' },
+            { label: 'Edit Emission Source', action: 'source' },
             { label: 'Remove Line', action: 'remove', variant: 'danger' },
           ];
     };
@@ -556,6 +557,9 @@ const total = fmtTons(report.tons);
         name.title = l.unitType;
       }
       row.querySelector('[data-ghg-row-menu] button')?.setAttribute('aria-label', `Actions for ${c.unitId}`);
+      const cellBtn = row.querySelector<HTMLElement>('.bcn-ghgest__unitcell');
+      cellBtn?.setAttribute('data-ghg-open-equipment', c.unitId);
+      cellBtn?.setAttribute('aria-label', `Open emission source ${c.unitId}`);
       // A rule chosen for the hours joins Assumptions Applied when the list carries it.
       if (c.activity.how === 'assumption' && c.activity.assumptionId) {
         root
@@ -577,6 +581,10 @@ const total = fmtTons(report.tons);
         showBasis(row);
         setMenu(row);
         renderTotals();
+        return;
+      }
+      if (action === 'source') {
+        document.dispatchEvent(new CustomEvent('ghg:open-equipment', { detail: { unitId, mode: 'edit' } }));
         return;
       }
       if (action === 'remove') {
@@ -872,11 +880,30 @@ const total = fmtTons(report.tons);
   .bcn-ghgest__table th:nth-child(3) {
     padding-inline-start: var(--spacing-500);
   }
+  /* The source cell opens the emission source's panel: a bare button, the badge and
+     name are its look; the name underlines on hover like a link. */
   .bcn-ghgest__unitcell {
     display: flex;
     align-items: center;
     gap: var(--spacing-150);
     min-inline-size: 0;
+    max-inline-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .bcn-ghgest__unitcell:hover .bcn-ghgest__unitname {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .bcn-ghgest__unitcell:focus-visible {
+    outline: 2px solid var(--color-border-default-focus);
+    outline-offset: 2px;
+    border-radius: var(--radius-100);
   }
   .bcn-ghgest__unitname {
     min-inline-size: 0;

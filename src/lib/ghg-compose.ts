@@ -134,7 +134,7 @@ export function sourceText(el: El, names: SourceNames): string {
 /**
  * The items for a composition's strip. `opts.input` draws the activity slot as the
  * dashed slot each daily report fills (a source's standing equation). `opts.add` puts
- * a slim "+" piece before "=" for adding a modifier.
+ * a "+ add modifier" piece before "=" for adding a modifier.
  */
 export function itemsFor(
   c: Composition,
@@ -167,7 +167,8 @@ export function itemsFor(
   }
   if (opts.add) {
     items.push({ op: '×' });
-    items.push({ op: '+', slot: 'add' });
+    // A labelled piece, not a bare operator, so it reads as an action.
+    items.push({ value: '+', label: 'add modifier', kind: 'add', slot: 'add', title: 'Add a modifier' });
   }
   items.push({ op: '=' });
   const tons = tonsOf(c);
