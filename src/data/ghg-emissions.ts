@@ -387,15 +387,15 @@ const R = (id: string, date: string, dateLabel: string, contractorId: string, st
 export const DAILY_REPORTS: DailyReport[] = [
   // Its total is the sum of its counted lines, so the queue, the header and the Total row agree.
   { ...R('DR-0115', '2027-01-15', 'Jan 15, 2027', 'ng', 'needs-look', 4, '2', Math.round(DR_0115_LINES.reduce((s, l) => s + (l.tons ?? 0), 0) * 100) / 100), file: DR_0115_DOCUMENT.file, lines: DR_0115_LINES },
-  R('DR-2215', '2027-01-15', 'Jan 15, 2027', 'gr', 'ready', 7, '1', 3.42),
+  R('DR-2215', '2027-01-15', 'Jan 15, 2027', 'gr', 'ready', 6, '1', 3.42),
   R('DR-0114', '2027-01-14', 'Jan 14, 2027', 'ng', 'locked', 4, '—', 1.18),
-  R('DR-2214', '2027-01-14', 'Jan 14, 2027', 'gr', 'locked', 7, '1', 3.87),
+  R('DR-2214', '2027-01-14', 'Jan 14, 2027', 'gr', 'locked', 6, '1', 3.87),
   R('DR-0113', '2027-01-13', 'Jan 13, 2027', 'ng', 'locked', 3, '—', 0.98),
   R('DR-2213', '2027-01-13', 'Jan 13, 2027', 'gr', 'locked', 6, '—', 2.94),
   R('DR-0112', '2027-01-12', 'Jan 12, 2027', 'ng', 'locked', 4, '—', 1.04),
-  R('DR-2212', '2027-01-12', 'Jan 12, 2027', 'gr', 'locked', 7, '2', 3.56),
+  R('DR-2212', '2027-01-12', 'Jan 12, 2027', 'gr', 'locked', 6, '2', 3.56),
   R('DR-0111', '2027-01-11', 'Jan 11, 2027', 'ng', 'locked', 4, 'Fuel-based', 1.12),
-  R('DR-2211', '2027-01-11', 'Jan 11, 2027', 'gr', 'locked', 7, '—', 3.31),
+  R('DR-2211', '2027-01-11', 'Jan 11, 2027', 'gr', 'locked', 6, '—', 3.31),
   R('DR-2208', '2027-01-08', 'Jan 8, 2027', 'gr', 'locked', 6, '—', 3.02),
   R('DR-0108', '2027-01-08', 'Jan 8, 2027', 'ng', 'locked', 3, '—', 0.91),
 ];
@@ -510,7 +510,7 @@ export const ACTIVITY: { date: string; events: ActivityEvent[] }[] = [
   {
     date: 'Jan 15, 2027',
     events: [
-      { id: 'DR-2215', type: 'Report received', detail: 'Granite-Ruiz JV  ·  7 sources  ·  1 assumed', meta: '5:10 PM', status: { label: 'Ready to Finalize', tone: 'info' }, href: reportHref('DR-2215') },
+      { id: 'DR-2215', type: 'Report received', detail: 'Granite-Ruiz JV  ·  6 sources  ·  1 assumed', meta: '5:10 PM', status: { label: 'Ready to Finalize', tone: 'info' }, href: reportHref('DR-2215') },
       { id: 'GN-01', type: 'Unit added', detail: 'Generator, 60 kW  ·  from DR-0115', meta: '4:53 PM', status: { label: 'Incomplete', tone: 'warning' } },
       { id: 'DR-0115', type: 'Report received', detail: 'Northgate Constructors  ·  4 sources  ·  2 assumed', meta: '4:52 PM', status: { label: 'Needs Review', tone: 'warning' }, href: reportHref('DR-0115') },
     ],

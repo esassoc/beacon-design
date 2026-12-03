@@ -1,24 +1,27 @@
 ---
-// <BcnGhgCalcPanel> — edit every element of one line's calculation, in a right slide-in
-// side panel (GHG Emissions). Andy, 2026-12-01: "we should look at this as like the AI
-// is composing this calculation of elements ... a basic form input is not sufficient."
+// <BcnGhgCalcPanel> — Edit Calculation: compose one line's equation by working its
+// pieces directly (GHG Emissions). Andy, 2026-12-01: the equation is "putting puzzle
+// pieces together in a strip"; "I'm not seeing visually how I put elements into an
+// equation where you multiply them together." An adversarial review recommended the
+// strip itself as the editor, in a wide dialog (a full equation at this size does not
+// fit a side panel).
 //
-// The panel shows the line as Beacon composed it: a live strip at the top, then one
-// section per element (emission source, horsepower, factor set with its load factor and
-// CO2 factor, hours or miles). Each section names where its value can come from (the
-// equipment record, the factor set, the report, a standing assumption, or this line
-// only) and wears the strip piece it produces, coloured by that source, so a reviewer
-// can re-compose any piece and watch the result change. Saving needs a reason.
+// The dialog: the emission source, then the line's equation at large size. Every piece
+// is a button. Selecting one opens its CHOOSER under the strip: the candidate pieces for
+// that slot, each drawn as the piece it would put there, coloured by where it comes
+// from (equipment record, factor set, the report, a standing assumption, this line
+// only). Picking a candidate swaps it into the strip and the result recomputes. Load
+// factor and CO2 factor also offer the factor set. Saving needs a reason.
 //
-// Two modes, one panel: compose (an existing line) and add (a new emission source on
-// the report). Mounted ONCE per report page; opens on document 'ghg:open-calc'
-//   { mode: 'compose' | 'add', rowId?, composition?, quote?, reportValue?, onReport: string[] }
-// and saves with document 'ghg:line-saved' { mode, rowId, composition, reason }.
+// Two modes: compose (an existing line) and add (a new emission source). Mounted ONCE
+// per report page; opens on document 'ghg:open-calc'
+//   { mode: 'compose' | 'add', rowId?, composition?, quote?, reportValue?, onReport, focus? }
+// and saves with document 'ghg:line-saved' { mode, rowId, composition, labels, reason }.
 //
-// bcn-lego-checked: the shell IS esa-side-dialog; choices ARE esa-radio-group and
-// esa-select; values ARE esa-text-field; the reason IS esa-textarea; buttons ARE
-// esa-button; every piece IS BcnEquationStrip. The CSS is the section frame (an element
-// card: its piece beside its name, its source choice below) and the preview band.
+// bcn-lego-checked: the shell IS esa-dialog; the source and factor set ARE esa-select;
+// values ARE esa-text-field; the reason IS esa-textarea; buttons ARE esa-button; every
+// piece IS BcnEquationStrip (a one-piece strip template cloned per candidate). The CSS
+// is the large strip scale, the selected-piece ring, and the chooser's candidate grid.
 import EsaButton from '@esa/ecology/esa-button.astro';
 import BcnEquationStrip from './BcnEquationStrip.astro';
 import { ASSUMPTIONS, EQUIPMENT, FACTOR_SETS, FULL_SHIFT_DRAFT, contractorName } from '../../data/ghg-emissions';
@@ -28,7 +31,6 @@ const t = (value: string, label: string, kind: Term['kind'] = 'known'): Term => 
 const OFFROAD: StripPart[] = [t('—', 'hp'), '×', t('—', 'load factor'), '×', t('—', 'hours'), '×', t('—', 'g/bhp-hr'), '=', t('—', 't CO2e', 'result')];
 const ONROAD: StripPart[] = [t('—', 'miles'), '×', t('—', 'g/mi'), '=', t('—', 't CO2e', 'result')];
 
-// Reference data for the choices.
 const lastValue = (parts: StripPart[]) => {
   const last = [...parts].reverse().find((p) => typeof p !== 'string') as Term | undefined;
   const n = Number(last?.value);
@@ -53,97 +55,62 @@ const payload = {
 
 <div class="bcn-ghg-calc" data-bcn-ghg-calc>
   <script type="application/json" data-calc-data set:html={JSON.stringify(payload)}></script>
+  <!-- One piece, cloned for every candidate in a chooser. -->
+  <template data-cp-piece><BcnEquationStrip parts={[t('—', '')]} definitions={false} /></template>
 
-  <esa-side-dialog size="lg">
+  <esa-dialog size="lg" class="bcn-ghg-calc__dialog">
     <div slot="header" class="bcn-ghg-calc__head">
       <h2 class="typography-title" data-cp="title"></h2>
-      <p class="bcn-ghg-calc__sub typography-body-sm" data-cp="sub"></p>
     </div>
 
     <div class="stack" data-gap="md">
-      <!-- The line as composed, live. -->
-      <div class="bcn-ghg-calc__preview">
-        <span data-cp="preview-hours"><BcnEquationStrip parts={OFFROAD} definitions={false} hook="calc-hours" /></span>
-        <span data-cp="preview-miles" hidden><BcnEquationStrip parts={ONROAD} definitions={false} hook="calc-miles" /></span>
+      <esa-select data-cp="source" label="Emission source" size="sm" placeholder="Choose an emission source"></esa-select>
+
+      <!-- The equation: every piece is the control for its slot. -->
+      <div class="bcn-ghg-calc__stage" data-cp="stage">
+        <span data-cp="strip-hours"><BcnEquationStrip parts={OFFROAD} definitions={false} /></span>
+        <span data-cp="strip-miles" hidden><BcnEquationStrip parts={ONROAD} definitions={false} /></span>
       </div>
 
-      <!-- Emission source -->
-      <section class="bcn-ghg-calc__el">
-        <header class="bcn-ghg-calc__el-head">
-          <h3 class="bcn-ghg-calc__el-name">Emission Source</h3>
-        </header>
-        <esa-select data-cp="source" label="Emission source" size="sm" placeholder="Choose an emission source"></esa-select>
-      </section>
-
-      <!-- Horsepower (off-road) -->
-      <section class="bcn-ghg-calc__el" data-cp="el-hp" data-cp-focus="hp">
-        <header class="bcn-ghg-calc__el-head">
-          <h3 class="bcn-ghg-calc__el-name">Horsepower</h3>
-          <span data-cp="piece-hp"><BcnEquationStrip parts={[t('—', 'hp')]} definitions={false} /></span>
-        </header>
-        <esa-radio-group data-cp="hp-how" label="Horsepower from" size="sm"></esa-radio-group>
-        <esa-text-field data-cp="hp-value" label="Horsepower" type="number" inputmode="decimal" suffix="hp" size="sm" hidden></esa-text-field>
-      </section>
-
-      <!-- Emission factors -->
-      <section class="bcn-ghg-calc__el" data-cp-focus="lf rate">
-        <header class="bcn-ghg-calc__el-head">
-          <h3 class="bcn-ghg-calc__el-name">Emission Factors</h3>
-          <span data-cp="piece-factors-hours"><BcnEquationStrip parts={[t('—', 'load factor'), '×', t('—', 'g/bhp-hr')]} definitions={false} /></span>
-          <span data-cp="piece-factors-miles" hidden><BcnEquationStrip parts={[t('—', 'g/mi')]} definitions={false} /></span>
-        </header>
-        <esa-select data-cp="set" label="Factor set" size="sm"></esa-select>
-        <div class="bcn-ghg-calc__pair" data-cp="el-lf">
-          <esa-radio-group data-cp="lf-how" label="Load factor from" size="sm"></esa-radio-group>
-          <esa-text-field data-cp="lf-value" label="Load factor for this line" type="number" inputmode="decimal" size="sm" hidden></esa-text-field>
-        </div>
-        <div class="bcn-ghg-calc__pair">
-          <esa-radio-group data-cp="rate-how" label="CO2 factor from" size="sm"></esa-radio-group>
-          <esa-text-field data-cp="rate-value" label="CO2 factor for this line" type="number" inputmode="decimal" size="sm" hidden></esa-text-field>
-        </div>
-      </section>
-
-      <!-- Hours or miles -->
-      <section class="bcn-ghg-calc__el" data-cp-focus="activity">
-        <header class="bcn-ghg-calc__el-head">
-          <h3 class="bcn-ghg-calc__el-name" data-cp="act-name">Hours</h3>
-          <span data-cp="piece-act"><BcnEquationStrip parts={[t('—', 'hours')]} definitions={false} /></span>
-        </header>
+      <!-- The selected piece's candidates. -->
+      <section class="bcn-ghg-calc__chooser" data-cp="chooser" hidden aria-live="polite">
+        <h3 class="bcn-ghg-calc__chooser-name" data-cp="chooser-name"></h3>
         <blockquote class="bcn-ghg-calc__quote" data-cp="quote" hidden></blockquote>
-        <esa-radio-group data-cp="act-how" label="Hours from" size="sm"></esa-radio-group>
-        <esa-select data-cp="act-assumption" label="Assumption" size="sm" hidden></esa-select>
-        <esa-text-field data-cp="act-value" label="Hours for this line" type="number" inputmode="decimal" suffix="h" size="sm" hidden></esa-text-field>
+        <esa-select data-cp="set" label="Factor set" size="sm" hidden></esa-select>
+        <div class="bcn-ghg-calc__cands" data-cp="cands" role="listbox"></div>
+        <esa-text-field data-cp="value" type="number" inputmode="decimal" size="sm" hidden></esa-text-field>
         <div class="bcn-ghg-calc__more" data-cp="new-rule" hidden>
           <EsaButton variant="secondary" appearance="outline" size="xs" icon="plus" data-cp="new-rule-btn" data-ghg-open-assumption="new:full-shift">Create Assumption</EsaButton>
         </div>
       </section>
 
-      <esa-textarea data-cp="reason" label="Reason" size="sm" rows="3" required></esa-textarea>
+      <esa-textarea data-cp="reason" label="Reason" size="sm" rows="2" required></esa-textarea>
     </div>
 
     <div slot="footer" class="cluster" data-gap="xs" data-justify="end">
       <EsaButton variant="primary" data-cp="save">Save</EsaButton>
       <EsaButton variant="secondary" appearance="outline" data-cp="cancel">Cancel</EsaButton>
     </div>
-  </esa-side-dialog>
+  </esa-dialog>
 </div>
 
 <script>
-  import '@esa/ecology/esa-side-dialog';
+  import '@esa/ecology/esa-dialog';
   import '@esa/ecology/esa-select';
-  import '@esa/ecology/esa-radio-group';
   import '@esa/ecology/esa-text-field';
   import '@esa/ecology/esa-textarea';
 
   type How = 'inventory' | 'record-new' | 'factor-set' | 'report' | 'assumption' | 'override';
+  type Slot = 'hp' | 'lf' | 'activity' | 'rate';
+  interface El { value: number | null; how: How; assumptionId?: string }
   interface Composition {
     unitId: string;
     measure: 'hours' | 'miles';
     factorSetId: string | null;
-    hp: { value: number | null; how: How };
-    lf: { value: number | null; how: How };
-    rate: { value: number | null; how: How };
-    activity: { value: number | null; how: How; assumptionId?: string };
+    hp: El;
+    lf: El;
+    rate: El;
+    activity: El;
   }
   interface OpenDetail {
     mode: 'compose' | 'add';
@@ -153,47 +120,58 @@ const payload = {
     reportValue?: number | null;
     onReport: string[];
     contractorId?: string;
-    /** The element to open on: hp, lf, rate or activity. */
     focus?: string;
   }
   interface Data {
-    units: { id: string; type: string; contractor: string; contractorId: string; hp: number | null; factorSetId: string; measure: 'hours' | 'miles' }[];
+    units: { id: string; type: string; contractorId: string; hp: number | null; factorSetId: string; measure: 'hours' | 'miles' }[];
     factorSets: { id: string; name: string; lf: number | null; co2: number; unit: string; source: string }[];
     assumptions: { id: string; name: string; hours: number }[];
   }
-  type Field = HTMLElement & { value: string; errorText: string; label: string; suffix: string; options: unknown[]; disabled: boolean; focus(): void };
-  type Dialog = HTMLElement & { open: boolean; show(): void; close(): void; requestUpdate(): void };
+  interface Candidate { key: string; value: number | null; how: How; from: string; assumptionId?: string }
+  type Field = HTMLElement & { value: string; errorText: string; label: string; suffix: string; options: unknown[]; focus(): void };
+  type Dialog = HTMLElement & { open: boolean; show(): void; close(): void };
 
   const root = document.querySelector<HTMLElement>('[data-bcn-ghg-calc]');
   if (root) init(root);
 
   function init(root: HTMLElement) {
     const data = JSON.parse(root.querySelector('[data-calc-data]')?.textContent ?? '{}') as Data;
-    const dialog = root.querySelector('esa-side-dialog') as Dialog;
+    const dialog = root.querySelector('esa-dialog') as Dialog;
     const $ = <T extends HTMLElement = Field>(k: string) => root.querySelector(`[data-cp="${k}"]`) as unknown as T;
+    const pieceTpl = root.querySelector<HTMLTemplateElement>('template[data-cp-piece]')!;
 
     let open: OpenDetail | null = null;
     let c: Composition | null = null;
     let quote = '';
     let reportValue: number | null = null;
+    let slot: Slot | null = null;
 
     const unitOf = (id: string) => data.units.find((u) => u.id === id);
     const setOf = (id: string | null) => data.factorSets.find((f) => f.id === id);
     const n = (v: unknown) => {
-      const x = Number(String(v ?? '').trim());
-      return String(v ?? '').trim() !== '' && Number.isFinite(x) ? x : null;
+      const s = String(v ?? '').trim();
+      const x = Number(s);
+      return s !== '' && Number.isFinite(x) ? x : null;
     };
-    const kindOf = (how: How, value: number | null) =>
-      value === null ? 'missing' : how === 'assumption' ? 'assumed' : how === 'override' ? 'adjusted' : 'known';
-    const fmt = (v: number | null, d = 2) => (v === null ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
+    const kindOf = (el: El) => (el.value === null ? 'missing' : el.how === 'assumption' ? 'assumed' : el.how === 'override' ? 'adjusted' : 'known');
+    const DIGITS: Record<Slot, number> = { hp: 0, lf: 2, activity: 1, rate: 0 };
+    const fmt = (v: number | null, d: number) => (v === null ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d }));
+    const miles = () => c?.measure === 'miles';
+    const digits = (s: Slot) => (s === 'activity' && miles() ? 0 : DIGITS[s]);
+    const labelOf = (s: Slot) => (s === 'hp' ? 'hp' : s === 'lf' ? 'load factor' : s === 'activity' ? (miles() ? 'miles' : 'hours') : miles() ? 'g/mi' : 'g/bhp-hr');
+    const NAME: Record<Slot, string> = { hp: 'Horsepower', lf: 'Load Factor', activity: 'Hours', rate: 'CO2 Factor' };
+    // Strip term index per slot, by shape.
+    const idx = (s: Slot) => (miles() ? ({ activity: 0, rate: 2 } as Record<string, number>)[s] : ({ hp: 0, lf: 2, activity: 4, rate: 6 } as Record<Slot, number>)[s]);
+    const slotsNow = (): Slot[] => (miles() ? ['activity', 'rate'] : ['hp', 'lf', 'activity', 'rate']);
+    const stripEl = () => $(miles() ? 'strip-miles' : 'strip-hours').querySelector('.bcn-eq');
 
-    /** Write a value and kind into one piece of a strip that has no popovers. */
-    const piece = (eq: Element | null, i: number, value: string, kind: string) => {
-      const p = eq?.querySelector<HTMLElement>(`[data-eq-term="${i}"]`);
+    const writePiece = (p: Element | null, value: string, label: string, kind: string) => {
       if (!p) return;
       p.className = p.className.replace(/bcn-eq__piece--\w+/, `bcn-eq__piece--${kind}`);
       const v = p.querySelector('.bcn-eq__value');
+      const l = p.querySelector('.bcn-eq__label');
       if (v) v.textContent = value;
+      if (l) l.textContent = label;
     };
 
     const tonsOf = (x: Composition) => {
@@ -205,108 +183,102 @@ const payload = {
       return (x.hp.value * x.lf.value * a * r) / 1_000_000;
     };
 
-    /** Paint the preview strip and every section's piece from the composition. */
+    /** Paint the equation from the composition and mark the selected piece. */
     function paint() {
       if (!c) return;
-      const miles = c.measure === 'miles';
-      $('preview-hours').hidden = miles;
-      $('preview-miles').hidden = !miles;
-      $('el-hp').hidden = miles;
-      $('el-lf').hidden = miles;
-      $('piece-factors-hours').hidden = miles;
-      $('piece-factors-miles').hidden = !miles;
-      const tons = tonsOf(c);
-      const hpK = kindOf(c.hp.how, c.hp.value);
-      const lfK = kindOf(c.lf.how, c.lf.value);
-      const rK = kindOf(c.rate.how, c.rate.value);
-      const aK = kindOf(c.activity.how, c.activity.value);
-      if (miles) {
-        const eq = $('preview-miles').querySelector('.bcn-eq');
-        piece(eq, 0, fmt(c.activity.value, 0), aK);
-        piece(eq, 2, fmt(c.rate.value, 0), rK);
-        piece(eq, 4, tons === null ? '—' : tons.toFixed(2), 'result');
-        piece($('piece-factors-miles').querySelector('.bcn-eq'), 0, fmt(c.rate.value, 0), rK);
-      } else {
-        const eq = $('preview-hours').querySelector('.bcn-eq');
-        piece(eq, 0, fmt(c.hp.value, 0), hpK);
-        piece(eq, 2, fmt(c.lf.value), lfK);
-        piece(eq, 4, fmt(c.activity.value, 1), aK);
-        piece(eq, 6, fmt(c.rate.value, 0), rK);
-        piece(eq, 8, tons === null ? '—' : tons.toFixed(2), 'result');
-        piece($('piece-hp').querySelector('.bcn-eq'), 0, fmt(c.hp.value, 0), hpK);
-        const f = $('piece-factors-hours').querySelector('.bcn-eq');
-        piece(f, 0, fmt(c.lf.value), lfK);
-        piece(f, 2, fmt(c.rate.value, 0), rK);
+      $('strip-hours').hidden = miles();
+      $('strip-miles').hidden = !miles();
+      const eq = stripEl();
+      if (!eq) return;
+      for (const s of slotsNow()) {
+        const p = eq.querySelector(`[data-eq-term="${idx(s)}"]`);
+        writePiece(p, fmt(c[s].value, digits(s)), labelOf(s), kindOf(c[s]));
+        p?.classList.toggle('is-selected', s === slot);
       }
-      const act = $('piece-act').querySelector('.bcn-eq');
-      piece(act, 0, fmt(c.activity.value, miles ? 0 : 1), aK);
-      const lab = act?.querySelector('.bcn-eq__label');
-      if (lab) lab.textContent = miles ? 'miles' : 'hours';
+      const tons = tonsOf(c);
+      writePiece(eq.querySelector(`[data-eq-term="${miles() ? 4 : 8}"]`), tons === null ? '—' : tons.toFixed(2), 't CO2e', 'result');
     }
 
-    /** Rebuild the choices around the current composition. */
-    function choices() {
-      if (!c) return;
+    /** The candidates for a slot: every value that could fill it, and where it comes from. */
+    function candidates(s: Slot): Candidate[] {
+      if (!c) return [];
       const u = unitOf(c.unitId);
       const set = setOf(c.factorSetId);
-      const miles = c.measure === 'miles';
+      const own: Candidate = { key: 'override', value: c[s].how === 'override' ? c[s].value : null, how: 'override', from: 'This line only' };
+      if (s === 'hp') {
+        return [
+          u?.hp != null
+            ? { key: 'inventory', value: u.hp, how: 'inventory', from: 'Equipment record' }
+            : { key: 'record-new', value: c.hp.how === 'record-new' ? c.hp.value : null, how: 'record-new', from: 'Add to the equipment record' },
+          own,
+        ];
+      }
+      if (s === 'lf') return [{ key: 'factor-set', value: set?.lf ?? null, how: 'factor-set', from: set ? set.name : 'Factor set' }, own];
+      if (s === 'rate') return [{ key: 'factor-set', value: set?.co2 ?? null, how: 'factor-set', from: set ? `${set.name}, ${set.source}` : 'Factor set' }, own];
+      // activity
+      const list: Candidate[] = [];
+      if (reportValue !== null) list.push({ key: 'report', value: reportValue, how: 'report', from: 'The daily report' });
+      if (!miles()) for (const a of data.assumptions) list.push({ key: `a:${a.id}`, value: a.hours, how: 'assumption', from: a.name, assumptionId: a.id });
+      list.push(own);
+      return list;
+    }
+    const isCurrent = (s: Slot, k: Candidate) =>
+      c![s].how === k.how && (k.how !== 'assumption' || c![s].assumptionId === k.assumptionId);
 
-      // No horsepower on the record: entering it there fills every line that uses the unit.
-      $('hp-how').options = [
-        u?.hp != null
-          ? { value: 'inventory', label: `Equipment record, ${u.hp} hp` }
-          : { value: 'record-new', label: 'Add it to the equipment record' },
-        { value: 'override', label: 'This line only' },
-      ];
-      $('hp-how').value = c.hp.how;
-      $('hp-value').hidden = c.hp.how !== 'override' && c.hp.how !== 'record-new';
-      $('hp-value').label = c.hp.how === 'record-new' ? 'Rated horsepower' : 'Horsepower for this line';
-
-      $('set').options = data.factorSets.filter((f) => (miles ? f.unit === 'g/mi' : f.unit === 'g/bhp-hr')).map((f) => ({ value: f.id, label: f.name }));
-      $('set').value = c.factorSetId ?? (null as unknown as string);
-
-      $('lf-how').options = [
-        { value: 'factor-set', label: set?.lf != null ? `Factor set, ${set.lf}` : 'Factor set', disabled: set?.lf == null },
-        { value: 'override', label: 'This line only' },
-      ];
-      $('lf-how').value = c.lf.how;
-      $('lf-value').hidden = c.lf.how !== 'override';
-
-      $('rate-how').options = [
-        { value: 'factor-set', label: set ? `Factor set, ${set.co2.toLocaleString('en-US')} ${set.unit}` : 'Factor set', disabled: !set },
-        { value: 'override', label: 'This line only' },
-      ];
-      $('rate-how').value = c.rate.how;
-      $('rate-value').hidden = c.rate.how !== 'override';
-      $('rate-value').suffix = miles ? 'g/mi' : 'g/bhp-hr';
-
-      $('act-name').textContent = miles ? 'Miles' : 'Hours';
-      $('act-how').label = miles ? 'Miles from' : 'Hours from';
-      const q = $('quote');
-      q.hidden = !quote;
-      q.textContent = quote;
-      $('act-how').options = [
-        {
-          value: 'report',
-          label: reportValue !== null ? `The report, ${fmt(reportValue, 1)} ${miles ? 'miles' : 'hours'}` : 'The report, no value given',
-          disabled: reportValue === null,
-        },
-        ...(miles ? [] : [{ value: 'assumption', label: 'A standing assumption' }]),
-        { value: 'override', label: 'This line only' },
-      ];
-      $('act-how').value = c.activity.how;
-      $('act-assumption').options = data.assumptions.map((a) => ({ value: a.id, label: `${a.name}, ${fmt(a.hours, 1)} hours` }));
-      $('act-assumption').value = c.activity.assumptionId ?? (null as unknown as string);
-      $('act-assumption').hidden = c.activity.how !== 'assumption';
-      $('act-value').hidden = c.activity.how !== 'override';
-      $('act-value').label = miles ? 'Miles for this line' : 'Hours for this line';
-      $('act-value').suffix = miles ? 'mi' : 'h';
-      // The report said something no rule covers yet ("ran full shift"): offer to make one.
-      $('new-rule').hidden = miles || reportValue !== null || !quote;
+    /** Open a slot's chooser under the strip. */
+    function choose(s: Slot | null) {
+      slot = s;
       paint();
+      const box = $('chooser');
+      box.hidden = !s || !c;
+      if (!s || !c) return;
+      $('chooser-name').textContent = s === 'activity' ? (miles() ? 'Miles' : 'Hours') : NAME[s];
+      // The report's own words sit with the hours they should have given.
+      $('quote').hidden = s !== 'activity' || !quote;
+      $('quote').textContent = quote;
+      $('new-rule').hidden = s !== 'activity' || miles() || reportValue !== null || !quote;
+      // Load factor and CO2 factor come from a factor set: choose it here.
+      const setSel = $('set');
+      setSel.hidden = s !== 'lf' && s !== 'rate';
+      if (!setSel.hidden) {
+        setSel.options = data.factorSets.filter((f) => (miles() ? f.unit === 'g/mi' : f.unit === 'g/bhp-hr')).map((f) => ({ value: f.id, label: f.name }));
+        setSel.value = c.factorSetId ?? (null as unknown as string);
+      }
+      const cands = $('cands');
+      cands.replaceChildren();
+      for (const k of candidates(s)) {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bcn-ghg-calc__cand';
+        b.setAttribute('role', 'option');
+        const current = isCurrent(s, k);
+        b.setAttribute('aria-selected', String(current));
+        const strip = document.importNode(pieceTpl.content, true).firstElementChild!;
+        const kind = k.how === 'override' || k.how === 'record-new' ? (k.value === null ? 'missing' : 'adjusted') : kindOf({ value: k.value, how: k.how });
+        writePiece(strip.querySelector('[data-eq-term="0"]'), k.value === null && (k.how === 'override' || k.how === 'record-new') ? 'enter' : fmt(k.value, digits(s)), labelOf(s), kind);
+        const from = document.createElement('span');
+        from.className = 'bcn-ghg-calc__cand-from';
+        from.textContent = k.from;
+        b.append(strip, from);
+        b.addEventListener('click', () => pick(s, k));
+        cands.append(b);
+      }
+      const typed = c[s].how === 'override' || c[s].how === 'record-new';
+      const vf = $('value');
+      vf.hidden = !typed;
+      vf.label = c[s].how === 'record-new' ? 'Rated horsepower' : `${s === 'activity' ? (miles() ? 'Miles' : 'Hours') : NAME[s]} for this line`;
+      vf.suffix = labelOf(s);
+      vf.value = typed && c[s].value !== null ? String(c[s].value) : '';
+      vf.errorText = '';
+      if (typed) setTimeout(() => vf.focus(), 50);
     }
 
-    /** A new emission source: its record's horsepower and its factor set's values. */
+    function pick(s: Slot, k: Candidate) {
+      if (!c) return;
+      c[s] = { value: k.how === 'override' || k.how === 'record-new' ? n($('value').value) ?? (c[s].how === k.how ? c[s].value : null) : k.value, how: k.how, assumptionId: k.assumptionId };
+      choose(s);
+    }
+
     function adoptSource(unitId: string) {
       const u = unitOf(unitId);
       if (!u || !c) return;
@@ -314,7 +286,7 @@ const payload = {
       c.unitId = u.id;
       c.measure = u.measure;
       c.factorSetId = u.factorSetId;
-      c.hp = { value: u.hp, how: 'inventory' };
+      c.hp = { value: u.hp, how: u.hp == null ? 'record-new' : 'inventory' };
       c.lf = { value: set?.lf ?? null, how: 'factor-set' };
       c.rate = { value: set?.co2 ?? null, how: 'factor-set' };
       if (open?.mode === 'add' || c.activity.how === 'report') {
@@ -322,143 +294,92 @@ const payload = {
         quote = '';
         reportValue = null;
       }
-      $('hp-value').value = '';
-      $('lf-value').value = '';
-      $('rate-value').value = '';
-      $('act-value').value = '';
-      choices();
+      choose('activity');
     }
 
     function show(d: OpenDetail) {
       open = d;
       quote = d.quote ?? '';
       reportValue = d.reportValue ?? null;
-      $('title').textContent = d.mode === 'add' ? 'Add Emission Source' : 'Edit Calculation';
-      $('sub').textContent = d.mode === 'add' ? 'From the contractor’s equipment inventory' : `${d.rowId ?? ''}, ${unitOf(d.rowId ?? '')?.type ?? ''}`;
-
-      // Sources: the line's own, plus the contractor's units not already on the report
-      // that measure the same way (an off-road line stays off-road).
+      $('title').textContent = d.mode === 'add' ? 'Add Emission Source' : `Edit Calculation, ${d.rowId ?? ''}`;
       const own = d.composition?.unitId;
       const contractorId = d.contractorId ?? unitOf(own ?? '')?.contractorId;
       const measure = d.composition?.measure;
       $('source').options = data.units
         .filter((u) => u.contractorId === contractorId && (u.id === own || !d.onReport.includes(u.id)) && (!measure || u.measure === measure))
         .map((u) => ({ value: u.id, label: `${u.id}  ${u.type}` }));
-
-      for (const k of ['hp-value', 'lf-value', 'rate-value', 'act-value', 'reason', 'source']) $(k).errorText = '';
+      $('source').errorText = '';
       $('reason').value = '';
-
+      $('reason').errorText = '';
       if (d.mode === 'add' || !d.composition) {
         c = { unitId: '', measure: 'hours', factorSetId: null, hp: { value: null, how: 'inventory' }, lf: { value: null, how: 'factor-set' }, rate: { value: null, how: 'factor-set' }, activity: { value: null, how: 'override' } };
         $('source').value = null as unknown as string;
+        slot = null;
+        paint();
+        $('chooser').hidden = true;
       } else {
         c = structuredClone(d.composition);
         $('source').value = c.unitId;
-        $('hp-value').value = c.hp.how === 'override' ? String(c.hp.value ?? '') : '';
-        $('lf-value').value = c.lf.how === 'override' ? String(c.lf.value ?? '') : '';
-        $('rate-value').value = c.rate.how === 'override' ? String(c.rate.value ?? '') : '';
-        $('act-value').value = c.activity.how === 'override' ? String(c.activity.value ?? '') : '';
+        // Opened from a missing piece: preselect how to fill it.
+        if (d.focus === 'hp' && c.hp.value === null) c.hp = { value: null, how: unitOf(c.unitId)?.hp == null ? 'record-new' : 'override' };
+        const first = (d.focus as Slot | undefined) ?? slotsNow().find((s) => c![s].value === null) ?? 'activity';
+        choose(slotsNow().includes(first) ? first : 'activity');
       }
-      // Opened from a missing piece: preselect the way to fill it, then bring its
-      // section into view and mark it.
-      if (d.focus === 'hp' && c.hp.value === null) c.hp = { value: null, how: unitOf(c.unitId)?.hp == null ? 'record-new' : 'override' };
-      if (d.focus === 'activity' && c.activity.value === null) c.activity = { value: null, how: 'override' };
-      choices();
       if (!dialog.open) dialog.show();
-      dialog.requestUpdate();
-      root.querySelectorAll<HTMLElement>('[data-cp-focus]').forEach((s) => s.removeAttribute('data-focused'));
-      const section = d.focus ? root.querySelector<HTMLElement>(`[data-cp-focus~="${d.focus}"]`) : null;
-      if (section) {
-        section.setAttribute('data-focused', '');
-        setTimeout(() => {
-          section.scrollIntoView({ block: 'center', behavior: 'smooth' });
-          if (d.focus === 'hp') $('hp-value').focus();
-        }, 280);
-      }
     }
 
-    // ── Re-composing as choices change ──
-    const on = (k: string, fn: (v: string) => void) =>
-      $(k).addEventListener('change', (e) => fn(String((e as CustomEvent).detail?.value ?? ($(k) as Field).value ?? '')));
-    const onInput = (k: string, fn: (v: string) => void) => $(k).addEventListener('input', () => fn(String($(k).value ?? '')));
-
-    on('source', (v) => v && adoptSource(v));
-    on('hp-how', (v) => {
-      if (!c) return;
-      c.hp = v === 'override' || v === 'record-new' ? { value: n($('hp-value').value), how: v } : { value: unitOf(c.unitId)?.hp ?? null, how: 'inventory' };
-      choices();
+    // Piece clicks: the equation is the control.
+    for (const shape of ['strip-hours', 'strip-miles']) {
+      $(shape).addEventListener('click', (e) => {
+        const p = (e.target as HTMLElement).closest<HTMLElement>('[data-eq-term]');
+        if (!p || !c) return;
+        const i = Number(p.dataset.eqTerm);
+        const s = slotsNow().find((x) => idx(x) === i);
+        if (s) choose(s);
+      });
+    }
+    $('source').addEventListener('change', (e) => {
+      const v = String((e as CustomEvent).detail?.value ?? '');
+      if (v) adoptSource(v);
     });
-    onInput('hp-value', (v) => c && (c.hp.how === 'override' || c.hp.how === 'record-new') && ((c.hp.value = n(v)), paint()));
-    on('set', (v) => {
+    $('set').addEventListener('change', (e) => {
+      const v = String((e as CustomEvent).detail?.value ?? '');
       if (!c || !v) return;
       const set = setOf(v);
       c.factorSetId = v;
       if (c.lf.how === 'factor-set') c.lf.value = set?.lf ?? null;
       if (c.rate.how === 'factor-set') c.rate.value = set?.co2 ?? null;
-      choices();
+      choose(slot);
     });
-    on('lf-how', (v) => {
-      if (!c) return;
-      c.lf = v === 'override' ? { value: n($('lf-value').value), how: 'override' } : { value: setOf(c.factorSetId)?.lf ?? null, how: 'factor-set' };
-      choices();
-    });
-    onInput('lf-value', (v) => c && c.lf.how === 'override' && ((c.lf.value = n(v)), paint()));
-    on('rate-how', (v) => {
-      if (!c) return;
-      c.rate = v === 'override' ? { value: n($('rate-value').value), how: 'override' } : { value: setOf(c.factorSetId)?.co2 ?? null, how: 'factor-set' };
-      choices();
-    });
-    onInput('rate-value', (v) => c && c.rate.how === 'override' && ((c.rate.value = n(v)), paint()));
-    on('act-how', (v) => {
-      if (!c) return;
-      if (v === 'report') c.activity = { value: reportValue, how: 'report' };
-      else if (v === 'assumption') {
-        const a = data.assumptions.find((x) => x.id === c!.activity.assumptionId) ?? data.assumptions[0];
-        c.activity = { value: a?.hours ?? null, how: 'assumption', assumptionId: a?.id };
-      } else c.activity = { value: n($('act-value').value), how: 'override' };
-      choices();
-    });
-    on('act-assumption', (v) => {
-      if (!c) return;
-      const a = data.assumptions.find((x) => x.id === v);
-      if (a) c.activity = { value: a.hours, how: 'assumption', assumptionId: a.id };
+    $('value').addEventListener('input', () => {
+      if (!c || !slot) return;
+      const el = c[slot];
+      if (el.how !== 'override' && el.how !== 'record-new') return;
+      el.value = n($('value').value);
       paint();
+      // Keep the chosen candidate's piece in step with what is typed.
+      const cand = $('cands').querySelector('[aria-selected="true"] [data-eq-term="0"]');
+      writePiece(cand, el.value === null ? 'enter' : fmt(el.value, digits(slot)), labelOf(slot), el.value === null ? 'missing' : 'adjusted');
     });
-    onInput('act-value', (v) => c && c.activity.how === 'override' && ((c.activity.value = n(v)), paint()));
 
     function save() {
       if (!c || !open) return;
-      let ok = true;
-      if (!c.unitId) {
-        $('source').errorText = 'Choose an emission source';
-        ok = false;
-      }
-      const need: [string, { value: number | null; how: How }][] = [
-        ['hp-value', c.hp],
-        ['lf-value', c.lf],
-        ['rate-value', c.rate],
-        ['act-value', c.activity],
-      ];
-      for (const [k, el] of need) {
-        if ((el.how === 'override' || el.how === 'record-new') && el.value === null && !$(k).hidden) {
-          $(k).errorText = 'Enter a value';
-          ok = false;
-        }
+      if (!c.unitId) return void ($('source').errorText = 'Choose an emission source');
+      const empty = slotsNow().find((s) => c![s].value === null);
+      if (empty) {
+        choose(empty);
+        if (c[empty].how === 'override' || c[empty].how === 'record-new') $('value').errorText = 'Enter a value';
+        return;
       }
       const reason = String($('reason').value ?? '').trim();
-      if (!reason) {
-        $('reason').errorText = 'Say why the calculation changes';
-        ok = false;
-      }
-      if (!ok) return;
+      if (!reason) return void ($('reason').errorText = 'Say why the calculation changes');
       const set = setOf(c.factorSetId);
       const labels = {
         unitType: unitOf(c.unitId)?.type ?? c.unitId,
         setName: set ? `${set.name}, ${set.source}` : '',
         assumptionName: data.assumptions.find((a) => a.id === c!.activity.assumptionId)?.name ?? '',
       };
-      // Horsepower entered for the record goes to the record too (the equipment panel and
-      // the Data tab read it from there).
+      // Horsepower entered for the record goes to the record too.
       if (c.hp.how === 'record-new' && c.hp.value !== null) {
         const u = unitOf(c.unitId);
         if (u) u.hp = c.hp.value;
@@ -484,31 +405,57 @@ const payload = {
   .bcn-ghg-calc [hidden] {
     display: none;
   }
+  /* Wide enough for a full equation at stage size on one row. */
+  .bcn-ghg-calc__dialog {
+    --dialog-width-lg: 880px;
+  }
   .bcn-ghg-calc__head h2 {
     margin: 0;
   }
-  .bcn-ghg-calc__sub {
-    margin: var(--spacing-050) 0 0;
-    color: var(--color-content-default-secondary);
-  }
 
-  /* The composed line, live, on a sunken band. */
-  /* Pinned while the sections below scroll, so every change shows in the result. */
-  .bcn-ghg-calc__preview {
-    position: sticky;
-    inset-block-start: 0;
-    z-index: 1;
+  /* The stage: the equation at large size, every piece a control. */
+  .bcn-ghg-calc__stage {
     display: flex;
     justify-content: center;
-    padding: var(--spacing-400) var(--spacing-200);
-    border: 1px solid var(--color-border-default-subtle);
+    padding: var(--spacing-600) var(--spacing-300);
     border-radius: var(--radius-300);
     background: var(--color-background-elevation-sunken);
   }
+  .bcn-ghg-calc__stage :global(.bcn-eq) {
+    --_strip-h: 64px;
+    --_term-min: 6.5rem;
+    border-radius: var(--radius-300);
+  }
+  .bcn-ghg-calc__stage :global(.bcn-eq__piece) {
+    padding: 0 var(--spacing-300);
+    cursor: pointer;
+  }
+  .bcn-ghg-calc__stage :global(.bcn-eq__value) {
+    font-size: 1.25rem;
+    line-height: 1.6rem;
+  }
+  .bcn-ghg-calc__stage :global(.bcn-eq__label) {
+    font-size: 0.6875rem;
+    line-height: 1rem;
+  }
+  .bcn-ghg-calc__stage :global(.bcn-eq__op) {
+    inline-size: 32px;
+    font-size: 1.125rem;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ghg-calc__stage :global(.bcn-eq__piece--result) {
+    cursor: default;
+  }
+  .bcn-ghg-calc__stage :global(.bcn-eq__piece:not(.bcn-eq__piece--result):hover) {
+    box-shadow: inset 0 0 0 1px var(--color-border-default-strong, var(--color-border-default));
+  }
+  /* The piece whose candidates are showing. */
+  .bcn-ghg-calc__stage :global(.bcn-eq__piece.is-selected) {
+    box-shadow: inset 0 0 0 2px var(--color-background-brand);
+  }
 
-  /* One element of the calculation: its name and the piece it produces, then where
-     the value comes from. */
-  .bcn-ghg-calc__el {
+  /* The chooser: the selected piece's candidates, each the piece it would place. */
+  .bcn-ghg-calc__chooser {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-250);
@@ -517,32 +464,45 @@ const payload = {
     border-radius: var(--radius-300);
     background: var(--color-background-elevation-raised);
   }
-  .bcn-ghg-calc__el-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--spacing-300);
-  }
-  .bcn-ghg-calc__el-name {
+  .bcn-ghg-calc__chooser-name {
     margin: 0;
     font-size: 0.875rem;
     font-weight: var(--typography-font-weight-semibold);
     color: var(--color-content-default);
   }
-  /* The element a missing piece opened the panel on. */
-  .bcn-ghg-calc__el[data-focused] {
-    border-color: var(--color-border-warning);
-    box-shadow: 0 0 0 1px var(--color-border-warning);
+  .bcn-ghg-calc__cands {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
+    gap: var(--spacing-200);
   }
-  .bcn-ghg-calc__more {
-    display: flex;
-  }
-  .bcn-ghg-calc__pair {
+  /* Candidates are built at runtime, outside Astro's scope: :global from here down. */
+  .bcn-ghg-calc__cands :global(.bcn-ghg-calc__cand) {
     display: flex;
     flex-direction: column;
+    align-items: flex-start;
     gap: var(--spacing-150);
-    padding-block-start: var(--spacing-250);
-    border-block-start: 1px solid var(--color-border-default-subtle);
+    padding: var(--spacing-200) var(--spacing-250);
+    border: 1px solid var(--color-border-default-subtle);
+    border-radius: var(--radius-200);
+    background: var(--color-background-elevation-raised);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .bcn-ghg-calc__cands :global(.bcn-ghg-calc__cand:hover) {
+    border-color: var(--color-border-default);
+  }
+  .bcn-ghg-calc__cands :global(.bcn-ghg-calc__cand[aria-selected='true']) {
+    border-color: var(--color-background-brand);
+    box-shadow: 0 0 0 1px var(--color-background-brand);
+  }
+  .bcn-ghg-calc__cands :global(.bcn-ghg-calc__cand:focus-visible) {
+    outline: 2px solid var(--color-border-default-focus);
+    outline-offset: 2px;
+  }
+  .bcn-ghg-calc__cands :global(.bcn-ghg-calc__cand-from) {
+    font-size: 0.75rem;
+    color: var(--color-content-default-secondary);
   }
   .bcn-ghg-calc__quote {
     margin: 0;
@@ -553,5 +513,8 @@ const payload = {
     font-size: 0.75rem;
     line-height: 1.5;
     color: var(--color-content-default);
+  }
+  .bcn-ghg-calc__more {
+    display: flex;
   }
 </style>
