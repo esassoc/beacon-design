@@ -29,7 +29,10 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    # Pinned: ubuntu-latest moved to 26.04, where Playwright 1.60 cannot install
+    # Chromium ("does not support chromium on ubuntu26.04-x64"), failing every deploy
+    # from 2026-11-20. Return to ubuntu-latest once Playwright supports 26.04.
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out the spoke
         uses: actions/checkout@v4
