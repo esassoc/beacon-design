@@ -1,0 +1,38 @@
+---
+// Program Budget — Invoice review. One invoice beside its file: every cost line the AI
+// read, with its suggested discipline, agency, program and cost category; the line it
+// could not decide (pick a candidate or split the amount); approval once every line has
+// a discipline. One static page per queued invoice that has finished processing.
+// Fixture: src/data/program-budget.ts; edits: src/lib/program-budget-store.ts.
+import ProgramBudgetLayout from '../../../../layouts/ProgramBudgetLayout.astro';
+import BcnInvoiceReviewHeader from '../../../../components/bcn/BcnInvoiceReviewHeader.astro';
+import BcnInvoiceFilePreview from '../../../../components/bcn/BcnInvoiceFilePreview.astro';
+import BcnCostLines from '../../../../components/bcn/BcnCostLines.astro';
+import { INVOICES } from '../../../../data/program-budget';
+
+export function getStaticPaths() {
+  return INVOICES.filter((i) => i.status !== 'processing').map((i) => ({ params: { id: i.id } }));
+}
+
+const { id } = Astro.params as { id: string };
+---
+
+<!-- manifest:
+  layout: ProgramBudgetLayout > stack(xl) > sidebar   # SPINE — app shell; file preview beside cost lines
+  sections:
+    - review header -> bcn-invoice-review-header      # back link, title + status, facts, Reject / Save draft / Approve, AI summary
+    - file preview  -> bcn-invoice-file-preview       # the source file, focused line highlighted
+    - cost lines    -> bcn-cost-lines                 # per-line categories, undecided line, split, totals check
+-->
+
+<ProgramBudgetLayout title={`Review ${id}`} active="invoices">
+  <div class="stack" data-gap="xl">
+    <BcnInvoiceReviewHeader invoiceId={id} />
+    {/* Each section in its own cell: in dev Astro emits a component's <script> beside
+        its root, which would otherwise become the sidebar's :last-child. */}
+    <div class="sidebar" data-gap="lg">
+      <div><BcnInvoiceFilePreview invoiceId={id} /></div>
+      <div><BcnCostLines invoiceId={id} /></div>
+    </div>
+  </div>
+</ProgramBudgetLayout>

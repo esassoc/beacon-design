@@ -19,6 +19,7 @@ export default defineConfig({
   // dependency pre-scan, which crawls the .astro entries and chokes parsing the
   // template markup as TS ("Expected > but found title"). `include` lists every
   // dep that needs pre-bundling; `noDiscovery` skips the crawl that throws.
+  // ag-charts-community is esa-chart's optional peer, imported dynamically.
   // Production build is unaffected.
-  vite: { optimizeDeps: { include: ['leaflet', 'ag-grid-community'], noDiscovery: true } },
+  vite: { optimizeDeps: { include: ['leaflet', 'ag-grid-community', 'ag-charts-community'], noDiscovery: true } },
 });

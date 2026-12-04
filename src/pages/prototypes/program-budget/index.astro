@@ -1,0 +1,67 @@
+---
+// Program Budget — Spend overview. The landing page of the standalone budget app: the
+// approved budget against spent to date and projected at completion, then spend by
+// agency, program or discipline over time (forecast months dashed) with its controls
+// in the same card, cumulative spend against the budget, and the study-to-date share
+// by discipline, agency or program.
+// Fixture: src/data/program-budget.ts; edits: src/lib/program-budget-store.ts.
+import ProgramBudgetLayout from '../../../layouts/ProgramBudgetLayout.astro';
+import EsaPageHeader from '@esa/ecology/esa-page-header.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnBudgetStats from '../../../components/bcn/BcnBudgetStats.astro';
+import BcnSpendControls from '../../../components/bcn/BcnSpendControls.astro';
+import BcnBudgetChart from '../../../components/bcn/BcnBudgetChart.astro';
+import { ROUTES } from '../../../data/program-budget';
+import { withBase } from '../../../lib/base';
+
+const cumulativeToggle = {
+  label: 'Show',
+  value: 'total',
+  options: [
+    { value: 'total', label: 'Total' },
+    { value: 'agency', label: 'Agency' },
+    { value: 'discipline', label: 'Discipline' },
+  ],
+};
+
+const shareToggle = {
+  label: 'Group by',
+  value: 'discipline',
+  options: [
+    { value: 'agency', label: 'Agency' },
+    { value: 'program', label: 'Program' },
+    { value: 'discipline', label: 'Discipline' },
+  ],
+};
+---
+
+<!-- manifest:
+  layout: ProgramBudgetLayout > stack(xl) > switcher   # SPINE — app shell; the last two cards share a row
+  sections:
+    - page header  -> esa-page-header         # "Spend overview" + Export / Upload invoices
+    - stats        -> bcn-budget-stats        # approved, spent, projected, awaiting review
+    - spend by     -> bcn-budget-chart        # stacked columns, forecast dashed; controls slot:
+                                              #   bcn-spend-controls (time scale, period, group by, include)
+    - cumulative   -> bcn-budget-chart        # cumulative spend vs approved budget
+    - spend share  -> bcn-budget-chart        # study-to-date donut
+-->
+
+<ProgramBudgetLayout title="Spend overview" active="overview">
+  <div class="stack" data-gap="xl">
+    <EsaPageHeader title="Spend overview">
+      <Fragment slot="actions">
+        <EsaButton variant="secondary" icon="download">Export</EsaButton>
+        <EsaButton variant="primary" icon="upload" href={withBase(ROUTES.invoices)}>Upload invoices</EsaButton>
+      </Fragment>
+    </EsaPageHeader>
+
+    <BcnBudgetStats source="overview" />
+    <BcnBudgetChart id="spend-by" chart="spend-by" heading="Spend by agency">
+      <BcnSpendControls slot="controls" />
+    </BcnBudgetChart>
+    <div class="switcher" data-gap="xl">
+      <BcnBudgetChart id="cumulative" chart="cumulative" heading="Cumulative spend vs budget" toggle={cumulativeToggle} />
+      <BcnBudgetChart id="spend-share" chart="spend-share" heading="Spend by discipline" toggle={shareToggle} />
+    </div>
+  </div>
+</ProgramBudgetLayout>

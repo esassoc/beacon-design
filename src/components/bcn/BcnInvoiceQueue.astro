@@ -1,0 +1,465 @@
+---
+// <BcnInvoiceQueue> — the Program Budget Invoices page's review queue: three tabs
+// (Needs review / Approved / All invoices), a filter row, and the invoice grid with
+// its bulk "Approve all AI suggestions" action welded underneath.
+//
+// EVERY FIGURE IS THE STORE'S. Rows, tab counts and the approve count are built on the
+// client from src/lib/program-budget-store.ts (fixture + this browser's approvals) and
+// rebuilt on every onChange, so approving here — or on an invoice's review page in
+// another tab — re-draws the grid, the tabs and the button without a reload. The SSR
+// pass paints the same figures from the seed, so first paint matches a fresh browser.
+//
+// THE APPROVED TAB lists only invoices approved in this browser; the 412 approved before
+// this queue are a count in the fixture, not an itemized archive, so the tab badge says
+// 412 + N while the grid holds N. With none, the grid gives way to an esa-empty-state.
+//
+// "AI categorized" is lines with a discipline over all lines — an esa-progress-bar (the
+// danger fill while any line still needs a category) beside "12 of 12" as text. Status
+// is a quiet esa-badge. Both, and the Review link, are CLONED from SSR'd templates into
+// the AG Grid cells so they keep the legos' own scoped classes.
+//
+// bcn-lego-checked: no esa-* data-grid lego exists; the spoke's grids are AG Grid via the
+// shared kit (src/lib/beacon-grid.ts — settingsEsaTheme, the card-hosted light-header
+// variant, + mountBeaconGrid). Tabs = esa-tab-layout; filters = esa-text-field +
+// esa-select; shell = esa-card; badges = esa-badge; meter = esa-progress-bar; actions =
+// esa-button; empty = esa-empty-state. BcnVizMeter was ruled out: it is an SSR stacked
+// meter with a legend, not a cell. BcnGridChrome/BcnGridFooter are not used — the Figma
+// has no CSV/total strip, and the search here filters two columns, not the quick filter.
+// Remaining CSS is filter-row geometry + the injected-cell glue AG Grid renders outside
+// Astro's scope.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaEmptyState from '@esa/ecology/esa-empty-state.astro';
+import EsaProgressBar from '@esa/ecology/esa-progress-bar.astro';
+import { AGENCIES, INVOICES, ORGANIZATIONS, monthLabelLong } from '../../data/program-budget';
+import { approvedCount, invoiceStatus, reviewQueue } from '../../lib/program-budget-store';
+
+interface Props {
+  /** Billing period (YYYY-MM) the period filter opens on. Defaults to the latest billed. */
+  period?: string;
+}
+
+const periods = [...new Set(INVOICES.map((i) => i.period))].sort().reverse();
+const { period = periods[0] ?? '' } = Astro.props;
+
+// SSR first paint from the seed; the client re-reads from the store immediately.
+const queue = reviewQueue();
+const approved = approvedCount();
+const tabs = [
+  { label: 'Needs review', badge: queue.length },
+  { label: 'Approved', badge: approved },
+  { label: 'All invoices', badge: queue.length + approved },
+];
+const suggested = queue.filter((i) => invoiceStatus(i) === 'ai-suggested').length;
+const visible = queue.filter((i) => i.period === period).length;
+
+const json = (v: unknown) => JSON.stringify(v);
+const contractorOptions = [{ label: 'All', value: '' }, ...ORGANIZATIONS.map((o) => ({ label: o.name, value: o.id }))];
+const agencyOptions = [{ label: 'All', value: '' }, ...AGENCIES.map((a) => ({ label: a.short, value: a.id }))];
+const periodOptions = [{ label: 'All periods', value: '' }, ...periods.map((p) => ({ label: monthLabelLong(p), value: p }))];
+---
+
+<section class="bcn-pbq" data-pbq data-period={period} aria-label="Invoice review queue">
+  <esa-tab-layout data-pbq-tabs tabs={json(tabs)} size="md">
+    <div class="stack bcn-pbq__panel" data-gap="md">
+      <div class="repel bcn-pbq__filters" data-gap="md">
+        <div class="cluster bcn-pbq__fields" data-gap="sm">
+          <esa-text-field
+            class="bcn-pbq__search"
+            data-pbq-search
+            label="Search"
+            size="md"
+            placeholder="e.g. HDR-3137 or ICF"
+            autocomplete="off"></esa-text-field>
+          <esa-select class="bcn-pbq__select" data-pbq-org label="Contractor" size="md" options={json(contractorOptions)}></esa-select>
+          <esa-select class="bcn-pbq__select" data-pbq-agency label="Agency" size="md" options={json(agencyOptions)}></esa-select>
+          <esa-select class="bcn-pbq__select" data-pbq-period label="Billing period" size="md" options={json(periodOptions)}></esa-select>
+        </div>
+        <p class="bcn-pbq__showing typography-body-md" data-pbq-showing>
+          Showing <strong data-pbq-shown>{visible}</strong> of <strong data-pbq-total>{queue.length}</strong> invoices
+        </p>
+      </div>
+
+      <div data-pbq-gridwrap>
+        <EsaCard padding="none">
+          <div class="bcn-pbq__host" data-pbq-host></div>
+          <Fragment slot="footer">
+            <div class="repel bcn-pbq__footer" data-gap="md">
+              <p class="bcn-pbq__hint typography-body-sm">
+                Approve sends AI-suggested lines to Records as Preliminary. Lines that need review stay here.
+              </p>
+              <span data-pbq-approve-wrap>
+                <EsaButton variant="ghost" appearance="outline" size="sm" icon="check" data-pbq-approve disabled={suggested === 0}>
+                  {`Approve all AI suggestions (${suggested})`}
+                </EsaButton>
+              </span>
+            </div>
+          </Fragment>
+        </EsaCard>
+      </div>
+
+      <div data-pbq-empty hidden>
+        <EsaEmptyState title="No newly approved invoices" description="Approve AI suggestions from Needs review." size="sm" />
+      </div>
+    </div>
+  </esa-tab-layout>
+
+  <!-- Cell templates: cloned into AG Grid cells so they keep the legos' scoped styles. -->
+  <template data-pbq-tpl-ai-suggested><EsaBadge variant="neutral" value="AI suggested" size="sm" /></template>
+  <template data-pbq-tpl-needs-review><EsaBadge variant="danger" value="Needs review" size="sm" /></template>
+  <template data-pbq-tpl-processing><EsaBadge variant="info" value="Processing" size="sm" /></template>
+  <template data-pbq-tpl-approved><EsaBadge variant="success" value="Approved" size="sm" /></template>
+  <template data-pbq-tpl-rejected><EsaBadge variant="neutral" value="Rejected" size="sm" /></template>
+  <template data-pbq-tpl-meter-full><EsaProgressBar value={100} size="sm" showValue={false} /></template>
+  <template data-pbq-tpl-meter-partial><EsaProgressBar value={0} size="sm" variant="danger" showValue={false} /></template>
+  <template data-pbq-tpl-review><EsaButton variant="ghost" appearance="outline" size="sm" href="#">Review</EsaButton></template>
+</section>
+
+<script>
+  import type { ColDef, GridOptions, ICellRendererParams } from 'ag-grid-community';
+  import { mountBeaconGrid, settingsEsaTheme } from '../../lib/beacon-grid';
+  import { INVOICES, ROUTES, getOrganization, monthLabelLong, money2, type Invoice } from '../../data/program-budget';
+  import {
+    approveInvoice,
+    approvedCount,
+    approvedInvoices,
+    effectiveLines,
+    getState,
+    invoiceStatus,
+    onChange,
+    reviewQueue,
+    type QueueStatus,
+  } from '../../lib/program-budget-store';
+  import { withBase } from '../../lib/base';
+  import { toast } from '../../lib/snackbar';
+  import '@esa/ecology/esa-tab-layout';
+  import '@esa/ecology/esa-text-field';
+  import '@esa/ecology/esa-select';
+
+  interface Row {
+    id: string;
+    href: string;
+    orgId: string;
+    contractor: string;
+    contract: string;
+    period: string;
+    periodLabel: string;
+    amount: number | null;
+    lines: number | null;
+    categorized: number;
+    status: QueueStatus;
+    statusLabel: string;
+    agencyIds: string[];
+    inQueue: boolean;
+  }
+
+  type TabsEl = HTMLElement & { tabs: { label: string; badge?: number }[]; activeIndex: number };
+  type SelectEl = HTMLElement & { value: string | string[] };
+
+  const STATUS_LABEL: Record<QueueStatus, string> = {
+    'ai-suggested': 'AI suggested',
+    'needs-review': 'Needs review',
+    processing: 'Processing',
+    approved: 'Approved',
+    rejected: 'Rejected',
+  };
+
+  // The quiet, card-hosted light header; the card draws the edge, so the grid drops its own.
+  // 14px dense-data floor on the header (the theme's 13px is a config-time literal).
+  const theme = settingsEsaTheme.withParams({
+    wrapperBorder: false,
+    wrapperBorderRadius: 0,
+    headerFontSize: '14px',
+    rowHeight: 52,
+  });
+
+  const rowOf = (inv: Invoice, s = getState()): Row => {
+    const status = invoiceStatus(inv, s);
+    const lines = effectiveLines(inv, s);
+    const processing = status === 'processing';
+    return {
+      id: inv.id,
+      href: withBase(ROUTES.invoice(inv.id)),
+      orgId: inv.orgId,
+      contractor: getOrganization(inv.orgId)?.name ?? inv.orgId,
+      contract: inv.contractLabel,
+      period: inv.period,
+      periodLabel: monthLabelLong(inv.period),
+      amount: inv.amount,
+      lines: processing ? null : lines.length,
+      categorized: lines.filter((l) => l.disciplineId).length,
+      status,
+      statusLabel: STATUS_LABEL[status],
+      agencyIds: [...new Set(lines.map((l) => l.agencyId))],
+      inQueue: status !== 'approved' && status !== 'rejected',
+    };
+  };
+
+  for (const mount of document.querySelectorAll<HTMLElement>('[data-pbq]')) {
+    const host = mount.querySelector<HTMLElement>('[data-pbq-host]');
+    if (!host) continue;
+
+    const q = <T extends Element = HTMLElement>(sel: string) => mount.querySelector<T>(sel);
+    const clone = (name: string) => q<HTMLTemplateElement>(`[data-pbq-tpl-${name}]`)?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+
+    const tabsEl = q<TabsEl>('[data-pbq-tabs]');
+    const shownEl = q('[data-pbq-shown]');
+    const totalEl = q('[data-pbq-total]');
+    const gridWrap = q('[data-pbq-gridwrap]');
+    const emptyEl = q('[data-pbq-empty]');
+    const approveBtn = q<HTMLButtonElement>('button[data-pbq-approve]');
+    const approveLabel = approveBtn?.querySelector('.esa-button__label');
+
+    let tab = 0;
+    let search = '';
+    let org = '';
+    let agency = '';
+    let period = mount.dataset.period ?? '';
+    let rows: Row[] = [];
+
+    const rowsForTab = (): Row[] => {
+      const s = getState();
+      const list = tab === 0 ? reviewQueue(s) : tab === 1 ? approvedInvoices(s) : INVOICES;
+      return list.map((inv) => rowOf(inv, s));
+    };
+
+    /* ------------------------------------------------------------ renderers */
+
+    const statusRenderer = (p: ICellRendererParams<Row>) => (p.data ? clone(p.data.status) ?? p.data.statusLabel : '');
+
+    const meterRenderer = (p: ICellRendererParams<Row>) => {
+      const r = p.data;
+      if (!r || r.lines == null) return '—';
+      const wrap = document.createElement('span');
+      wrap.className = 'bcn-pbq__meter';
+      const full = r.lines > 0 && r.categorized === r.lines;
+      const bar = clone(full ? 'meter-full' : 'meter-partial');
+      if (bar) {
+        const pct = r.lines ? Math.round((r.categorized / r.lines) * 100) : 0;
+        bar.setAttribute('aria-valuenow', String(pct));
+        bar.setAttribute('aria-label', `${r.id}: ${r.categorized} of ${r.lines} lines categorized`);
+        const fill = bar.querySelector<HTMLElement>('.esa-progress-bar__fill');
+        if (fill) fill.style.width = `${pct}%`;
+        const slot = document.createElement('span');
+        slot.className = 'bcn-pbq__meter-bar';
+        slot.append(bar);
+        wrap.append(slot);
+      }
+      const text = document.createElement('span');
+      text.className = 'bcn-pbq__meter-text';
+      text.textContent = `${r.categorized} of ${r.lines}`;
+      wrap.append(text);
+      return wrap;
+    };
+
+    const reviewRenderer = (p: ICellRendererParams<Row>) => {
+      const r = p.data;
+      if (!r || r.status === 'processing') return '';
+      const btn = clone('review');
+      const a = btn?.querySelector('a');
+      if (!btn || !a) return '';
+      a.href = r.href;
+      a.setAttribute('aria-label', `${r.inQueue ? 'Review' : 'Open'} ${r.id}`);
+      const label = a.querySelector('.esa-button__label');
+      if (label && !r.inQueue) label.textContent = 'Open';
+      return btn;
+    };
+
+    const dash = (v: unknown) => (v == null ? '—' : String(v));
+
+    const columnDefs: ColDef<Row>[] = [
+      { field: 'id', headerName: 'Invoice', width: 110 },
+      { field: 'contractor', headerName: 'Contractor', flex: 1, minWidth: 110 },
+      { field: 'contract', headerName: 'Contract / task order', flex: 1.4, minWidth: 170 },
+      { field: 'periodLabel', headerName: 'Period', width: 100, comparator: (_a, _b, na, nb) => (na.data?.period ?? '').localeCompare(nb.data?.period ?? '') },
+      {
+        field: 'amount',
+        headerName: 'Amount',
+        width: 120,
+        type: 'rightAligned',
+        cellClass: 'bcn-pbq__num',
+        valueFormatter: (p) => (p.value == null ? '—' : money2(p.value)),
+      },
+      { field: 'lines', headerName: 'Lines', width: 70, type: 'rightAligned', cellClass: 'bcn-pbq__num', valueFormatter: (p) => dash(p.value) },
+      {
+        colId: 'categorized',
+        headerName: 'AI categorized',
+        width: 140,
+        valueGetter: (p) => (p.data?.lines ? p.data.categorized / p.data.lines : null),
+        cellRenderer: meterRenderer,
+      },
+      { field: 'statusLabel', headerName: 'Status', width: 130, cellRenderer: statusRenderer },
+      { colId: 'review', headerName: '', width: 96, sortable: false, cellRenderer: reviewRenderer, cellClass: 'bcn-pbq__action' },
+    ];
+
+    const passes = (r: Row) => {
+      if (org && r.orgId !== org) return false;
+      if (agency && !r.agencyIds.includes(agency)) return false;
+      if (period && r.period !== period) return false;
+      if (search) {
+        const s = search.toLowerCase();
+        if (!r.id.toLowerCase().includes(s) && !r.contractor.toLowerCase().includes(s)) return false;
+      }
+      return true;
+    };
+
+    const gridOptions: GridOptions<Row> = {
+      theme,
+      rowData: [],
+      columnDefs,
+      getRowId: (p) => p.data.id,
+      domLayout: 'autoHeight',
+      rowSelection: { mode: 'multiRow', checkboxes: true, headerCheckbox: true, enableClickSelection: false },
+      defaultColDef: { sortable: true, resizable: true, suppressHeaderMenuButton: true },
+      isExternalFilterPresent: () => !!(search || org || agency || period),
+      doesExternalFilterPass: (node) => !!node.data && passes(node.data),
+    };
+
+    const handle = mountBeaconGrid<Row>({
+      mount,
+      prefix: 'pbq',
+      gridOptions,
+      csvName: 'invoices.csv',
+      totalRows: () => rows.length,
+      onCountsChanged: ({ total, displayed }) => {
+        if (shownEl) shownEl.textContent = String(displayed);
+        if (totalEl) totalEl.textContent = String(total);
+      },
+    });
+    if (!handle) continue;
+    const { api } = handle;
+
+    /* --------------------------------------------------------------- render */
+
+    const render = () => {
+      const s = getState();
+      const queue = reviewQueue(s);
+      const approved = approvedCount(s);
+      const suggested = queue.filter((i) => invoiceStatus(i, s) === 'ai-suggested').length;
+
+      if (tabsEl) {
+        tabsEl.tabs = [
+          { label: 'Needs review', badge: queue.length },
+          { label: 'Approved', badge: approved },
+          { label: 'All invoices', badge: queue.length + approved },
+        ];
+      }
+      if (approveBtn) approveBtn.disabled = suggested === 0;
+      if (approveLabel) approveLabel.textContent = `Approve all AI suggestions (${suggested})`;
+      // The bulk action belongs to the queue; on Approved / All it has nothing to act on.
+      // The card's footer band (not just its contents) goes, or an empty band remains;
+      // an inline display beats the lego's own display rule where `hidden` would not.
+      const footer = approveBtn?.closest<HTMLElement>('.esa-card__footer');
+      if (footer) footer.style.display = tab === 0 ? '' : 'none';
+
+      rows = rowsForTab();
+      const empty = tab === 1 && rows.length === 0;
+      if (gridWrap) gridWrap.hidden = empty;
+      if (emptyEl) emptyEl.hidden = !empty;
+      api.setGridOption('rowData', rows);
+      handle.updateCounts();
+    };
+
+    /* --------------------------------------------------------------- wiring */
+
+    tabsEl?.addEventListener('tabchange', (e) => {
+      tab = Number((e as CustomEvent).detail?.index ?? 0);
+      render();
+    });
+
+    q('[data-pbq-search]')?.addEventListener('change', (e) => {
+      search = String((e as CustomEvent).detail?.value ?? '').trim();
+      api.onFilterChanged();
+    });
+    const bindSelect = (sel: string, set: (v: string) => void) =>
+      q<SelectEl>(sel)?.addEventListener('change', (e) => {
+        set(String((e as CustomEvent).detail?.value ?? ''));
+        api.onFilterChanged();
+      });
+    bindSelect('[data-pbq-org]', (v) => (org = v));
+    bindSelect('[data-pbq-agency]', (v) => (agency = v));
+    bindSelect('[data-pbq-period]', (v) => (period = v));
+
+    customElements.whenDefined('esa-select').then(() => {
+      for (const sel of ['[data-pbq-org]', '[data-pbq-agency]']) {
+        const el = q<SelectEl>(sel);
+        if (el) el.value = '';
+      }
+      const p = q<SelectEl>('[data-pbq-period]');
+      if (p) p.value = period;
+    });
+
+    approveBtn?.addEventListener('click', () => {
+      const s = getState();
+      const ids = reviewQueue(s)
+        .filter((i) => invoiceStatus(i, s) === 'ai-suggested')
+        .map((i) => i.id);
+      if (!ids.length) return;
+      ids.forEach(approveInvoice);
+      toast(`${ids.length} invoice${ids.length === 1 ? '' : 's'} approved`, 'success');
+    });
+
+    onChange((area) => {
+      if (area === 'invoices' || area === 'settings' || area === 'reset') render();
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  /* bcn-lego-checked: filter-row geometry + the injected-cell glue (meter, figures,
+     action) AG Grid renders outside Astro's scope. See header. */
+  .bcn-pbq__filters {
+    align-items: end;
+  }
+  .bcn-pbq__search {
+    inline-size: 16rem;
+  }
+  .bcn-pbq__select {
+    inline-size: 11rem;
+  }
+  .bcn-pbq__showing {
+    margin: 0;
+    color: var(--color-content-default-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-pbq__showing strong {
+    color: var(--color-content-default);
+  }
+  .bcn-pbq__footer {
+    align-items: center;
+  }
+  .bcn-pbq__hint {
+    margin: 0;
+    color: var(--color-content-default-secondary);
+  }
+  /* The 14px dense-data floor. Sanctioned hard-code: the theme's dataFontSize is 13px
+     (a config-time literal), and --font-size-200 is fluid down to 12px. */
+  .bcn-pbq :global(.ag-cell) {
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+  }
+  .bcn-pbq :global(.ag-cell.ag-right-aligned-cell) {
+    justify-content: flex-end;
+  }
+  .bcn-pbq :global(.bcn-pbq__num) {
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-pbq :global(.bcn-pbq__meter) {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-200);
+    inline-size: 100%;
+  }
+  .bcn-pbq :global(.bcn-pbq__meter-bar) {
+    flex: 0 0 3rem;
+  }
+  .bcn-pbq :global(.bcn-pbq__meter-text) {
+    color: var(--color-content-default-secondary);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+</style>
