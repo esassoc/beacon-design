@@ -1,0 +1,978 @@
+{
+  "name": "program-budget-invoices",
+  "title": "Invoices",
+  "description": "Upload contractor invoices and agency charges; each file is split into cost lines with a suggested discipline, agency, program and cost category. A review queue approves AI-suggested invoices in bulk or opens one to check.",
+  "dir": "prototypes-program-budget-invoices",
+  "url": "https://esassoc.github.io/beacon-design/prototypes/program-budget/invoices/",
+  "baseUrl": "https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-invoices/",
+  "theme": "beacon",
+  "generatedFrom": "spec",
+  "sections": [
+    {
+      "label": "Upload",
+      "tag": "section",
+      "selector": "[data-pbi]",
+      "html": "<section class=\"bcn-pbi\" data-pbi=\"\" aria-label=\"Upload invoices\">\n  <div class=\"sidebar bcn-pbi__layout\" data-side=\"end\" data-gap=\"lg\">\n    <div class=\"esa-card esa-card--padding-compact\">\n      <div class=\"esa-card__header\">\n        <div class=\"esa-card__header-content\">\n          <div class=\"esa-card__titles\">\n            <h3 class=\"esa-card__title typography-title-sm-strong\">Processing now</h3>\n          </div>\n        </div>\n        <div class=\"esa-card__actions typography-label-md\">\n          <span class=\"bcn-pbi__count typography-body-sm\" data-pbi-count=\"\">3 files</span>\n        </div>\n      </div>\n      <div class=\"esa-card__body typography-body-md\">\n        <ul class=\"bcn-pbi__files\" data-pbi-list=\"\">\n          <li class=\"bcn-pbi__file\" data-pbi-file=\"HDR-3137.pdf\">\n            <span class=\"bcn-pbi__glyph\"\n              ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                ><svg\n                  width=\"16\"\n                  height=\"16\"\n                  viewBox=\"0 0 24 24\"\n                  fill=\"none\"\n                  stroke=\"currentColor\"\n                  stroke-width=\"2\"\n                  stroke-linecap=\"round\"\n                  stroke-linejoin=\"round\"\n                  focusable=\"false\"\n                >\n                  <path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path>\n                  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path>\n                  <!-- …and 3 more like this (<path>) -->\n                </svg></span\n              ></span\n            >\n            <div class=\"stack bcn-pbi__body\" data-gap=\"xs\">\n              <span class=\"typography-label-md bcn-pbi__name\">HDR-3137.pdf</span\n              ><span class=\"typography-body-sm bcn-pbi__detail\" data-pbi-detail=\"\"\n                >Reading line items…</span\n              ><span class=\"bcn-pbi__bar\" data-pbi-bar=\"\"\n                ><div\n                  class=\"esa-progress-bar esa-progress-bar--sm esa-progress-bar--primary\"\n                  role=\"progressbar\"\n                  aria-valuenow=\"62\"\n                  aria-valuemin=\"0\"\n                  aria-valuemax=\"100\"\n                  aria-label=\"Reading HDR-3137.pdf\"\n                >\n                  <div class=\"esa-progress-bar__track\">\n                    <div class=\"esa-progress-bar__fill\" style=\"width: 62%\"></div>\n                  </div></div\n              ></span>\n            </div>\n            <span class=\"bcn-pbi__badge\" data-pbi-badge=\"\"\n              ><span class=\"esa-badge esa-badge--info esa-badge--sm typography-microcopy-xs-strong\"\n                ><span class=\"esa-badge__text\">Processing</span></span\n              ></span\n            >\n          </li>\n          <li class=\"bcn-pbi__file\" data-pbi-file=\"ICF-2047.pdf\">\n            <span class=\"bcn-pbi__glyph\"\n              ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                ><svg\n                  width=\"16\"\n                  height=\"16\"\n                  viewBox=\"0 0 24 24\"\n                  fill=\"none\"\n                  stroke=\"currentColor\"\n                  stroke-width=\"2\"\n                  stroke-linecap=\"round\"\n                  stroke-linejoin=\"round\"\n                  focusable=\"false\"\n                >\n                  <path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path>\n                  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path>\n                  <!-- …and 3 more like this (<path>) -->\n                </svg></span\n              ></span\n            >\n            <div class=\"stack bcn-pbi__body\" data-gap=\"xs\">\n              <span class=\"typography-label-md bcn-pbi__name\">ICF-2047.pdf</span\n              ><span class=\"typography-body-sm bcn-pbi__detail\" data-pbi-detail=\"\"\n                >9 cost lines found · 1 needs a category</span\n              >\n            </div>\n            <span class=\"bcn-pbi__badge\" data-pbi-badge=\"\"\n              ><span\n                class=\"esa-badge esa-badge--danger esa-badge--sm typography-microcopy-xs-strong\"\n                ><span class=\"esa-badge__text\">Needs review</span></span\n              ></span\n            >\n          </li>\n          <li class=\"bcn-pbi__file\" data-pbi-file=\"DWR-JV-Oct.xlsx\">\n            <span class=\"bcn-pbi__glyph\"\n              ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                ><svg\n                  width=\"16\"\n                  height=\"16\"\n                  viewBox=\"0 0 24 24\"\n                  fill=\"none\"\n                  stroke=\"currentColor\"\n                  stroke-width=\"2\"\n                  stroke-linecap=\"round\"\n                  stroke-linejoin=\"round\"\n                  focusable=\"false\"\n                >\n                  <path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path>\n                  <path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path>\n                  <!-- …and 3 more like this (<path>) -->\n                </svg></span\n              ></span\n            >\n            <div class=\"stack bcn-pbi__body\" data-gap=\"xs\">\n              <span class=\"typography-label-md bcn-pbi__name\">DWR-JV-Oct.xlsx</span\n              ><span\n                class=\"typography-body-sm bcn-pbi__detail bcn-pbi__detail--danger\"\n                data-pbi-detail=\"\"\n                >Could not open: file is password-protected</span\n              >\n            </div>\n            <span class=\"bcn-pbi__badge\" data-pbi-badge=\"\"\n              ><span\n                class=\"esa-badge esa-badge--danger esa-badge--sm typography-microcopy-xs-strong\"\n                ><span class=\"esa-badge__text\">Failed</span></span\n              ></span\n            >\n          </li>\n        </ul>\n      </div>\n    </div>\n    <div class=\"stack bcn-pbi__drop\" data-gap=\"sm\">\n      <esa-file-upload\n        data-pbi-upload=\"true\"\n        label=\"Invoices as PDF, XLSX or CSV\"\n        accept=\".pdf,.xlsx,.csv\"\n        max-size-mb=\"10\"\n        multiple=\"true\"\n        name=\"invoices\"\n      ></esa-file-upload>\n      <p class=\"cluster bcn-pbi__hint typography-body-sm\" data-gap=\"xs\">\n        <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n          ><svg\n            width=\"16\"\n            height=\"16\"\n            viewBox=\"0 0 24 24\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            stroke-width=\"2\"\n            stroke-linecap=\"round\"\n            stroke-linejoin=\"round\"\n            focusable=\"false\"\n          >\n            <path\n              d=\"M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z\"\n            ></path>\n            <path d=\"M20 3v4\"></path>\n            <!-- …and 3 more like this (<path>) -->\n          </svg></span\n        ><span>AI extracts line items and suggests categories. You confirm every one.</span>\n      </p>\n    </div>\n  </div>\n  <!-- Runtime templates: a dropped file's row, plus the legos it swaps between. --><template\n    data-pbi-tpl-row=\"\"\n    ><li class=\"bcn-pbi__file\" data-astro-cid-6unqycjj=\"\">\n      <span class=\"bcn-pbi__glyph\" data-astro-cid-6unqycjj=\"\"\n        ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\" data-astro-cid-wcwfib5m=\"\"\n          ><svg\n            width=\"16\"\n            height=\"16\"\n            viewBox=\"0 0 24 24\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            stroke-width=\"2\"\n            stroke-linecap=\"round\"\n            stroke-linejoin=\"round\"\n            focusable=\"false\"\n            data-astro-cid-wcwfib5m=\"\"\n          >\n            <path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path>\n            <path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path>\n            <path d=\"M10 9H8\"></path>\n            <path d=\"M16 13H8\"></path>\n            <path d=\"M16 17H8\"></path></svg></span\n      ></span>\n      <div class=\"stack bcn-pbi__body\" data-gap=\"xs\" data-astro-cid-6unqycjj=\"\">\n        <span\n          class=\"typography-label-md bcn-pbi__name\"\n          data-pbi-name=\"\"\n          data-astro-cid-6unqycjj=\"\"\n        ></span\n        ><span\n          class=\"typography-body-sm bcn-pbi__detail\"\n          data-pbi-detail=\"\"\n          data-astro-cid-6unqycjj=\"\"\n          >Reading line items…</span\n        ><span class=\"bcn-pbi__bar\" data-pbi-bar=\"\" data-astro-cid-6unqycjj=\"\"\n          ><div\n            class=\"esa-progress-bar esa-progress-bar--sm esa-progress-bar--primary\"\n            role=\"progressbar\"\n            aria-valuenow=\"0\"\n            aria-valuemin=\"0\"\n            aria-valuemax=\"100\"\n            aria-label=\"Progress\"\n            data-astro-cid-o4bx2qs6=\"\"\n          >\n            <div class=\"esa-progress-bar__track\" data-astro-cid-o4bx2qs6=\"\">\n              <div\n                class=\"esa-progress-bar__fill\"\n                style=\"width: 0%\"\n                data-astro-cid-o4bx2qs6=\"\"\n              ></div>\n            </div></div\n        ></span>\n      </div>\n      <span class=\"bcn-pbi__badge\" data-pbi-badge=\"\" data-astro-cid-6unqycjj=\"\"\n        ><span\n          class=\"esa-badge esa-badge--info esa-badge--sm typography-microcopy-xs-strong\"\n          data-astro-cid-yahmuvtj=\"\"\n          ><span class=\"esa-badge__text\" data-astro-cid-yahmuvtj=\"\">Processing</span></span\n        ></span\n      >\n    </li></template\n  ><template data-pbi-tpl-suggested=\"\"\n    ><span\n      class=\"esa-badge esa-badge--neutral esa-badge--sm typography-microcopy-xs-strong\"\n      data-astro-cid-yahmuvtj=\"\"\n      ><span class=\"esa-badge__text\" data-astro-cid-yahmuvtj=\"\">AI suggested</span></span\n    ></template\n  >\n</section>",
+      "css": ".typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-md {\n  font-family: var(--typography-label-md-font-family);\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-label-md-font-weight);\n  line-height: var(--typography-label-md-line-height);\n  letter-spacing: var(--typography-label-md-letter-spacing);\n}\n.typography-microcopy-xs-strong {\n  font-family: var(--typography-microcopy-xs-strong-font-family);\n  font-size: var(--typography-microcopy-xs-strong-font-size);\n  font-weight: var(--typography-microcopy-xs-strong-font-weight);\n  line-height: var(--typography-microcopy-xs-strong-line-height);\n  letter-spacing: var(--typography-microcopy-xs-strong-letter-spacing);\n}\n.typography-title-sm-strong {\n  font-family: var(--typography-title-sm-strong-font-family);\n  font-size: var(--typography-title-sm-strong-font-size);\n  font-weight: var(--typography-title-sm-strong-font-weight);\n  line-height: var(--typography-title-sm-strong-line-height);\n  letter-spacing: var(--typography-title-sm-strong-letter-spacing);\n}\n.typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-md {\n  font-family: var(--typography-label-md-font-family);\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-label-md-font-weight);\n  line-height: var(--typography-label-md-line-height);\n  letter-spacing: var(--typography-label-md-letter-spacing);\n}\n.typography-microcopy-xs-strong {\n  font-family: var(--typography-microcopy-xs-strong-font-family);\n  font-size: var(--typography-microcopy-xs-strong-font-size);\n  font-weight: var(--typography-microcopy-xs-strong-font-weight);\n  line-height: var(--typography-microcopy-xs-strong-line-height);\n  letter-spacing: var(--typography-microcopy-xs-strong-letter-spacing);\n}\n.typography-title-sm-strong {\n  font-family: var(--typography-title-sm-strong-font-family);\n  font-size: var(--typography-title-sm-strong-font-size);\n  font-weight: var(--typography-title-sm-strong-font-weight);\n  line-height: var(--typography-title-sm-strong-line-height);\n  letter-spacing: var(--typography-title-sm-strong-letter-spacing);\n}\n.esa-card {\n  --_card-bg: var(--card-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_card-border: var(--card-border-color, var(--color-border-default, #cecece));\n  --_card-radius: var(--radius-md, 0.5rem);\n  --_card-padding: var(--spacing-500, 1.5rem);\n  --_card-header-bg: var(--card-header-bg, transparent);\n  --_card-header-color: var(--color-content-default, #202020);\n  --_card-header-border: var(--color-border-default-subtle, #d9d9d9);\n  --_card-meta-label-color: var(--color-content-default-secondary, #646464);\n  --_card-meta-label-size: var(--typography-label-sm-font-size, 0.875rem);\n  --_card-meta-value-size: var(--typography-label-md-font-size, 0.9375rem);\n  background: var(--_card-bg);\n  border: var(--border-width-default, 1px) solid var(--_card-border);\n  border-radius: var(--_card-radius);\n  display: block;\n  overflow: hidden;\n}\n.esa-card--header-primary .esa-card__header {\n  --_card-header-bg: var(--color-background-brand, #46a758);\n  --_card-header-color: var(--color-content-default-knockout, #fcfcfc);\n}\n.esa-card--header-muted .esa-card__header {\n  --_card-header-bg: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-card--padding-compact {\n  --_card-padding: var(--spacing-300, 0.75rem);\n}\n.esa-card__header {\n  padding: var(--spacing-400, 1rem) var(--_card-padding);\n  background: var(--_card-header-bg);\n  color: var(--_card-header-color);\n  border-bottom: var(--border-width-default, 1px) solid var(--_card-header-border);\n  justify-content: space-between;\n  align-items: center;\n  min-height: 56px;\n  display: flex;\n}\n.esa-card__header-content {\n  align-items: center;\n  gap: var(--spacing-300, 0.75rem);\n  display: flex;\n}\n.esa-card__titles {\n  gap: var(--spacing-050, 0.125rem);\n  flex-direction: column;\n  display: flex;\n}\n.esa-card__title {\n  color: inherit;\n  margin: 0;\n}\n.esa-card__actions {\n  align-items: center;\n  gap: var(--spacing-200, 0.5rem);\n  display: flex;\n}\n.esa-card__body {\n  padding: var(--_card-padding);\n}\n.esa-badge {\n  --_badge-bg: var(--badge-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_badge-text: var(--badge-text-color, var(--color-content-default-secondary, #646464));\n  --_badge-border: var(--badge-border-color, var(--color-border-default, #cecece));\n  --_badge-padding-y: var(--spacing-150, 0.375rem);\n  --_badge-padding-x: var(--spacing-200, 0.5rem);\n  min-width: calc(1lh + 2 * var(--_badge-padding-y));\n  padding-block: var(--_badge-padding-y);\n  padding-inline: var(--_badge-padding-x);\n  border-radius: var(--radius-chip, var(--radius-sm, 0.25rem));\n  background: var(--_badge-bg);\n  color: var(--_badge-text);\n  white-space: nowrap;\n  box-sizing: border-box;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-badge--sm {\n  --_badge-padding-y: var(--spacing-100, 0.25rem);\n  --_badge-padding-x: var(--spacing-150, 0.375rem);\n}\n.esa-badge--danger {\n  --_badge-bg: var(--color-background-utility-danger-muted, #feebec);\n  --_badge-text: var(--color-content-utility-danger, #ce2c31);\n  --_badge-border: var(--color-border-utility-danger, #fdbdbe);\n}\n.esa-badge--info {\n  --_badge-bg: var(--color-background-utility-info-muted, #e6f4fe);\n  --_badge-text: var(--color-content-utility-info, #0d74ce);\n  --_badge-border: var(--color-border-utility-info, #acd8fc);\n}\n.esa-badge--neutral:not(.esa-badge--dot),\n.esa-badge--success:not(.esa-badge--dot),\n.esa-badge--warning:not(.esa-badge--dot),\n.esa-badge--danger:not(.esa-badge--dot),\n.esa-badge--info:not(.esa-badge--dot) {\n  border: 1px solid var(--_badge-border, transparent);\n}\n.esa-badge--dot.esa-badge--danger {\n  --_badge-bg: var(--color-background-utility-danger-hover, #dc3e42);\n}\n.esa-badge--dot.esa-badge--info {\n  --_badge-bg: var(--color-background-utility-info-hover, #0588f0);\n}\n@media (forced-colors: active) {\n  .esa-badge {\n    border: 1px solid canvastext;\n  }\n}\n.esa-icon {\n  --_icon-size: var(--icon-size-md, 20px);\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  color: inherit;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-icon--sm {\n  --_icon-size: var(--icon-size-sm, 16px);\n}\n.esa-icon svg {\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  display: block;\n}\n.esa-progress-bar {\n  --_progress-height: var(--progress-bar-height-md, 8px);\n  --_progress-radius: var(--radius-pill, 9999px);\n  --_progress-track-bg: var(--color-background-elevation-sunken, #f0f0f0);\n  --_progress-fill-bg: var(--color-background-brand, #46a758);\n  width: 100%;\n  display: block;\n}\n.esa-progress-bar__track {\n  height: var(--_progress-height);\n  border-radius: var(--_progress-radius);\n  background: var(--_progress-track-bg);\n  position: relative;\n  overflow: hidden;\n}\n.esa-progress-bar__fill {\n  border-radius: var(--_progress-radius);\n  background: var(--_progress-fill-bg);\n  height: 100%;\n  transition: width 0.3s;\n}\n.esa-progress-bar--sm {\n  --_progress-height: var(--progress-bar-height-sm, 4px);\n}\n.esa-progress-bar--indeterminate .esa-progress-bar__fill {\n  animation: esa-progress-indeterminate var(--animation-indeterminate, 1.5s ease-in-out infinite);\n  width: 40% !important;\n}\n@media (prefers-reduced-motion: reduce) {\n  .esa-progress-bar--indeterminate .esa-progress-bar__fill {\n    animation: 2s ease-in-out infinite esa-progress-pulse;\n    width: 100% !important;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .esa-progress-bar__fill {\n    transition: none;\n  }\n}\n@media (forced-colors: active) {\n  .esa-progress-bar__track {\n    background: canvas;\n    border: 1px solid canvastext;\n  }\n}\n@media (forced-colors: active) {\n  .esa-progress-bar__fill {\n    background: highlight;\n  }\n}\n.bcn-pbi__layout {\n  --sidebar-width: 24rem;\n  --sidebar-content-min: 55%;\n  align-items: stretch;\n}\n.bcn-pbi__drop {\n  justify-content: center;\n}\n.bcn-pbi__count {\n  color: var(--color-content-default-secondary);\n  font-variant-numeric: tabular-nums;\n}\n.bcn-pbi__files {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n.bcn-pbi__file {\n  align-items: start;\n  gap: var(--spacing-300);\n  padding-block: var(--spacing-300);\n  grid-template-columns: auto minmax(0, 1fr) auto;\n  display: grid;\n}\n.bcn-pbi__file + .bcn-pbi__file {\n  border-block-start: 1px solid var(--color-border-default);\n}\n.bcn-pbi__glyph {\n  color: var(--color-content-default-secondary);\n  padding-block-start: var(--spacing-050);\n}\n.bcn-pbi__name {\n  color: var(--color-content-default);\n  overflow-wrap: anywhere;\n}\n.bcn-pbi__detail {\n  color: var(--color-content-default-secondary);\n}\n.bcn-pbi__detail--danger {\n  color: var(--color-content-utility-danger);\n}\n.bcn-pbi__bar {\n  padding-block-start: var(--spacing-100);\n  display: block;\n}\n.bcn-pbi__hint {\n  color: var(--color-content-default-secondary);\n  margin: 0;\n}\n.stack {\n  --gap: var(--spacing-400, 1rem);\n  gap: var(--gap);\n  flex-direction: column;\n  display: flex;\n}\n.stack[data-split] > [data-split] {\n  margin-block-end: auto;\n}\n.cluster {\n  --gap: var(--spacing-300, 0.75rem);\n  --align: center;\n  --justify: flex-start;\n  gap: var(--gap);\n  align-items: var(--align);\n  justify-content: var(--justify);\n  flex-wrap: wrap;\n  display: flex;\n}\n.sidebar {\n  --gap: var(--spacing-500, 1.5rem);\n  --sidebar-width: 18rem;\n  --sidebar-content-min: 60%;\n  gap: var(--gap);\n  flex-wrap: wrap;\n  display: flex;\n}\n.sidebar > :first-child {\n  flex-basis: var(--sidebar-width);\n  flex-grow: 1;\n}\n.sidebar > :last-child {\n  min-inline-size: var(--sidebar-content-min);\n  flex-grow: 999;\n  flex-basis: 0;\n}\n.sidebar[data-side=\"end\"] > :first-child {\n  order: 2;\n}",
+      "guide": {
+        "intent": "Drop contractor invoices or agency charge files; each is read into cost lines with suggested categories.",
+        "decisions": [
+          "Files still being read show as processing and cannot be opened yet.",
+          "A CSV template is offered for agencies that send charges as a spreadsheet."
+        ],
+        "gotchas": [
+          "In the prototype, uploads are simulated; no file is read."
+        ]
+      },
+      "tokens": [
+        {
+          "name": "--animation-indeterminate",
+          "value": "1.5s ease-in-out infinite",
+          "tier": "semantic"
+        },
+        {
+          "name": "--badge-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-text-color",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--border-width-default",
+          "value": "1px",
+          "tier": "semantic"
+        },
+        {
+          "name": "--card-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-header-bg",
+          "value": "transparent",
+          "tier": "component"
+        },
+        {
+          "name": "--color-background-brand",
+          "value": "#005862",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-raised",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-sunken",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-danger-hover",
+          "value": "#641723",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-danger-muted",
+          "value": "#feebec",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-info-hover",
+          "value": "#113264",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-info-muted",
+          "value": "#e6f4fe",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default",
+          "value": "#dcdcdc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-subtle",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-utility-danger",
+          "value": "#fdbdbe",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-utility-info",
+          "value": "#acd8fc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default",
+          "value": "#3d3d3d",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-knockout",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-secondary",
+          "value": "#525252",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-utility-danger",
+          "value": "#ce2c31",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-utility-info",
+          "value": "#0d74ce",
+          "tier": "semantic"
+        },
+        {
+          "name": "--gap",
+          "value": "3rem",
+          "tier": "component"
+        },
+        {
+          "name": "--icon-size-md",
+          "value": "20px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--icon-size-sm",
+          "value": "16px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--progress-bar-height-md",
+          "value": "8px",
+          "tier": "component"
+        },
+        {
+          "name": "--progress-bar-height-sm",
+          "value": "4px",
+          "tier": "component"
+        },
+        {
+          "name": "--radius-chip",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-md",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-pill",
+          "value": "9999px",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-sm",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--spacing-050",
+          "value": ".125rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-100",
+          "value": ".25rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-150",
+          "value": ".375rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-200",
+          "value": ".5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-300",
+          "value": ".75rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-400",
+          "value": "1rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-500",
+          "value": "1.5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--typography-body-md-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-size",
+          "value": "clamp(.8125rem, .71rem + .5vw, 1.0625rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        }
+      ],
+      "components": [
+        {
+          "name": "bcn-pbi",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnInvoiceIntake.astro",
+          "target": null
+        },
+        {
+          "name": "esa-badge",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-badge.astro",
+          "target": "ui-badge"
+        },
+        {
+          "name": "esa-card",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-card.astro",
+          "target": null
+        },
+        {
+          "name": "esa-file-upload",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-file-upload.ts",
+          "target": null
+        },
+        {
+          "name": "esa-icon",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-icon.astro",
+          "target": null
+        },
+        {
+          "name": "esa-progress-bar",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-progress-bar.astro",
+          "target": null
+        }
+      ],
+      "claudePath": "claude/upload.md",
+      "repoPath": "public/handoff/prototypes-program-budget-invoices/claude/upload.md",
+      "parts": [],
+      "shots": {
+        "desktop": "claude/upload.desktop.png",
+        "phone": "claude/upload.phone.png"
+      },
+      "bytes": 25756,
+      "specBytes": 25756,
+      "files": 1,
+      "collapsed": 12
+    },
+    {
+      "label": "Review queue",
+      "tag": "section",
+      "selector": "[data-pbq]",
+      "html": "<section class=\"bcn-pbq\" data-pbq=\"\" data-period=\"2026-10\" aria-label=\"Invoice review queue\">\n  <esa-tab-layout\n    data-pbq-tabs=\"true\"\n    tabs='[{\"label\":\"Needs review\",\"badge\":7},{\"label\":\"Approved\",\"badge\":412},{\"label\":\"All invoices\",\"badge\":419}]'\n    size=\"md\"\n    variant=\"underline\"\n    appearance=\"underline\"\n    ><div class=\"stack bcn-pbq__panel\" data-gap=\"md\">\n      <div class=\"repel bcn-pbq__filters\" data-gap=\"md\">\n        <div class=\"cluster bcn-pbq__fields\" data-gap=\"sm\">\n          <esa-text-field\n            class=\"bcn-pbq__search\"\n            data-pbq-search=\"true\"\n            label=\"Search\"\n            size=\"md\"\n            placeholder=\"e.g. HDR-3137 or ICF\"\n            autocomplete=\"off\"\n          ></esa-text-field\n          ><esa-select\n            class=\"bcn-pbq__select\"\n            data-pbq-org=\"true\"\n            label=\"Contractor\"\n            size=\"md\"\n            options='[{\"label\":\"All\",\"value\":\"\"},{\"label\":\"HDR\",\"value\":\"hdr\"},{\"label\":\"ICF\",\"value\":\"icf\"},{\"label\":\"ESA\",\"value\":\"esa\"},{\"label\":\"Larry Walker Associates\",\"value\":\"lwa\"},{\"label\":\"DWR in-house\",\"value\":\"dwr-inhouse\"},{\"label\":\"USACE in-house\",\"value\":\"usace-inhouse\"}]'\n          ></esa-select\n          ><esa-select\n            class=\"bcn-pbq__select\"\n            data-pbq-agency=\"true\"\n            label=\"Agency\"\n            size=\"md\"\n            options='[{\"label\":\"All\",\"value\":\"\"},{\"label\":\"DWR\",\"value\":\"dwr\"},{\"label\":\"SAFCA\",\"value\":\"safca\"},{\"label\":\"CVFPB\",\"value\":\"cvfpb\"},{\"label\":\"USACE\",\"value\":\"usace\"}]'\n          ></esa-select\n          ><esa-select\n            class=\"bcn-pbq__select\"\n            data-pbq-period=\"true\"\n            label=\"Billing period\"\n            size=\"md\"\n            options='[{\"label\":\"All periods\",\"value\":\"\"},{\"label\":\"Oct 2026\",\"value\":\"2026-10\"}]'\n          ></esa-select>\n        </div>\n        <p class=\"bcn-pbq__showing typography-body-md\" data-pbq-showing=\"\">\n          Showing <strong data-pbq-shown=\"\">7</strong> of\n          <strong data-pbq-total=\"\">7</strong> invoices\n        </p>\n      </div>\n      <div data-pbq-gridwrap=\"\">\n        <div class=\"esa-card esa-card--padding-none\">\n          <div class=\"esa-card__body typography-body-md\">\n            <div class=\"bcn-pbq__host\" data-pbq-host=\"\">\n              <div\n                class=\"ag-theme-buttonStyle-1 ag-theme-columnDropStyle-2 ag-theme-batchEditStyle-3 ag-theme-checkboxStyle-4 ag-theme-iconSet-5 ag-theme-tabStyle-6 ag-theme-inputStyle-7 ag-theme-columnDropStyle-2 ag-theme-part-8 ag-theme-params-1\"\n                style=\"height: 100%; --ag-internal-row-border-width: 1px\"\n              >\n                <div class=\"ag-measurement-container\">\n                  <div style=\"width: var(--ag-list-item-height, 15538px)\"></div>\n                  <div style=\"width: var(--ag-row-height, 15538px)\"></div>\n                  <div style=\"width: var(--ag-header-height, 15538px)\"></div>\n                  <div\n                    class=\"ag-measurement-element-border\"\n                    style=\"--ag-internal-measurement-border: var(--ag-row-border, solid 15538px)\"\n                  ></div>\n                  <div\n                    class=\"ag-measurement-element-border\"\n                    style=\"\n                      --ag-internal-measurement-border: var(--ag-pinned-row-border, solid 15538px);\n                    \"\n                  ></div>\n                  <div\n                    class=\"ag-measurement-element-border\"\n                    style=\"\n                      --ag-internal-measurement-border: var(--ag-header-row-border, solid 15538px);\n                    \"\n                  ></div>\n                </div>\n                <div\n                  class=\"ag-aria-description-container\"\n                  aria-live=\"polite\"\n                  aria-relevant=\"additions text\"\n                  aria-atomic=\"true\"\n                >\n                  No Matching Rows\n                </div>\n                <div\n                  class=\"ag-root-wrapper ag-layout-auto-height ag-ltr\"\n                  role=\"presentation\"\n                  grid-id=\"1\"\n                >\n                  <div\n                    class=\"ag-root-wrapper-body ag-layout-auto-height ag-focus-managed\"\n                    data-ref=\"rootWrapperBody\"\n                    role=\"presentation\"\n                  >\n                    <div\n                      class=\"ag-tab-guard ag-tab-guard-top\"\n                      role=\"presentation\"\n                      tabindex=\"0\"\n                    ></div>\n                    <!--AG-GRID-BODY-->\n                    <div\n                      class=\"ag-root ag-unselectable ag-layout-auto-height ag-body-vertical-content-no-gap ag-body-horizontal-content-no-gap\"\n                      data-ref=\"eGridRoot\"\n                      role=\"grid\"\n                      aria-colcount=\"10\"\n                      aria-multiselectable=\"true\"\n                      aria-rowcount=\"8\"\n                    >\n                      <!--AG-HEADER-ROOT-->\n                      <div\n                        class=\"ag-header ag-focus-managed ag-pivot-off ag-header-allow-overflow\"\n                        role=\"presentation\"\n                        style=\"height: 49px; min-height: 49px\"\n                      >\n                        <div\n                          class=\"ag-pinned-left-header ag-hidden\"\n                          role=\"rowgroup\"\n                          aria-hidden=\"true\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                        <div class=\"ag-header-viewport\" role=\"rowgroup\" tabindex=\"-1\">\n                          <div\n                            class=\"ag-header-container\"\n                            data-ref=\"eCenterContainer\"\n                            role=\"presentation\"\n                            style=\"width: 1096px\"\n                          >\n                            <div\n                              class=\"ag-header-row ag-header-row-column\"\n                              role=\"row\"\n                              tabindex=\"0\"\n                              aria-rowindex=\"1\"\n                              style=\"top: 0px; height: 48px; width: 1096px\"\n                            >\n                              <div\n                                class=\"ag-header-cell ag-column-first ag-header-parent-hidden ag-focus-managed\"\n                                role=\"columnheader\"\n                                col-id=\"ag-Grid-SelectionColumn\"\n                                aria-colindex=\"1\"\n                                tabindex=\"-1\"\n                                style=\"top: 0px; height: 48px; width: 50px; left: 0px\"\n                              >\n                                <div\n                                  class=\"ag-header-cell-resize ag-hidden\"\n                                  data-ref=\"eResize\"\n                                  role=\"presentation\"\n                                  aria-hidden=\"true\"\n                                ></div>\n                                <div\n                                  role=\"presentation\"\n                                  class=\"ag-labeled ag-label-align-right ag-checkbox ag-input-field ag-header-select-all\"\n                                >\n                                  <div\n                                    class=\"ag-input-field-label ag-label ag-hidden ag-checkbox-label\"\n                                    data-ref=\"eLabel\"\n                                    aria-hidden=\"true\"\n                                    role=\"presentation\"\n                                    id=\"ag-41-label\"\n                                  ></div>\n                                  <div\n                                    class=\"ag-wrapper ag-input-wrapper ag-checkbox-input-wrapper\"\n                                    data-ref=\"eWrapper\"\n                                    role=\"presentation\"\n                                  >\n                                    <input\n                                      class=\"ag-input-field-input ag-checkbox-input\"\n                                      data-ref=\"eInput\"\n                                      type=\"checkbox\"\n                                      id=\"ag-41-input\"\n                                      tabindex=\"-1\"\n                                      aria-label=\"Column with Header Selection\"\n                                      style=\"\"\n                                    />\n                                  </div>\n                                </div>\n                                <div\n                                  class=\"ag-header-cell-comp-wrapper\"\n                                  data-ref=\"eHeaderCompWrapper\"\n                                  role=\"presentation\"\n                                >\n                                  <div class=\"ag-cell-label-container\" role=\"presentation\">\n                                    <div\n                                      class=\"ag-header-cell-label\"\n                                      data-ref=\"eLabel\"\n                                      role=\"presentation\"\n                                    >\n                                      <span class=\"ag-header-cell-text\" data-ref=\"eText\"></span>\n                                      <span\n                                        class=\"ag-header-icon ag-header-label-icon ag-filter-icon ag-hidden\"\n                                        data-ref=\"eFilter\"\n                                        aria-hidden=\"true\"\n                                        ><span\n                                          class=\"ag-icon ag-icon-filter\"\n                                          role=\"presentation\"\n                                          unselectable=\"on\"\n                                        ></span\n                                      ></span>\n                                      <!--AG-SORT-INDICATOR--><span\n                                        class=\"ag-sort-indicator-container\"\n                                        data-ref=\"eSortIndicator\"\n                                      >\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-order ag-hidden\"\n                                          data-ref=\"eSortOrder\"\n                                          aria-hidden=\"true\"\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-ascending-icon ag-hidden\"\n                                          data-ref=\"eSortAsc\"\n                                          aria-hidden=\"true\"\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-descending-icon ag-hidden\"\n                                          data-ref=\"eSortDesc\"\n                                          aria-hidden=\"true\"\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-mixed-icon ag-hidden\"\n                                          data-ref=\"eSortMixed\"\n                                          aria-hidden=\"true\"\n                                          ><span\n                                            class=\"ag-icon ag-icon-none\"\n                                            role=\"presentation\"\n                                            unselectable=\"on\"\n                                          ></span\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-absolute-ascending-icon ag-hidden\"\n                                          data-ref=\"eSortAbsoluteAsc\"\n                                          aria-hidden=\"true\"\n                                        ></span\n                                        ><!-- …and 2 more like this (<span class=\"ag-sort-indicator-icon ag-sort-order ag-hidden\">) -->\n                                      </span>\n                                    </div>\n                                  </div>\n                                </div>\n                              </div>\n                              <div\n                                class=\"ag-header-cell ag-header-parent-hidden ag-header-cell-sortable ag-focus-managed\"\n                                role=\"columnheader\"\n                                col-id=\"id\"\n                                aria-colindex=\"2\"\n                                tabindex=\"-1\"\n                                aria-sort=\"none\"\n                                style=\"\n                                  top: 0px;\n                                  height: 48px;\n                                  width: 110px;\n                                  left: 50px;\n                                  touch-action: none;\n                                \"\n                              >\n                                <div\n                                  class=\"ag-header-cell-resize\"\n                                  data-ref=\"eResize\"\n                                  role=\"presentation\"\n                                  aria-hidden=\"false\"\n                                  style=\"touch-action: none\"\n                                ></div>\n                                <div\n                                  class=\"ag-header-cell-comp-wrapper\"\n                                  data-ref=\"eHeaderCompWrapper\"\n                                  role=\"presentation\"\n                                >\n                                  <div class=\"ag-cell-label-container\" role=\"presentation\">\n                                    <div\n                                      class=\"ag-header-cell-label\"\n                                      data-ref=\"eLabel\"\n                                      role=\"presentation\"\n                                    >\n                                      <span class=\"ag-header-cell-text\" data-ref=\"eText\"\n                                        >Invoice</span\n                                      >\n                                      <span\n                                        class=\"ag-header-icon ag-header-label-icon ag-filter-icon ag-hidden\"\n                                        data-ref=\"eFilter\"\n                                        aria-hidden=\"true\"\n                                        ><span\n                                          class=\"ag-icon ag-icon-filter\"\n                                          role=\"presentation\"\n                                          unselectable=\"on\"\n                                        ></span\n                                      ></span>\n                                      <!--AG-SORT-INDICATOR--><span\n                                        class=\"ag-sort-indicator-container\"\n                                        data-ref=\"eSortIndicator\"\n                                      >\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-order ag-hidden\"\n                                          data-ref=\"eSortOrder\"\n                                          aria-hidden=\"true\"\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-ascending-icon ag-hidden\"\n                                          data-ref=\"eSortAsc\"\n                                          aria-hidden=\"true\"\n                                          ><span\n                                            class=\"ag-icon ag-icon-asc\"\n                                            role=\"presentation\"\n                                            unselectable=\"on\"\n                                          ></span\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-descending-icon ag-hidden\"\n                                          data-ref=\"eSortDesc\"\n                                          aria-hidden=\"true\"\n                                          ><span\n                                            class=\"ag-icon ag-icon-desc\"\n                                            role=\"presentation\"\n                                            unselectable=\"on\"\n                                          ></span\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-mixed-icon ag-hidden\"\n                                          data-ref=\"eSortMixed\"\n                                          aria-hidden=\"true\"\n                                          ><span\n                                            class=\"ag-icon ag-icon-none\"\n                                            role=\"presentation\"\n                                            unselectable=\"on\"\n                                          ></span\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-absolute-ascending-icon ag-hidden\"\n                                          data-ref=\"eSortAbsoluteAsc\"\n                                          aria-hidden=\"true\"\n                                          ><span\n                                            class=\"ag-icon ag-icon-aasc\"\n                                            role=\"presentation\"\n                                            unselectable=\"on\"\n                                          ></span></span\n                                        ><!-- …and 2 more like this (<span class=\"ag-sort-indicator-icon ag-sort-order ag-hidden\">) -->\n                                      </span>\n                                    </div>\n                                  </div>\n                                </div>\n                              </div>\n                              <div\n                                class=\"ag-header-cell ag-header-parent-hidden ag-header-cell-sortable ag-right-aligned-header ag-focus-managed\"\n                                role=\"columnheader\"\n                                col-id=\"amount\"\n                                aria-colindex=\"6\"\n                                tabindex=\"-1\"\n                                aria-sort=\"none\"\n                                style=\"\n                                  top: 0px;\n                                  height: 48px;\n                                  width: 120px;\n                                  touch-action: none;\n                                  left: 540px;\n                                \"\n                              >\n                                <div\n                                  class=\"ag-header-cell-resize\"\n                                  data-ref=\"eResize\"\n                                  role=\"presentation\"\n                                  aria-hidden=\"false\"\n                                  style=\"touch-action: none\"\n                                ></div>\n                                <div\n                                  class=\"ag-header-cell-comp-wrapper\"\n                                  data-ref=\"eHeaderCompWrapper\"\n                                  role=\"presentation\"\n                                >\n                                  <div class=\"ag-cell-label-container\" role=\"presentation\">\n                                    <div\n                                      class=\"ag-header-cell-label\"\n                                      data-ref=\"eLabel\"\n                                      role=\"presentation\"\n                                    >\n                                      <span class=\"ag-header-cell-text\" data-ref=\"eText\"\n                                        >Amount</span\n                                      >\n                                      <span\n                                        class=\"ag-header-icon ag-header-label-icon ag-filter-icon ag-hidden\"\n                                        data-ref=\"eFilter\"\n                                        aria-hidden=\"true\"\n                                        ><span\n                                          class=\"ag-icon ag-icon-filter\"\n                                          role=\"presentation\"\n                                          unselectable=\"on\"\n                                        ></span\n                                      ></span>\n                                      <!--AG-SORT-INDICATOR--><span\n                                        class=\"ag-sort-indicator-container\"\n                                        data-ref=\"eSortIndicator\"\n                                      >\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-order ag-hidden\"\n                                          data-ref=\"eSortOrder\"\n                                          aria-hidden=\"true\"\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-ascending-icon ag-hidden\"\n                                          data-ref=\"eSortAsc\"\n                                          aria-hidden=\"true\"\n                                          ><span\n                                            class=\"ag-icon ag-icon-asc\"\n                                            role=\"presentation\"\n                                            unselectable=\"on\"\n                                          ></span\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-descending-icon ag-hidden\"\n                                          data-ref=\"eSortDesc\"\n                                          aria-hidden=\"true\"\n                                          ><span\n                                            class=\"ag-icon ag-icon-desc\"\n                                            role=\"presentation\"\n                                            unselectable=\"on\"\n                                          ></span\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-mixed-icon ag-hidden\"\n                                          data-ref=\"eSortMixed\"\n                                          aria-hidden=\"true\"\n                                          ><span\n                                            class=\"ag-icon ag-icon-none\"\n                                            role=\"presentation\"\n                                            unselectable=\"on\"\n                                          ></span\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-absolute-ascending-icon ag-hidden\"\n                                          data-ref=\"eSortAbsoluteAsc\"\n                                          aria-hidden=\"true\"\n                                          ><span\n                                            class=\"ag-icon ag-icon-aasc\"\n                                            role=\"presentation\"\n                                            unselectable=\"on\"\n                                          ></span></span\n                                        ><!-- …and 2 more like this (<span class=\"ag-sort-indicator-icon ag-sort-order ag-hidden\">) -->\n                                      </span>\n                                    </div>\n                                  </div>\n                                </div>\n                              </div>\n                              <div\n                                class=\"ag-header-cell ag-column-last ag-header-parent-hidden ag-focus-managed\"\n                                role=\"columnheader\"\n                                col-id=\"review\"\n                                aria-colindex=\"10\"\n                                tabindex=\"-1\"\n                                style=\"\n                                  top: 0px;\n                                  height: 48px;\n                                  width: 96px;\n                                  touch-action: none;\n                                  left: 1000px;\n                                \"\n                              >\n                                <div\n                                  class=\"ag-header-cell-resize\"\n                                  data-ref=\"eResize\"\n                                  role=\"presentation\"\n                                  aria-hidden=\"false\"\n                                  style=\"touch-action: none\"\n                                ></div>\n                                <div\n                                  class=\"ag-header-cell-comp-wrapper\"\n                                  data-ref=\"eHeaderCompWrapper\"\n                                  role=\"presentation\"\n                                >\n                                  <div class=\"ag-cell-label-container\" role=\"presentation\">\n                                    <div\n                                      class=\"ag-header-cell-label\"\n                                      data-ref=\"eLabel\"\n                                      role=\"presentation\"\n                                    >\n                                      <span class=\"ag-header-cell-text\" data-ref=\"eText\"></span>\n                                      <span\n                                        class=\"ag-header-icon ag-header-label-icon ag-filter-icon ag-hidden\"\n                                        data-ref=\"eFilter\"\n                                        aria-hidden=\"true\"\n                                        ><span\n                                          class=\"ag-icon ag-icon-filter\"\n                                          role=\"presentation\"\n                                          unselectable=\"on\"\n                                        ></span\n                                      ></span>\n                                      <!--AG-SORT-INDICATOR--><span\n                                        class=\"ag-sort-indicator-container\"\n                                        data-ref=\"eSortIndicator\"\n                                      >\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-order ag-hidden\"\n                                          data-ref=\"eSortOrder\"\n                                          aria-hidden=\"true\"\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-ascending-icon ag-hidden\"\n                                          data-ref=\"eSortAsc\"\n                                          aria-hidden=\"true\"\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-descending-icon ag-hidden\"\n                                          data-ref=\"eSortDesc\"\n                                          aria-hidden=\"true\"\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-mixed-icon ag-hidden\"\n                                          data-ref=\"eSortMixed\"\n                                          aria-hidden=\"true\"\n                                          ><span\n                                            class=\"ag-icon ag-icon-none\"\n                                            role=\"presentation\"\n                                            unselectable=\"on\"\n                                          ></span\n                                        ></span>\n                                        <span\n                                          class=\"ag-sort-indicator-icon ag-sort-absolute-ascending-icon ag-hidden\"\n                                          data-ref=\"eSortAbsoluteAsc\"\n                                          aria-hidden=\"true\"\n                                        ></span\n                                        ><!-- …and 2 more like this (<span class=\"ag-sort-indicator-icon ag-sort-order ag-hidden\">) -->\n                                      </span>\n                                    </div>\n                                  </div>\n                                </div>\n                              </div>\n                              <!-- …and 6 more like this (<div class=\"ag-header-cell ag-column-first ag-header-parent-hidden ag-focus-managed\">) -->\n                            </div>\n                          </div>\n                        </div>\n                        <div\n                          class=\"ag-pinned-right-header ag-hidden\"\n                          role=\"rowgroup\"\n                          aria-hidden=\"true\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                      </div>\n                      <div\n                        class=\"ag-floating-top ag-invisible\"\n                        data-ref=\"eTop\"\n                        role=\"presentation\"\n                        style=\"min-height: 0px; height: 0px; overflow-y: hidden\"\n                      >\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-pinned-left-floating-top ag-hidden\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                          aria-hidden=\"true\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-viewport ag-floating-top-viewport\"\n                          data-ref=\"eViewport\"\n                          role=\"rowgroup\"\n                        >\n                          <div\n                            class=\"ag-floating-top-container\"\n                            data-ref=\"eContainer\"\n                            role=\"presentation\"\n                            style=\"width: 1096px\"\n                          ></div>\n                        </div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-pinned-right-floating-top ag-hidden\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                          aria-hidden=\"true\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-floating-top-full-width-container\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                        ></div>\n                      </div>\n                      <div\n                        class=\"ag-body ag-layout-auto-height\"\n                        data-ref=\"eBody\"\n                        role=\"presentation\"\n                      >\n                        <div\n                          class=\"ag-body-viewport ag-layout-auto-height ag-row-animation\"\n                          data-ref=\"eBodyViewport\"\n                          role=\"presentation\"\n                          style=\"width: calc(100% + 16px)\"\n                        >\n                          <!--AG-ROW-CONTAINER-->\n                          <div\n                            class=\"ag-pinned-left-cols-container ag-hidden\"\n                            data-ref=\"eContainer\"\n                            role=\"rowgroup\"\n                            aria-hidden=\"true\"\n                            style=\"height: 364px; width: 0px; max-width: 0px; min-width: 0px\"\n                          ></div>\n                          <!--AG-ROW-CONTAINER-->\n                          <div\n                            class=\"ag-viewport ag-center-cols-viewport\"\n                            data-ref=\"eViewport\"\n                            role=\"rowgroup\"\n                            style=\"height: 364px\"\n                          >\n                            <div\n                              class=\"ag-center-cols-container\"\n                              data-ref=\"eContainer\"\n                              role=\"presentation\"\n                              style=\"width: 1096px; height: 364px\"\n                            >\n                              <div\n                                role=\"row\"\n                                comp-id=\"55\"\n                                tabindex=\"0\"\n                                row-index=\"0\"\n                                class=\"ag-row-even ag-row-no-focus ag-row ag-row-level-0 ag-row-position-absolute ag-row-first\"\n                                aria-rowindex=\"2\"\n                                aria-selected=\"false\"\n                                row-id=\"HDR-3137\"\n                                style=\"transform: translateY(0px); height: 52px\"\n                              >\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"56\"\n                                  col-id=\"ag-Grid-SelectionColumn\"\n                                  class=\"ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"1\"\n                                  style=\"left: 0px; width: 50px\"\n                                >\n                                  <div class=\"ag-cell-wrapper\" role=\"presentation\">\n                                    <div class=\"ag-selection-checkbox\" role=\"presentation\">\n                                      <!--AG-CHECKBOX-->\n                                      <div\n                                        role=\"presentation\"\n                                        data-ref=\"eCheckbox\"\n                                        class=\"ag-labeled ag-label-align-right ag-checkbox ag-input-field\"\n                                      >\n                                        <div\n                                          class=\"ag-input-field-label ag-label ag-hidden ag-checkbox-label\"\n                                          data-ref=\"eLabel\"\n                                          aria-hidden=\"true\"\n                                          role=\"presentation\"\n                                          id=\"ag-58-label\"\n                                        ></div>\n                                        <div\n                                          class=\"ag-wrapper ag-input-wrapper ag-checkbox-input-wrapper\"\n                                          data-ref=\"eWrapper\"\n                                          role=\"presentation\"\n                                        >\n                                          <input\n                                            class=\"ag-input-field-input ag-checkbox-input\"\n                                            data-ref=\"eInput\"\n                                            type=\"checkbox\"\n                                            id=\"ag-58-input\"\n                                            tabindex=\"-1\"\n                                            aria-label=\"Press Space to toggle row selection (unchecked)\"\n                                            style=\"\"\n                                          />\n                                        </div>\n                                      </div>\n                                    </div>\n                                    <span class=\"ag-cell-value\" role=\"presentation\"></span>\n                                  </div>\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"59\"\n                                  col-id=\"id\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"2\"\n                                  style=\"left: 50px; width: 110px\"\n                                >\n                                  HDR-3137\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"60\"\n                                  col-id=\"contractor\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"3\"\n                                  style=\"left: 160px; width: 110px\"\n                                >\n                                  HDR\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"120\"\n                                  col-id=\"amount\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height bcn-pbq__num\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"6\"\n                                  style=\"left: 540px; width: 120px\"\n                                >\n                                  $98,412.50\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"124\"\n                                  col-id=\"review\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-pbq__action\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"10\"\n                                  style=\"left: 1000px; width: 96px\"\n                                >\n                                  <span\n                                    class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                                    ><a\n                                      class=\"esa-button__native typography-microcopy-xs\"\n                                      href=\"/beacon-design/prototypes/program-budget/invoices/HDR-3137\"\n                                      role=\"button\"\n                                      aria-label=\"Review HDR-3137\"\n                                      ><span class=\"esa-button__label\">Review</span></a\n                                    ></span\n                                  >\n                                </div>\n                                <!-- …and 5 more like this (<div class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\">) -->\n                              </div>\n                              <div\n                                role=\"row\"\n                                comp-id=\"61\"\n                                tabindex=\"0\"\n                                row-index=\"1\"\n                                class=\"ag-row-odd ag-row-no-focus ag-row ag-row-level-0 ag-row-position-absolute\"\n                                aria-rowindex=\"3\"\n                                aria-selected=\"false\"\n                                row-id=\"ICF-2047\"\n                                style=\"transform: translateY(52px); height: 52px\"\n                              >\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"62\"\n                                  col-id=\"ag-Grid-SelectionColumn\"\n                                  class=\"ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"1\"\n                                  style=\"left: 0px; width: 50px\"\n                                >\n                                  <div class=\"ag-cell-wrapper\" role=\"presentation\">\n                                    <div class=\"ag-selection-checkbox\" role=\"presentation\">\n                                      <!--AG-CHECKBOX-->\n                                      <div\n                                        role=\"presentation\"\n                                        data-ref=\"eCheckbox\"\n                                        class=\"ag-labeled ag-label-align-right ag-checkbox ag-input-field\"\n                                      >\n                                        <div\n                                          class=\"ag-input-field-label ag-label ag-hidden ag-checkbox-label\"\n                                          data-ref=\"eLabel\"\n                                          aria-hidden=\"true\"\n                                          role=\"presentation\"\n                                          id=\"ag-64-label\"\n                                        ></div>\n                                        <div\n                                          class=\"ag-wrapper ag-input-wrapper ag-checkbox-input-wrapper\"\n                                          data-ref=\"eWrapper\"\n                                          role=\"presentation\"\n                                        >\n                                          <input\n                                            class=\"ag-input-field-input ag-checkbox-input\"\n                                            data-ref=\"eInput\"\n                                            type=\"checkbox\"\n                                            id=\"ag-64-input\"\n                                            tabindex=\"-1\"\n                                            aria-label=\"Press Space to toggle row selection (unchecked)\"\n                                            style=\"\"\n                                          />\n                                        </div>\n                                      </div>\n                                    </div>\n                                    <span class=\"ag-cell-value\" role=\"presentation\"></span>\n                                  </div>\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"65\"\n                                  col-id=\"id\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"2\"\n                                  style=\"left: 50px; width: 110px\"\n                                >\n                                  ICF-2047\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"66\"\n                                  col-id=\"contractor\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"3\"\n                                  style=\"left: 160px; width: 110px\"\n                                >\n                                  ICF\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"127\"\n                                  col-id=\"amount\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height bcn-pbq__num\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"6\"\n                                  style=\"left: 540px; width: 120px\"\n                                >\n                                  $54,880.00\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"131\"\n                                  col-id=\"review\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-pbq__action\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"10\"\n                                  style=\"left: 1000px; width: 96px\"\n                                >\n                                  <span\n                                    class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                                    ><a\n                                      class=\"esa-button__native typography-microcopy-xs\"\n                                      href=\"/beacon-design/prototypes/program-budget/invoices/ICF-2047\"\n                                      role=\"button\"\n                                      aria-label=\"Review ICF-2047\"\n                                      ><span class=\"esa-button__label\">Review</span></a\n                                    ></span\n                                  >\n                                </div>\n                                <!-- …and 5 more like this (<div class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\">) -->\n                              </div>\n                              <div\n                                role=\"row\"\n                                comp-id=\"67\"\n                                tabindex=\"0\"\n                                row-index=\"2\"\n                                class=\"ag-row-even ag-row-no-focus ag-row ag-row-level-0 ag-row-position-absolute\"\n                                aria-rowindex=\"4\"\n                                aria-selected=\"false\"\n                                row-id=\"ESA-1838\"\n                                style=\"transform: translateY(104px); height: 52px\"\n                              >\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"68\"\n                                  col-id=\"ag-Grid-SelectionColumn\"\n                                  class=\"ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"1\"\n                                  style=\"left: 0px; width: 50px\"\n                                >\n                                  <div class=\"ag-cell-wrapper\" role=\"presentation\">\n                                    <div class=\"ag-selection-checkbox\" role=\"presentation\">\n                                      <!--AG-CHECKBOX-->\n                                      <div\n                                        role=\"presentation\"\n                                        data-ref=\"eCheckbox\"\n                                        class=\"ag-labeled ag-label-align-right ag-checkbox ag-input-field\"\n                                      >\n                                        <div\n                                          class=\"ag-input-field-label ag-label ag-hidden ag-checkbox-label\"\n                                          data-ref=\"eLabel\"\n                                          aria-hidden=\"true\"\n                                          role=\"presentation\"\n                                          id=\"ag-70-label\"\n                                        ></div>\n                                        <div\n                                          class=\"ag-wrapper ag-input-wrapper ag-checkbox-input-wrapper\"\n                                          data-ref=\"eWrapper\"\n                                          role=\"presentation\"\n                                        >\n                                          <input\n                                            class=\"ag-input-field-input ag-checkbox-input\"\n                                            data-ref=\"eInput\"\n                                            type=\"checkbox\"\n                                            id=\"ag-70-input\"\n                                            tabindex=\"-1\"\n                                            aria-label=\"Press Space to toggle row selection (unchecked)\"\n                                            style=\"\"\n                                          />\n                                        </div>\n                                      </div>\n                                    </div>\n                                    <span class=\"ag-cell-value\" role=\"presentation\"></span>\n                                  </div>\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"71\"\n                                  col-id=\"id\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"2\"\n                                  style=\"left: 50px; width: 110px\"\n                                >\n                                  ESA-1838\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"72\"\n                                  col-id=\"contractor\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"3\"\n                                  style=\"left: 160px; width: 110px\"\n                                >\n                                  ESA\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"134\"\n                                  col-id=\"amount\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height bcn-pbq__num\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"6\"\n                                  style=\"left: 540px; width: 120px\"\n                                >\n                                  $41,206.75\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"138\"\n                                  col-id=\"review\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-pbq__action\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"10\"\n                                  style=\"left: 1000px; width: 96px\"\n                                >\n                                  <span\n                                    class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                                    ><a\n                                      class=\"esa-button__native typography-microcopy-xs\"\n                                      href=\"/beacon-design/prototypes/program-budget/invoices/ESA-1838\"\n                                      role=\"button\"\n                                      aria-label=\"Review ESA-1838\"\n                                      ><span class=\"esa-button__label\">Review</span></a\n                                    ></span\n                                  >\n                                </div>\n                                <!-- …and 5 more like this (<div class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\">) -->\n                              </div>\n                              <div\n                                role=\"row\"\n                                comp-id=\"73\"\n                                tabindex=\"0\"\n                                row-index=\"3\"\n                                class=\"ag-row-odd ag-row-no-focus ag-row ag-row-level-0 ag-row-position-absolute\"\n                                aria-rowindex=\"5\"\n                                aria-selected=\"false\"\n                                row-id=\"LWA-438\"\n                                style=\"transform: translateY(156px); height: 52px\"\n                              >\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"74\"\n                                  col-id=\"ag-Grid-SelectionColumn\"\n                                  class=\"ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"1\"\n                                  style=\"left: 0px; width: 50px\"\n                                >\n                                  <div class=\"ag-cell-wrapper\" role=\"presentation\">\n                                    <div class=\"ag-selection-checkbox\" role=\"presentation\">\n                                      <!--AG-CHECKBOX-->\n                                      <div\n                                        role=\"presentation\"\n                                        data-ref=\"eCheckbox\"\n                                        class=\"ag-labeled ag-label-align-right ag-checkbox ag-input-field\"\n                                      >\n                                        <div\n                                          class=\"ag-input-field-label ag-label ag-hidden ag-checkbox-label\"\n                                          data-ref=\"eLabel\"\n                                          aria-hidden=\"true\"\n                                          role=\"presentation\"\n                                          id=\"ag-76-label\"\n                                        ></div>\n                                        <div\n                                          class=\"ag-wrapper ag-input-wrapper ag-checkbox-input-wrapper\"\n                                          data-ref=\"eWrapper\"\n                                          role=\"presentation\"\n                                        >\n                                          <input\n                                            class=\"ag-input-field-input ag-checkbox-input\"\n                                            data-ref=\"eInput\"\n                                            type=\"checkbox\"\n                                            id=\"ag-76-input\"\n                                            tabindex=\"-1\"\n                                            aria-label=\"Press Space to toggle row selection (unchecked)\"\n                                            style=\"\"\n                                          />\n                                        </div>\n                                      </div>\n                                    </div>\n                                    <span class=\"ag-cell-value\" role=\"presentation\"></span>\n                                  </div>\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"77\"\n                                  col-id=\"id\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"2\"\n                                  style=\"left: 50px; width: 110px\"\n                                >\n                                  LWA-438\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"78\"\n                                  col-id=\"contractor\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"3\"\n                                  style=\"left: 160px; width: 110px\"\n                                >\n                                  Larry Walker Associates\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"141\"\n                                  col-id=\"amount\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height bcn-pbq__num\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"6\"\n                                  style=\"left: 540px; width: 120px\"\n                                >\n                                  $15,950.00\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"145\"\n                                  col-id=\"review\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-pbq__action\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"10\"\n                                  style=\"left: 1000px; width: 96px\"\n                                >\n                                  <span\n                                    class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                                    ><a\n                                      class=\"esa-button__native typography-microcopy-xs\"\n                                      href=\"/beacon-design/prototypes/program-budget/invoices/LWA-438\"\n                                      role=\"button\"\n                                      aria-label=\"Review LWA-438\"\n                                      ><span class=\"esa-button__label\">Review</span></a\n                                    ></span\n                                  >\n                                </div>\n                                <!-- …and 5 more like this (<div class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\">) -->\n                              </div>\n                              <div\n                                role=\"row\"\n                                comp-id=\"79\"\n                                tabindex=\"0\"\n                                row-index=\"4\"\n                                class=\"ag-row-even ag-row-no-focus ag-row ag-row-level-0 ag-row-position-absolute\"\n                                aria-rowindex=\"6\"\n                                aria-selected=\"false\"\n                                row-id=\"DWR-JV-138\"\n                                style=\"transform: translateY(208px); height: 52px\"\n                              >\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"80\"\n                                  col-id=\"ag-Grid-SelectionColumn\"\n                                  class=\"ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"1\"\n                                  style=\"left: 0px; width: 50px\"\n                                >\n                                  <div class=\"ag-cell-wrapper\" role=\"presentation\">\n                                    <div class=\"ag-selection-checkbox\" role=\"presentation\">\n                                      <!--AG-CHECKBOX-->\n                                      <div\n                                        role=\"presentation\"\n                                        data-ref=\"eCheckbox\"\n                                        class=\"ag-labeled ag-label-align-right ag-checkbox ag-input-field\"\n                                      >\n                                        <div\n                                          class=\"ag-input-field-label ag-label ag-hidden ag-checkbox-label\"\n                                          data-ref=\"eLabel\"\n                                          aria-hidden=\"true\"\n                                          role=\"presentation\"\n                                          id=\"ag-82-label\"\n                                        ></div>\n                                        <div\n                                          class=\"ag-wrapper ag-input-wrapper ag-checkbox-input-wrapper\"\n                                          data-ref=\"eWrapper\"\n                                          role=\"presentation\"\n                                        >\n                                          <input\n                                            class=\"ag-input-field-input ag-checkbox-input\"\n                                            data-ref=\"eInput\"\n                                            type=\"checkbox\"\n                                            id=\"ag-82-input\"\n                                            tabindex=\"-1\"\n                                            aria-label=\"Press Space to toggle row selection (unchecked)\"\n                                            style=\"\"\n                                          />\n                                        </div>\n                                      </div>\n                                    </div>\n                                    <span class=\"ag-cell-value\" role=\"presentation\"></span>\n                                  </div>\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"83\"\n                                  col-id=\"id\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"2\"\n                                  style=\"left: 50px; width: 110px\"\n                                >\n                                  DWR-JV-138\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"84\"\n                                  col-id=\"contractor\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"3\"\n                                  style=\"left: 160px; width: 110px\"\n                                >\n                                  DWR in-house\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"148\"\n                                  col-id=\"amount\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height bcn-pbq__num\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"6\"\n                                  style=\"left: 540px; width: 120px\"\n                                >\n                                  $46,120.33\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"152\"\n                                  col-id=\"review\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-pbq__action\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"10\"\n                                  style=\"left: 1000px; width: 96px\"\n                                >\n                                  <span\n                                    class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                                    ><a\n                                      class=\"esa-button__native typography-microcopy-xs\"\n                                      href=\"/beacon-design/prototypes/program-budget/invoices/DWR-JV-138\"\n                                      role=\"button\"\n                                      aria-label=\"Review DWR-JV-138\"\n                                      ><span class=\"esa-button__label\">Review</span></a\n                                    ></span\n                                  >\n                                </div>\n                                <!-- …and 5 more like this (<div class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\">) -->\n                              </div>\n                              <div\n                                role=\"row\"\n                                comp-id=\"85\"\n                                tabindex=\"0\"\n                                row-index=\"5\"\n                                class=\"ag-row-odd ag-row-no-focus ag-row ag-row-level-0 ag-row-position-absolute\"\n                                aria-rowindex=\"7\"\n                                aria-selected=\"false\"\n                                row-id=\"USACE-138\"\n                                style=\"transform: translateY(260px); height: 52px\"\n                              >\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"86\"\n                                  col-id=\"ag-Grid-SelectionColumn\"\n                                  class=\"ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"1\"\n                                  style=\"left: 0px; width: 50px\"\n                                >\n                                  <div class=\"ag-cell-wrapper\" role=\"presentation\">\n                                    <div class=\"ag-selection-checkbox\" role=\"presentation\">\n                                      <!--AG-CHECKBOX-->\n                                      <div\n                                        role=\"presentation\"\n                                        data-ref=\"eCheckbox\"\n                                        class=\"ag-labeled ag-label-align-right ag-checkbox ag-input-field\"\n                                      >\n                                        <div\n                                          class=\"ag-input-field-label ag-label ag-hidden ag-checkbox-label\"\n                                          data-ref=\"eLabel\"\n                                          aria-hidden=\"true\"\n                                          role=\"presentation\"\n                                          id=\"ag-88-label\"\n                                        ></div>\n                                        <div\n                                          class=\"ag-wrapper ag-input-wrapper ag-checkbox-input-wrapper\"\n                                          data-ref=\"eWrapper\"\n                                          role=\"presentation\"\n                                        >\n                                          <input\n                                            class=\"ag-input-field-input ag-checkbox-input\"\n                                            data-ref=\"eInput\"\n                                            type=\"checkbox\"\n                                            id=\"ag-88-input\"\n                                            tabindex=\"-1\"\n                                            aria-label=\"Press Space to toggle row selection (unchecked)\"\n                                            style=\"\"\n                                          />\n                                        </div>\n                                      </div>\n                                    </div>\n                                    <span class=\"ag-cell-value\" role=\"presentation\"></span>\n                                  </div>\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"89\"\n                                  col-id=\"id\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"2\"\n                                  style=\"left: 50px; width: 110px\"\n                                >\n                                  USACE-138\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"90\"\n                                  col-id=\"contractor\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"3\"\n                                  style=\"left: 160px; width: 110px\"\n                                >\n                                  USACE in-house\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"155\"\n                                  col-id=\"amount\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height bcn-pbq__num\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"6\"\n                                  style=\"left: 540px; width: 120px\"\n                                >\n                                  $21,004.00\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"159\"\n                                  col-id=\"review\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-pbq__action\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"10\"\n                                  style=\"left: 1000px; width: 96px\"\n                                >\n                                  <span\n                                    class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                                    ><a\n                                      class=\"esa-button__native typography-microcopy-xs\"\n                                      href=\"/beacon-design/prototypes/program-budget/invoices/USACE-138\"\n                                      role=\"button\"\n                                      aria-label=\"Review USACE-138\"\n                                      ><span class=\"esa-button__label\">Review</span></a\n                                    ></span\n                                  >\n                                </div>\n                                <!-- …and 5 more like this (<div class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\">) -->\n                              </div>\n                              <div\n                                role=\"row\"\n                                comp-id=\"91\"\n                                tabindex=\"0\"\n                                row-index=\"6\"\n                                class=\"ag-row-even ag-row-no-focus ag-row ag-row-level-0 ag-row-position-absolute ag-row-last\"\n                                aria-rowindex=\"8\"\n                                aria-selected=\"false\"\n                                row-id=\"HDR-3138\"\n                                style=\"transform: translateY(312px); height: 52px\"\n                              >\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"92\"\n                                  col-id=\"ag-Grid-SelectionColumn\"\n                                  class=\"ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"1\"\n                                  style=\"left: 0px; width: 50px\"\n                                >\n                                  <div class=\"ag-cell-wrapper\" role=\"presentation\">\n                                    <div class=\"ag-selection-checkbox\" role=\"presentation\">\n                                      <!--AG-CHECKBOX-->\n                                      <div\n                                        role=\"presentation\"\n                                        data-ref=\"eCheckbox\"\n                                        class=\"ag-labeled ag-label-align-right ag-checkbox ag-input-field\"\n                                      >\n                                        <div\n                                          class=\"ag-input-field-label ag-label ag-hidden ag-checkbox-label\"\n                                          data-ref=\"eLabel\"\n                                          aria-hidden=\"true\"\n                                          role=\"presentation\"\n                                          id=\"ag-94-label\"\n                                        ></div>\n                                        <div\n                                          class=\"ag-wrapper ag-input-wrapper ag-checkbox-input-wrapper\"\n                                          data-ref=\"eWrapper\"\n                                          role=\"presentation\"\n                                        >\n                                          <input\n                                            class=\"ag-input-field-input ag-checkbox-input\"\n                                            data-ref=\"eInput\"\n                                            type=\"checkbox\"\n                                            id=\"ag-94-input\"\n                                            tabindex=\"-1\"\n                                            aria-label=\"Press Space to toggle row selection (unchecked)\"\n                                            style=\"\"\n                                          />\n                                        </div>\n                                      </div>\n                                    </div>\n                                    <span class=\"ag-cell-value\" role=\"presentation\"></span>\n                                  </div>\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"95\"\n                                  col-id=\"id\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"2\"\n                                  style=\"left: 50px; width: 110px\"\n                                >\n                                  HDR-3138\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"96\"\n                                  col-id=\"contractor\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"3\"\n                                  style=\"left: 160px; width: 110px\"\n                                >\n                                  HDR\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"162\"\n                                  col-id=\"amount\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height bcn-pbq__num\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"6\"\n                                  style=\"left: 540px; width: 120px\"\n                                >\n                                  —\n                                </div>\n                                <div\n                                  role=\"gridcell\"\n                                  comp-id=\"166\"\n                                  col-id=\"review\"\n                                  class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-pbq__action\"\n                                  tabindex=\"-1\"\n                                  aria-colindex=\"10\"\n                                  style=\"left: 1000px; width: 96px\"\n                                >\n                                  <span></span>\n                                </div>\n                                <!-- …and 5 more like this (<div class=\"ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height\">) -->\n                              </div>\n                            </div>\n                          </div>\n                          <!--AG-ROW-CONTAINER-->\n                          <div\n                            class=\"ag-pinned-right-cols-container ag-hidden\"\n                            data-ref=\"eContainer\"\n                            role=\"rowgroup\"\n                            aria-hidden=\"true\"\n                            style=\"height: 364px; width: 0px; max-width: 0px; min-width: 0px\"\n                          ></div>\n                          <!--AG-ROW-CONTAINER-->\n                          <div\n                            class=\"ag-full-width-container\"\n                            data-ref=\"eContainer\"\n                            role=\"rowgroup\"\n                            style=\"height: 364px\"\n                          ></div>\n                        </div>\n                        <!--AG-FAKE-VERTICAL-SCROLL-->\n                        <div\n                          class=\"ag-body-vertical-scroll ag-scrollbar-invisible ag-hidden\"\n                          aria-hidden=\"true\"\n                          style=\"width: 16px; max-width: 16px; min-width: 16px\"\n                        >\n                          <div\n                            class=\"ag-body-vertical-scroll-viewport\"\n                            data-ref=\"eViewport\"\n                            style=\"width: 16px; max-width: 16px; min-width: 16px\"\n                          >\n                            <div\n                              class=\"ag-body-vertical-scroll-container\"\n                              data-ref=\"eContainer\"\n                              style=\"height: 364px; width: 16px; max-width: 16px; min-width: 16px\"\n                            ></div>\n                          </div>\n                        </div>\n                      </div>\n                      <div\n                        class=\"ag-sticky-top\"\n                        data-ref=\"eStickyTop\"\n                        role=\"presentation\"\n                        style=\"top: 49px; height: 0px; width: 100%\"\n                      >\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-pinned-left-sticky-top ag-hidden\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                          aria-hidden=\"true\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-viewport ag-sticky-top-viewport\"\n                          data-ref=\"eViewport\"\n                          role=\"rowgroup\"\n                        >\n                          <div\n                            class=\"ag-sticky-top-container\"\n                            data-ref=\"eContainer\"\n                            role=\"presentation\"\n                            style=\"width: 1096px\"\n                          ></div>\n                        </div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-pinned-right-sticky-top ag-hidden\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                          aria-hidden=\"true\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-sticky-top-full-width-container\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                        ></div>\n                      </div>\n                      <div\n                        class=\"ag-sticky-bottom ag-invisible\"\n                        data-ref=\"eStickyBottom\"\n                        role=\"presentation\"\n                        style=\"bottom: 0px; height: 0px; width: 100%\"\n                      >\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-pinned-left-sticky-bottom ag-hidden\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                          aria-hidden=\"true\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-viewport ag-sticky-bottom-viewport\"\n                          data-ref=\"eViewport\"\n                          role=\"rowgroup\"\n                        >\n                          <div\n                            class=\"ag-sticky-bottom-container\"\n                            data-ref=\"eContainer\"\n                            role=\"presentation\"\n                            style=\"width: 1096px\"\n                          ></div>\n                        </div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-pinned-right-sticky-bottom ag-hidden\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                          aria-hidden=\"true\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-sticky-bottom-full-width-container\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                        ></div>\n                      </div>\n                      <div\n                        class=\"ag-floating-bottom ag-invisible\"\n                        data-ref=\"eBottom\"\n                        role=\"presentation\"\n                        style=\"min-height: 0px; height: 0px; overflow-y: hidden\"\n                      >\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-pinned-left-floating-bottom ag-hidden\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                          aria-hidden=\"true\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-viewport ag-floating-bottom-viewport\"\n                          data-ref=\"eViewport\"\n                          role=\"rowgroup\"\n                        >\n                          <div\n                            class=\"ag-floating-bottom-container\"\n                            data-ref=\"eContainer\"\n                            role=\"presentation\"\n                            style=\"width: 1096px\"\n                          ></div>\n                        </div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-pinned-right-floating-bottom ag-hidden\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                          aria-hidden=\"true\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                        <!--AG-ROW-CONTAINER-->\n                        <div\n                          class=\"ag-floating-bottom-full-width-container\"\n                          data-ref=\"eContainer\"\n                          role=\"rowgroup\"\n                        ></div>\n                      </div>\n                      <!--AG-FAKE-HORIZONTAL-SCROLL-->\n                      <div\n                        class=\"ag-body-horizontal-scroll ag-scrollbar-invisible\"\n                        aria-hidden=\"true\"\n                        style=\"bottom: 0px; height: 16px; max-height: 16px; min-height: 16px\"\n                      >\n                        <div\n                          class=\"ag-horizontal-left-spacer ag-scroller-corner\"\n                          data-ref=\"eLeftSpacer\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                        <div\n                          class=\"ag-body-horizontal-scroll-viewport\"\n                          data-ref=\"eViewport\"\n                          style=\"height: 16px; max-height: 16px; min-height: 16px\"\n                        >\n                          <div\n                            class=\"ag-body-horizontal-scroll-container\"\n                            data-ref=\"eContainer\"\n                            style=\"width: 1096px; height: 16px; max-height: 16px; min-height: 16px\"\n                          ></div>\n                        </div>\n                        <div\n                          class=\"ag-horizontal-right-spacer ag-scroller-corner\"\n                          data-ref=\"eRightSpacer\"\n                          style=\"width: 0px; max-width: 0px; min-width: 0px\"\n                        ></div>\n                      </div>\n                      <!--AG-OVERLAY-WRAPPER-->\n                      <div class=\"ag-overlay ag-hidden\" role=\"presentation\">\n                        <div class=\"ag-overlay-panel\" role=\"presentation\">\n                          <div\n                            class=\"ag-overlay-wrapper ag-layout-auto-height ag-overlay-no-matching-rows-wrapper\"\n                            data-ref=\"eOverlayWrapper\"\n                            role=\"presentation\"\n                            style=\"padding-top: 0px\"\n                          ></div>\n                        </div>\n                      </div>\n                    </div>\n                    <div\n                      class=\"ag-tab-guard ag-tab-guard-bottom\"\n                      role=\"presentation\"\n                      tabindex=\"0\"\n                    ></div>\n                  </div>\n                  <!--AG-PAGINATION-->\n                  <div\n                    class=\"ag-paging-panel ag-unselectable ag-focus-managed ag-hidden\"\n                    id=\"ag-30\"\n                    aria-hidden=\"true\"\n                  >\n                    <div\n                      class=\"ag-tab-guard ag-tab-guard-top\"\n                      role=\"presentation\"\n                      tabindex=\"0\"\n                    ></div>\n                    <span class=\"ag-paging-page-size\"\n                      ><div\n                        class=\"ag-picker-field ag-labeled ag-label-align-left ag-select\"\n                        role=\"presentation\"\n                      >\n                        <div\n                          data-ref=\"eLabel\"\n                          class=\"ag-label\"\n                          aria-hidden=\"false\"\n                          id=\"ag-32-label\"\n                        >\n                          Page Size:\n                        </div>\n                        <div\n                          class=\"ag-wrapper ag-picker-field-wrapper ag-picker-collapsed\"\n                          data-ref=\"eWrapper\"\n                          tabindex=\"0\"\n                          aria-expanded=\"false\"\n                          role=\"combobox\"\n                          aria-controls=\"ag-select-list-33\"\n                          aria-label=\"Page Size\"\n                        >\n                          <div\n                            class=\"ag-picker-field-display\"\n                            data-ref=\"eDisplayField\"\n                            id=\"ag-32-display\"\n                          >\n                            100\n                          </div>\n                          <div class=\"ag-picker-field-icon\" data-ref=\"eIcon\" aria-hidden=\"true\">\n                            <span\n                              class=\"ag-icon ag-icon-small-down\"\n                              role=\"presentation\"\n                              unselectable=\"on\"\n                            ></span>\n                          </div>\n                        </div></div></span\n                    ><span class=\"ag-paging-row-summary-panel\">\n                      <span\n                        class=\"ag-paging-row-summary-panel-number\"\n                        data-ref=\"lbFirstRowOnPage\"\n                        id=\"ag-30-first-row\"\n                        >1</span\n                      >\n                      <span id=\"ag-30-to\">to</span>\n                      <span\n                        class=\"ag-paging-row-summary-panel-number\"\n                        data-ref=\"lbLastRowOnPage\"\n                        id=\"ag-30-last-row\"\n                        >0</span\n                      >\n                      <span id=\"ag-30-of\">of</span>\n                      <span\n                        class=\"ag-paging-row-summary-panel-number\"\n                        data-ref=\"lbRecordCount\"\n                        id=\"ag-30-row-count\"\n                        >0</span\n                      > </span\n                    ><span class=\"ag-paging-page-summary-panel\" role=\"presentation\">\n                      <div\n                        class=\"ag-button ag-paging-button ag-disabled\"\n                        data-ref=\"btFirst\"\n                        role=\"button\"\n                        aria-label=\"First Page\"\n                        tabindex=\"0\"\n                        aria-disabled=\"true\"\n                      >\n                        <span\n                          class=\"ag-icon ag-icon-first\"\n                          role=\"presentation\"\n                          unselectable=\"on\"\n                        ></span>\n                      </div>\n                      <div\n                        class=\"ag-button ag-paging-button ag-disabled\"\n                        data-ref=\"btPrevious\"\n                        role=\"button\"\n                        aria-label=\"Previous Page\"\n                        tabindex=\"0\"\n                        aria-disabled=\"true\"\n                      >\n                        <span\n                          class=\"ag-icon ag-icon-previous\"\n                          role=\"presentation\"\n                          unselectable=\"on\"\n                        ></span>\n                      </div>\n                      <span class=\"ag-paging-description\">\n                        <span id=\"ag-30-start-page\">Page</span>\n                        <span\n                          class=\"ag-paging-number\"\n                          data-ref=\"lbCurrent\"\n                          id=\"ag-30-start-page-number\"\n                          >1</span\n                        >\n                        <span id=\"ag-30-of-page\">of</span>\n                        <span class=\"ag-paging-number\" data-ref=\"lbTotal\" id=\"ag-30-of-page-number\"\n                          >1</span\n                        >\n                      </span>\n                      <div\n                        class=\"ag-button ag-paging-button ag-disabled\"\n                        data-ref=\"btNext\"\n                        role=\"button\"\n                        aria-label=\"Next Page\"\n                        tabindex=\"0\"\n                        aria-disabled=\"true\"\n                      >\n                        <span\n                          class=\"ag-icon ag-icon-next\"\n                          role=\"presentation\"\n                          unselectable=\"on\"\n                        ></span>\n                      </div>\n                      <div\n                        class=\"ag-button ag-paging-button ag-disabled\"\n                        data-ref=\"btLast\"\n                        role=\"button\"\n                        aria-label=\"Last Page\"\n                        tabindex=\"0\"\n                        aria-disabled=\"true\"\n                      >\n                        <span\n                          class=\"ag-icon ag-icon-last\"\n                          role=\"presentation\"\n                          unselectable=\"on\"\n                        ></span>\n                      </div>\n                    </span>\n                    <div\n                      class=\"ag-tab-guard ag-tab-guard-bottom\"\n                      role=\"presentation\"\n                      tabindex=\"0\"\n                    ></div>\n                  </div>\n                </div>\n              </div>\n            </div>\n          </div>\n          <div class=\"esa-card__footer typography-meta\">\n            <div class=\"repel bcn-pbq__footer\" data-gap=\"md\">\n              <p class=\"bcn-pbq__hint typography-body-sm\">\n                Approve sends AI-suggested lines to Records as Preliminary. Lines that need review\n                stay here.\n              </p>\n              <span data-pbq-approve-wrap=\"\"\n                ><span\n                  class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                  ><button\n                    class=\"esa-button__native typography-microcopy-xs\"\n                    type=\"button\"\n                    data-pbq-approve=\"true\"\n                  >\n                    <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                      ><svg\n                        width=\"16\"\n                        height=\"16\"\n                        viewBox=\"0 0 24 24\"\n                        fill=\"none\"\n                        stroke=\"currentColor\"\n                        stroke-width=\"2\"\n                        stroke-linecap=\"round\"\n                        stroke-linejoin=\"round\"\n                        focusable=\"false\"\n                      >\n                        <path d=\"M20 6 9 17l-5-5\"></path></svg></span\n                    ><span class=\"esa-button__label\">Approve all AI suggestions (3)</span>\n                  </button></span\n                ></span\n              >\n            </div>\n          </div>\n        </div>\n      </div>\n      <div data-pbq-empty=\"\" hidden=\"\">\n        <div class=\"esa-empty-state esa-empty-state--sm\">\n          <h3 class=\"esa-empty-state__title typography-label-sm-strong\">\n            No newly approved invoices\n          </h3>\n          <p class=\"esa-empty-state__description typography-body-xs\">\n            Approve AI suggestions from Needs review.\n          </p>\n          <div class=\"esa-empty-state__actions typography-label-md\"></div>\n        </div>\n      </div></div></esa-tab-layout\n  ><!-- Cell templates: cloned into AG Grid cells so they keep the legos' scoped styles. --><template\n    data-pbq-tpl-ai-suggested=\"\"\n    ><span\n      class=\"esa-badge esa-badge--neutral esa-badge--sm typography-microcopy-xs-strong\"\n      data-astro-cid-yahmuvtj=\"\"\n      ><span class=\"esa-badge__text\" data-astro-cid-yahmuvtj=\"\">AI suggested</span></span\n    ></template\n  ><template data-pbq-tpl-needs-review=\"\"\n    ><span\n      class=\"esa-badge esa-badge--danger esa-badge--sm typography-microcopy-xs-strong\"\n      data-astro-cid-yahmuvtj=\"\"\n      ><span class=\"esa-badge__text\" data-astro-cid-yahmuvtj=\"\">Needs review</span></span\n    ></template\n  ><!-- …and 6 more like this (<template>) -->\n</section>",
+      "css": ".typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-body-xs {\n  font-family: var(--typography-body-xs-font-family);\n  font-size: var(--typography-body-xs-font-size);\n  font-weight: var(--typography-body-xs-font-weight);\n  line-height: var(--typography-body-xs-line-height);\n  letter-spacing: var(--typography-body-xs-letter-spacing);\n}\n.typography-label-md {\n  font-family: var(--typography-label-md-font-family);\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-label-md-font-weight);\n  line-height: var(--typography-label-md-line-height);\n  letter-spacing: var(--typography-label-md-letter-spacing);\n}\n.typography-label-sm-strong {\n  font-family: var(--typography-label-sm-strong-font-family);\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n  line-height: var(--typography-label-sm-strong-line-height);\n  letter-spacing: var(--typography-label-sm-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-microcopy-xs-strong {\n  font-family: var(--typography-microcopy-xs-strong-font-family);\n  font-size: var(--typography-microcopy-xs-strong-font-size);\n  font-weight: var(--typography-microcopy-xs-strong-font-weight);\n  line-height: var(--typography-microcopy-xs-strong-line-height);\n  letter-spacing: var(--typography-microcopy-xs-strong-letter-spacing);\n}\n.typography-meta {\n  font-family: var(--typography-meta-font-family);\n  font-size: var(--typography-meta-font-size);\n  font-weight: var(--typography-meta-font-weight);\n  line-height: var(--typography-meta-line-height);\n  letter-spacing: var(--typography-meta-letter-spacing);\n}\n.esa-button {\n  --_btn-pad-y: var(--spacing-300, 0.75rem);\n  --_btn-padding-x: var(--spacing-300, 0.75rem);\n  --_btn-radius: var(--button-radius-md, 0.5rem);\n  --_accent: var(--color-background-brand, #46a758);\n  --_accent-hover: var(--color-background-brand-hover, #3e9b4f);\n  --_on: var(--color-content-default-knockout, #fcfcfc);\n  --_accent-text: var(--_accent);\n  --_btn-tint-hover: color-mix(in srgb, var(--_accent) 8%, transparent);\n  --_btn-tint-active: color-mix(in srgb, var(--_accent) 14%, transparent);\n  display: inline-block;\n}\n.esa-button--sm {\n  --_btn-pad-y: var(--spacing-250, 0.625rem);\n  --_btn-padding-x: var(--spacing-250, 0.625rem);\n  --_btn-radius: var(--button-radius-sm, 4px);\n}\n.esa-button--appearance-fill .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent-border, transparent);\n}\n.esa-button--appearance-fill .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-fill.esa-button--active .esa-button__native {\n  background: var(--_accent-hover);\n}\n.esa-button--appearance-outline .esa-button__native,\n.esa-button--appearance-dashed .esa-button__native {\n  color: var(--_accent-text);\n  border-color: var(--_accent);\n  background: 0 0;\n}\n.esa-button--appearance-dashed .esa-button__native {\n  border-style: dashed;\n}\n.esa-button--appearance-outline .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-dashed .esa-button__native:hover:not(:disabled) {\n  background: var(--_btn-tint-hover);\n}\n.esa-button--appearance-outline.esa-button--active .esa-button__native,\n.esa-button--appearance-dashed.esa-button--active .esa-button__native {\n  background: var(--_btn-tint-active);\n}\n.esa-button--appearance-soft .esa-button__native {\n  background: color-mix(\n    in srgb,\n    var(--color-background-elevation-sunken, #f0f0f0) 45%,\n    var(--color-background-elevation-raised, #fcfcfc)\n  );\n  color: var(--_accent-text);\n  border-color: var(--color-border-default-strong, #bbb);\n}\n.esa-button--appearance-soft .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-soft.esa-button--active .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent);\n}\n.esa-button--variant-ghost .esa-button__native {\n  color: var(--color-content-default, #202020);\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-ghost.esa-button--appearance-outline .esa-button__native,\n.esa-button--variant-ghost.esa-button--appearance-dashed .esa-button__native {\n  border-color: var(--color-border-default, #cecece);\n}\n.esa-button--variant-ghost .esa-button__native:hover:not(:disabled),\n.esa-button--variant-ghost.esa-button--active .esa-button__native {\n  background: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-button--variant-chrome .esa-button__native {\n  color: inherit;\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-chrome .esa-button__native:hover:not(:disabled),\n.esa-button--variant-chrome.esa-button--active .esa-button__native,\n.esa-button--variant-chrome.esa-button--current .esa-button__native {\n  background: var(--button-chrome-bg-hover, color-mix(in srgb, currentColor 14%, transparent));\n}\n.esa-button--variant-chrome .esa-button__native:focus-visible {\n  outline-color: currentColor;\n}\n.esa-button__native {\n  justify-content: center;\n  align-items: center;\n  gap: var(--spacing-200, 8px);\n  width: 100%;\n  padding-block: var(--_btn-pad-y);\n  padding-inline: var(--_btn-padding-x);\n  border: var(--border-width-default, 1px) solid transparent;\n  border-radius: var(--_btn-radius);\n  cursor: pointer;\n  transition:\n    background var(--transition-fast, 0.15s ease),\n    border-color var(--transition-fast, 0.15s ease);\n  -webkit-appearance: none;\n  appearance: none;\n  text-decoration: none;\n  display: inline-flex;\n}\n.esa-button__native:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n}\n.esa-button--icon-only .esa-button__native {\n  padding-inline: var(--_btn-pad-y);\n  aspect-ratio: 1;\n}\nsummary.esa-button {\n  cursor: pointer;\n  list-style: none;\n}\nsummary.esa-button::-webkit-details-marker {\n  display: none;\n}\nsummary.esa-button:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n  border-radius: var(--_btn-radius);\n}\n.esa-button__label {\n  white-space: nowrap;\n}\n.typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-body-xs {\n  font-family: var(--typography-body-xs-font-family);\n  font-size: var(--typography-body-xs-font-size);\n  font-weight: var(--typography-body-xs-font-weight);\n  line-height: var(--typography-body-xs-line-height);\n  letter-spacing: var(--typography-body-xs-letter-spacing);\n}\n.typography-label-md {\n  font-family: var(--typography-label-md-font-family);\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-label-md-font-weight);\n  line-height: var(--typography-label-md-line-height);\n  letter-spacing: var(--typography-label-md-letter-spacing);\n}\n.typography-label-sm-strong {\n  font-family: var(--typography-label-sm-strong-font-family);\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n  line-height: var(--typography-label-sm-strong-line-height);\n  letter-spacing: var(--typography-label-sm-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-microcopy-xs-strong {\n  font-family: var(--typography-microcopy-xs-strong-font-family);\n  font-size: var(--typography-microcopy-xs-strong-font-size);\n  font-weight: var(--typography-microcopy-xs-strong-font-weight);\n  line-height: var(--typography-microcopy-xs-strong-line-height);\n  letter-spacing: var(--typography-microcopy-xs-strong-letter-spacing);\n}\n.typography-meta {\n  font-family: var(--typography-meta-font-family);\n  font-size: var(--typography-meta-font-size);\n  font-weight: var(--typography-meta-font-weight);\n  line-height: var(--typography-meta-line-height);\n  letter-spacing: var(--typography-meta-letter-spacing);\n}\n.esa-card {\n  --_card-bg: var(--card-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_card-border: var(--card-border-color, var(--color-border-default, #cecece));\n  --_card-radius: var(--radius-md, 0.5rem);\n  --_card-padding: var(--spacing-500, 1.5rem);\n  --_card-header-bg: var(--card-header-bg, transparent);\n  --_card-header-color: var(--color-content-default, #202020);\n  --_card-header-border: var(--color-border-default-subtle, #d9d9d9);\n  --_card-meta-label-color: var(--color-content-default-secondary, #646464);\n  --_card-meta-label-size: var(--typography-label-sm-font-size, 0.875rem);\n  --_card-meta-value-size: var(--typography-label-md-font-size, 0.9375rem);\n  background: var(--_card-bg);\n  border: var(--border-width-default, 1px) solid var(--_card-border);\n  border-radius: var(--_card-radius);\n  display: block;\n  overflow: hidden;\n}\n.esa-card--padding-none {\n  --_card-padding: 0;\n}\n.esa-card__body {\n  padding: var(--_card-padding);\n}\n.esa-card__footer {\n  padding: var(--spacing-300, 0.75rem) var(--_card-padding);\n  border-top: var(--border-width-default, 1px) solid var(--_card-header-border);\n  background: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-badge {\n  --_badge-bg: var(--badge-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_badge-text: var(--badge-text-color, var(--color-content-default-secondary, #646464));\n  --_badge-border: var(--badge-border-color, var(--color-border-default, #cecece));\n  --_badge-padding-y: var(--spacing-150, 0.375rem);\n  --_badge-padding-x: var(--spacing-200, 0.5rem);\n  min-width: calc(1lh + 2 * var(--_badge-padding-y));\n  padding-block: var(--_badge-padding-y);\n  padding-inline: var(--_badge-padding-x);\n  border-radius: var(--radius-chip, var(--radius-sm, 0.25rem));\n  background: var(--_badge-bg);\n  color: var(--_badge-text);\n  white-space: nowrap;\n  box-sizing: border-box;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-badge--sm {\n  --_badge-padding-y: var(--spacing-100, 0.25rem);\n  --_badge-padding-x: var(--spacing-150, 0.375rem);\n}\n.esa-badge--danger {\n  --_badge-bg: var(--color-background-utility-danger-muted, #feebec);\n  --_badge-text: var(--color-content-utility-danger, #ce2c31);\n  --_badge-border: var(--color-border-utility-danger, #fdbdbe);\n}\n.esa-badge--info {\n  --_badge-bg: var(--color-background-utility-info-muted, #e6f4fe);\n  --_badge-text: var(--color-content-utility-info, #0d74ce);\n  --_badge-border: var(--color-border-utility-info, #acd8fc);\n}\n.esa-badge--neutral:not(.esa-badge--dot),\n.esa-badge--success:not(.esa-badge--dot),\n.esa-badge--warning:not(.esa-badge--dot),\n.esa-badge--danger:not(.esa-badge--dot),\n.esa-badge--info:not(.esa-badge--dot) {\n  border: 1px solid var(--_badge-border, transparent);\n}\n.esa-badge--dot.esa-badge--neutral {\n  --_badge-bg: var(--color-content-default-secondary, #646464);\n}\n.esa-badge--dot.esa-badge--danger {\n  --_badge-bg: var(--color-background-utility-danger-hover, #dc3e42);\n}\n.esa-badge--dot.esa-badge--info {\n  --_badge-bg: var(--color-background-utility-info-hover, #0588f0);\n}\n@media (forced-colors: active) {\n  .esa-badge {\n    border: 1px solid canvastext;\n  }\n}\n.esa-icon {\n  --_icon-size: var(--icon-size-md, 20px);\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  color: inherit;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-icon--sm {\n  --_icon-size: var(--icon-size-sm, 16px);\n}\n.esa-icon svg {\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  display: block;\n}\n.esa-progress-bar {\n  --_progress-height: var(--progress-bar-height-md, 8px);\n  --_progress-radius: var(--radius-pill, 9999px);\n  --_progress-track-bg: var(--color-background-elevation-sunken, #f0f0f0);\n  --_progress-fill-bg: var(--color-background-brand, #46a758);\n  width: 100%;\n  display: block;\n}\n.esa-progress-bar__track {\n  height: var(--_progress-height);\n  border-radius: var(--_progress-radius);\n  background: var(--_progress-track-bg);\n  position: relative;\n  overflow: hidden;\n}\n.esa-progress-bar__fill {\n  border-radius: var(--_progress-radius);\n  background: var(--_progress-fill-bg);\n  height: 100%;\n  transition: width 0.3s;\n}\n.esa-progress-bar--sm {\n  --_progress-height: var(--progress-bar-height-sm, 4px);\n}\n.esa-progress-bar--danger {\n  --_progress-fill-bg: var(--color-background-utility-danger, #e5484d);\n}\n.esa-progress-bar--indeterminate .esa-progress-bar__fill {\n  animation: esa-progress-indeterminate var(--animation-indeterminate, 1.5s ease-in-out infinite);\n  width: 40% !important;\n}\n@media (prefers-reduced-motion: reduce) {\n  .esa-progress-bar--indeterminate .esa-progress-bar__fill {\n    animation: 2s ease-in-out infinite esa-progress-pulse;\n    width: 100% !important;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .esa-progress-bar__fill {\n    transition: none;\n  }\n}\n@media (forced-colors: active) {\n  .esa-progress-bar__track {\n    background: canvas;\n    border: 1px solid canvastext;\n  }\n}\n@media (forced-colors: active) {\n  .esa-progress-bar__fill {\n    background: highlight;\n  }\n}\n.bcn-pbq__filters {\n  align-items: end;\n}\n.bcn-pbq__search {\n  inline-size: 16rem;\n}\n.bcn-pbq__select {\n  inline-size: 11rem;\n}\n.bcn-pbq__showing {\n  color: var(--color-content-default-secondary);\n  font-variant-numeric: tabular-nums;\n  margin: 0;\n}\n.bcn-pbq__showing strong {\n  color: var(--color-content-default);\n}\n.bcn-pbq__footer {\n  align-items: center;\n}\n.bcn-pbq__hint {\n  color: var(--color-content-default-secondary);\n  margin: 0;\n}\n.bcn-pbq .ag-cell {\n  align-items: center;\n  font-size: 0.875rem;\n  display: flex;\n}\n.bcn-pbq .ag-cell.ag-right-aligned-cell {\n  justify-content: flex-end;\n}\n.bcn-pbq .bcn-pbq__num {\n  font-variant-numeric: tabular-nums;\n}\n.bcn-pbq .bcn-pbq__meter {\n  align-items: center;\n  gap: var(--spacing-200);\n  inline-size: 100%;\n  display: flex;\n}\n.bcn-pbq .bcn-pbq__meter-bar {\n  flex: 0 0 3rem;\n}\n.bcn-pbq .bcn-pbq__meter-text {\n  color: var(--color-content-default-secondary);\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n.esa-empty-state {\n  --_empty-icon-size: var(--empty-state-icon-size-md, 48px);\n  --_empty-gap: var(--spacing-200, 0.5rem);\n  text-align: center;\n  padding: var(--spacing-600, 2rem) var(--spacing-400, 1rem);\n  justify-content: center;\n  align-items: center;\n  gap: var(--_empty-gap);\n  flex-direction: column;\n  display: flex;\n}\n.esa-empty-state--sm {\n  --_empty-icon-size: var(--empty-state-icon-size-sm, 32px);\n  padding: var(--spacing-400, 1rem) var(--spacing-300, 0.75rem);\n}\n.esa-empty-state__title {\n  color: var(--color-content-default, #202020);\n  margin: 0;\n}\n.esa-empty-state__description {\n  color: var(--color-content-default-secondary, #646464);\n  max-width: 360px;\n  margin: 0;\n}\n.esa-empty-state__actions {\n  margin-top: var(--spacing-200, 0.5rem);\n}\n.esa-empty-state__actions:empty {\n  display: none;\n}\n.stack {\n  --gap: var(--spacing-400, 1rem);\n  gap: var(--gap);\n  flex-direction: column;\n  display: flex;\n}\n.stack[data-split] > [data-split] {\n  margin-block-end: auto;\n}\n.cluster {\n  --gap: var(--spacing-300, 0.75rem);\n  --align: center;\n  --justify: flex-start;\n  gap: var(--gap);\n  align-items: var(--align);\n  justify-content: var(--justify);\n  flex-wrap: wrap;\n  display: flex;\n}\n.repel {\n  --gap: var(--spacing-400, 1rem);\n  --align: center;\n  gap: var(--gap);\n  align-items: var(--align);\n  flex-wrap: wrap;\n  justify-content: space-between;\n  display: flex;\n}",
+      "guide": {
+        "intent": "Every invoice awaiting review, with its status, so a reviewer can approve the clean ones in bulk and open the rest.",
+        "decisions": [
+          "An invoice with any undecided cost line is Needs review and cannot be bulk-approved.",
+          "Approve sends AI-suggested lines to Records as Preliminary.",
+          "Opening a row goes to that invoice's review page."
+        ],
+        "acceptance": [
+          "Approving an invoice removes it from the queue; the sidebar count follows on the next page load."
+        ]
+      },
+      "tokens": [
+        {
+          "name": "--animation-indeterminate",
+          "value": "1.5s ease-in-out infinite",
+          "tier": "semantic"
+        },
+        {
+          "name": "--badge-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-text-color",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--border-width-default",
+          "value": "1px",
+          "tier": "semantic"
+        },
+        {
+          "name": "--button-chrome-bg-hover",
+          "value": "color-mix(in srgb, currentColor 14%, transparent)",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-md",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-sm",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--card-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-header-bg",
+          "value": "transparent",
+          "tier": "component"
+        },
+        {
+          "name": "--color-background-brand",
+          "value": "#005862",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand-hover",
+          "value": "#00474f",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-raised",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-sunken",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-danger",
+          "value": "#ce2c31",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-danger-hover",
+          "value": "#641723",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-danger-muted",
+          "value": "#feebec",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-info-hover",
+          "value": "#113264",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-info-muted",
+          "value": "#e6f4fe",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default",
+          "value": "#dcdcdc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-strong",
+          "value": "#bdbdbd",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-subtle",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-utility-danger",
+          "value": "#fdbdbe",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-utility-info",
+          "value": "#acd8fc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default",
+          "value": "#3d3d3d",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-knockout",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-secondary",
+          "value": "#525252",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-utility-danger",
+          "value": "#ce2c31",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-utility-info",
+          "value": "#0d74ce",
+          "tier": "semantic"
+        },
+        {
+          "name": "--empty-state-icon-size-md",
+          "value": "48px",
+          "tier": "component"
+        },
+        {
+          "name": "--empty-state-icon-size-sm",
+          "value": "32px",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-color",
+          "value": "#3e9b4f",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-offset",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-width",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--gap",
+          "value": "3rem",
+          "tier": "component"
+        },
+        {
+          "name": "--icon-size-md",
+          "value": "20px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--icon-size-sm",
+          "value": "16px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--progress-bar-height-md",
+          "value": "8px",
+          "tier": "component"
+        },
+        {
+          "name": "--progress-bar-height-sm",
+          "value": "4px",
+          "tier": "component"
+        },
+        {
+          "name": "--radius-chip",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-md",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-pill",
+          "value": "9999px",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-sm",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--spacing-100",
+          "value": ".25rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-150",
+          "value": ".375rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-200",
+          "value": ".5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-250",
+          "value": ".625rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-300",
+          "value": ".75rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-400",
+          "value": "1rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-500",
+          "value": "1.5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-600",
+          "value": "2rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--transition-fast",
+          "value": ".15s ease",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-xs-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-xs-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-xs-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-xs-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-xs-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-meta-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-meta-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-meta-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-meta-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-meta-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-line-height",
+          "value": "1",
+          "tier": "semantic"
+        }
+      ],
+      "components": [
+        {
+          "name": "bcn-pbq",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnInvoiceQueue.astro",
+          "target": null
+        },
+        {
+          "name": "esa-badge",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-badge.astro",
+          "target": "ui-badge"
+        },
+        {
+          "name": "esa-button",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-button.astro",
+          "target": "ui-button"
+        },
+        {
+          "name": "esa-card",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-card.astro",
+          "target": null
+        },
+        {
+          "name": "esa-empty-state",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-empty-state.astro",
+          "target": null
+        },
+        {
+          "name": "esa-icon",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-icon.astro",
+          "target": null
+        },
+        {
+          "name": "esa-progress-bar",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-progress-bar.astro",
+          "target": null
+        },
+        {
+          "name": "esa-select",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-select.ts",
+          "target": null
+        },
+        {
+          "name": "esa-tab-layout",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-tab-layout.ts",
+          "target": null
+        },
+        {
+          "name": "esa-text-field",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-text-field.ts",
+          "target": null
+        }
+      ],
+      "claudePath": "claude/review-queue.md",
+      "repoPath": "public/handoff/prototypes-program-budget-invoices/claude/review-queue.md",
+      "parts": [
+        "claude/review-queue.markup-1.md",
+        "claude/review-queue.markup-2.md",
+        "claude/review-queue.markup-3.md",
+        "claude/review-queue.styles.md"
+      ],
+      "shots": {
+        "desktop": "claude/review-queue.desktop.png",
+        "phone": "claude/review-queue.phone.png"
+      },
+      "bytes": 122288,
+      "specBytes": 8216,
+      "files": 5,
+      "collapsed": 55
+    }
+  ]
+}

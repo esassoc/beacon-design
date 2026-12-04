@@ -1,73 +1,107 @@
 # Floating help bar (app-wide)
 
-Aldo's home: a floating utility pill fixed to the bottom-center of the viewport on EVERY page — Figma-toolbar energy, a dark glass surface deliberately distinct from the white app chrome. Left to right: the primary Guidance affordance (Aldo mark + label), a hairline divider, an icon-only Search button, and a What's-new icon button carrying an unread dot.
+Help & Guidance · source prototype: https://esassoc.github.io/beacon-design/prototypes/help/
+
+![Floating help bar (app-wide), desktop](https://esassoc.github.io/beacon-design/handoff/prototypes-help/claude/floating-help-bar-app-wide.desktop.png)
+
+Phone width: https://esassoc.github.io/beacon-design/handoff/prototypes-help/claude/floating-help-bar-app-wide.phone.png
+
+Aldo's home: a floating utility pill fixed to the bottom-center of the viewport on EVERY page — Figma-toolbar energy, a dark glass surface deliberately distinct from the white app chrome. Left to right: the primary Guidance affordance (Aldo mark + label), a hairline divider, an icon-only Search button, and a What's-new icon button.
 
 ## Key decisions
+
 - Mounted once in the AppShell chrome, so in-context help is available from any route without per-page wiring.
 - Composed BLIND against its siblings: the bar adds NO open behavior for the drawer or for search. It only advertises the hooks the siblings already listen on — [data-help-trigger] (the guidance drawer opens on clicks here, via a document-level delegated listener) and [data-omni-trigger] (the existing global omni-search palette).
-- The only local state it owns is the What's-new unread dot: the first open writes the newest entry date to localStorage 'bcn-whats-new-seen' and retires the dot for that browser.
+- It owns no local state: the What's-new button carries no unread dot (dropped 2026-10-22; the button is a doorway, not a notifier).
 - The What's-new trigger uses the notepad-text glyph — the same mark as the Release Notes page title. esa-icon-button forwards only a registry icon NAME (no custom paths passthrough), so that glyph was registered in the ecology icon registry rather than inlined here.
 - Dark glass, but the popover it opens stays a white content surface — the bar is chrome, the panel is content.
 
 ## Gotchas
+
 - esa-app-bar is the fixed TOP chrome strip, not a detached floating toolbar — the pill shell is this component's own composition glue. Everything inside it that CAN be a lego is one: esa-icon-button for Search and What's new, esa-tooltip for the Search hint, esa-popover for the What's-new panel.
 - The Guidance control is bespoke because it pairs the animated Aldo mark with a text label, and esa-button / esa-icon-button accept only a Lucide icon name — not a custom SVG mark.
 - localStorage access is wrapped in try/catch: in private mode the dot simply stops persisting rather than throwing.
 - The bar is fixed to the viewport bottom-center — it must clear any page content that also anchors to the bottom, and it sits above page content but below modal chrome.
 
 ## Done when
+
 - The pill floats bottom-center on every route; Guidance opens the drawer, Search opens the omni palette, What's new opens its popover above the bar; the unread dot disappears after the first open and stays gone on reload.
 
+## Components
+
+- `bcn-aldo-mark` (spoke) · `src/components/bcn/BcnHelpDot.astro`
+- `bcn-help-bar` (spoke) · `src/components/bcn/BcnHelpBar.astro`
+- `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
+- `esa-icon` (hub) · `packages/ecology/src/components/esa-icon.astro`
+- `esa-popover` (hub) · `packages/ecology/src/components/esa-popover.ts`
+- `esa-tooltip` (hub) · `packages/ecology/src/components/esa-tooltip.ts`
+
 ## Markup
+
 ```html
-<div
-  class="bcn-help-bar"
-  data-help-bar=""
-  data-newest="2026-06-02"
-  role="toolbar"
-  aria-label="Help &amp; utilities"
->
-  <!-- Primary: Guidance — the Aldo mark + visible label; opens the guidance drawer via hook. --><button
-    type="button"
-    class="bcn-help-bar__guidance"
-    data-help-trigger=""
-    aria-haspopup="dialog"
-  >
-    <span class="bcn-aldo-mark" data-size="sm" aria-hidden="true"
-      ><svg
-        class="bcn-aldo-mark__glyph"
-        viewBox="0 0 64 64"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="3.5"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-      >
-        <path d="M47.59 23A18 18 0 1 1 31.37 14.01"></path>
-        <path d="M43.05 25.55A12.3 12.3 0 1 1 31.97 19.41"></path>
-        <path d="M38.52 28.1A6.6 6.6 0 1 1 32.57 24.8"></path>
-        <circle
-          cx="33.2"
-          cy="31.1"
-          r="2"
-          fill="currentColor"
-          stroke="none"
-        ></circle></svg></span
-    ><span class="bcn-help-bar__guidance-label">Guidance</span></button
-  ><span class="bcn-help-bar__divider" aria-hidden="true"></span
+<div class="bcn-help-bar" data-help-bar="" role="toolbar" aria-label="Help &amp; utilities">
+  <!-- Primary: Guidance — the Aldo mark alone (the label went 2026-10-21), named by
+       aria-label and the tooltip; opens the guidance drawer via hook. --><esa-tooltip
+    class="bcn-help-bar__tooltip"
+    text="Help &amp; Guidance"
+    position="above"
+    delay="150"
+    align="center"
+    ><button
+      type="button"
+      class="bcn-help-bar__guidance"
+      data-help-trigger=""
+      aria-haspopup="dialog"
+      aria-label="Help &amp; Guidance"
+    >
+      <span class="bcn-aldo-mark" data-size="md" data-variant="rings" aria-hidden="true"
+        ><svg
+          class="bcn-aldo-mark__glyph"
+          viewBox="12 12 40 40"
+          fill="none"
+          stroke="url(#bcn-aldo-ring-oky9sav)"
+          stroke-width="3.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <defs>
+            <linearGradient
+              id="bcn-aldo-ring-oky9sav"
+              x1="14"
+              y1="12"
+              x2="52"
+              y2="50"
+              gradientUnits="userSpaceOnUse"
+            >
+              <stop offset="0" class="bcn-aldo-mark__from"></stop>
+              <stop offset="1" class="bcn-aldo-mark__to"></stop>
+            </linearGradient>
+          </defs>
+          <path d="M47.59 23A18 18 0 1 1 31.37 14.01"></path>
+          <path d="M43.05 25.55A12.3 12.3 0 1 1 31.97 19.41"></path>
+          <path d="M38.52 28.1A6.6 6.6 0 1 1 32.57 24.8"></path>
+          <circle
+            cx="33.2"
+            cy="31.1"
+            r="2"
+            fill="url(#bcn-aldo-ring-oky9sav)"
+            stroke="none"
+          ></circle></svg
+      ></span></button></esa-tooltip
   ><!-- Attach Evidence of Compliance — icon-only; the tooltip host carries the drawer's open hook.
-       GLYPH NOTE: the spoke's committed evidence glyph is the paperclip in global-search's
-       SCOPES (what the ⌘K palette shows for Evidence of Compliance), but esa-icon-button
-       forwards only a registry `name` — no custom `paths` — and the hub registry has no
-       paperclip. Using 'file-text' until paperclip is registered in the hub, the same
-       constraint and the same fix as 'notepad-text' below.
+       GLYPH: the paper clip, as on prod's bar and in global-search's SCOPES (what the ⌘K
+       palette shows for Evidence of Compliance). The hub registry has no paperclip and
+       iconOnly takes only a registry name, so the glyph rides in the lego's default slot
+       as an EsaIcon with `paths`, and the esa-button--icon-only class keeps the square
+       icon-button geometry. Swap to icon="paperclip" once the hub registers it.
        This slot used to hold a duplicate Search button. It was replaced (product meeting
        2026-08-04): search already has the top bar's own field and ⌘K, and this bar is
        where Beacon's bottom affordances live, which is where the global evidence drawer
        belongs. --><esa-tooltip
     class="bcn-help-bar__tooltip"
-    text="Attach Evidence of Compliance"
+    text="Add Evidence"
     position="above"
+    delay="150"
     data-evidence-trigger="true"
     align="center"
     ><span
@@ -75,44 +109,10 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
       ><button
         class="esa-button__native typography-microcopy-md"
         type="button"
-        aria-label="Attach Evidence of Compliance"
-        title="Attach Evidence of Compliance"
+        aria-label="Add Evidence"
       >
-        <span class="esa-icon esa-icon--md" aria-hidden="true"
-          ><svg
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            focusable="false"
-          >
-            <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path>
-            <path d="M14 2v4a2 2 0 0 0 2 2h4"></path>
-            <path d="M10 9H8"></path>
-            <path d="M16 13H8"></path>
-            <path d="M16 17H8"></path></svg
-        ></span></button></span></esa-tooltip
-  ><!-- What's new — icon-only trigger + unread dot; esa-popover panel opens above the bar. --><esa-popover
-    class="bcn-help-bar__popover"
-    position="top"
-    trigger="click"
-    offset="12"
-    appearance="default"
-    ><span class="bcn-help-bar__whatsnew" data-whatsnew=""
-      ><span
-        class="esa-button esa-button--variant-chrome esa-button--appearance-fill esa-button--md esa-button--icon-only"
-        ><button
-          class="esa-button__native typography-microcopy-md"
-          type="button"
-          aria-label="What's new"
-          title="What's new"
-          aria-expanded="false"
-        >
-          <span class="esa-icon esa-icon--md" aria-hidden="true"
+        <span class="esa-button__label"
+          ><span class="esa-icon esa-icon--md" aria-hidden="true"
             ><svg
               width="20"
               height="20"
@@ -124,72 +124,140 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
               stroke-linejoin="round"
               focusable="false"
             >
-              <path d="M8 2v4"></path>
-              <path d="M12 2v4"></path>
-              <path d="M16 2v4"></path>
-              <rect width="16" height="18" x="4" y="4" rx="2"></rect>
-              <path d="M8 10h6"></path>
-              <path d="M8 14h8"></path>
-              <path d="M8 18h5"></path></svg
-          ></span></button></span
-      ><span class="bcn-help-bar__dot" data-whatsnew-dot="" aria-hidden="true"></span
-    ></span>
+              <path
+                d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"
+              ></path></svg></span
+        ></span></button></span></esa-tooltip
+  ><!-- What's new — icon-only trigger; esa-popover panel opens above the bar. --><esa-popover
+    class="bcn-help-bar__popover"
+    position="top"
+    trigger="click"
+    offset="12"
+    appearance="default"
+    ><esa-tooltip
+      class="bcn-help-bar__tooltip"
+      text="Release Notes"
+      position="above"
+      delay="150"
+      align="center"
+      ><span class="bcn-help-bar__whatsnew" data-whatsnew=""
+        ><span
+          class="esa-button esa-button--variant-chrome esa-button--appearance-fill esa-button--md esa-button--icon-only"
+          ><button
+            class="esa-button__native typography-microcopy-md"
+            type="button"
+            aria-label="Release Notes"
+            title="Release Notes"
+            aria-expanded="false"
+          >
+            <span class="esa-icon esa-icon--md" aria-hidden="true"
+              ><svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                focusable="false"
+              >
+                <path d="M8 2v4"></path>
+                <path d="M12 2v4"></path>
+                <path d="M16 2v4"></path>
+                <rect width="16" height="18" x="4" y="4" rx="2"></rect>
+                <path d="M8 10h6"></path>
+                <path d="M8 14h8"></path>
+                <path d="M8 18h5"></path></svg
+            ></span></button></span></span
+    ></esa-tooltip>
     <div slot="content" class="bcn-help-bar__panel">
-      <header class="bcn-help-bar__panel-header">
-        <p class="bcn-help-bar__panel-title">What's new</p>
-        <p class="bcn-help-bar__panel-release">
-          1.33.0 · <time datetime="2026-06-02">Jun 2, 2026</time>
-        </p>
-      </header>
+      <p class="bcn-help-bar__panel-release">
+        <span class="bcn-help-bar__pill">1.41.0</span
+        ><time class="bcn-help-bar__panel-date" datetime="2026-10-13">October 13, 2026</time>
+      </p>
+      <p class="bcn-help-bar__panel-title">What's New</p>
       <ul class="bcn-help-bar__panel-list">
-        <li class="bcn-help-bar__panel-item">
+        <li>
           <a
             class="bcn-help-bar__panel-link"
-            href="/beacon-design/prototypes/release-notes#v1-33-0"
-            ><p class="bcn-help-bar__panel-item-title">Commitment Lists</p>
-            <p class="bcn-help-bar__panel-item-blurb">
-              Save a filtered view of commitments as a reusable, named List, then reopen
-              it anytime to scope the grid to just its members.
-            </p></a
+            href="/beacon-design/prototypes/release-notes#v1-41-0-lists"
+            ><span class="bcn-help-bar__panel-item-title">Lists replace Action Lists</span
+            ><span class="bcn-help-bar__panel-item-text"
+              >One Lists page per project holds action lists and commitment lists.</span
+            ></a
           >
         </li>
-        <li class="bcn-help-bar__panel-item">
+        <li>
           <a
             class="bcn-help-bar__panel-link"
-            href="/beacon-design/prototypes/release-notes#v1-33-0"
-            ><p class="bcn-help-bar__panel-item-title">Evidence of Compliance</p>
-            <p class="bcn-help-bar__panel-item-blurb">
-              Every Evidence of Compliance record now lives in one Data Catalog grid with
-              Project, Component, and Work Area scope selectors, instead of separate tabs
-              on each page.
-            </p></a
+            href="/beacon-design/prototypes/release-notes#v1-41-0-monitoring-dashboard"
+            ><span class="bcn-help-bar__panel-item-title"
+              >Configurable Monitoring Portal dashboard</span
+            ><span class="bcn-help-bar__panel-item-text"
+              >Admins build the dashboard from a gallery of widgets.</span
+            ></a
           >
         </li>
-        <li class="bcn-help-bar__panel-item">
+        <li>
           <a
             class="bcn-help-bar__panel-link"
-            href="/beacon-design/prototypes/release-notes#v1-33-0"
-            ><p class="bcn-help-bar__panel-item-title">Commitment Compliance</p>
-            <p class="bcn-help-bar__panel-item-blurb">
-              A new Monitoring Portal section shows which commitments are out of
-              compliance and the field observations driving it, matched by species.
-            </p></a
+            href="/beacon-design/prototypes/release-notes#v1-41-0-list-evidence"
+            ><span class="bcn-help-bar__panel-item-title">Evidence for a whole action list</span
+            ><span class="bcn-help-bar__panel-item-text"
+              >Save one set of evidence to every action on a component.</span
+            ></a
           >
         </li>
       </ul>
-      <div class="bcn-help-bar__panel-footer">
-        <a class="bcn-help-bar__panel-all" href="/beacon-design/prototypes/release-notes"
-          >All release notes<span class="bcn-help-bar__panel-all-arrow" aria-hidden="true"
-            >→</span
-          ></a
-        >
+      <div class="bcn-help-bar__panel-prev">
+        <p class="bcn-help-bar__panel-earlier">Earlier</p>
+        <ul class="bcn-help-bar__panel-prev-list">
+          <li>
+            <a
+              class="bcn-help-bar__panel-prev-link"
+              href="/beacon-design/prototypes/release-notes#v1-40-0"
+              ><span class="bcn-help-bar__pill bcn-help-bar__pill--sm">1.40.0</span
+              ><span class="bcn-help-bar__panel-prev-text"
+                >Component dashboards&nbsp;· Evidence upload in the evidence drawer</span
+              ></a
+            >
+          </li>
+          <li>
+            <a
+              class="bcn-help-bar__panel-prev-link"
+              href="/beacon-design/prototypes/release-notes#v1-39-0"
+              ><span class="bcn-help-bar__pill bcn-help-bar__pill--sm">1.39.0</span
+              ><span class="bcn-help-bar__panel-prev-text"
+                >Project dashboard homepage&nbsp;· Global search ranking and results</span
+              ></a
+            >
+          </li>
+        </ul>
       </div>
-    </div></esa-popover
-  >
+      <a class="bcn-help-bar__panel-all" href="/beacon-design/prototypes/release-notes"
+        >All release notes
+        <span class="esa-icon esa-icon--sm" aria-hidden="true"
+          ><svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            focusable="false"
+          >
+            <path d="M5 12h14"></path>
+            <path d="m12 5 7 7-7 7"></path></svg></span
+      ></a></div
+  ></esa-popover>
 </div>
 ```
 
 ## Styles
+
 ```css
 .typography-microcopy-md {
   font-family: var(--typography-microcopy-md-font-family);
@@ -197,20 +265,6 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
   font-weight: var(--typography-microcopy-md-font-weight);
   line-height: var(--typography-microcopy-md-line-height);
   letter-spacing: var(--typography-microcopy-md-letter-spacing);
-}
-.typography-microcopy-md-subtle {
-  font-family: var(--typography-microcopy-md-subtle-font-family);
-  font-size: var(--typography-microcopy-md-subtle-font-size);
-  font-weight: var(--typography-microcopy-md-subtle-font-weight);
-  line-height: var(--typography-microcopy-md-subtle-line-height);
-  letter-spacing: var(--typography-microcopy-md-subtle-letter-spacing);
-}
-.typography-microcopy-md-strong {
-  font-family: var(--typography-microcopy-md-strong-font-family);
-  font-size: var(--typography-microcopy-md-strong-font-size);
-  font-weight: var(--typography-microcopy-md-strong-font-weight);
-  line-height: var(--typography-microcopy-md-strong-line-height);
-  letter-spacing: var(--typography-microcopy-md-strong-letter-spacing);
 }
 .bcn-search-trigger .esa-icon {
   color: var(--color-content-default-tertiary);
@@ -243,11 +297,29 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
   height: 100%;
   display: block;
 }
+.bcn-aldo-mark[data-variant="rings"] {
+  width: var(--bcn-aldo-mark-size, 24px);
+  height: var(--bcn-aldo-mark-size, 24px);
+  background: 0 0;
+  border-radius: 0;
+}
+.bcn-aldo-mark__from {
+  stop-color: var(--bcn-aldo-ring-from, var(--color-teal-6));
+}
+.bcn-aldo-mark__to {
+  stop-color: var(--bcn-aldo-ring-to, var(--color-teal-9));
+}
 .bcn-aldo-mark[data-animated] {
   animation: 2s ease-in-out infinite bcn-aldo-pulse;
 }
 .bcn-aldo-mark[data-animated] .bcn-aldo-mark__glyph {
   animation: 12s linear infinite bcn-aldo-spin;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bcn-aldo-mark[data-animated],
+  .bcn-aldo-mark[data-animated] .bcn-aldo-mark__glyph {
+    animation: none;
+  }
 }
 .bcn-help-bar {
   z-index: 1000;
@@ -266,12 +338,21 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
   transform: translate(-50%);
   box-shadow: 0 8px 24px #00000047;
 }
+@supports not (backdrop-filter: blur(1px)) {
+  .bcn-help-bar {
+    background: var(--bcn-helpbar-bg-solid);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .bcn-help-bar {
+    background: var(--bcn-helpbar-bg-solid);
+    backdrop-filter: none;
+  }
+}
 .bcn-help-bar__guidance {
-  align-items: center;
-  gap: var(--spacing-150);
-  height: 40px;
-  padding: 0 var(--spacing-250, 0.625rem);
   border-radius: var(--radius-200, 8px);
+  width: 40px;
+  height: 40px;
   color: var(--bcn-helpbar-fg);
   font-family: inherit;
   font-size: var(--font-size-200, 0.9375rem);
@@ -280,28 +361,43 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
   transition: background var(--transition-fast, 0.15s ease);
   background: 0 0;
   border: 0;
+  justify-content: center;
+  align-items: center;
+  padding: 0;
   line-height: 1;
   display: inline-flex;
 }
 .bcn-help-bar__guidance:hover {
   background: var(--bcn-helpbar-hover-bg);
 }
+.bcn-help-bar__guidance {
+  --bcn-aldo-mark-size: 20px;
+  --bcn-aldo-ring-from: var(--color-teal-7);
+  --bcn-aldo-ring-to: var(--bcn-aldo);
+}
+.bcn-help-bar__guidance[aria-pressed="true"] {
+  background: var(--bcn-helpbar-hover-bg);
+  box-shadow: inset 0 0 0 1px var(--bcn-aldo);
+}
 .bcn-help-bar__guidance:focus-visible {
   outline: 2px solid var(--bcn-helpbar-fg);
   outline-offset: 2px;
 }
-.bcn-help-bar__guidance-label {
-  white-space: nowrap;
-}
-.bcn-help-bar__divider {
-  width: 1px;
-  height: 22px;
-  margin: 0 var(--spacing-050, 2px);
-  background: var(--bcn-helpbar-divider);
-  flex: none;
-}
 .bcn-help-bar__tooltip,
 .bcn-help-bar__popover {
+  display: inline-flex;
+}
+.bcn-help-bar__popover {
+  --_popover-bg: var(--color-background-default);
+  --_popover-radius: 12px;
+  --_popover-padding: 20px 24px;
+}
+.bcn-help-bar__tooltip {
+  --color-background-default-knockout: var(--bcn-helpbar-bg-solid);
+  --color-content-default-knockout: var(--bcn-helpbar-fg);
+}
+.bcn-help-bar__tooltip .esa-button__label {
+  line-height: 0;
   display: inline-flex;
 }
 .bcn-help-bar .esa-icon-button {
@@ -314,112 +410,175 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
 }
 .bcn-help-bar__whatsnew {
   display: inline-flex;
-  position: relative;
-}
-.bcn-help-bar__dot {
-  background: var(--bcn-aldo);
-  width: 8px;
-  height: 8px;
-  box-shadow: 0 0 0 2px var(--bcn-helpbar-bg-solid);
-  pointer-events: none;
-  border-radius: 50%;
-  position: absolute;
-  top: 7px;
-  right: 7px;
-}
-.bcn-help-bar__dot[hidden] {
-  display: none;
 }
 .bcn-help-bar__panel {
-  width: 340px;
-  max-width: 84vw;
+  width: min(400px, var(--_room, 400px));
+  max-block-size: var(--_room-h, none);
   color: var(--color-content-default);
-}
-.bcn-help-bar__panel-header {
-  justify-content: space-between;
-  align-items: baseline;
-  gap: var(--spacing-200);
-  margin: 0 0 var(--spacing-300);
+  white-space: normal;
+  text-align: start;
+  flex-direction: column;
   display: flex;
+  overflow-y: auto;
 }
-.bcn-help-bar__panel-title {
-  font-size: var(--font-size-200, 0.9375rem);
-  font-weight: var(--typography-font-weight-semibold);
-  color: var(--color-content-default);
+:where(.bcn-help-bar__panel) p {
   margin: 0;
 }
 .bcn-help-bar__panel-release {
-  font-size: var(--font-size-150, 0.875rem);
+  align-items: center;
+  gap: 10px;
+  display: flex;
+}
+.bcn-help-bar__pill {
+  padding: 3px var(--spacing-200);
+  background: color-mix(in srgb, var(--color-content-brand) 10%, transparent);
+  color: var(--color-content-brand);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: var(--typography-font-weight-medium);
+  font-variant-numeric: tabular-nums;
+  border-radius: 7px;
+  flex: none;
+}
+.bcn-help-bar__pill--sm {
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 12px;
+  line-height: 16px;
+}
+.bcn-help-bar__panel-date,
+.bcn-help-bar__panel-earlier {
   color: var(--color-content-default-tertiary);
-  white-space: nowrap;
-  margin: 0;
+  font-size: 13px;
+  line-height: 18px;
+}
+.bcn-help-bar__panel-title,
+.bcn-help-bar__panel-item-title {
+  font-family: var(--font-decorative);
+  font-weight: var(--typography-font-weight-medium);
+  color: var(--color-content-default);
+}
+.bcn-help-bar__panel-title {
+  margin: 12px 0 4px;
+  font-size: 24px;
+  line-height: 30px;
 }
 .bcn-help-bar__panel-list {
-  gap: var(--spacing-200);
-  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
-  display: flex;
+}
+.bcn-help-bar__panel-list li + li {
+  border-block-start: 1px solid var(--color-border-default-subtle);
 }
 .bcn-help-bar__panel-link {
-  padding: var(--spacing-150) var(--spacing-150);
-  margin: 0 calc(var(--spacing-150) * -1);
-  border-radius: var(--radius-200, 8px);
+  gap: var(--spacing-050);
   color: inherit;
-  transition: background var(--transition-fast, 0.15s ease);
+  flex-direction: column;
+  padding-block: 14px;
   text-decoration: none;
-  display: block;
-}
-.bcn-help-bar__panel-link:hover {
-  background: var(--color-background-elevation-sunken);
-}
-.bcn-help-bar__panel-link:focus-visible {
-  outline: 2px solid var(--color-content-link);
-  outline-offset: 2px;
+  display: flex;
 }
 .bcn-help-bar__panel-item-title {
-  font-family: var(--font-decorative);
-  font-size: 1.0625rem;
-  font-weight: var(--typography-font-weight-semibold);
-  color: var(--color-content-default);
-  margin: 0 0 2px;
-  line-height: 1.3;
+  transition: color var(--transition-fast, 0.15s ease);
+  font-size: 17px;
+  line-height: 23px;
 }
-.bcn-help-bar__panel-item-blurb {
-  font-size: var(--font-size-150, 0.875rem);
-  font-weight: var(--typography-font-weight-regular, 400);
+.bcn-help-bar__panel-link:hover .bcn-help-bar__panel-item-title {
+  color: var(--color-content-brand);
+}
+.bcn-help-bar__panel-item-text {
+  color: var(--color-content-default-tertiary);
+  font-size: 14px;
+  line-height: 21px;
+}
+.bcn-help-bar__panel-link:focus-visible,
+.bcn-help-bar__panel-prev-link:focus-visible,
+.bcn-help-bar__panel-all:focus-visible {
+  outline: 2px solid var(--color-content-link);
+  outline-offset: 1px;
+  border-radius: var(--radius-md);
+}
+.bcn-help-bar__panel-prev {
+  border-block-start: 1px solid var(--color-border-default-subtle);
+}
+.bcn-help-bar__panel-earlier {
+  font-weight: var(--typography-font-weight-medium);
+  padding-block: 14px 6px;
+}
+.bcn-help-bar__panel-prev-list {
+  margin: 0 calc(var(--spacing-200) * -1) 14px;
+  padding: 0;
+  list-style: none;
+}
+.bcn-help-bar__panel-prev-link {
+  padding: 6px var(--spacing-200);
+  border-radius: var(--radius-lg);
   color: var(--color-content-default-secondary);
-  margin: 0;
-  line-height: 1.45;
+  transition:
+    background var(--transition-fast, 0.15s ease),
+    color var(--transition-fast, 0.15s ease);
+  align-items: flex-start;
+  gap: 10px;
+  text-decoration: none;
+  display: flex;
 }
-.bcn-help-bar__panel-footer {
-  margin-top: var(--spacing-300);
-  padding-top: var(--spacing-250, 0.625rem);
-  border-top: 1px solid var(--color-border-default);
+.bcn-help-bar__panel-prev-link .bcn-help-bar__pill--sm {
+  margin-block-start: 2px;
+}
+.bcn-help-bar__panel-prev-link:hover {
+  background: var(--color-background-elevation-sunken);
+  color: var(--color-content-brand);
+}
+.bcn-help-bar__panel-prev-text {
+  font-size: 14px;
+  line-height: 20px;
 }
 .bcn-help-bar__panel-all {
-  font-size: var(--font-size-150, 0.875rem);
-  font-weight: var(--typography-font-weight-medium);
-  color: var(--color-content-link);
   align-items: center;
-  gap: 4px;
+  gap: var(--spacing-100);
+  border-block-start: 1px solid var(--color-border-default-subtle);
+  inline-size: 100%;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: var(--typography-font-weight-medium);
+  color: var(--color-content-brand);
+  align-self: flex-start;
+  padding-block-start: 14px;
   text-decoration: none;
   display: inline-flex;
 }
 .bcn-help-bar__panel-all:hover {
   text-decoration: underline;
 }
-.bcn-help-bar__panel-all:focus-visible {
-  outline: 2px solid var(--color-content-link);
-  outline-offset: 2px;
-  border-radius: 2px;
+.bcn-aldo-msg__tools .esa-button__native:hover:not(:disabled) {
+  color: var(--bcn-aldo-600);
 }
-.bcn-help-bar__panel-all-arrow {
-  transition: transform 0.15s;
+.bcn-aldo-composer__send[data-empty] .esa-button__native {
+  cursor: not-allowed;
 }
-.bcn-help-bar__panel-all:hover .bcn-help-bar__panel-all-arrow {
-  transform: translate(2px);
+.bcn-admin-btn,
+.bcn-admin-btn .esa-button {
+  display: inline-flex;
+}
+.bcn-admin-btn .esa-button__native {
+  --focus-ring-color: #fff;
+  border-radius: var(--radius-full);
+  color: #ffffffb8;
+  block-size: 22px;
+  min-block-size: 0;
+  inline-size: 22px;
+  min-inline-size: 0;
+  padding: 0;
+}
+.bcn-admin-btn .esa-button__native:hover,
+.bcn-admin-btn .esa-button__native:focus-visible {
+  color: #fff;
+  background: #ffffff24;
+}
+.bcn-admin-btn .esa-icon {
+  block-size: 14px;
+  inline-size: 14px;
 }
 .bcn-gd__label .esa-icon {
   color: var(--color-content-default-tertiary);
@@ -435,6 +594,11 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
 .bcn-disclosure[aria-expanded="false"] .esa-icon {
   transform: rotate(-90deg);
 }
+@media (prefers-reduced-motion: reduce) {
+  .bcn-disclosure .esa-icon {
+    transition: none;
+  }
+}
 .bcn-ev-staging__title .esa-icon {
   color: var(--color-content-default-tertiary);
   flex: none;
@@ -442,9 +606,6 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
 .bcn-ev-targets__title .esa-icon {
   color: var(--color-content-default-tertiary);
   flex: none;
-}
-.topbar__right .esa-icon-button {
-  color: var(--color-content-default-secondary);
 }
 .user-panel__item .esa-icon {
   color: var(--bcn-gray-500);
@@ -491,58 +652,6 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
   --_btn-tint-hover: color-mix(in srgb, var(--_accent) 8%, transparent);
   --_btn-tint-active: color-mix(in srgb, var(--_accent) 14%, transparent);
   display: inline-block;
-}
-.esa-button--xs {
-  --_btn-pad-y: var(--spacing-200, 0.5rem);
-  --_btn-padding-x: var(--spacing-200, 0.5rem);
-  --_btn-radius: var(--button-radius-xs, 4px);
-}
-.esa-button--sm {
-  --_btn-pad-y: var(--spacing-250, 0.625rem);
-  --_btn-padding-x: var(--spacing-250, 0.625rem);
-  --_btn-radius: var(--button-radius-sm, 4px);
-}
-.esa-button--lg {
-  --_btn-pad-y: var(--spacing-400, 1rem);
-  --_btn-padding-x: var(--spacing-400, 1rem);
-  --_btn-radius: var(--button-radius-lg, 8px);
-}
-.esa-button--variant-primary {
-  --_accent-text: var(--color-content-brand);
-}
-.esa-button--variant-secondary {
-  --_accent: var(--color-background-brand-muted);
-  --_accent-hover: var(--color-background-brand-muted-hover);
-  --_on: var(--color-content-on-brand-muted, var(--color-content-default));
-  --_accent-text: var(--color-content-brand);
-  --_accent-border: var(--color-border-default-strong, #bbb);
-}
-.esa-button--variant-danger {
-  --_accent: var(--color-background-utility-danger);
-  --_accent-hover: var(--color-background-utility-danger-hover);
-  --_accent-text: var(--color-content-utility-danger);
-}
-.esa-button--variant-success {
-  --_accent: var(--color-background-utility-success);
-  --_accent-hover: var(--color-background-utility-success-hover);
-  --_on: var(--color-content-on-utility-success);
-  --_accent-text: var(--color-content-utility-success);
-}
-.esa-button--variant-warning {
-  --_accent: var(--color-background-utility-warning);
-  --_accent-hover: var(--color-background-utility-warning-hover);
-  --_on: var(--button-on-warning, var(--color-content-on-utility-warning, #4f3422));
-  --_accent-text: var(--color-content-utility-warning);
-}
-.esa-button--variant-info {
-  --_accent: var(--color-background-utility-info);
-  --_accent-hover: var(--color-background-utility-info-hover);
-  --_accent-text: var(--color-content-utility-info);
-}
-.esa-button--variant-ai {
-  --_accent: var(--color-background-ai);
-  --_accent-hover: var(--color-background-ai-hover);
-  --_accent-text: var(--color-content-ai);
 }
 .esa-button--appearance-fill .esa-button__native {
   background: var(--_accent);
@@ -606,10 +715,7 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
 .esa-button--variant-chrome .esa-button__native:hover:not(:disabled),
 .esa-button--variant-chrome.esa-button--active .esa-button__native,
 .esa-button--variant-chrome.esa-button--current .esa-button__native {
-  background: var(
-    --button-chrome-bg-hover,
-    color-mix(in srgb, currentColor 14%, transparent)
-  );
+  background: var(--button-chrome-bg-hover, color-mix(in srgb, currentColor 14%, transparent));
 }
 .esa-button--variant-chrome .esa-button__native:focus-visible {
   outline-color: currentColor;
@@ -636,11 +742,6 @@ Aldo's home: a floating utility pill fixed to the bottom-center of the viewport 
   outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);
   outline-offset: var(--focus-ring-offset, 2px);
 }
-.esa-button--disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-  pointer-events: none;
-}
 .esa-button--icon-only .esa-button__native {
   padding-inline: var(--_btn-pad-y);
   aspect-ratio: 1;
@@ -663,43 +764,12 @@ summary.esa-button--variant-chrome:focus-visible {
 .esa-button__label {
   white-space: nowrap;
 }
-.esa-button__label--hidden {
-  clip-path: inset(50%);
-  white-space: nowrap;
-  width: 1px;
-  height: 1px;
-  position: absolute;
-  overflow: hidden;
-}
-.esa-button__spinner {
-  width: 1em;
-  height: 1em;
-  animation: esa-button-spin var(--animation-spin, 0.75s linear infinite);
-  border: 2px solid;
-  border-right-color: #0000;
-  border-radius: 50%;
-  display: inline-block;
-}
 .typography-microcopy-md {
   font-family: var(--typography-microcopy-md-font-family);
   font-size: var(--typography-microcopy-md-font-size);
   font-weight: var(--typography-microcopy-md-font-weight);
   line-height: var(--typography-microcopy-md-line-height);
   letter-spacing: var(--typography-microcopy-md-letter-spacing);
-}
-.typography-microcopy-md-subtle {
-  font-family: var(--typography-microcopy-md-subtle-font-family);
-  font-size: var(--typography-microcopy-md-subtle-font-size);
-  font-weight: var(--typography-microcopy-md-subtle-font-weight);
-  line-height: var(--typography-microcopy-md-subtle-line-height);
-  letter-spacing: var(--typography-microcopy-md-subtle-letter-spacing);
-}
-.typography-microcopy-md-strong {
-  font-family: var(--typography-microcopy-md-strong-font-family);
-  font-size: var(--typography-microcopy-md-strong-font-size);
-  font-weight: var(--typography-microcopy-md-strong-font-weight);
-  line-height: var(--typography-microcopy-md-strong-line-height);
-  letter-spacing: var(--typography-microcopy-md-strong-letter-spacing);
 }
 .esa-icon {
   --_icon-size: var(--icon-size-md, 20px);
@@ -710,20 +780,11 @@ summary.esa-button--variant-chrome:focus-visible {
   align-items: center;
   display: inline-flex;
 }
-.esa-icon--xs {
-  --_icon-size: var(--icon-size-xs, 14px);
-}
 .esa-icon--sm {
   --_icon-size: var(--icon-size-sm, 16px);
 }
 .esa-icon--md {
   --_icon-size: var(--icon-size-md, 20px);
-}
-.esa-icon--lg {
-  --_icon-size: var(--icon-size-lg, 24px);
-}
-.esa-icon--xl {
-  --_icon-size: var(--icon-size-xl, 28px);
 }
 .esa-icon svg {
   width: var(--_icon-size);
@@ -740,95 +801,63 @@ summary.esa-button--variant-chrome:focus-visible {
 ```
 
 ## Tokens
-- `--animation-spin`: .75s linear infinite _(semantic)_
-- `--bcn-aldo`: #08908b _(component)_
-- `--bcn-gray-1000`: #000 _(component)_
-- `--bcn-gray-400`: #989898 _(component)_
-- `--bcn-gray-500`: #7c7c7c _(component)_
-- `--bcn-gray-950`: #292929 _(component)_
-- `--bcn-helpbar-bg`: #17191bc7 _(component)_
-- `--bcn-helpbar-bg-solid`: #1f2224 _(component)_
-- `--bcn-helpbar-border`: #ffffff1f _(component)_
-- `--bcn-helpbar-divider`: #ffffff29 _(component)_
-- `--bcn-helpbar-fg`: #ffffffeb _(component)_
-- `--bcn-helpbar-fg-muted`: #ffffffb8 _(component)_
-- `--bcn-helpbar-hover-bg`: #ffffff1a _(component)_
-- `--border-width-default`: 1px _(semantic)_
-- `--button-chrome-bg-hover`: color-mix(in srgb, currentColor 14%, transparent) _(component)_
-- `--button-on-warning`: #fff _(component)_
-- `--button-radius-lg`: .25rem _(component)_
-- `--button-radius-md`: .25rem _(component)_
-- `--button-radius-sm`: .25rem _(component)_
-- `--button-radius-xs`: .25rem _(component)_
-- `--color-background-ai`: #699cc6 _(semantic)_
-- `--color-background-ai-hover`: #4c75a9 _(semantic)_
-- `--color-background-brand`: #005862 _(semantic)_
-- `--color-background-brand-hover`: #00474f _(semantic)_
-- `--color-background-brand-muted`: #eef5f4 _(semantic)_
-- `--color-background-brand-muted-hover`: #b9d6d2 _(semantic)_
-- `--color-background-elevation-raised`: #fcfcfc _(semantic)_
-- `--color-background-elevation-sunken`: #efefef _(semantic)_
-- `--color-background-utility-danger`: #ce2c31 _(semantic)_
-- `--color-background-utility-danger-hover`: #641723 _(semantic)_
-- `--color-background-utility-info`: #228be6 _(semantic)_
-- `--color-background-utility-info-hover`: #113264 _(semantic)_
-- `--color-background-utility-success`: #2e7571 _(semantic)_
-- `--color-background-utility-success-hover`: #193b2d _(semantic)_
-- `--color-background-utility-warning`: #f59e0b _(semantic)_
-- `--color-background-utility-warning-hover`: #ffba18 _(semantic)_
-- `--color-border-default`: #dcdcdc _(semantic)_
-- `--color-border-default-strong`: #bdbdbd _(semantic)_
-- `--color-content-ai`: #7d5e54 _(semantic)_
-- `--color-content-brand`: #005862 _(semantic)_
-- `--color-content-default`: #3d3d3d _(semantic)_
-- `--color-content-default-knockout`: #fcfcfc _(semantic)_
-- `--color-content-default-secondary`: #525252 _(semantic)_
-- `--color-content-default-tertiary`: #656565 _(semantic)_
-- `--color-content-link`: #005862 _(semantic)_
-- `--color-content-on-brand-muted`: #203c25 _(semantic)_
-- `--color-content-on-utility-success`: #fcfcfc _(semantic)_
-- `--color-content-on-utility-warning`: #4f3422 _(semantic)_
-- `--color-content-utility-danger`: #ce2c31 _(semantic)_
-- `--color-content-utility-info`: #0d74ce _(semantic)_
-- `--color-content-utility-success`: #218358 _(semantic)_
-- `--color-content-utility-warning`: #ab6400 _(semantic)_
-- `--focus-ring-color`: #3e9b4f _(component)_
-- `--focus-ring-offset`: 2px _(component)_
-- `--focus-ring-width`: 2px _(component)_
-- `--font-decorative`: "Besley", serif _(component)_
-- `--font-size-150`: clamp(.6875rem, .61rem + .38vw, .875rem) _(primitive)_
-- `--font-size-200`: clamp(.75rem, .66rem + .44vw, .9375rem) _(primitive)_
-- `--icon-size-lg`: 24px _(primitive)_
-- `--icon-size-md`: 20px _(primitive)_
-- `--icon-size-sm`: 16px _(primitive)_
-- `--icon-size-xl`: 28px _(primitive)_
-- `--icon-size-xs`: 14px _(primitive)_
-- `--radius-200`: .5rem _(primitive)_
-- `--radius-400`: .75rem _(primitive)_
-- `--radius-full`: 9999px _(primitive)_
-- `--spacing-050`: .125rem _(primitive)_
-- `--spacing-100`: .25rem _(primitive)_
-- `--spacing-150`: .375rem _(primitive)_
-- `--spacing-200`: .5rem _(primitive)_
-- `--spacing-250`: .625rem _(primitive)_
-- `--spacing-300`: .75rem _(primitive)_
-- `--spacing-400`: 1rem _(primitive)_
-- `--transition-fast`: .15s ease _(semantic)_
-- `--typography-font-weight-medium`: 500 _(semantic)_
-- `--typography-font-weight-regular`: 400 _(semantic)_
-- `--typography-font-weight-semibold`: 550 _(semantic)_
-- `--typography-microcopy-md-font-family`: "DM Sans", sans-serif _(semantic)_
-- `--typography-microcopy-md-font-size`: clamp(.75rem, .66rem + .44vw, .9375rem) _(semantic)_
-- `--typography-microcopy-md-font-weight`: 500 _(semantic)_
-- `--typography-microcopy-md-letter-spacing`: .01em _(semantic)_
-- `--typography-microcopy-md-line-height`: 1 _(semantic)_
-- `--typography-microcopy-md-strong-font-family`: "DM Sans", sans-serif _(semantic)_
-- `--typography-microcopy-md-strong-font-size`: clamp(.75rem, .66rem + .44vw, .9375rem) _(semantic)_
-- `--typography-microcopy-md-strong-font-weight`: 550 _(semantic)_
-- `--typography-microcopy-md-strong-letter-spacing`: .01em _(semantic)_
-- `--typography-microcopy-md-strong-line-height`: 1 _(semantic)_
-- `--typography-microcopy-md-subtle-font-family`: "DM Sans", sans-serif _(semantic)_
-- `--typography-microcopy-md-subtle-font-size`: clamp(.75rem, .66rem + .44vw, .9375rem) _(semantic)_
-- `--typography-microcopy-md-subtle-font-weight`: 400 _(semantic)_
-- `--typography-microcopy-md-subtle-letter-spacing`: .01em _(semantic)_
-- `--typography-microcopy-md-subtle-line-height`: 1 _(semantic)_
+
+| Token | Value | Tier |
+|---|---|---|
+| `--bcn-aldo` | `#08908b` | component |
+| `--bcn-aldo-600` | `#06736f` | component |
+| `--bcn-gray-1000` | `#000` | component |
+| `--bcn-gray-400` | `#989898` | component |
+| `--bcn-gray-500` | `#7c7c7c` | component |
+| `--bcn-gray-950` | `#292929` | component |
+| `--bcn-helpbar-bg` | `#17191bc7` | component |
+| `--bcn-helpbar-bg-solid` | `#1f2224` | component |
+| `--bcn-helpbar-border` | `#ffffff1f` | component |
+| `--bcn-helpbar-fg` | `#ffffffeb` | component |
+| `--bcn-helpbar-fg-muted` | `#ffffffb8` | component |
+| `--bcn-helpbar-hover-bg` | `#ffffff1a` | component |
+| `--border-width-default` | `1px` | semantic |
+| `--button-chrome-bg-hover` | `color-mix(in srgb, currentColor 14%, transparent)` | component |
+| `--button-radius-md` | `.25rem` | component |
+| `--color-background-brand` | `#005862` | semantic |
+| `--color-background-brand-hover` | `#00474f` | semantic |
+| `--color-background-default` | `#fafafa` | semantic |
+| `--color-background-elevation-raised` | `#fcfcfc` | semantic |
+| `--color-background-elevation-sunken` | `#efefef` | semantic |
+| `--color-background-utility-danger` | `#ce2c31` | semantic |
+| `--color-border-default` | `#dcdcdc` | semantic |
+| `--color-border-default-strong` | `#bdbdbd` | semantic |
+| `--color-border-default-subtle` | `#efefef` | semantic |
+| `--color-content-brand` | `#005862` | semantic |
+| `--color-content-default` | `#3d3d3d` | semantic |
+| `--color-content-default-knockout` | `#fcfcfc` | semantic |
+| `--color-content-default-secondary` | `#525252` | semantic |
+| `--color-content-default-tertiary` | `#656565` | semantic |
+| `--color-content-link` | `#005862` | semantic |
+| `--color-teal-6` | `#a1ded2` | primitive |
+| `--color-teal-7` | `#83cdc1` | primitive |
+| `--color-teal-9` | `#12a594` | primitive |
+| `--focus-ring-color` | `#3e9b4f` | component |
+| `--focus-ring-offset` | `2px` | component |
+| `--focus-ring-width` | `2px` | component |
+| `--font-decorative` | `"Besley", serif` | component |
+| `--font-size-200` | `clamp(.75rem, .66rem + .44vw, .9375rem)` | primitive |
+| `--icon-size-md` | `20px` | primitive |
+| `--icon-size-sm` | `16px` | primitive |
+| `--radius-200` | `.5rem` | primitive |
+| `--radius-400` | `.75rem` | primitive |
+| `--radius-full` | `9999px` | primitive |
+| `--radius-lg` | `.75rem` | semantic |
+| `--radius-md` | `.25rem` | semantic |
+| `--spacing-050` | `.125rem` | primitive |
+| `--spacing-100` | `.25rem` | primitive |
+| `--spacing-150` | `.375rem` | primitive |
+| `--spacing-200` | `.5rem` | primitive |
+| `--spacing-300` | `.75rem` | primitive |
+| `--transition-fast` | `.15s ease` | semantic |
+| `--typography-font-weight-medium` | `500` | semantic |
+| `--typography-microcopy-md-font-family` | `"DM Sans", sans-serif` | semantic |
+| `--typography-microcopy-md-font-size` | `clamp(.75rem, .66rem + .44vw, .9375rem)` | semantic |
+| `--typography-microcopy-md-font-weight` | `500` | semantic |
+| `--typography-microcopy-md-letter-spacing` | `.01em` | semantic |
+| `--typography-microcopy-md-line-height` | `1` | semantic |

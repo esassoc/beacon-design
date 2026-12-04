@@ -1,0 +1,1537 @@
+{
+  "name": "program-budget-invoice",
+  "title": "Invoice review",
+  "description": "One invoice beside its file: every cost line with its suggested categories and confidence, the line the AI could not decide (pick one candidate or split the amount), and approval once every line is decided.",
+  "dir": "prototypes-program-budget-invoices-HDR-3137",
+  "url": "https://esassoc.github.io/beacon-design/prototypes/program-budget/invoices/HDR-3137/",
+  "baseUrl": "https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-invoices-HDR-3137/",
+  "theme": "beacon",
+  "generatedFrom": "spec",
+  "sections": [
+    {
+      "label": "Invoice header",
+      "tag": "header",
+      "selector": "[data-bcn-irh]",
+      "html": "<header\n  class=\"bcn-irh stack\"\n  data-gap=\"md\"\n  data-bcn-irh=\"HDR-3137\"\n  data-invoices-href=\"/beacon-design/prototypes/program-budget/invoices\"\n>\n  <div>\n    <span class=\"esa-button esa-button--variant-chrome esa-button--appearance-fill esa-button--sm\"\n      ><a\n        class=\"esa-button__native typography-microcopy-xs\"\n        href=\"/beacon-design/prototypes/program-budget/invoices\"\n        ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n          ><svg\n            width=\"16\"\n            height=\"16\"\n            viewBox=\"0 0 24 24\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            stroke-width=\"2\"\n            stroke-linecap=\"round\"\n            stroke-linejoin=\"round\"\n            focusable=\"false\"\n          >\n            <path d=\"m15 18-6-6 6-6\"></path></svg></span\n        ><span class=\"esa-button__label\">Back to invoices</span></a\n      ></span\n    >\n  </div>\n  <div class=\"cluster\" data-gap=\"sm\">\n    <h1 class=\"bcn-irh__title typography-heading-lg\">Review invoice HDR-3137</h1>\n    <span data-irh-status=\"\"\n      ><span class=\"esa-badge esa-badge--warning esa-badge--sm typography-microcopy-xs-strong\"\n        ><span class=\"esa-badge__text\">Needs review</span></span\n      ></span\n    >\n  </div>\n  <div class=\"repel bcn-irh__row\" data-gap=\"md\">\n    <div class=\"cluster bcn-irh__facts\" data-gap=\"lg\">\n      <div class=\"bcn-key-value\" data-size=\"sm\" data-layout=\"stack\">\n        <span class=\"bcn-key-value__key typography-label-sm\">Contractor</span\n        ><span class=\"bcn-key-value__val typography-label-sm-strong\">HDR</span>\n      </div>\n      <div class=\"bcn-key-value\" data-size=\"sm\" data-layout=\"stack\">\n        <span class=\"bcn-key-value__key typography-label-sm\">Contract</span\n        ><span class=\"bcn-key-value__val typography-label-sm-strong\">SAFCA 2023-014 · TO-14</span>\n      </div>\n      <!-- …and 2 more like this (<div class=\"bcn-key-value\">) -->\n    </div>\n    <div class=\"cluster\" data-gap=\"sm\">\n      <span\n        class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--md\"\n        ><button\n          class=\"esa-button__native typography-microcopy-md\"\n          type=\"button\"\n          data-irh-reject=\"true\"\n        >\n          <span class=\"esa-button__label\">Reject file</span>\n        </button></span\n      ><span\n        class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--md\"\n        ><button\n          class=\"esa-button__native typography-microcopy-md\"\n          type=\"button\"\n          data-irh-draft=\"true\"\n        >\n          <span class=\"esa-button__label\">Save draft</span>\n        </button></span\n      ><span\n        class=\"esa-button esa-button--variant-primary esa-button--appearance-fill esa-button--md esa-button--disabled\"\n        ><button\n          class=\"esa-button__native typography-microcopy-md\"\n          type=\"button\"\n          disabled=\"\"\n          data-irh-approve=\"true\"\n        >\n          <span class=\"esa-icon esa-icon--md\" aria-hidden=\"true\"\n            ><svg\n              width=\"20\"\n              height=\"20\"\n              viewBox=\"0 0 24 24\"\n              fill=\"none\"\n              stroke=\"currentColor\"\n              stroke-width=\"2\"\n              stroke-linecap=\"round\"\n              stroke-linejoin=\"round\"\n              focusable=\"false\"\n            >\n              <path d=\"M20 6 9 17l-5-5\"></path></svg></span\n          ><span class=\"esa-button__label\"\n            ><span data-irh-approve-label=\"\">Approve 12 lines</span></span\n          >\n        </button></span\n      >\n    </div>\n  </div>\n  <div class=\"esa-alert-box esa-alert-box--info typography-body-sm\">\n    <div class=\"esa-alert-box__icon\">\n      <svg\n        xmlns=\"http://www.w3.org/2000/svg\"\n        width=\"20\"\n        height=\"20\"\n        viewBox=\"0 0 24 24\"\n        fill=\"none\"\n        stroke=\"currentColor\"\n        stroke-width=\"2\"\n        stroke-linecap=\"round\"\n        stroke-linejoin=\"round\"\n        aria-hidden=\"true\"\n      >\n        <circle cx=\"12\" cy=\"12\" r=\"10\"></circle>\n        <path d=\"M12 16v-4\"></path>\n        <path d=\"M12 8h.01\"></path>\n      </svg>\n    </div>\n    <div class=\"esa-alert-box__body\">\n      <div class=\"esa-alert-box__message\">\n        <p class=\"bcn-irh__alert-lead typography-label-sm-strong\" data-irh-found=\"\">\n          AI found 12 cost lines totalling $98,412.50. That matches the invoice total.\n        </p>\n        <p class=\"bcn-irh__alert-body\" data-irh-decide=\"\">\n          11 suggestions are high confidence. 1 line needs your decision before you can approve.\n        </p>\n      </div>\n    </div>\n  </div>\n  <!-- script type=\"module\" removed (449 bytes) --><esa-confirm-dialog\n    data-irh-confirm=\"true\"\n    variant=\"danger\"\n    heading=\"Reject HDR-3137?\"\n    message=\"HDR-3137.pdf leaves the review queue and none of its 12 lines are recorded.\"\n    confirm-label=\"Reject file\"\n    cancel-label=\"Cancel\"\n  ></esa-confirm-dialog>\n</header>",
+      "css": ".typography-heading-lg {\n  font-family: var(--typography-heading-lg-font-family);\n  font-size: var(--typography-heading-lg-font-size);\n  font-weight: var(--typography-heading-lg-font-weight);\n  line-height: var(--typography-heading-lg-line-height);\n  letter-spacing: var(--typography-heading-lg-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-sm {\n  font-family: var(--typography-label-sm-font-family);\n  font-size: var(--typography-label-sm-font-size);\n  font-weight: var(--typography-label-sm-font-weight);\n  line-height: var(--typography-label-sm-line-height);\n  letter-spacing: var(--typography-label-sm-letter-spacing);\n}\n.typography-label-sm-strong {\n  font-family: var(--typography-label-sm-strong-font-family);\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n  line-height: var(--typography-label-sm-strong-line-height);\n  letter-spacing: var(--typography-label-sm-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-microcopy-md {\n  font-family: var(--typography-microcopy-md-font-family);\n  font-size: var(--typography-microcopy-md-font-size);\n  font-weight: var(--typography-microcopy-md-font-weight);\n  line-height: var(--typography-microcopy-md-line-height);\n  letter-spacing: var(--typography-microcopy-md-letter-spacing);\n}\n.typography-microcopy-xs-strong {\n  font-family: var(--typography-microcopy-xs-strong-font-family);\n  font-size: var(--typography-microcopy-xs-strong-font-size);\n  font-weight: var(--typography-microcopy-xs-strong-font-weight);\n  line-height: var(--typography-microcopy-xs-strong-line-height);\n  letter-spacing: var(--typography-microcopy-xs-strong-letter-spacing);\n}\n.bcn-irh__title {\n  margin: 0;\n}\n.bcn-irh__row {\n  align-items: end;\n}\n.bcn-irh__facts {\n  row-gap: var(--spacing-200);\n}\n.bcn-irh__facts .bcn-key-value__val {\n  font-variant-numeric: tabular-nums;\n}\n.bcn-irh__alert-lead,\n.bcn-irh__alert-body {\n  margin: 0;\n}\n.bcn-irh__alert-body {\n  margin-block-start: var(--spacing-050);\n}\n.bcn-ifp__file .esa-icon {\n  color: var(--color-content-default-secondary);\n  flex: none;\n  margin-block-start: var(--spacing-050);\n}\n.bcn-clr__note .esa-icon {\n  color: var(--color-content-ai);\n  flex: none;\n  margin-block-start: var(--spacing-050);\n}\n.bcn-cl__strip-total .esa-icon {\n  flex: none;\n}\n.esa-button {\n  --_btn-pad-y: var(--spacing-300, 0.75rem);\n  --_btn-padding-x: var(--spacing-300, 0.75rem);\n  --_btn-radius: var(--button-radius-md, 0.5rem);\n  --_accent: var(--color-background-brand, #46a758);\n  --_accent-hover: var(--color-background-brand-hover, #3e9b4f);\n  --_on: var(--color-content-default-knockout, #fcfcfc);\n  --_accent-text: var(--_accent);\n  --_btn-tint-hover: color-mix(in srgb, var(--_accent) 8%, transparent);\n  --_btn-tint-active: color-mix(in srgb, var(--_accent) 14%, transparent);\n  display: inline-block;\n}\n.esa-button--sm {\n  --_btn-pad-y: var(--spacing-250, 0.625rem);\n  --_btn-padding-x: var(--spacing-250, 0.625rem);\n  --_btn-radius: var(--button-radius-sm, 4px);\n}\n.esa-button--variant-primary {\n  --_accent-text: var(--color-content-brand);\n}\n.esa-button--appearance-fill .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent-border, transparent);\n}\n.esa-button--appearance-fill .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-fill.esa-button--active .esa-button__native {\n  background: var(--_accent-hover);\n}\n.esa-button--appearance-outline .esa-button__native,\n.esa-button--appearance-dashed .esa-button__native {\n  color: var(--_accent-text);\n  border-color: var(--_accent);\n  background: 0 0;\n}\n.esa-button--appearance-dashed .esa-button__native {\n  border-style: dashed;\n}\n.esa-button--appearance-outline .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-dashed .esa-button__native:hover:not(:disabled) {\n  background: var(--_btn-tint-hover);\n}\n.esa-button--appearance-outline.esa-button--active .esa-button__native,\n.esa-button--appearance-dashed.esa-button--active .esa-button__native {\n  background: var(--_btn-tint-active);\n}\n.esa-button--appearance-soft .esa-button__native {\n  background: color-mix(\n    in srgb,\n    var(--color-background-elevation-sunken, #f0f0f0) 45%,\n    var(--color-background-elevation-raised, #fcfcfc)\n  );\n  color: var(--_accent-text);\n  border-color: var(--color-border-default-strong, #bbb);\n}\n.esa-button--appearance-soft .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-soft.esa-button--active .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent);\n}\n.esa-button--variant-ghost .esa-button__native {\n  color: var(--color-content-default, #202020);\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-ghost.esa-button--appearance-outline .esa-button__native,\n.esa-button--variant-ghost.esa-button--appearance-dashed .esa-button__native {\n  border-color: var(--color-border-default, #cecece);\n}\n.esa-button--variant-ghost .esa-button__native:hover:not(:disabled),\n.esa-button--variant-ghost.esa-button--active .esa-button__native {\n  background: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-button--variant-chrome .esa-button__native {\n  color: inherit;\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-chrome .esa-button__native:hover:not(:disabled),\n.esa-button--variant-chrome.esa-button--active .esa-button__native,\n.esa-button--variant-chrome.esa-button--current .esa-button__native {\n  background: var(--button-chrome-bg-hover, color-mix(in srgb, currentColor 14%, transparent));\n}\n.esa-button--variant-chrome .esa-button__native:focus-visible {\n  outline-color: currentColor;\n}\n.esa-button__native {\n  justify-content: center;\n  align-items: center;\n  gap: var(--spacing-200, 8px);\n  width: 100%;\n  padding-block: var(--_btn-pad-y);\n  padding-inline: var(--_btn-padding-x);\n  border: var(--border-width-default, 1px) solid transparent;\n  border-radius: var(--_btn-radius);\n  cursor: pointer;\n  transition:\n    background var(--transition-fast, 0.15s ease),\n    border-color var(--transition-fast, 0.15s ease);\n  -webkit-appearance: none;\n  appearance: none;\n  text-decoration: none;\n  display: inline-flex;\n}\n.esa-button__native:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n}\n.esa-button--disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n  pointer-events: none;\n}\n.esa-button--icon-only .esa-button__native {\n  padding-inline: var(--_btn-pad-y);\n  aspect-ratio: 1;\n}\nsummary.esa-button {\n  cursor: pointer;\n  list-style: none;\n}\nsummary.esa-button::-webkit-details-marker {\n  display: none;\n}\nsummary.esa-button:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n  border-radius: var(--_btn-radius);\n}\nsummary.esa-button--variant-chrome:focus-visible {\n  outline-color: currentColor;\n}\n.esa-button__label {\n  white-space: nowrap;\n}\n.typography-heading-lg {\n  font-family: var(--typography-heading-lg-font-family);\n  font-size: var(--typography-heading-lg-font-size);\n  font-weight: var(--typography-heading-lg-font-weight);\n  line-height: var(--typography-heading-lg-line-height);\n  letter-spacing: var(--typography-heading-lg-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-sm {\n  font-family: var(--typography-label-sm-font-family);\n  font-size: var(--typography-label-sm-font-size);\n  font-weight: var(--typography-label-sm-font-weight);\n  line-height: var(--typography-label-sm-line-height);\n  letter-spacing: var(--typography-label-sm-letter-spacing);\n}\n.typography-label-sm-strong {\n  font-family: var(--typography-label-sm-strong-font-family);\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n  line-height: var(--typography-label-sm-strong-line-height);\n  letter-spacing: var(--typography-label-sm-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-microcopy-md {\n  font-family: var(--typography-microcopy-md-font-family);\n  font-size: var(--typography-microcopy-md-font-size);\n  font-weight: var(--typography-microcopy-md-font-weight);\n  line-height: var(--typography-microcopy-md-line-height);\n  letter-spacing: var(--typography-microcopy-md-letter-spacing);\n}\n.typography-microcopy-xs-strong {\n  font-family: var(--typography-microcopy-xs-strong-font-family);\n  font-size: var(--typography-microcopy-xs-strong-font-size);\n  font-weight: var(--typography-microcopy-xs-strong-font-weight);\n  line-height: var(--typography-microcopy-xs-strong-line-height);\n  letter-spacing: var(--typography-microcopy-xs-strong-letter-spacing);\n}\n.esa-alert-box {\n  --_alert-bg: var(--color-background-utility-info-subtle, #fbfdff);\n  --_alert-border: var(--color-border-utility-info, #acd8fc);\n  --_alert-accent: var(--color-content-utility-info, #0d74ce);\n  --_alert-icon-color: var(--_alert-accent);\n  --_alert-title-color: var(--_alert-accent);\n  --_alert-text-color: var(--alert-box-text-color, var(--color-content-default-secondary, #646464));\n  align-items: flex-start;\n  gap: var(--spacing-300, 0.75rem);\n  padding: var(--spacing-300, 0.75rem) var(--spacing-400, 1rem);\n  border: var(--border-width-default, 1px) solid var(--_alert-border);\n  border-radius: var(--radius-md, 0.5rem);\n  background: var(--_alert-bg);\n  display: flex;\n}\n.esa-alert-box__icon {\n  color: var(--_alert-icon-color);\n  flex-shrink: 0;\n  padding-top: 1px;\n}\n.esa-alert-box__body {\n  flex: 1;\n  min-width: 0;\n}\n.esa-alert-box__message {\n  color: var(--_alert-text-color);\n}\n.bcn-key-value {\n  flex-direction: column;\n  gap: 2px;\n  display: flex;\n}\n.bcn-key-value[data-layout=\"row\"] {\n  align-items: baseline;\n  column-gap: var(--spacing-300);\n  grid-template-columns: 6.5rem minmax(0, 1fr);\n  display: grid;\n}\n.bcn-key-value__key {\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-font-weight-medium);\n  color: var(--form-label-color);\n}\n.bcn-key-value__val {\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-font-weight-semibold);\n  color: var(--color-content-default);\n}\n.bcn-key-value__key {\n  align-items: center;\n  gap: var(--spacing-100);\n  display: inline-flex;\n}\n.bcn-key-value__key .esa-icon {\n  color: var(--color-content-default-tertiary);\n}\n.bcn-key-value[data-size=\"sm\"] .bcn-key-value__key {\n  font-size: var(--typography-label-sm-font-size);\n  font-weight: var(--typography-label-sm-font-weight);\n  color: var(--color-content-secondary);\n}\n.bcn-key-value[data-size=\"sm\"] .bcn-key-value__val {\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n}\n.bcn-file-preview__page .esa-icon {\n  color: var(--color-content-default-secondary);\n}\n.esa-collapsible__summary .esa-icon {\n  color: var(--color-content-default-secondary, #646464);\n  flex-shrink: 0;\n}\n.esa-icon {\n  --_icon-size: var(--icon-size-md, 20px);\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  color: inherit;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-icon--sm {\n  --_icon-size: var(--icon-size-sm, 16px);\n}\n.esa-icon--md {\n  --_icon-size: var(--icon-size-md, 20px);\n}\n.esa-icon svg {\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  display: block;\n}\n.esa-badge {\n  --_badge-bg: var(--badge-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_badge-text: var(--badge-text-color, var(--color-content-default-secondary, #646464));\n  --_badge-border: var(--badge-border-color, var(--color-border-default, #cecece));\n  --_badge-padding-y: var(--spacing-150, 0.375rem);\n  --_badge-padding-x: var(--spacing-200, 0.5rem);\n  min-width: calc(1lh + 2 * var(--_badge-padding-y));\n  padding-block: var(--_badge-padding-y);\n  padding-inline: var(--_badge-padding-x);\n  border-radius: var(--radius-chip, var(--radius-sm, 0.25rem));\n  background: var(--_badge-bg);\n  color: var(--_badge-text);\n  white-space: nowrap;\n  box-sizing: border-box;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-badge--sm {\n  --_badge-padding-y: var(--spacing-100, 0.25rem);\n  --_badge-padding-x: var(--spacing-150, 0.375rem);\n}\n.esa-badge--warning {\n  --_badge-bg: var(--color-background-utility-warning-muted, #fff7c2);\n  --_badge-text: var(--color-content-utility-warning, #ab6400);\n  --_badge-border: var(--color-border-utility-warning, #f3d673);\n}\n.esa-badge--neutral:not(.esa-badge--dot),\n.esa-badge--success:not(.esa-badge--dot),\n.esa-badge--warning:not(.esa-badge--dot),\n.esa-badge--danger:not(.esa-badge--dot),\n.esa-badge--info:not(.esa-badge--dot) {\n  border: 1px solid var(--_badge-border, transparent);\n}\n.esa-badge--dot.esa-badge--warning {\n  --_badge-bg: var(--color-background-utility-warning-hover, #ffba18);\n}\n@media (forced-colors: active) {\n  .esa-badge {\n    border: 1px solid canvastext;\n  }\n}\n.stack {\n  --gap: var(--spacing-400, 1rem);\n  gap: var(--gap);\n  flex-direction: column;\n  display: flex;\n}\n.stack[data-split] > [data-split] {\n  margin-block-end: auto;\n}\n.cluster {\n  --gap: var(--spacing-300, 0.75rem);\n  --align: center;\n  --justify: flex-start;\n  gap: var(--gap);\n  align-items: var(--align);\n  justify-content: var(--justify);\n  flex-wrap: wrap;\n  display: flex;\n}\n.repel {\n  --gap: var(--spacing-400, 1rem);\n  --align: center;\n  gap: var(--gap);\n  align-items: var(--align);\n  flex-wrap: wrap;\n  justify-content: space-between;\n  display: flex;\n}",
+      "guide": {
+        "intent": "Which invoice this is, its status and facts, and the Reject / Save draft / Approve actions.",
+        "decisions": [
+          "Approve stays disabled until every cost line has a discipline."
+        ],
+        "acceptance": [
+          "On HDR-3137, Approve is disabled until line 4 is decided."
+        ]
+      },
+      "tokens": [
+        {
+          "name": "--alert-box-text-color",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-text-color",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--border-width-default",
+          "value": "1px",
+          "tier": "semantic"
+        },
+        {
+          "name": "--button-chrome-bg-hover",
+          "value": "color-mix(in srgb, currentColor 14%, transparent)",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-md",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-sm",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--color-background-brand",
+          "value": "#005862",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand-hover",
+          "value": "#00474f",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-raised",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-sunken",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-info-subtle",
+          "value": "#fbfdff",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-warning-hover",
+          "value": "#ffba18",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-warning-muted",
+          "value": "#fff7c2",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default",
+          "value": "#dcdcdc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-strong",
+          "value": "#bdbdbd",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-utility-info",
+          "value": "#acd8fc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-utility-warning",
+          "value": "#f3d673",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-ai",
+          "value": "#7d5e54",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-brand",
+          "value": "#005862",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default",
+          "value": "#3d3d3d",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-knockout",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-secondary",
+          "value": "#525252",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-tertiary",
+          "value": "#656565",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-secondary",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--color-content-utility-info",
+          "value": "#0d74ce",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-utility-warning",
+          "value": "#ab6400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--focus-ring-color",
+          "value": "#3e9b4f",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-offset",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-width",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--form-label-color",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--gap",
+          "value": "1rem",
+          "tier": "component"
+        },
+        {
+          "name": "--icon-size-md",
+          "value": "20px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--icon-size-sm",
+          "value": "16px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--radius-chip",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-md",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-sm",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--spacing-050",
+          "value": ".125rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-100",
+          "value": ".25rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-150",
+          "value": ".375rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-200",
+          "value": ".5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-250",
+          "value": ".625rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-300",
+          "value": ".75rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-400",
+          "value": "1rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--transition-fast",
+          "value": ".15s ease",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-weight-medium",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-weight-semibold",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-font-size",
+          "value": "clamp(1.375rem, 1.2rem + .88vw, 1.875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-letter-spacing",
+          "value": "-.01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-line-height",
+          "value": "1.3",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-line-height",
+          "value": "1",
+          "tier": "semantic"
+        }
+      ],
+      "components": [
+        {
+          "name": "bcn-irh",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnInvoiceReviewHeader.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-key-value",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnImplementationDialog.astro",
+          "target": null
+        },
+        {
+          "name": "esa-alert-box",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-alert-box.astro",
+          "target": null
+        },
+        {
+          "name": "esa-badge",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-badge.astro",
+          "target": "ui-badge"
+        },
+        {
+          "name": "esa-button",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-button.astro",
+          "target": "ui-button"
+        },
+        {
+          "name": "esa-confirm-dialog",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-confirm-dialog.ts",
+          "target": null
+        },
+        {
+          "name": "esa-icon",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-icon.astro",
+          "target": null
+        }
+      ],
+      "claudePath": "claude/invoice-header.md",
+      "repoPath": "public/handoff/prototypes-program-budget-invoices-HDR-3137/claude/invoice-header.md",
+      "parts": [],
+      "shots": {
+        "desktop": "claude/invoice-header.desktop.png",
+        "phone": "claude/invoice-header.phone.png"
+      },
+      "bytes": 26308,
+      "specBytes": 26308,
+      "files": 1,
+      "collapsed": 2
+    },
+    {
+      "label": "Source file",
+      "tag": "div",
+      "selector": "[data-bcn-ifp]",
+      "html": "<div class=\"bcn-ifp\" data-bcn-ifp=\"HDR-3137\" data-focus=\"4\">\n  <div class=\"esa-card esa-card--padding-compact\">\n    <div class=\"esa-card__header typography-title-sm-strong\">\n      <div class=\"repel bcn-ifp__head\" data-gap=\"sm\">\n        <div class=\"cluster bcn-ifp__file\" data-gap=\"sm\">\n          <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n            ><svg\n              width=\"16\"\n              height=\"16\"\n              viewBox=\"0 0 24 24\"\n              fill=\"none\"\n              stroke=\"currentColor\"\n              stroke-width=\"2\"\n              stroke-linecap=\"round\"\n              stroke-linejoin=\"round\"\n              focusable=\"false\"\n            >\n              <path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path>\n              <path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path>\n              <!-- …and 3 more like this (<path>) -->\n            </svg></span\n          >\n          <div>\n            <p class=\"bcn-ifp__name typography-label-md-strong\">HDR-3137.pdf</p>\n            <p class=\"bcn-ifp__meta typography-body-sm\">Page 1 of 3 · uploaded Nov 4, 2026</p>\n          </div>\n        </div>\n        <span\n          class=\"esa-button esa-button--variant-chrome esa-button--appearance-fill esa-button--sm\"\n          ><button\n            class=\"esa-button__native typography-microcopy-xs\"\n            type=\"button\"\n            data-ifp-open=\"true\"\n            data-file=\"HDR-3137.pdf\"\n          >\n            <span class=\"esa-button__label\">Open</span>\n          </button></span\n        >\n      </div>\n    </div>\n    <div class=\"esa-card__body typography-body-md\">\n      <div class=\"stack\" data-gap=\"sm\">\n        <div class=\"bcn-ifp__stage\" aria-hidden=\"true\">\n          <div class=\"bcn-ifp__page\">\n            <div class=\"repel bcn-ifp__doc-head\">\n              <span class=\"typography-label-sm-strong\">HDR</span\n              ><span class=\"typography-body-sm\">Invoice 3137</span>\n            </div>\n            <div class=\"bcn-ifp__address\">\n              <span class=\"bcn-ifp__bar\" style=\"--w: 60%\"></span\n              ><span class=\"bcn-ifp__bar\" style=\"--w: 45%\"></span>\n            </div>\n            <ol class=\"bcn-ifp__rows\">\n              <li class=\"bcn-ifp__row\" data-line=\"1\">\n                <span class=\"bcn-ifp__bar\" style=\"--w: 54%\"></span\n                ><span class=\"bcn-ifp__bar bcn-ifp__bar--amount\" style=\"--w: 24%\"></span>\n              </li>\n              <li class=\"bcn-ifp__row\" data-line=\"2\">\n                <span class=\"bcn-ifp__bar\" style=\"--w: 51%\"></span\n                ><span class=\"bcn-ifp__bar bcn-ifp__bar--amount\" style=\"--w: 24%\"></span>\n              </li>\n              <!-- …and 10 more like this (<li class=\"bcn-ifp__row\">) -->\n            </ol>\n            <div class=\"bcn-ifp__total typography-body-sm\">\n              <span>Total</span><span>$98,412.50</span>\n            </div>\n          </div>\n        </div>\n        <p class=\"bcn-ifp__caption typography-body-sm\">\n          Highlighted: line <span data-ifp-caption=\"\">4</span>\n        </p>\n      </div>\n    </div>\n  </div>\n  <esa-dialog heading=\"Preview\" size=\"lg\" data-bcn-filepreview=\"true\"\n    ><div class=\"bcn-file-preview\">\n      <div class=\"bcn-file-preview__page\">\n        <span class=\"esa-icon esa-icon--md\" aria-hidden=\"true\"\n          ><svg\n            width=\"20\"\n            height=\"20\"\n            viewBox=\"0 0 24 24\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            stroke-width=\"2\"\n            stroke-linecap=\"round\"\n            stroke-linejoin=\"round\"\n            focusable=\"false\"\n          >\n            <path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path>\n            <path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path>\n            <!-- …and 3 more like this (<path>) -->\n          </svg></span\n        >\n        <p class=\"bcn-file-preview__name\" data-bcn-filepreview-name=\"\"></p>\n        <p class=\"bcn-file-preview__note\">\n          Document preview isn't wired up in this prototype. In Beacon this opens the existing PDF\n          viewer, in place, without leaving the queue.\n        </p>\n      </div>\n    </div></esa-dialog\n  ><!-- script type=\"module\" removed (0 bytes) -->\n</div>",
+      "css": ".typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-sm-strong {\n  font-family: var(--typography-label-sm-strong-font-family);\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n  line-height: var(--typography-label-sm-strong-line-height);\n  letter-spacing: var(--typography-label-sm-strong-letter-spacing);\n}\n.typography-label-md-strong {\n  font-family: var(--typography-label-md-strong-font-family);\n  font-size: var(--typography-label-md-strong-font-size);\n  font-weight: var(--typography-label-md-strong-font-weight);\n  line-height: var(--typography-label-md-strong-line-height);\n  letter-spacing: var(--typography-label-md-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-title-sm-strong {\n  font-family: var(--typography-title-sm-strong-font-family);\n  font-size: var(--typography-title-sm-strong-font-size);\n  font-weight: var(--typography-title-sm-strong-font-weight);\n  line-height: var(--typography-title-sm-strong-line-height);\n  letter-spacing: var(--typography-title-sm-strong-letter-spacing);\n}\n.bcn-ifp {\n  --_ifp-bar: var(--color-border-default, #cecece);\n  --_ifp-hl-bg: var(--color-background-ai-subtle, #fbf3ee);\n  --_ifp-hl-border: var(--color-ai, #a0593a);\n  min-inline-size: 0;\n}\n@media (width>=64rem) {\n  .bcn-ifp {\n    top: var(--spacing-400);\n    align-self: start;\n    position: sticky;\n  }\n}\n.bcn-ifp__head {\n  flex-wrap: nowrap;\n  inline-size: 100%;\n}\n.bcn-ifp__file {\n  flex-wrap: nowrap;\n  align-items: start;\n  min-inline-size: 0;\n}\n.bcn-ifp__file .esa-icon {\n  color: var(--color-content-default-secondary);\n  flex: none;\n  margin-block-start: var(--spacing-050);\n}\n.bcn-ifp__name,\n.bcn-ifp__meta,\n.bcn-ifp__caption {\n  margin: 0;\n}\n.bcn-ifp__name {\n  overflow-wrap: anywhere;\n}\n.bcn-ifp__meta,\n.bcn-ifp__caption {\n  color: var(--color-content-default-secondary);\n}\n.bcn-ifp__stage {\n  padding: var(--spacing-300);\n  background: var(--color-background-elevation-sunken);\n  border-radius: var(--radius-sm);\n}\n.bcn-ifp__page {\n  gap: var(--spacing-400);\n  padding: var(--spacing-400);\n  background: var(--color-background-default);\n  border: var(--border-width-default, 1px) solid var(--color-border-default-subtle);\n  color: var(--color-content-default);\n  flex-direction: column;\n  display: flex;\n}\n.bcn-ifp__doc-head {\n  align-items: baseline;\n}\n.bcn-ifp__address {\n  gap: var(--spacing-150);\n  flex-direction: column;\n  display: flex;\n}\n.bcn-ifp__rows {\n  gap: var(--spacing-100);\n  flex-direction: column;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  display: flex;\n}\n.bcn-ifp__row {\n  justify-content: space-between;\n  align-items: center;\n  gap: var(--spacing-300);\n  padding: var(--spacing-100) var(--spacing-150);\n  border: var(--border-width-default, 1px) solid transparent;\n  border-radius: var(--radius-xs);\n  display: flex;\n}\n.bcn-ifp__row[data-on] {\n  background: var(--_ifp-hl-bg);\n  border-color: var(--_ifp-hl-border);\n  --_ifp-bar: var(--_ifp-hl-border, #a0593a);\n}\n.bcn-ifp__bar {\n  inline-size: var(--w, 50%);\n  block-size: var(--spacing-100);\n  background: var(--_ifp-bar);\n  border-radius: var(--radius-full);\n  display: block;\n}\n.bcn-ifp__bar--amount {\n  flex: none;\n}\n.bcn-ifp__total {\n  justify-content: flex-end;\n  gap: var(--spacing-400);\n  font-variant-numeric: tabular-nums;\n  display: flex;\n}\n.bcn-clr__note .esa-icon {\n  color: var(--color-content-ai);\n  flex: none;\n  margin-block-start: var(--spacing-050);\n}\n.bcn-cl__strip-total .esa-icon {\n  flex: none;\n}\n.esa-button {\n  --_btn-pad-y: var(--spacing-300, 0.75rem);\n  --_btn-padding-x: var(--spacing-300, 0.75rem);\n  --_btn-radius: var(--button-radius-md, 0.5rem);\n  --_accent: var(--color-background-brand, #46a758);\n  --_accent-hover: var(--color-background-brand-hover, #3e9b4f);\n  --_on: var(--color-content-default-knockout, #fcfcfc);\n  --_accent-text: var(--_accent);\n  --_btn-tint-hover: color-mix(in srgb, var(--_accent) 8%, transparent);\n  --_btn-tint-active: color-mix(in srgb, var(--_accent) 14%, transparent);\n  display: inline-block;\n}\n.esa-button--sm {\n  --_btn-pad-y: var(--spacing-250, 0.625rem);\n  --_btn-padding-x: var(--spacing-250, 0.625rem);\n  --_btn-radius: var(--button-radius-sm, 4px);\n}\n.esa-button--appearance-fill .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent-border, transparent);\n}\n.esa-button--appearance-fill .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-fill.esa-button--active .esa-button__native {\n  background: var(--_accent-hover);\n}\n.esa-button--appearance-outline .esa-button__native,\n.esa-button--appearance-dashed .esa-button__native {\n  color: var(--_accent-text);\n  border-color: var(--_accent);\n  background: 0 0;\n}\n.esa-button--appearance-dashed .esa-button__native {\n  border-style: dashed;\n}\n.esa-button--appearance-outline .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-dashed .esa-button__native:hover:not(:disabled) {\n  background: var(--_btn-tint-hover);\n}\n.esa-button--appearance-outline.esa-button--active .esa-button__native,\n.esa-button--appearance-dashed.esa-button--active .esa-button__native {\n  background: var(--_btn-tint-active);\n}\n.esa-button--appearance-soft .esa-button__native {\n  background: color-mix(\n    in srgb,\n    var(--color-background-elevation-sunken, #f0f0f0) 45%,\n    var(--color-background-elevation-raised, #fcfcfc)\n  );\n  color: var(--_accent-text);\n  border-color: var(--color-border-default-strong, #bbb);\n}\n.esa-button--appearance-soft .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-soft.esa-button--active .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent);\n}\n.esa-button--variant-ghost .esa-button__native {\n  color: var(--color-content-default, #202020);\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-ghost.esa-button--appearance-outline .esa-button__native,\n.esa-button--variant-ghost.esa-button--appearance-dashed .esa-button__native {\n  border-color: var(--color-border-default, #cecece);\n}\n.esa-button--variant-ghost .esa-button__native:hover:not(:disabled),\n.esa-button--variant-ghost.esa-button--active .esa-button__native {\n  background: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-button--variant-chrome .esa-button__native {\n  color: inherit;\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-chrome .esa-button__native:hover:not(:disabled),\n.esa-button--variant-chrome.esa-button--active .esa-button__native,\n.esa-button--variant-chrome.esa-button--current .esa-button__native {\n  background: var(--button-chrome-bg-hover, color-mix(in srgb, currentColor 14%, transparent));\n}\n.esa-button--variant-chrome .esa-button__native:focus-visible {\n  outline-color: currentColor;\n}\n.esa-button__native {\n  justify-content: center;\n  align-items: center;\n  gap: var(--spacing-200, 8px);\n  width: 100%;\n  padding-block: var(--_btn-pad-y);\n  padding-inline: var(--_btn-padding-x);\n  border: var(--border-width-default, 1px) solid transparent;\n  border-radius: var(--_btn-radius);\n  cursor: pointer;\n  transition:\n    background var(--transition-fast, 0.15s ease),\n    border-color var(--transition-fast, 0.15s ease);\n  -webkit-appearance: none;\n  appearance: none;\n  text-decoration: none;\n  display: inline-flex;\n}\n.esa-button__native:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n}\n.esa-button--icon-only .esa-button__native {\n  padding-inline: var(--_btn-pad-y);\n  aspect-ratio: 1;\n}\nsummary.esa-button {\n  cursor: pointer;\n  list-style: none;\n}\nsummary.esa-button::-webkit-details-marker {\n  display: none;\n}\nsummary.esa-button:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n  border-radius: var(--_btn-radius);\n}\nsummary.esa-button--variant-chrome:focus-visible {\n  outline-color: currentColor;\n}\n.esa-button__label {\n  white-space: nowrap;\n}\n.typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-sm-strong {\n  font-family: var(--typography-label-sm-strong-font-family);\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n  line-height: var(--typography-label-sm-strong-line-height);\n  letter-spacing: var(--typography-label-sm-strong-letter-spacing);\n}\n.typography-label-md-strong {\n  font-family: var(--typography-label-md-strong-font-family);\n  font-size: var(--typography-label-md-strong-font-size);\n  font-weight: var(--typography-label-md-strong-font-weight);\n  line-height: var(--typography-label-md-strong-line-height);\n  letter-spacing: var(--typography-label-md-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-title-sm-strong {\n  font-family: var(--typography-title-sm-strong-font-family);\n  font-size: var(--typography-title-sm-strong-font-size);\n  font-weight: var(--typography-title-sm-strong-font-weight);\n  line-height: var(--typography-title-sm-strong-line-height);\n  letter-spacing: var(--typography-title-sm-strong-letter-spacing);\n}\n.esa-card {\n  --_card-bg: var(--card-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_card-border: var(--card-border-color, var(--color-border-default, #cecece));\n  --_card-radius: var(--radius-md, 0.5rem);\n  --_card-padding: var(--spacing-500, 1.5rem);\n  --_card-header-bg: var(--card-header-bg, transparent);\n  --_card-header-color: var(--color-content-default, #202020);\n  --_card-header-border: var(--color-border-default-subtle, #d9d9d9);\n  --_card-meta-label-color: var(--color-content-default-secondary, #646464);\n  --_card-meta-label-size: var(--typography-label-sm-font-size, 0.875rem);\n  --_card-meta-value-size: var(--typography-label-md-font-size, 0.9375rem);\n  background: var(--_card-bg);\n  border: var(--border-width-default, 1px) solid var(--_card-border);\n  border-radius: var(--_card-radius);\n  display: block;\n  overflow: hidden;\n}\n.esa-card--header-primary .esa-card__header {\n  --_card-header-bg: var(--color-background-brand, #46a758);\n  --_card-header-color: var(--color-content-default-knockout, #fcfcfc);\n}\n.esa-card--header-muted .esa-card__header {\n  --_card-header-bg: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-card--padding-compact {\n  --_card-padding: var(--spacing-300, 0.75rem);\n}\n.esa-card__header {\n  padding: var(--spacing-400, 1rem) var(--_card-padding);\n  background: var(--_card-header-bg);\n  color: var(--_card-header-color);\n  border-bottom: var(--border-width-default, 1px) solid var(--_card-header-border);\n  justify-content: space-between;\n  align-items: center;\n  min-height: 56px;\n  display: flex;\n}\n.esa-card__body {\n  padding: var(--_card-padding);\n}\n.bcn-key-value__key .esa-icon {\n  color: var(--color-content-default-tertiary);\n}\n.bcn-file-preview {\n  min-height: 26rem;\n  padding: var(--spacing-400) 0;\n  background: var(--color-background-elevation-sunken);\n  border-radius: var(--radius-100);\n  justify-content: center;\n  display: flex;\n}\n.bcn-file-preview__page {\n  justify-content: center;\n  align-items: center;\n  gap: var(--spacing-200);\n  width: min(20rem, 100%);\n  padding: var(--spacing-500);\n  text-align: center;\n  background: var(--color-background-elevation-raised);\n  border: 1px solid var(--color-border-default);\n  border-radius: var(--radius-100);\n  flex-direction: column;\n  display: flex;\n}\n.bcn-file-preview__page .esa-icon {\n  color: var(--color-content-default-secondary);\n}\n.bcn-file-preview__name {\n  font-weight: var(--typography-font-weight-semibold);\n  color: var(--color-content-default);\n  overflow-wrap: anywhere;\n  margin: 0;\n}\n.bcn-file-preview__note {\n  color: var(--color-content-default-secondary);\n  margin: 0;\n  font-size: 0.875rem;\n}\n.esa-collapsible__summary .esa-icon {\n  color: var(--color-content-default-secondary, #646464);\n  flex-shrink: 0;\n}\n.esa-icon {\n  --_icon-size: var(--icon-size-md, 20px);\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  color: inherit;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-icon--sm {\n  --_icon-size: var(--icon-size-sm, 16px);\n}\n.esa-icon--md {\n  --_icon-size: var(--icon-size-md, 20px);\n}\n.esa-icon svg {\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  display: block;\n}\n.stack {\n  --gap: var(--spacing-400, 1rem);\n  gap: var(--gap);\n  flex-direction: column;\n  display: flex;\n}\n.stack[data-split] > [data-split] {\n  margin-block-end: auto;\n}\n.cluster {\n  --gap: var(--spacing-300, 0.75rem);\n  --align: center;\n  --justify: flex-start;\n  gap: var(--gap);\n  align-items: var(--align);\n  justify-content: var(--justify);\n  flex-wrap: wrap;\n  display: flex;\n}\n.repel {\n  --gap: var(--spacing-400, 1rem);\n  --align: center;\n  gap: var(--gap);\n  align-items: var(--align);\n  flex-wrap: wrap;\n  justify-content: space-between;\n  display: flex;\n}",
+      "guide": {
+        "intent": "The invoice as received, with the cost line being edited highlighted.",
+        "decisions": [
+          "Focusing a cost line highlights its row in the file, so the reviewer can check the AI against the source."
+        ]
+      },
+      "tokens": [
+        {
+          "name": "--border-width-default",
+          "value": "1px",
+          "tier": "semantic"
+        },
+        {
+          "name": "--button-chrome-bg-hover",
+          "value": "color-mix(in srgb, currentColor 14%, transparent)",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-md",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-sm",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--card-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-header-bg",
+          "value": "transparent",
+          "tier": "component"
+        },
+        {
+          "name": "--color-ai",
+          "value": "#699cc6",
+          "tier": "component"
+        },
+        {
+          "name": "--color-background-ai-subtle",
+          "value": "#fdfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand",
+          "value": "#005862",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand-hover",
+          "value": "#00474f",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-default",
+          "value": "#fafafa",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-raised",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-sunken",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default",
+          "value": "#dcdcdc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-strong",
+          "value": "#bdbdbd",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-subtle",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-ai",
+          "value": "#7d5e54",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default",
+          "value": "#3d3d3d",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-knockout",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-secondary",
+          "value": "#525252",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-tertiary",
+          "value": "#656565",
+          "tier": "semantic"
+        },
+        {
+          "name": "--focus-ring-color",
+          "value": "#3e9b4f",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-offset",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-width",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--gap",
+          "value": "1.5rem",
+          "tier": "component"
+        },
+        {
+          "name": "--icon-size-md",
+          "value": "20px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--icon-size-sm",
+          "value": "16px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--radius-100",
+          "value": ".25rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--radius-full",
+          "value": "9999px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--radius-md",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-sm",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-xs",
+          "value": ".125rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--spacing-050",
+          "value": ".125rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-100",
+          "value": ".25rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-150",
+          "value": ".375rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-200",
+          "value": ".5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-250",
+          "value": ".625rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-300",
+          "value": ".75rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-400",
+          "value": "1rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-500",
+          "value": "1.5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--transition-fast",
+          "value": ".15s ease",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-weight-semibold",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-size",
+          "value": "clamp(.8125rem, .71rem + .5vw, 1.0625rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        }
+      ],
+      "components": [
+        {
+          "name": "bcn-file-preview",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnFilePreview.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-ifp",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnInvoiceFilePreview.astro",
+          "target": null
+        },
+        {
+          "name": "esa-button",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-button.astro",
+          "target": "ui-button"
+        },
+        {
+          "name": "esa-card",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-card.astro",
+          "target": null
+        },
+        {
+          "name": "esa-dialog",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-dialog.ts",
+          "target": null
+        },
+        {
+          "name": "esa-icon",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-icon.astro",
+          "target": null
+        }
+      ],
+      "claudePath": "claude/source-file.md",
+      "repoPath": "public/handoff/prototypes-program-budget-invoices-HDR-3137/claude/source-file.md",
+      "parts": [],
+      "shots": {
+        "desktop": "claude/source-file.desktop.png",
+        "phone": "claude/source-file.phone.png"
+      },
+      "bytes": 24648,
+      "specBytes": 24648,
+      "files": 1,
+      "collapsed": 16
+    },
+    {
+      "label": "Cost lines",
+      "tag": "section",
+      "selector": "[data-bcn-cl]",
+      "html": "<section class=\"bcn-cl\" data-bcn-cl=\"HDR-3137\" aria-labelledby=\"bcn-cl-title-HDR-3137\">\n  <div class=\"esa-card esa-card--padding-none\">\n    <div class=\"esa-card__header typography-title-sm-strong\">\n      <div class=\"repel bcn-cl__head\" data-gap=\"md\">\n        <div>\n          <h2 class=\"bcn-cl__title typography-title-sm-strong\" id=\"bcn-cl-title-HDR-3137\">\n            Cost lines\n          </h2>\n          <p class=\"bcn-cl__sub typography-body-sm\">\n            Check each suggestion. Change any field and the AI learns your choice for this\n            contractor.\n          </p>\n        </div>\n        <span\n          class=\"esa-button esa-button--variant-ai esa-button--appearance-outline esa-button--sm\"\n          ><button\n            class=\"esa-button__native typography-microcopy-xs\"\n            type=\"button\"\n            data-cl-rerun=\"true\"\n          >\n            <span class=\"esa-button__label\">Re-run AI</span>\n          </button></span\n        >\n      </div>\n    </div>\n    <div class=\"esa-card__body typography-body-md\">\n      <div class=\"bcn-cl__rows\">\n        <div\n          class=\"bcn-clr stack\"\n          data-gap=\"sm\"\n          role=\"group\"\n          aria-labelledby=\"bcn-clr-HDR-3137-1\"\n          data-cl-row=\"1\"\n          data-state=\"ai\"\n        >\n          <div class=\"repel bcn-clr__head\" data-gap=\"sm\">\n            <p class=\"cluster bcn-clr__title\" data-gap=\"sm\">\n              <span class=\"bcn-clr__no typography-label-md\">1</span\n              ><span class=\"typography-label-md-strong\" id=\"bcn-clr-HDR-3137-1\"\n                >Geotechnical engineer – labor, 142.5 hrs</span\n              >\n            </p>\n            <div class=\"cluster\" data-gap=\"md\">\n              <span data-cl-badge=\"\"\n                ><span\n                  class=\"esa-badge esa-badge--neutral esa-badge--sm typography-microcopy-xs-strong\"\n                  ><span class=\"esa-badge__text\">AI suggested · 98%</span></span\n                ></span\n              ><span class=\"bcn-clr__amount typography-label-md-strong\">$28,640.00</span>\n            </div>\n          </div>\n          <div class=\"grid bcn-clr__fields\" data-gap=\"sm\">\n            <esa-select\n              data-cl-field=\"disciplineId\"\n              label=\"Discipline\"\n              size=\"md\"\n              placeholder=\"Choose discipline\"\n              data-opts='[{\"value\":\"plm\",\"label\":\"Planning &amp; management\"},{\"value\":\"env\",\"label\":\"Environmental &amp; permitting\"},{\"value\":\"hyd\",\"label\":\"Hydraulic modeling\"},{\"value\":\"geo\",\"label\":\"Geotechnical\"},{\"value\":\"lvw\",\"label\":\"Levee &amp; weir design\"},{\"value\":\"pmp\",\"label\":\"Pump station design\"}]'\n            ></esa-select\n            ><esa-select\n              data-cl-field=\"agencyId\"\n              label=\"Agency\"\n              size=\"md\"\n              data-opts='[{\"value\":\"dwr\",\"label\":\"DWR\"},{\"value\":\"safca\",\"label\":\"SAFCA\"},{\"value\":\"cvfpb\",\"label\":\"CVFPB\"},{\"value\":\"usace\",\"label\":\"USACE\"}]'\n            ></esa-select\n            ><!-- …and 2 more like this (<esa-select>) -->\n          </div>\n        </div>\n        <div\n          class=\"bcn-clr stack\"\n          data-gap=\"sm\"\n          role=\"group\"\n          aria-labelledby=\"bcn-clr-HDR-3137-2\"\n          data-cl-row=\"2\"\n          data-state=\"ai\"\n        >\n          <div class=\"repel bcn-clr__head\" data-gap=\"sm\">\n            <p class=\"cluster bcn-clr__title\" data-gap=\"sm\">\n              <span class=\"bcn-clr__no typography-label-md\">2</span\n              ><span class=\"typography-label-md-strong\" id=\"bcn-clr-HDR-3137-2\"\n                >Pump station design – senior engineer, 96 hrs</span\n              >\n            </p>\n            <div class=\"cluster\" data-gap=\"md\">\n              <span data-cl-badge=\"\"\n                ><span\n                  class=\"esa-badge esa-badge--neutral esa-badge--sm typography-microcopy-xs-strong\"\n                  ><span class=\"esa-badge__text\">AI suggested · 97%</span></span\n                ></span\n              ><span class=\"bcn-clr__amount typography-label-md-strong\">$21,312.00</span>\n            </div>\n          </div>\n          <div class=\"grid bcn-clr__fields\" data-gap=\"sm\">\n            <esa-select\n              data-cl-field=\"disciplineId\"\n              label=\"Discipline\"\n              size=\"md\"\n              placeholder=\"Choose discipline\"\n              data-opts='[{\"value\":\"plm\",\"label\":\"Planning &amp; management\"},{\"value\":\"env\",\"label\":\"Environmental &amp; permitting\"},{\"value\":\"hyd\",\"label\":\"Hydraulic modeling\"},{\"value\":\"geo\",\"label\":\"Geotechnical\"},{\"value\":\"lvw\",\"label\":\"Levee &amp; weir design\"},{\"value\":\"pmp\",\"label\":\"Pump station design\"}]'\n            ></esa-select\n            ><esa-select\n              data-cl-field=\"agencyId\"\n              label=\"Agency\"\n              size=\"md\"\n              data-opts='[{\"value\":\"dwr\",\"label\":\"DWR\"},{\"value\":\"safca\",\"label\":\"SAFCA\"},{\"value\":\"cvfpb\",\"label\":\"CVFPB\"},{\"value\":\"usace\",\"label\":\"USACE\"}]'\n            ></esa-select\n            ><!-- …and 2 more like this (<esa-select>) -->\n          </div>\n        </div>\n        <!-- …and 3 more like this (<div class=\"bcn-clr stack\">) -->\n        <div\n          class=\"bcn-cl__more\"\n          data-cl-more=\"\"\n          data-show=\"Show 7 more lines (all AI suggested, 90% confidence or higher)\"\n          data-hide=\"Hide 7 more lines (all AI suggested, 90% confidence or higher)\"\n        >\n          <details class=\"esa-collapsible esa-collapsible--flush\">\n            <summary class=\"esa-collapsible__summary typography-label-sm-strong\">\n              <span class=\"esa-collapsible__title\"\n                >Show 7 more lines (all AI suggested, 90% confidence or higher)</span\n              >\n            </summary>\n            <div class=\"esa-collapsible__body typography-body-md\">\n              <div\n                class=\"bcn-clr stack\"\n                data-gap=\"sm\"\n                role=\"group\"\n                aria-labelledby=\"bcn-clr-HDR-3137-6\"\n                data-cl-row=\"6\"\n                data-state=\"ai\"\n              >\n                <div class=\"repel bcn-clr__head\" data-gap=\"sm\">\n                  <p class=\"cluster bcn-clr__title\" data-gap=\"sm\">\n                    <span class=\"bcn-clr__no typography-label-md\">6</span\n                    ><span class=\"typography-label-md-strong\" id=\"bcn-clr-HDR-3137-6\"\n                      >Levee &amp; weir design – project engineer, 38 hrs</span\n                    >\n                  </p>\n                  <div class=\"cluster\" data-gap=\"md\">\n                    <span data-cl-badge=\"\"\n                      ><span\n                        class=\"esa-badge esa-badge--neutral esa-badge--sm typography-microcopy-xs-strong\"\n                        ><span class=\"esa-badge__text\">AI suggested · 96%</span></span\n                      ></span\n                    ><span class=\"bcn-clr__amount typography-label-md-strong\">$6,346.00</span>\n                  </div>\n                </div>\n                <div class=\"grid bcn-clr__fields\" data-gap=\"sm\">\n                  <esa-select\n                    data-cl-field=\"disciplineId\"\n                    label=\"Discipline\"\n                    size=\"md\"\n                    placeholder=\"Choose discipline\"\n                    data-opts='[{\"value\":\"plm\",\"label\":\"Planning &amp; management\"},{\"value\":\"env\",\"label\":\"Environmental &amp; permitting\"},{\"value\":\"hyd\",\"label\":\"Hydraulic modeling\"},{\"value\":\"geo\",\"label\":\"Geotechnical\"},{\"value\":\"lvw\",\"label\":\"Levee &amp; weir design\"},{\"value\":\"pmp\",\"label\":\"Pump station design\"}]'\n                  ></esa-select\n                  ><esa-select\n                    data-cl-field=\"agencyId\"\n                    label=\"Agency\"\n                    size=\"md\"\n                    data-opts='[{\"value\":\"dwr\",\"label\":\"DWR\"},{\"value\":\"safca\",\"label\":\"SAFCA\"},{\"value\":\"cvfpb\",\"label\":\"CVFPB\"},{\"value\":\"usace\",\"label\":\"USACE\"}]'\n                  ></esa-select\n                  ><!-- …and 2 more like this (<esa-select>) -->\n                </div>\n              </div>\n              <div\n                class=\"bcn-clr stack\"\n                data-gap=\"sm\"\n                role=\"group\"\n                aria-labelledby=\"bcn-clr-HDR-3137-7\"\n                data-cl-row=\"7\"\n                data-state=\"ai\"\n              >\n                <div class=\"repel bcn-clr__head\" data-gap=\"sm\">\n                  <p class=\"cluster bcn-clr__title\" data-gap=\"sm\">\n                    <span class=\"bcn-clr__no typography-label-md\">7</span\n                    ><span class=\"typography-label-md-strong\" id=\"bcn-clr-HDR-3137-7\"\n                      >Project management – 22 hrs</span\n                    >\n                  </p>\n                  <div class=\"cluster\" data-gap=\"md\">\n                    <span data-cl-badge=\"\"\n                      ><span\n                        class=\"esa-badge esa-badge--neutral esa-badge--sm typography-microcopy-xs-strong\"\n                        ><span class=\"esa-badge__text\">AI suggested · 98%</span></span\n                      ></span\n                    ><span class=\"bcn-clr__amount typography-label-md-strong\">$4,180.00</span>\n                  </div>\n                </div>\n                <div class=\"grid bcn-clr__fields\" data-gap=\"sm\">\n                  <esa-select\n                    data-cl-field=\"disciplineId\"\n                    label=\"Discipline\"\n                    size=\"md\"\n                    placeholder=\"Choose discipline\"\n                    data-opts='[{\"value\":\"plm\",\"label\":\"Planning &amp; management\"},{\"value\":\"env\",\"label\":\"Environmental &amp; permitting\"},{\"value\":\"hyd\",\"label\":\"Hydraulic modeling\"},{\"value\":\"geo\",\"label\":\"Geotechnical\"},{\"value\":\"lvw\",\"label\":\"Levee &amp; weir design\"},{\"value\":\"pmp\",\"label\":\"Pump station design\"}]'\n                  ></esa-select\n                  ><esa-select\n                    data-cl-field=\"agencyId\"\n                    label=\"Agency\"\n                    size=\"md\"\n                    data-opts='[{\"value\":\"dwr\",\"label\":\"DWR\"},{\"value\":\"safca\",\"label\":\"SAFCA\"},{\"value\":\"cvfpb\",\"label\":\"CVFPB\"},{\"value\":\"usace\",\"label\":\"USACE\"}]'\n                  ></esa-select\n                  ><!-- …and 2 more like this (<esa-select>) -->\n                </div>\n              </div>\n              <!-- …and 5 more like this (<div class=\"bcn-clr stack\">) -->\n            </div>\n          </details>\n        </div>\n      </div>\n      <div class=\"repel bcn-cl__strip typography-body-sm\" data-gap=\"sm\" data-tone=\"success\">\n        <span class=\"cluster bcn-cl__strip-total\" data-gap=\"xs\"\n          ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n            ><svg\n              width=\"16\"\n              height=\"16\"\n              viewBox=\"0 0 24 24\"\n              fill=\"none\"\n              stroke=\"currentColor\"\n              stroke-width=\"2\"\n              stroke-linecap=\"round\"\n              stroke-linejoin=\"round\"\n              focusable=\"false\"\n            >\n              <path d=\"M20 6 9 17l-5-5\"></path></svg></span\n          ><span data-cl-total=\"\">Line total $98,412.50 matches the invoice total.</span></span\n        ><span class=\"bcn-cl__count\" data-cl-count=\"\">12 lines · 1 to decide</span>\n      </div>\n    </div>\n  </div>\n  <esa-dialog data-cl-split-dialog=\"true\" heading=\"Split line\" size=\"md\"\n    ><div class=\"stack\" data-gap=\"md\">\n      <p class=\"bcn-cl__split-line typography-body-md\" data-split-line=\"\"></p>\n      <div class=\"grid bcn-cl__part\" data-gap=\"sm\" role=\"group\" aria-label=\"Part 1\">\n        <esa-select\n          data-split-d=\"0\"\n          label=\"Discipline\"\n          size=\"md\"\n          placeholder=\"Choose discipline\"\n        ></esa-select\n        ><esa-text-field\n          data-split-a=\"0\"\n          label=\"Amount\"\n          size=\"md\"\n          prefix=\"$\"\n          inputmode=\"decimal\"\n          autocomplete=\"off\"\n        ></esa-text-field>\n      </div>\n      <div class=\"grid bcn-cl__part\" data-gap=\"sm\" role=\"group\" aria-label=\"Part 2\">\n        <esa-select\n          data-split-d=\"1\"\n          label=\"Discipline\"\n          size=\"md\"\n          placeholder=\"Choose discipline\"\n        ></esa-select\n        ><esa-text-field\n          data-split-a=\"1\"\n          label=\"Amount\"\n          size=\"md\"\n          prefix=\"$\"\n          inputmode=\"decimal\"\n          autocomplete=\"off\"\n        ></esa-text-field>\n      </div>\n    </div>\n    <div slot=\"footer\" class=\"cluster bcn-cl__footer\" data-gap=\"sm\">\n      <span\n        class=\"esa-button esa-button--variant-primary esa-button--appearance-fill esa-button--md\"\n        ><button\n          class=\"esa-button__native typography-microcopy-md\"\n          type=\"button\"\n          data-split-save=\"true\"\n        >\n          <span class=\"esa-button__label\">Split</span>\n        </button></span\n      ><span\n        class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--md\"\n        ><button\n          class=\"esa-button__native typography-microcopy-md\"\n          type=\"button\"\n          data-split-cancel=\"true\"\n        >\n          <span class=\"esa-button__label\">Cancel</span>\n        </button></span\n      >\n    </div></esa-dialog\n  >\n</section>",
+      "css": ".typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-md {\n  font-family: var(--typography-label-md-font-family);\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-label-md-font-weight);\n  line-height: var(--typography-label-md-line-height);\n  letter-spacing: var(--typography-label-md-letter-spacing);\n}\n.typography-label-sm-strong {\n  font-family: var(--typography-label-sm-strong-font-family);\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n  line-height: var(--typography-label-sm-strong-line-height);\n  letter-spacing: var(--typography-label-sm-strong-letter-spacing);\n}\n.typography-label-md-strong {\n  font-family: var(--typography-label-md-strong-font-family);\n  font-size: var(--typography-label-md-strong-font-size);\n  font-weight: var(--typography-label-md-strong-font-weight);\n  line-height: var(--typography-label-md-strong-line-height);\n  letter-spacing: var(--typography-label-md-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-microcopy-md {\n  font-family: var(--typography-microcopy-md-font-family);\n  font-size: var(--typography-microcopy-md-font-size);\n  font-weight: var(--typography-microcopy-md-font-weight);\n  line-height: var(--typography-microcopy-md-line-height);\n  letter-spacing: var(--typography-microcopy-md-letter-spacing);\n}\n.typography-microcopy-xs-strong {\n  font-family: var(--typography-microcopy-xs-strong-font-family);\n  font-size: var(--typography-microcopy-xs-strong-font-size);\n  font-weight: var(--typography-microcopy-xs-strong-font-weight);\n  line-height: var(--typography-microcopy-xs-strong-line-height);\n  letter-spacing: var(--typography-microcopy-xs-strong-letter-spacing);\n}\n.typography-title-sm-strong {\n  font-family: var(--typography-title-sm-strong-font-family);\n  font-size: var(--typography-title-sm-strong-font-size);\n  font-weight: var(--typography-title-sm-strong-font-weight);\n  line-height: var(--typography-title-sm-strong-line-height);\n  letter-spacing: var(--typography-title-sm-strong-letter-spacing);\n}\n.bcn-ifp__file .esa-icon {\n  color: var(--color-content-default-secondary);\n  flex: none;\n  margin-block-start: var(--spacing-050);\n}\n.bcn-clr {\n  padding: var(--spacing-400);\n  border-block-start: var(--border-width-default, 1px) solid var(--color-border-default-subtle);\n}\n.bcn-clr[data-state=\"undecided\"] {\n  background: var(--color-background-utility-danger-subtle);\n}\n.bcn-clr [hidden] {\n  display: none;\n}\n.bcn-clr__head {\n  align-items: baseline;\n}\n.bcn-clr__title {\n  flex-wrap: nowrap;\n  align-items: baseline;\n  margin: 0;\n}\n.bcn-clr__no {\n  color: var(--color-content-default-secondary);\n  font-variant-numeric: tabular-nums;\n}\n.bcn-clr__amount {\n  font-variant-numeric: tabular-nums;\n}\n.bcn-clr__fields {\n  --grid-min: 9.5rem;\n}\n.bcn-clr__note {\n  gap: var(--spacing-200);\n  padding: var(--spacing-200) var(--spacing-300);\n  background: var(--color-background-elevation-raised);\n  border: var(--border-width-default, 1px) solid var(--color-border-default-subtle);\n  border-radius: var(--radius-sm);\n  align-items: start;\n  display: flex;\n}\n.bcn-clr__note .esa-icon {\n  color: var(--color-content-ai);\n  flex: none;\n  margin-block-start: var(--spacing-050);\n}\n.bcn-clr__note p,\n.bcn-clr__split p {\n  color: var(--color-content-default);\n  margin: 0;\n}\n.bcn-cl__head {\n  inline-size: 100%;\n  padding-inline: var(--spacing-400);\n  align-items: start;\n}\n.bcn-cl__title,\n.bcn-cl__sub,\n.bcn-cl__split-line {\n  margin: 0;\n}\n.bcn-cl__sub {\n  color: var(--color-content-default-secondary);\n}\n.bcn-cl__rows > .bcn-clr:first-child {\n  border-block-start: none;\n}\n.bcn-cl__more {\n  padding-inline: var(--spacing-400);\n  border-block-start: var(--border-width-default, 1px) solid var(--color-border-default-subtle);\n}\n.bcn-cl__more .bcn-clr {\n  padding-inline: 0;\n}\n.bcn-cl__strip {\n  padding: var(--spacing-300) var(--spacing-400);\n  border-block-start: var(--border-width-default, 1px) solid var(--color-border-default-subtle);\n}\n.bcn-cl__strip[data-tone=\"success\"] {\n  background: var(--color-background-utility-success-subtle);\n}\n.bcn-cl__strip[data-tone=\"success\"] .bcn-cl__strip-total {\n  color: var(--color-content-success);\n}\n.bcn-cl__strip[data-tone=\"warning\"] {\n  background: var(--color-background-utility-warning-subtle);\n}\n.bcn-cl__strip-total {\n  flex-wrap: nowrap;\n}\n.bcn-cl__strip-total .esa-icon {\n  flex: none;\n}\n.bcn-cl__count {\n  color: var(--color-content-default-secondary);\n  font-variant-numeric: tabular-nums;\n}\n.bcn-cl__part {\n  --grid-min: 12rem;\n}\n.bcn-cl__footer {\n  justify-content: end;\n  inline-size: 100%;\n}\n.esa-button {\n  --_btn-pad-y: var(--spacing-300, 0.75rem);\n  --_btn-padding-x: var(--spacing-300, 0.75rem);\n  --_btn-radius: var(--button-radius-md, 0.5rem);\n  --_accent: var(--color-background-brand, #46a758);\n  --_accent-hover: var(--color-background-brand-hover, #3e9b4f);\n  --_on: var(--color-content-default-knockout, #fcfcfc);\n  --_accent-text: var(--_accent);\n  --_btn-tint-hover: color-mix(in srgb, var(--_accent) 8%, transparent);\n  --_btn-tint-active: color-mix(in srgb, var(--_accent) 14%, transparent);\n  display: inline-block;\n}\n.esa-button--sm {\n  --_btn-pad-y: var(--spacing-250, 0.625rem);\n  --_btn-padding-x: var(--spacing-250, 0.625rem);\n  --_btn-radius: var(--button-radius-sm, 4px);\n}\n.esa-button--variant-primary {\n  --_accent-text: var(--color-content-brand);\n}\n.esa-button--variant-secondary {\n  --_accent: var(--color-background-brand-muted);\n  --_accent-hover: var(--color-background-brand-muted-hover);\n  --_on: var(--color-content-on-brand-muted, var(--color-content-default));\n  --_accent-text: var(--color-content-brand);\n  --_accent-border: var(--color-border-default-strong, #bbb);\n}\n.esa-button--variant-ai {\n  --_accent: var(--color-background-ai);\n  --_accent-hover: var(--color-background-ai-hover);\n  --_accent-text: var(--color-content-ai);\n}\n.esa-button--appearance-fill .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent-border, transparent);\n}\n.esa-button--appearance-fill .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-fill.esa-button--active .esa-button__native {\n  background: var(--_accent-hover);\n}\n.esa-button--appearance-outline .esa-button__native,\n.esa-button--appearance-dashed .esa-button__native {\n  color: var(--_accent-text);\n  border-color: var(--_accent);\n  background: 0 0;\n}\n.esa-button--appearance-dashed .esa-button__native {\n  border-style: dashed;\n}\n.esa-button--appearance-outline .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-dashed .esa-button__native:hover:not(:disabled) {\n  background: var(--_btn-tint-hover);\n}\n.esa-button--appearance-outline.esa-button--active .esa-button__native,\n.esa-button--appearance-dashed.esa-button--active .esa-button__native {\n  background: var(--_btn-tint-active);\n}\n.esa-button--appearance-soft .esa-button__native {\n  background: color-mix(\n    in srgb,\n    var(--color-background-elevation-sunken, #f0f0f0) 45%,\n    var(--color-background-elevation-raised, #fcfcfc)\n  );\n  color: var(--_accent-text);\n  border-color: var(--color-border-default-strong, #bbb);\n}\n.esa-button--appearance-soft .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-soft.esa-button--active .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent);\n}\n.esa-button--variant-ghost .esa-button__native {\n  color: var(--color-content-default, #202020);\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-ghost.esa-button--appearance-outline .esa-button__native,\n.esa-button--variant-ghost.esa-button--appearance-dashed .esa-button__native {\n  border-color: var(--color-border-default, #cecece);\n}\n.esa-button--variant-ghost .esa-button__native:hover:not(:disabled),\n.esa-button--variant-ghost.esa-button--active .esa-button__native {\n  background: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-button--variant-chrome .esa-button__native {\n  color: inherit;\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-chrome .esa-button__native:hover:not(:disabled),\n.esa-button--variant-chrome.esa-button--active .esa-button__native,\n.esa-button--variant-chrome.esa-button--current .esa-button__native {\n  background: var(--button-chrome-bg-hover, color-mix(in srgb, currentColor 14%, transparent));\n}\n.esa-button--variant-chrome .esa-button__native:focus-visible {\n  outline-color: currentColor;\n}\n.esa-button__native {\n  justify-content: center;\n  align-items: center;\n  gap: var(--spacing-200, 8px);\n  width: 100%;\n  padding-block: var(--_btn-pad-y);\n  padding-inline: var(--_btn-padding-x);\n  border: var(--border-width-default, 1px) solid transparent;\n  border-radius: var(--_btn-radius);\n  cursor: pointer;\n  transition:\n    background var(--transition-fast, 0.15s ease),\n    border-color var(--transition-fast, 0.15s ease);\n  -webkit-appearance: none;\n  appearance: none;\n  text-decoration: none;\n  display: inline-flex;\n}\n.esa-button__native:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n}\n.esa-button--icon-only .esa-button__native {\n  padding-inline: var(--_btn-pad-y);\n  aspect-ratio: 1;\n}\nsummary.esa-button {\n  cursor: pointer;\n  list-style: none;\n}\nsummary.esa-button::-webkit-details-marker {\n  display: none;\n}\nsummary.esa-button:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n  border-radius: var(--_btn-radius);\n}\n.esa-button__label {\n  white-space: nowrap;\n}\n.typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-md {\n  font-family: var(--typography-label-md-font-family);\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-label-md-font-weight);\n  line-height: var(--typography-label-md-line-height);\n  letter-spacing: var(--typography-label-md-letter-spacing);\n}\n.typography-label-sm-strong {\n  font-family: var(--typography-label-sm-strong-font-family);\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n  line-height: var(--typography-label-sm-strong-line-height);\n  letter-spacing: var(--typography-label-sm-strong-letter-spacing);\n}\n.typography-label-md-strong {\n  font-family: var(--typography-label-md-strong-font-family);\n  font-size: var(--typography-label-md-strong-font-size);\n  font-weight: var(--typography-label-md-strong-font-weight);\n  line-height: var(--typography-label-md-strong-line-height);\n  letter-spacing: var(--typography-label-md-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-microcopy-md {\n  font-family: var(--typography-microcopy-md-font-family);\n  font-size: var(--typography-microcopy-md-font-size);\n  font-weight: var(--typography-microcopy-md-font-weight);\n  line-height: var(--typography-microcopy-md-line-height);\n  letter-spacing: var(--typography-microcopy-md-letter-spacing);\n}\n.typography-microcopy-xs-strong {\n  font-family: var(--typography-microcopy-xs-strong-font-family);\n  font-size: var(--typography-microcopy-xs-strong-font-size);\n  font-weight: var(--typography-microcopy-xs-strong-font-weight);\n  line-height: var(--typography-microcopy-xs-strong-line-height);\n  letter-spacing: var(--typography-microcopy-xs-strong-letter-spacing);\n}\n.typography-title-sm-strong {\n  font-family: var(--typography-title-sm-strong-font-family);\n  font-size: var(--typography-title-sm-strong-font-size);\n  font-weight: var(--typography-title-sm-strong-font-weight);\n  line-height: var(--typography-title-sm-strong-line-height);\n  letter-spacing: var(--typography-title-sm-strong-letter-spacing);\n}\n.esa-card {\n  --_card-bg: var(--card-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_card-border: var(--card-border-color, var(--color-border-default, #cecece));\n  --_card-radius: var(--radius-md, 0.5rem);\n  --_card-padding: var(--spacing-500, 1.5rem);\n  --_card-header-bg: var(--card-header-bg, transparent);\n  --_card-header-color: var(--color-content-default, #202020);\n  --_card-header-border: var(--color-border-default-subtle, #d9d9d9);\n  --_card-meta-label-color: var(--color-content-default-secondary, #646464);\n  --_card-meta-label-size: var(--typography-label-sm-font-size, 0.875rem);\n  --_card-meta-value-size: var(--typography-label-md-font-size, 0.9375rem);\n  background: var(--_card-bg);\n  border: var(--border-width-default, 1px) solid var(--_card-border);\n  border-radius: var(--_card-radius);\n  display: block;\n  overflow: hidden;\n}\n.esa-card--header-primary .esa-card__header {\n  --_card-header-bg: var(--color-background-brand, #46a758);\n  --_card-header-color: var(--color-content-default-knockout, #fcfcfc);\n}\n.esa-card--header-muted .esa-card__header {\n  --_card-header-bg: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-card--padding-none {\n  --_card-padding: 0;\n}\n.esa-card__header {\n  padding: var(--spacing-400, 1rem) var(--_card-padding);\n  background: var(--_card-header-bg);\n  color: var(--_card-header-color);\n  border-bottom: var(--border-width-default, 1px) solid var(--_card-header-border);\n  justify-content: space-between;\n  align-items: center;\n  min-height: 56px;\n  display: flex;\n}\n.esa-card__body {\n  padding: var(--_card-padding);\n}\n.bcn-key-value__key .esa-icon {\n  color: var(--color-content-default-tertiary);\n}\n.bcn-file-preview__page .esa-icon {\n  color: var(--color-content-default-secondary);\n}\n.esa-collapsible {\n  border: var(--border-width-default, 1px) solid var(--color-border-default, #cecece);\n  border-radius: var(--radius-md, 0.5rem);\n  background: var(--color-background-elevation-raised, #fcfcfc);\n}\n.esa-collapsible--flush {\n  background: 0 0;\n  border: none;\n  border-radius: 0;\n}\n.esa-collapsible--flush > .esa-collapsible__summary,\n.esa-collapsible--flush > .esa-collapsible__body {\n  padding-inline: 0;\n}\n.esa-collapsible__summary {\n  align-items: center;\n  gap: var(--spacing-200, 0.5rem);\n  padding: var(--spacing-300, 0.75rem) var(--spacing-400, 1rem);\n  color: var(--color-content-default, #202020);\n  cursor: pointer;\n  list-style: none;\n  display: flex;\n}\n.esa-collapsible__summary::-webkit-details-marker {\n  display: none;\n}\n.esa-collapsible__summary:after {\n  content: \"\";\n  border-right: 2px solid var(--color-content-default-secondary, #646464);\n  border-bottom: 2px solid var(--color-content-default-secondary, #646464);\n  width: 8px;\n  height: 8px;\n  margin-left: auto;\n  transition: transform 0.15s;\n  transform: rotate(-45deg);\n}\n.esa-collapsible[open] > .esa-collapsible__summary:after {\n  transform: rotate(45deg);\n}\n.esa-collapsible__summary .esa-icon {\n  color: var(--color-content-default-secondary, #646464);\n  flex-shrink: 0;\n}\n.esa-collapsible__body {\n  gap: var(--spacing-400, 1rem);\n  padding: 0 var(--spacing-400, 1rem) var(--spacing-400, 1rem);\n  flex-direction: column;\n  display: flex;\n}\n.esa-icon {\n  --_icon-size: var(--icon-size-md, 20px);\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  color: inherit;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-icon--sm {\n  --_icon-size: var(--icon-size-sm, 16px);\n}\n.esa-icon svg {\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  display: block;\n}\n.esa-badge {\n  --_badge-bg: var(--badge-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_badge-text: var(--badge-text-color, var(--color-content-default-secondary, #646464));\n  --_badge-border: var(--badge-border-color, var(--color-border-default, #cecece));\n  --_badge-padding-y: var(--spacing-150, 0.375rem);\n  --_badge-padding-x: var(--spacing-200, 0.5rem);\n  min-width: calc(1lh + 2 * var(--_badge-padding-y));\n  padding-block: var(--_badge-padding-y);\n  padding-inline: var(--_badge-padding-x);\n  border-radius: var(--radius-chip, var(--radius-sm, 0.25rem));\n  background: var(--_badge-bg);\n  color: var(--_badge-text);\n  white-space: nowrap;\n  box-sizing: border-box;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-badge--sm {\n  --_badge-padding-y: var(--spacing-100, 0.25rem);\n  --_badge-padding-x: var(--spacing-150, 0.375rem);\n}\n.esa-badge--danger {\n  --_badge-bg: var(--color-background-utility-danger-muted, #feebec);\n  --_badge-text: var(--color-content-utility-danger, #ce2c31);\n  --_badge-border: var(--color-border-utility-danger, #fdbdbe);\n}\n.esa-badge--neutral:not(.esa-badge--dot),\n.esa-badge--success:not(.esa-badge--dot),\n.esa-badge--warning:not(.esa-badge--dot),\n.esa-badge--danger:not(.esa-badge--dot),\n.esa-badge--info:not(.esa-badge--dot) {\n  border: 1px solid var(--_badge-border, transparent);\n}\n.esa-badge--dot.esa-badge--neutral {\n  --_badge-bg: var(--color-content-default-secondary, #646464);\n}\n.esa-badge--dot.esa-badge--danger {\n  --_badge-bg: var(--color-background-utility-danger-hover, #dc3e42);\n}\n@media (forced-colors: active) {\n  .esa-badge {\n    border: 1px solid canvastext;\n  }\n}\n.stack {\n  --gap: var(--spacing-400, 1rem);\n  gap: var(--gap);\n  flex-direction: column;\n  display: flex;\n}\n.stack[data-split] > [data-split] {\n  margin-block-end: auto;\n}\n.cluster {\n  --gap: var(--spacing-300, 0.75rem);\n  --align: center;\n  --justify: flex-start;\n  gap: var(--gap);\n  align-items: var(--align);\n  justify-content: var(--justify);\n  flex-wrap: wrap;\n  display: flex;\n}\n.repel {\n  --gap: var(--spacing-400, 1rem);\n  --align: center;\n  gap: var(--gap);\n  align-items: var(--align);\n  flex-wrap: wrap;\n  justify-content: space-between;\n  display: flex;\n}\n.grid {\n  --gap: var(--spacing-400, 1rem);\n  --grid-min: 16rem;\n  gap: var(--gap);\n  grid-template-columns: repeat(auto-fit, minmax(min(var(--grid-min), 100%), 1fr));\n  display: grid;\n}",
+      "guide": {
+        "intent": "Every cost line with its suggested discipline, agency, program and cost category, and the confidence behind each.",
+        "decisions": [
+          "A line the AI could not decide shows its candidates; the reviewer picks one or splits the amount between them.",
+          "Splits must add up to the line amount before they can be saved."
+        ],
+        "gotchas": [
+          "Edits save in the browser only.",
+          "The copy says a changed suggestion teaches the AI for that contractor; the prototype does not model that learning."
+        ]
+      },
+      "tokens": [
+        {
+          "name": "--badge-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-text-color",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--border-width-default",
+          "value": "1px",
+          "tier": "semantic"
+        },
+        {
+          "name": "--button-chrome-bg-hover",
+          "value": "color-mix(in srgb, currentColor 14%, transparent)",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-md",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-sm",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--card-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-header-bg",
+          "value": "transparent",
+          "tier": "component"
+        },
+        {
+          "name": "--color-background-ai",
+          "value": "#699cc6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-ai-hover",
+          "value": "#4c75a9",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand",
+          "value": "#005862",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand-hover",
+          "value": "#00474f",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand-muted",
+          "value": "#eef5f4",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand-muted-hover",
+          "value": "#b9d6d2",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-raised",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-sunken",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-danger-hover",
+          "value": "#641723",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-danger-muted",
+          "value": "#feebec",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-danger-subtle",
+          "value": "#fffcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-success-subtle",
+          "value": "#fbfefc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-warning-subtle",
+          "value": "#fefdfb",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default",
+          "value": "#dcdcdc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-strong",
+          "value": "#bdbdbd",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-subtle",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-utility-danger",
+          "value": "#fdbdbe",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-ai",
+          "value": "#7d5e54",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-brand",
+          "value": "#005862",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default",
+          "value": "#3d3d3d",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-knockout",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-secondary",
+          "value": "#525252",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-tertiary",
+          "value": "#656565",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-on-brand-muted",
+          "value": "#203c25",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-success",
+          "value": "#218358",
+          "tier": "component"
+        },
+        {
+          "name": "--color-content-utility-danger",
+          "value": "#ce2c31",
+          "tier": "semantic"
+        },
+        {
+          "name": "--focus-ring-color",
+          "value": "#3e9b4f",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-offset",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-width",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--gap",
+          "value": "1.5rem",
+          "tier": "component"
+        },
+        {
+          "name": "--icon-size-md",
+          "value": "20px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--icon-size-sm",
+          "value": "16px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--radius-chip",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-md",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-sm",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--spacing-050",
+          "value": ".125rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-100",
+          "value": ".25rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-150",
+          "value": ".375rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-200",
+          "value": ".5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-250",
+          "value": ".625rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-300",
+          "value": ".75rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-400",
+          "value": "1rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-500",
+          "value": "1.5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--transition-fast",
+          "value": ".15s ease",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-strong-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-family",
+          "value": "\"DM Sans\", sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-size",
+          "value": "clamp(.8125rem, .71rem + .5vw, 1.0625rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        }
+      ],
+      "components": [
+        {
+          "name": "bcn-cl",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnCostLines.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-clr",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnCostLineRow.astro",
+          "target": null
+        },
+        {
+          "name": "esa-badge",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-badge.astro",
+          "target": "ui-badge"
+        },
+        {
+          "name": "esa-button",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-button.astro",
+          "target": "ui-button"
+        },
+        {
+          "name": "esa-card",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-card.astro",
+          "target": null
+        },
+        {
+          "name": "esa-collapsible",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-collapsible.astro",
+          "target": "ui-collapsible"
+        },
+        {
+          "name": "esa-dialog",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-dialog.ts",
+          "target": null
+        },
+        {
+          "name": "esa-icon",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-icon.astro",
+          "target": null
+        },
+        {
+          "name": "esa-select",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-select.ts",
+          "target": null
+        },
+        {
+          "name": "esa-text-field",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-text-field.ts",
+          "target": null
+        }
+      ],
+      "claudePath": "claude/cost-lines.md",
+      "repoPath": "public/handoff/prototypes-program-budget-invoices-HDR-3137/claude/cost-lines.md",
+      "parts": [],
+      "shots": {
+        "desktop": "claude/cost-lines.desktop.png",
+        "phone": "claude/cost-lines.phone.png"
+      },
+      "bytes": 40738,
+      "specBytes": 40738,
+      "files": 1,
+      "collapsed": 16
+    }
+  ]
+}

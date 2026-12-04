@@ -20,12 +20,14 @@ Every project in the tracker, whoever is on it, as an AG Grid, so anyone can rea
 
 ## Components
 
-- `bcn-gchrome` (spoke) · `src\components\bcn\BcnGridChrome.astro`
-- `bcn-gfoot` (spoke) · `src\components\bcn\BcnGridFooter.astro`
-- `bcn-pprg` (spoke) · `src\components\bcn\BcnPermitProjectGrid.astro`
-- `esa-button` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-button` in the Beacon app
-- `esa-card` (hub) · `packages\ecology\src\components\esa-card.astro`
-- `esa-icon` (hub) · `packages\ecology\src\components\esa-collapsible.astro`
+- `bcn-gchrome` (spoke) · `src/components/bcn/BcnGridChrome.astro`
+- `bcn-gfoot` (spoke) · `src/components/bcn/BcnGridFooter.astro`
+- `bcn-pprg` (spoke) · `src/components/bcn/BcnPermitProjectGrid.astro`
+- `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
+- `esa-button-toggle` (hub) · `packages/ecology/src/components/esa-button-toggle.ts`
+- `esa-card` (hub) · `packages/ecology/src/components/esa-card.astro`
+- `esa-icon` (hub) · `packages/ecology/src/components/esa-icon.astro`
+- `esa-text-field` (hub) · `packages/ecology/src/components/esa-text-field.ts`
 
 ## Markup and styles
 

@@ -1,20 +1,32 @@
 # Clear-to-build timeline
 
+Permit Tracking · source prototype: https://esassoc.github.io/beacon-design/prototypes/permit-tracking/
+
+![Clear-to-build timeline, desktop](https://esassoc.github.io/beacon-design/handoff/prototypes-permit-tracking/claude/clear-to-build-timeline.desktop.png)
+
+Phone width: https://esassoc.github.io/beacon-design/handoff/prototypes-permit-tracking/claude/clear-to-build-timeline.phone.png
+
 A horizontal timeline of segments ordered by projected clear-to-build date against a Today tick — the planning companion to the mileage strip (the two headline figures read together). Each row is a segment; its bar runs from Today to the projected clear date, colored by derived status. Clicking a row opens the segment dossier.
 
 ## Key decisions
+
 - Projected clear date = the latest actual/estimated approval among the segment's gating permits (the segment is buildable only once its slowest permit lands).
 - Rows are sorted by that date so leadership reads "what frees up next" top-to-bottom; a Today tick anchors the axis.
 - JS-rendered from the same store as the map (renderTimeline at boot), so it re-derives after every permit edit.
 
 ## Gotchas
+
 - Segments with no dated gating permit have no bar (clear date "—"); render the row without a bar rather than dropping it, so the backlog stays visible.
 - The whole row is the click target → segment dossier (.ctb-row click → openSegment); preserve that affordance.
 
 ## Done when
+
 - Segments listed by projected clear date with bars from Today to that date, colored by status; clicking a row opens the segment dossier.
 
 ## Markup
+
+_22 repeated elements are collapsed in the markup below; the comments say where._
+
 ```html
 <section class="ctb" aria-label="Clear-to-build timeline">
   <div class="ctb__head">
@@ -25,400 +37,56 @@ A horizontal timeline of segments ordered by projected clear-to-build date again
     <span></span>
     <div class="ctb__axis" id="ctb-axis">
       <span class="ctb-tick" style="left: 0%">Jun ’26</span
-      ><span class="ctb-tick" style="left: 19.6078%">Jul</span
-      ><span class="ctb-tick" style="left: 39.8693%">Aug</span
-      ><span class="ctb-tick" style="left: 60.1307%">Sep</span
-      ><span class="ctb-tick" style="left: 79.7386%">Oct</span
-      ><span class="ctb-tick ctb-tick--today" style="left: 92.6198%">Today</span>
+      ><span class="ctb-tick" style="left: 14.0187%">Jul</span
+      ><span class="ctb-tick ctb-tick--today" style="left: 86.9159%">Today</span
+      ><!-- …and 5 more like this (<span class="ctb-tick">) -->
     </div>
     <span></span>
   </div>
   <ul class="ctb__rows" id="ctb-rows">
     <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 1E<span class="ctb-row__sub">Path 1</span></span
-      >
+      <span class="ctb-row__name">Segment 1E<span class="ctb-row__sub">Path 1</span></span>
       <span class="ctb-row__track"
         ><span
           class="ctb-row__bar"
           style="
-            left: 0.4629629629629629%;
-            width: 92.15686274509804%;
+            left: 0.46728971962616817%;
+            width: 86.44859813084112%;
             background: var(--st-cleared);
           "
         ></span>
         <span
           class="ctb-row__dot"
-          style="left: 0.4629629629629629%; background: var(--st-cleared)"
+          style="left: 0.46728971962616817%; background: var(--st-cleared)"
         ></span
       ></span>
       <span class="ctb-row__meta">Jun 2, 2026</span>
     </li>
     <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 1F<span class="ctb-row__sub">Path 1</span></span
-      >
+      <span class="ctb-row__name">Segment 1F<span class="ctb-row__sub">Path 1</span></span>
       <span class="ctb-row__track"
         ><span
           class="ctb-row__bar"
           style="
-            left: 0.4629629629629629%;
-            width: 92.15686274509804%;
+            left: 0.46728971962616817%;
+            width: 86.44859813084112%;
             background: var(--st-cleared);
           "
         ></span>
         <span
           class="ctb-row__dot"
-          style="left: 0.4629629629629629%; background: var(--st-cleared)"
+          style="left: 0.46728971962616817%; background: var(--st-cleared)"
         ></span
       ></span>
       <span class="ctb-row__meta">Jun 2, 2026</span>
     </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 3G<span class="ctb-row__sub">Path 3</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 0.4629629629629629%;
-            width: 92.15686274509804%;
-            background: var(--st-cleared);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 0.4629629629629629%; background: var(--st-cleared)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Jun 2, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 3F<span class="ctb-row__sub">Path 3</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 31.835511982570807%;
-            width: 60.78431372549019%;
-            background: var(--st-in-preparation);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 31.835511982570807%; background: var(--st-in-preparation)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Jul 20, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 1B<span class="ctb-row__sub">Path 1</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 52.09694989106753%;
-            width: 40.52287581699347%;
-            background: var(--st-under-review);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 52.09694989106753%; background: var(--st-under-review)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Aug 20, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Easements Reach<span class="ctb-row__sub">Path 1</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 58.63289760348584%;
-            width: 33.98692810457516%;
-            background: var(--st-under-review);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 58.63289760348584%; background: var(--st-under-review)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Aug 30, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 2B<span class="ctb-row__sub">Path 2</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 58.63289760348584%;
-            width: 33.98692810457516%;
-            background: var(--st-under-review);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 58.63289760348584%; background: var(--st-under-review)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Aug 30, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 4A<span class="ctb-row__sub">Path 4</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 62.554466230936825%;
-            width: 30.065359477124176%;
-            background: var(--st-submitted);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 62.554466230936825%; background: var(--st-submitted)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Sep 5, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 1A<span class="ctb-row__sub">Path 1</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 65.82244008714598%;
-            width: 26.797385620915023%;
-            background: var(--st-submitted);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 65.82244008714598%; background: var(--st-submitted)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Sep 10, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 3B<span class="ctb-row__sub">Path 3</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 65.82244008714598%;
-            width: 26.797385620915023%;
-            background: var(--st-submitted);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 65.82244008714598%; background: var(--st-submitted)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Sep 10, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 1C<span class="ctb-row__sub">Path 1</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 75.62636165577342%;
-            width: 16.993464052287578%;
-            background: var(--st-in-preparation);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 75.62636165577342%; background: var(--st-in-preparation)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Sep 25, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 2A<span class="ctb-row__sub">Path 2</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 75.62636165577342%;
-            width: 16.993464052287578%;
-            background: var(--st-in-preparation);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 75.62636165577342%; background: var(--st-in-preparation)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Sep 25, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 3A<span class="ctb-row__sub">Path 3</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 75.62636165577342%;
-            width: 16.993464052287578%;
-            background: var(--st-in-preparation);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 75.62636165577342%; background: var(--st-in-preparation)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Sep 25, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 3H<span class="ctb-row__sub">Path 3</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 88.69825708061002%;
-            width: 3.9215686274509807%;
-            background: var(--st-not-started);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 88.69825708061002%; background: var(--st-not-started)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Oct 15, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 3I<span class="ctb-row__sub">Path 3</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 88.69825708061002%;
-            width: 3.9215686274509807%;
-            background: var(--st-not-started);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 88.69825708061002%; background: var(--st-not-started)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Oct 15, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 3J<span class="ctb-row__sub">Path 3</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 88.69825708061002%;
-            width: 3.9215686274509807%;
-            background: var(--st-not-started);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 88.69825708061002%; background: var(--st-not-started)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Oct 15, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 3C<span class="ctb-row__sub">Path 3</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 92.619825708061%;
-            width: 7.189542483660134%;
-            background: var(--st-not-started);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 99.80936819172113%; background: var(--st-not-started)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Nov 1, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 3D<span class="ctb-row__sub">Path 3</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 92.619825708061%;
-            width: 7.189542483660134%;
-            background: var(--st-not-started);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 99.80936819172113%; background: var(--st-not-started)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Nov 1, 2026</span>
-    </li>
-    <li class="ctb-row">
-      <span class="ctb-row__name"
-        >Segment 3E<span class="ctb-row__sub">Path 3</span></span
-      >
-      <span class="ctb-row__track"
-        ><span
-          class="ctb-row__bar"
-          style="
-            left: 92.619825708061%;
-            width: 7.189542483660134%;
-            background: var(--st-not-started);
-          "
-        ></span>
-        <span
-          class="ctb-row__dot"
-          style="left: 99.80936819172113%; background: var(--st-not-started)"
-        ></span
-      ></span>
-      <span class="ctb-row__meta">Nov 1, 2026</span>
-    </li>
+    <!-- …and 17 more like this (<li class="ctb-row">) -->
   </ul>
 </section>
 ```
 
 ## Styles
+
 ```css
 .ctb {
   gap: var(--spacing-200);
@@ -541,18 +209,21 @@ A horizontal timeline of segments ordered by projected clear-to-build date again
 ```
 
 ## Tokens
-- `--bcn-gray-100`: #efefef _(component)_
-- `--color-background-brand`: #005862 _(semantic)_
-- `--color-background-elevation-raised`: #fcfcfc _(semantic)_
-- `--color-border-default`: #dcdcdc _(semantic)_
-- `--color-border-default-subtle`: #efefef _(semantic)_
-- `--color-content-default`: #3d3d3d _(semantic)_
-- `--color-content-default-tertiary`: #656565 _(semantic)_
-- `--grid-row-bg-hover`: #efefef _(component)_
-- `--radius-300`: .5rem _(primitive)_
-- `--radius-full`: 9999px _(primitive)_
-- `--spacing-200`: .5rem _(primitive)_
-- `--spacing-300`: .75rem _(primitive)_
-- `--spacing-400`: 1rem _(primitive)_
-- `--typography-font-weight-regular`: 400 _(semantic)_
-- `--typography-font-weight-semibold`: 550 _(semantic)_
+
+| Token | Value | Tier |
+|---|---|---|
+| `--bcn-gray-100` | `#efefef` | component |
+| `--color-background-brand` | `#005862` | semantic |
+| `--color-background-elevation-raised` | `#fcfcfc` | semantic |
+| `--color-border-default` | `#dcdcdc` | semantic |
+| `--color-border-default-subtle` | `#efefef` | semantic |
+| `--color-content-default` | `#3d3d3d` | semantic |
+| `--color-content-default-tertiary` | `#656565` | semantic |
+| `--grid-row-bg-hover` | `#efefef` | component |
+| `--radius-300` | `.5rem` | primitive |
+| `--radius-full` | `9999px` | primitive |
+| `--spacing-200` | `.5rem` | primitive |
+| `--spacing-300` | `.75rem` | primitive |
+| `--spacing-400` | `1rem` | primitive |
+| `--typography-font-weight-regular` | `400` | semantic |
+| `--typography-font-weight-semibold` | `550` | semantic |
