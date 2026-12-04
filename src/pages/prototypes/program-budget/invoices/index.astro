@@ -1,0 +1,32 @@
+---
+// Program Budget — Invoices. Upload contractor invoices and agency charges (the AI reads
+// each file into cost lines with suggested categories), then work the review queue:
+// approve AI-suggested invoices in bulk or open one to check it line by line.
+// Fixture: src/data/program-budget.ts; edits: src/lib/program-budget-store.ts.
+import ProgramBudgetLayout from '../../../../layouts/ProgramBudgetLayout.astro';
+import EsaPageHeader from '@esa/ecology/esa-page-header.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnInvoiceIntake from '../../../../components/bcn/BcnInvoiceIntake.astro';
+import BcnInvoiceQueue from '../../../../components/bcn/BcnInvoiceQueue.astro';
+---
+
+<!-- manifest:
+  layout: ProgramBudgetLayout > stack(2xl)     # SPINE — esa-app-shell with the app's own nav
+  sections:
+    - page header -> esa-page-header           # "Invoices" + Download CSV template
+    - intake      -> bcn-invoice-intake        # dropzone + Processing now panel
+    - queue       -> bcn-invoice-queue         # Needs review / Approved / All tabs, filters, grid, approve all
+-->
+
+<ProgramBudgetLayout title="Invoices" active="invoices">
+  <div class="stack" data-gap="2xl">
+    <EsaPageHeader title="Invoices">
+      <Fragment slot="actions">
+        <EsaButton variant="secondary" icon="download">Download CSV template</EsaButton>
+      </Fragment>
+    </EsaPageHeader>
+
+    <BcnInvoiceIntake />
+    <BcnInvoiceQueue />
+  </div>
+</ProgramBudgetLayout>

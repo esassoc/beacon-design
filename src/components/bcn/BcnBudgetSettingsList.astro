@@ -1,0 +1,593 @@
+---
+// <BcnBudgetSettingsList> — one Program Budget settings list (Disciplines, Agencies or
+// Organizations): a title + one-line description, the list's controls (Show inactive,
+// search, Add), an AG Grid of the entries in the user's order, and a live count line.
+//
+// ORDER IS DATA. Rows drag by their handle (managed row dragging) and the new order is
+// saved through reorder(); for disciplines and agencies the order sets each entry's
+// chart color (six slots by position among ACTIVE entries, never cycled — the seventh
+// is gray "Other"). The grid therefore carries no column sort and no AG Grid filter:
+// Show inactive and search narrow rowData here instead, so dragging still works in a
+// narrowed list and the hidden rows keep their slots (see mergeOrder). The row menu
+// offers Move up / Move down as the keyboard route to the same reorder.
+//
+// Every figure re-derives from the store on each onChange: colors after a reorder or
+// an Active toggle, cost to date from approved invoices, the footer counts.
+//
+// A row turned off while Show inactive is off stays in view (greyed) until the filter
+// changes, rather than vanishing under the pointer that just toggled it.
+//
+// bcn-lego-checked: no esa-* lego is a data grid — this composes the spoke's ported
+// Beacon AG Grid kit (src/lib/beacon-grid.ts, settingsEsaTheme) the way BcnSettingsGrid
+// does. Controls are esa-switch-toggle / esa-text-field / esa-button; cells clone SSR'd
+// esa-badge and esa-button (chrome, icon-only) templates and create esa-switch-toggle and
+// esa-dropdown-menu (Lit) at runtime; the frame + footer are esa-card. The CSS below is
+// grid-host geometry and the cell looks AG Grid injects outside Astro's scope (the
+// color swatch, the greyed inactive row, the clipped switch label).
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaIcon from '@esa/ecology/esa-icon.astro';
+import { AGENCIES, DISCIPLINES, ORGANIZATIONS } from '../../data/program-budget';
+
+type Kind = 'disciplines' | 'agencies' | 'organizations';
+
+interface Props {
+  kind: Kind;
+}
+const { kind } = Astro.props;
+
+const COPY: Record<Kind, { title: string; description: string; noun: string; plural: string }> = {
+  disciplines: {
+    title: 'Disciplines',
+    description:
+      "Types of work costs are grouped by. Drag to reorder: the order sets each discipline's chart color, and colors never cycle.",
+    noun: 'discipline',
+    plural: 'disciplines',
+  },
+  agencies: {
+    title: 'Agencies',
+    description:
+      'Funding and sponsoring agencies that costs are charged to. Divisions let one agency be shown combined or split on the dashboard.',
+    noun: 'agency',
+    plural: 'agencies',
+  },
+  organizations: {
+    title: 'Organizations',
+    description:
+      'Contractors and in-house teams that send invoices or charges. The invoice prefix helps the AI match an uploaded file to the right organization and contract.',
+    noun: 'organization',
+    plural: 'organizations',
+  },
+};
+const copy = COPY[kind];
+const headingId = `bcn-bsl-${kind}-title`;
+
+// First paint of the count line, from the seed; the client re-derives it from saved state.
+const seed = kind === 'disciplines' ? DISCIPLINES : kind === 'agencies' ? AGENCIES : ORGANIZATIONS;
+const seedActive = seed.filter((e) => e.active).length;
+const seedInactive = seed.length - seedActive;
+
+// Lucide "ellipsis" — not in the hub icon registry, so it rides EsaIcon's `paths`.
+const ELLIPSIS = '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>';
+---
+
+<section class="bcn-bsl stack" data-gap="md" data-bsl data-kind={kind} aria-labelledby={headingId}>
+  <header class="repel" data-gap="md">
+    <div class="stack bcn-bsl__intro" data-gap="2xs">
+      <h2 id={headingId} class="typography-title-strong">{copy.title}</h2>
+      <p class="typography-body-sm bcn-bsl__description">{copy.description}</p>
+    </div>
+    <div class="cluster" data-gap="sm">
+      <esa-switch-toggle data-bsl-inactive size="sm" label="Show inactive"></esa-switch-toggle>
+      <esa-text-field
+        class="bcn-bsl__search"
+        data-bsl-search
+        type="search"
+        size="md"
+        aria-label={`Search ${copy.plural}`}
+        placeholder={`Search ${copy.plural}`}
+      ></esa-text-field>
+      <EsaButton variant="primary" icon="plus" data-bsl-add>Add {copy.noun}</EsaButton>
+    </div>
+  </header>
+
+  <EsaCard padding="none">
+    <div class="bcn-bsl__host" data-bsl-host></div>
+    <Fragment slot="footer">
+      <p class="typography-body-sm bcn-bsl__footer" data-bsl-footer>
+        {
+          kind === 'disciplines'
+            ? `${seedActive} active, ${seedInactive} inactive. Costs already tagged to an inactive discipline stay in Records and charts.`
+            : kind === 'agencies'
+              ? `${seedActive} active agencies. Work-in-kind: sponsor staff time and sponsor-funded contract work credited toward the cost share.`
+              : `${seedActive} active organizations. Contract values and end dates are managed on the Contracts page.`
+        }
+      </p>
+    </Fragment>
+  </EsaCard>
+
+  <template data-bsl-tpl="actions">
+    <span class="bcn-bsl__actions">
+      <EsaButton variant="chrome" size="sm" iconOnly icon="pencil" label="Edit" data-bsl-edit />
+      <esa-dropdown-menu position="below-end">
+        <EsaButton variant="chrome" size="sm" iconOnly label="More actions" data-bsl-more />
+      </esa-dropdown-menu>
+    </span>
+  </template>
+  <template data-bsl-tpl="ellipsis"><EsaIcon name="ellipsis" size="sm" paths={ELLIPSIS} /></template>
+  <template data-bsl-tpl="badge"><EsaBadge value="" size="sm" variant="neutral" /></template>
+  <template data-bsl-tpl="badge-success"><EsaBadge value="" size="sm" variant="success" /></template>
+</section>
+
+<script>
+  import '@esa/ecology/esa-switch-toggle';
+  import '@esa/ecology/esa-text-field';
+  import '@esa/ecology/esa-dropdown-menu';
+  import type { ColDef, GridApi, GridOptions, ICellRendererParams } from 'ag-grid-community';
+  import { createGrid, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
+  import { settingsEsaTheme } from '../../lib/beacon-grid';
+  import { CONTRACTS, money } from '../../data/program-budget';
+  import {
+    agencies,
+    agencyColors,
+    disciplineColors,
+    disciplines,
+    onChange,
+    organizations,
+    reorder,
+    setActive,
+    setWorkInKind,
+    totalsBy,
+  } from '../../lib/program-budget-store';
+  import { toast } from '../../lib/snackbar';
+
+  ModuleRegistry.registerModules([AllCommunityModule]);
+
+  type Kind = 'disciplines' | 'agencies' | 'organizations';
+  type OrderList = 'disciplineOrder' | 'agencyOrder' | 'orgOrder';
+  type SwitchEl = HTMLElement & { checked: boolean; label: string; size: string };
+  type MenuEl = HTMLElement & { items: { label: string; action?: string; divider?: boolean }[] };
+
+  interface Row {
+    id: string;
+    active: boolean;
+    /** Lower-cased text the search matches against. */
+    haystack: string;
+    [key: string]: unknown;
+  }
+
+  // Contract counts per the Figma source (the fixture does not itemize task-order
+  // contracts per discipline); a discipline added in the dialog starts at 0.
+  const DISCIPLINE_CONTRACTS: Record<string, number> = { plm: 5, env: 2, hyd: 2, geo: 3, lvw: 2, pmp: 1, cul: 0 };
+  const ORG_CONTRACTS: Record<string, number> = { hdr: 2, icf: 2, esa: 2, lwa: 1, 'dwr-inhouse': 1, 'usace-inhouse': 1 };
+  const ORDER: Record<Kind, OrderList> = { disciplines: 'disciplineOrder', agencies: 'agencyOrder', organizations: 'orgOrder' };
+  const EM_DASH = '—';
+
+  // AG Grid resolves theme params at config time and cannot read CSS vars, so the 14px
+  // dense floor is a literal here. The card draws the frame, so the grid drops its own.
+  const theme = settingsEsaTheme.withParams({
+    dataFontSize: '14px',
+    headerFontSize: '14px',
+    rowHeight: 52,
+    wrapperBorder: false,
+    wrapperBorderRadius: '0',
+  });
+
+  const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+  for (const mount of document.querySelectorAll<HTMLElement>('[data-bsl]')) {
+    const kind = mount.dataset.kind as Kind;
+    const host = mount.querySelector<HTMLElement>('[data-bsl-host]')!;
+    const footer = mount.querySelector<HTMLElement>('[data-bsl-footer]')!;
+    const showInactiveEl = mount.querySelector<SwitchEl>('[data-bsl-inactive]')!;
+    const searchEl = mount.querySelector<HTMLElement & { value: string }>('[data-bsl-search]')!;
+    const tpl = (name: string) =>
+      mount.querySelector<HTMLTemplateElement>(`template[data-bsl-tpl="${name}"]`)!.content.firstElementChild!.cloneNode(true) as HTMLElement;
+
+    let showInactive = false;
+    let query = '';
+    /** Rows turned off in view while Show inactive is off — kept until the filter changes. */
+    const pinned = new Set<string>();
+    let api: GridApi<Row> | null = null;
+
+    /* ── Rows ──────────────────────────────────────────────────────────── */
+
+    function allRows(): Row[] {
+      if (kind === 'disciplines') {
+        const colors = disciplineColors();
+        const cost = totalsBy('discipline');
+        return disciplines().map((d) => ({
+          id: d.id,
+          active: d.active,
+          color: colors[d.id] ?? '',
+          name: d.name,
+          code: d.code,
+          keywords: d.keywords,
+          contracts: DISCIPLINE_CONTRACTS[d.id] ?? 0,
+          cost: cost[d.id] ?? 0,
+          haystack: `${d.name} ${d.code} ${d.keywords}`.toLowerCase(),
+        }));
+      }
+      if (kind === 'agencies') {
+        const colors = agencyColors();
+        return agencies().map((a) => ({
+          id: a.id,
+          active: a.active,
+          color: colors[a.id] ?? '',
+          name: a.name,
+          short: a.short,
+          level: a.level,
+          divisions: a.divisions,
+          role: a.costShareRole,
+          workInKind: a.workInKind,
+          haystack: `${a.name} ${a.short} ${a.level} ${a.divisions.join(' ')} ${a.costShareRole}`.toLowerCase(),
+        }));
+      }
+      return organizations().map((o) => ({
+        id: o.id,
+        active: o.active,
+        name: o.name,
+        type: o.type,
+        prefix: o.invoicePrefix,
+        contracts: ORG_CONTRACTS[o.id] ?? 0,
+        billed: CONTRACTS.filter((c) => c.orgId === o.id).reduce((n, c) => n + c.spent, 0),
+        role: o.role,
+        haystack: `${o.name} ${o.type} ${o.invoicePrefix} ${o.role}`.toLowerCase(),
+      }));
+    }
+
+    const visible = (rows: Row[]) =>
+      rows.filter((r) => (showInactive || r.active || pinned.has(r.id)) && (!query || r.haystack.includes(query)));
+
+    function footerText(rows: Row[]) {
+      const on = rows.filter((r) => r.active).length;
+      const off = rows.length - on;
+      if (kind === 'disciplines') {
+        return `${on} active, ${off} inactive. Costs already tagged to an inactive discipline stay in Records and charts.`;
+      }
+      const tail = off ? `, ${off} inactive` : '';
+      if (kind === 'agencies') {
+        return `${plural(on, 'active agency', 'active agencies')}${tail}. Work-in-kind: sponsor staff time and sponsor-funded contract work credited toward the cost share.`;
+      }
+      return `${plural(on, 'active organization', 'active organizations')}${tail}. Contract values and end dates are managed on the Contracts page.`;
+    }
+
+    function render() {
+      const rows = allRows();
+      footer.textContent = footerText(rows);
+      api?.setGridOption('rowData', visible(rows));
+    }
+
+    /**
+     * The full saved order with the visible rows put in their new sequence. Rows the
+     * filter hides keep the slots they held, so dragging inside a narrowed list never
+     * shuffles what the user cannot see.
+     */
+    function mergeOrder(visibleIds: string[]) {
+      const full = allRows().map((r) => r.id);
+      const shown = new Set(visibleIds);
+      let i = 0;
+      return full.map((id) => (shown.has(id) ? visibleIds[i++] : id));
+    }
+
+    function move(id: string, by: -1 | 1) {
+      const ids = visible(allRows()).map((r) => r.id);
+      const at = ids.indexOf(id);
+      const to = at + by;
+      if (at < 0 || to < 0 || to >= ids.length) return;
+      [ids[at], ids[to]] = [ids[to], ids[at]];
+      reorder(ORDER[kind], mergeOrder(ids));
+    }
+
+    function toggleActive(id: string, on: boolean) {
+      if (!on && !showInactive) pinned.add(id);
+      setActive(id, on);
+    }
+
+    /* ── Cells ─────────────────────────────────────────────────────────── */
+
+    function swatchRenderer(p: ICellRendererParams<Row>) {
+      const el = document.createElement('span');
+      el.className = 'bcn-bsl__swatch';
+      el.setAttribute('role', 'img');
+      const color = String(p.data?.color ?? '');
+      if (color) {
+        el.style.setProperty('--_swatch', `var(--bcn-mark-${color})`);
+        el.setAttribute('aria-label', color === 'slate' ? 'Gray, shown as Other' : 'Chart color');
+      } else {
+        el.classList.add('bcn-bsl__swatch--empty');
+        el.setAttribute('aria-label', 'No chart color while inactive');
+      }
+      return el;
+    }
+
+    function switchRenderer(label: (r: Row) => string, checked: (r: Row) => boolean, onToggle: (r: Row, on: boolean) => void) {
+      return (p: ICellRendererParams<Row>) => {
+        const row = p.data;
+        if (!row) return '';
+        const el = document.createElement('esa-switch-toggle') as SwitchEl;
+        el.className = 'bcn-bsl__switch';
+        el.size = 'sm';
+        el.label = label(row);
+        el.checked = checked(row);
+        el.addEventListener('change', (e) => onToggle(row, !!(e as CustomEvent).detail?.checked));
+        return el;
+      };
+    }
+
+    function badgeRenderer(p: ICellRendererParams<Row>) {
+      const value = String(p.value ?? '');
+      if (!value) return '';
+      const el = tpl(value === 'Prime' ? 'badge-success' : 'badge');
+      el.querySelector('.esa-badge__text')!.textContent = value;
+      return el;
+    }
+
+    function divisionsRenderer(p: ICellRendererParams<Row>) {
+      const list = (p.value as string[] | undefined) ?? [];
+      if (!list.length) return EM_DASH;
+      const wrap = document.createElement('span');
+      wrap.className = 'cluster';
+      wrap.dataset.gap = '2xs';
+      for (const d of list) {
+        const el = tpl('badge');
+        el.querySelector('.esa-badge__text')!.textContent = d;
+        wrap.append(el);
+      }
+      return wrap;
+    }
+
+    const buttonIn = (el: HTMLElement) => (el.matches('button') ? el : el.querySelector<HTMLElement>('button') ?? el);
+
+    function actionsRenderer(p: ICellRendererParams<Row>) {
+      const row = p.data;
+      if (!row) return '';
+      const el = tpl('actions');
+      const name = String(row.name ?? '');
+
+      const edit = buttonIn(el.querySelector<HTMLElement>('[data-bsl-edit]')!);
+      edit.setAttribute('aria-label', `Edit ${name}`);
+      edit.title = `Edit ${name}`;
+      edit.addEventListener('click', () => toast('Not in this prototype yet'));
+
+      const more = buttonIn(el.querySelector<HTMLElement>('[data-bsl-more]')!);
+      more.setAttribute('aria-label', `More actions for ${name}`);
+      more.title = 'More actions';
+      more.append(tpl('ellipsis'));
+
+      const menu = el.querySelector<MenuEl>('esa-dropdown-menu')!;
+      menu.items = [
+        { label: 'Move up', action: 'up' },
+        { label: 'Move down', action: 'down' },
+        { label: '', divider: true },
+        { label: row.active ? 'Turn off' : 'Turn on', action: 'toggle' },
+      ];
+      menu.addEventListener('menu-action', (e) => {
+        const action = (e as CustomEvent).detail;
+        if (action === 'up') move(row.id, -1);
+        else if (action === 'down') move(row.id, 1);
+        else if (action === 'toggle') toggleActive(row.id, !row.active);
+      });
+      return el;
+    }
+
+    /* ── Columns ───────────────────────────────────────────────────────── */
+
+    const dragCol: ColDef<Row> = { colId: 'drag', headerName: '', rowDrag: true, width: 44, minWidth: 44, maxWidth: 44 };
+    const colorCol: ColDef<Row> = { field: 'color', headerName: 'Color', width: 76, minWidth: 76, cellRenderer: swatchRenderer };
+    const activeCol: ColDef<Row> = {
+      field: 'active',
+      headerName: 'Active',
+      width: 96,
+      minWidth: 96,
+      cellRenderer: switchRenderer((r) => `${r.name} active`, (r) => r.active, (r, on) => toggleActive(r.id, on)),
+    };
+    const actionsCol: ColDef<Row> = {
+      colId: 'actions',
+      headerName: '',
+      // The menu's Turn on/off label follows the row, so the cell re-renders when either does.
+      valueGetter: (p) => `${p.data?.name}|${p.data?.active}`,
+      width: 96,
+      minWidth: 96,
+      cellRenderer: actionsRenderer,
+    };
+    const count = (field: string, headerName: string): ColDef<Row> => ({ field, headerName, type: 'rightAligned', width: 112, minWidth: 104 });
+    const amount = (field: string, headerName: string): ColDef<Row> => ({
+      field,
+      headerName,
+      type: 'rightAligned',
+      width: 140,
+      minWidth: 128,
+      valueFormatter: (p) => money(Number(p.value ?? 0)),
+    });
+
+    const COLUMNS: Record<Kind, ColDef<Row>[]> = {
+      disciplines: [
+        dragCol,
+        colorCol,
+        { field: 'name', headerName: 'Discipline', flex: 1.4, minWidth: 180, wrapText: true, autoHeight: true, cellClass: 'bcn-bsl__lead' },
+        { field: 'code', headerName: 'Code', width: 88, minWidth: 80 },
+        { field: 'keywords', headerName: 'AI keywords', flex: 2.2, minWidth: 220, wrapText: true, autoHeight: true },
+        count('contracts', 'Contracts'),
+        amount('cost', 'Cost to date'),
+        activeCol,
+        actionsCol,
+      ],
+      agencies: [
+        dragCol,
+        colorCol,
+        { field: 'name', headerName: 'Agency', flex: 1.6, minWidth: 200, wrapText: true, autoHeight: true, cellClass: 'bcn-bsl__lead' },
+        { field: 'short', headerName: 'Short name', width: 120, minWidth: 108 },
+        { field: 'level', headerName: 'Level', width: 96, minWidth: 88 },
+        { field: 'divisions', headerName: 'Divisions', flex: 0.8, minWidth: 128, cellRenderer: divisionsRenderer, valueFormatter: (p) => (p.value as string[] | undefined)?.join(', ') ?? '' },
+        { field: 'role', headerName: 'Cost-share role', flex: 1, minWidth: 168 },
+        {
+          field: 'workInKind',
+          headerName: 'Work-in-kind',
+          width: 124,
+          minWidth: 120,
+          cellRenderer: switchRenderer((r) => `${r.name} work-in-kind`, (r) => !!r.workInKind, (r, on) => setWorkInKind(r.id, on)),
+        },
+        activeCol,
+        actionsCol,
+      ],
+      organizations: [
+        dragCol,
+        { field: 'name', headerName: 'Organization', flex: 1.6, minWidth: 200, cellClass: 'bcn-bsl__lead' },
+        { field: 'type', headerName: 'Type', flex: 0.8, minWidth: 128 },
+        { field: 'prefix', headerName: 'Invoice prefix', width: 132, minWidth: 124 },
+        count('contracts', 'Contracts'),
+        amount('billed', 'Billed to date'),
+        { field: 'role', headerName: 'Role', width: 116, minWidth: 108, cellRenderer: badgeRenderer },
+        activeCol,
+        actionsCol,
+      ],
+    };
+
+    const gridOptions: GridOptions<Row> = {
+      theme,
+      columnDefs: COLUMNS[kind],
+      rowData: visible(allRows()),
+      getRowId: (p) => p.data.id,
+      domLayout: 'autoHeight',
+      rowDragManaged: true,
+      animateRows: true,
+      rowClassRules: { 'bcn-bsl__row--inactive': (p) => !!p.data && !p.data.active },
+      defaultColDef: {
+        sortable: false,
+        filter: false,
+        resizable: false,
+        suppressMovable: true,
+        suppressHeaderMenuButton: true,
+        wrapHeaderText: true,
+        autoHeaderHeight: true,
+      },
+      onRowDragEnd: (e) => {
+        const ids: string[] = [];
+        e.api.forEachNodeAfterFilterAndSort((n) => n.data && ids.push(n.data.id));
+        reorder(ORDER[kind], mergeOrder(ids));
+      },
+    };
+
+    // AG Grid cannot measure a hidden container, and the settings page holds this list
+    // in a tab that may start hidden — so the grid mounts on the first visible size.
+    const sizeWatch = new ResizeObserver(() => {
+      if (api || host.clientWidth === 0) return;
+      api = createGrid(host, gridOptions);
+      sizeWatch.disconnect();
+    });
+    sizeWatch.observe(host);
+
+    /* ── Controls ──────────────────────────────────────────────────────── */
+
+    showInactiveEl.addEventListener('change', (e) => {
+      showInactive = !!(e as CustomEvent).detail?.checked;
+      pinned.clear();
+      render();
+    });
+    searchEl.addEventListener('change', (e) => {
+      query = String((e as CustomEvent).detail?.value ?? searchEl.value ?? '').trim().toLowerCase();
+      pinned.clear();
+      render();
+    });
+    mount.querySelector('[data-bsl-add]')?.addEventListener('click', () => {
+      if (kind === 'disciplines') document.dispatchEvent(new CustomEvent('program-budget:add-discipline'));
+      else toast('Not in this prototype yet');
+    });
+
+    onChange((area) => {
+      if (area === 'settings' || area === 'reset' || area === 'invoices') render();
+    });
+    render();
+  }
+</script>
+
+<style>
+  .bcn-bsl__intro {
+    flex: 1 1 28rem;
+    max-inline-size: 44rem;
+  }
+  .bcn-bsl__description,
+  .bcn-bsl__footer {
+    margin: 0;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-bsl__search {
+    inline-size: 15rem;
+  }
+  .bcn-bsl__host {
+    inline-size: 100%;
+  }
+
+  /* The entry's name leads the row. */
+  .bcn-bsl :global(.bcn-bsl__lead) {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+
+  /* Amounts and counts line up by digit, in the grid's own face. */
+  .bcn-bsl :global(.ag-right-aligned-cell) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* A wrapped cell sets its own leading — AG Grid's default is tuned for one line. */
+  .bcn-bsl :global(.ag-cell-wrap-text) {
+    line-height: 1.5;
+    padding-block: var(--spacing-200);
+  }
+  .bcn-bsl :global(.ag-cell) {
+    display: flex;
+    align-items: center;
+  }
+  .bcn-bsl :global(.ag-right-aligned-cell) {
+    justify-content: flex-end;
+  }
+
+  /* An inactive entry reads quieter but stays legible: its history still counts. */
+  .bcn-bsl :global(.bcn-bsl__row--inactive .ag-cell:not([col-id='active']):not([col-id='actions'])) {
+    color: var(--color-content-default-tertiary);
+  }
+
+  /* The chart color swatch — a filled square from the --bcn-mark-* ramp, or a dashed
+     empty square for an entry that is off and so holds no color. */
+  .bcn-bsl :global(.bcn-bsl__swatch) {
+    display: inline-block;
+    inline-size: var(--spacing-400, 1rem);
+    block-size: var(--spacing-400, 1rem);
+    border-radius: var(--radius-050, 2px);
+    background: var(--_swatch, transparent);
+  }
+  .bcn-bsl :global(.bcn-bsl__swatch--empty) {
+    border: 1px dashed var(--color-border-default-strong);
+  }
+
+  /* The switch's name is the row's own ("Geotechnical active"); it stays in the
+     accessibility tree but is clipped, as in BcnComponentDataPanel. */
+  .bcn-bsl :global(.bcn-bsl__switch)::part(label) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .bcn-bsl :global(.bcn-bsl__actions) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-050, 2px);
+  }
+
+  /* The row menu has to escape AG Grid's clipping containers while it is open (cells,
+     rows and viewports all clip). Only while open, so horizontal scroll is untouched
+     the rest of the time; the open row rises above the rows after it. */
+  .bcn-bsl :global(.ag-root-wrapper:has(esa-dropdown-menu[open]) :is(.ag-root-wrapper-body, .ag-root, .ag-body, .ag-body-viewport, .ag-center-cols-viewport, .ag-center-cols-container, .ag-row, .ag-cell)) {
+    overflow: visible;
+  }
+  .bcn-bsl :global(.ag-root-wrapper:has(esa-dropdown-menu[open])) {
+    overflow: visible;
+  }
+  .bcn-bsl :global(.ag-row:has(esa-dropdown-menu[open])) {
+    z-index: 2;
+  }
+</style>

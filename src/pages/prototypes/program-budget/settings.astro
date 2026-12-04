@@ -1,0 +1,67 @@
+---
+// Program Budget — System settings. The lists behind invoice categorization, dashboards
+// and forecasts for this program. AI suggestions only use active entries; turning one
+// off hides it from new invoices but keeps its history. Programs, Cost categories and
+// Fiscal years & budget are in the Figma's tab row but not designed yet, so they show
+// disabled.
+// Fixture: src/data/program-budget.ts; edits: src/lib/program-budget-store.ts.
+import ProgramBudgetLayout from '../../../layouts/ProgramBudgetLayout.astro';
+import EsaPageHeader from '@esa/ecology/esa-page-header.astro';
+import EsaAlertBox from '@esa/ecology/esa-alert-box.astro';
+import BcnBudgetSettingsList from '../../../components/bcn/BcnBudgetSettingsList.astro';
+import BcnAddDisciplineDialog from '../../../components/bcn/BcnAddDisciplineDialog.astro';
+import { agencies, disciplines, organizations } from '../../../lib/program-budget-store';
+import { COST_CATEGORIES, PROGRAMS } from '../../../data/program-budget';
+
+const tabs = JSON.stringify([
+  { label: 'Disciplines', badge: disciplines().filter((d) => d.active).length },
+  { label: 'Agencies', badge: agencies().length },
+  { label: 'Organizations', badge: organizations().length },
+  { label: 'Programs', badge: PROGRAMS.length, disabled: true },
+  { label: 'Cost categories', badge: COST_CATEGORIES.length, disabled: true },
+  { label: 'Fiscal years & budget', disabled: true },
+]);
+---
+
+<!-- manifest:
+  layout: ProgramBudgetLayout > stack(2xl)     # SPINE — esa-app-shell with the app's own nav
+  sections:
+    - page header -> esa-page-header           # "System settings"
+    - lists       -> esa-tab-layout            # Disciplines / Agencies / Organizations (+ 3 disabled tabs)
+    - disciplines -> bcn-budget-settings-list  #   panel 0, then the AI keywords note (esa-alert-box)
+    - agencies    -> bcn-budget-settings-list  #   panel 1, then the Divisions note (esa-alert-box)
+    - orgs        -> bcn-budget-settings-list  #   panel 2
+    - add dialog  -> bcn-add-discipline-dialog # opened by the Disciplines list's Add button
+-->
+
+<ProgramBudgetLayout title="System settings" active="settings">
+  <div class="stack" data-gap="2xl">
+    <EsaPageHeader title="System settings" />
+
+    <esa-tab-layout tabs={tabs} active-index="0">
+      <div slot="panel-0" class="stack" data-gap="xl">
+        <BcnBudgetSettingsList kind="disciplines" />
+        <EsaAlertBox variant="info" title="AI keywords steer invoice categorization">
+          When the AI reads a cost line it compares the description to these keywords and to past approvals for the same contractor. Add terms your
+          contractors actually use on invoices.
+        </EsaAlertBox>
+      </div>
+      <div slot="panel-1" class="stack" data-gap="xl">
+        <BcnBudgetSettingsList kind="agencies" />
+        <EsaAlertBox variant="info" title="Divisions">
+          DWR is split into the Division of Multibenefit Initiatives (DMI) and the Division of Flood Planning and Implementation (DFPI). Open an agency
+          to add, rename or retire divisions.
+        </EsaAlertBox>
+      </div>
+      <div slot="panel-2">
+        <BcnBudgetSettingsList kind="organizations" />
+      </div>
+    </esa-tab-layout>
+
+    <BcnAddDisciplineDialog />
+  </div>
+</ProgramBudgetLayout>
+
+<script>
+  import '@esa/ecology/esa-tab-layout';
+</script>

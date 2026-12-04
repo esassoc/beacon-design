@@ -1,0 +1,152 @@
+---
+// <BcnCostLineRow> — one cost line on the invoice review page: number, description,
+// confidence badge and amount, then the four coding fields (Discipline, Agency, Program,
+// Cost category). A line the AI could not decide also carries its reasoning and the
+// "Use …" / "Split line" choices, and — once split — the two parts.
+//
+// Markup only. BcnCostLines owns the controller: it fills the selects' options and values
+// from the store, flips data-state (ai | user | undecided), the badge, the discipline
+// field's error state and the decide/split blocks, and writes changes back.
+//
+// An undecided line is marked by a background tint + the danger badge, never a coloured
+// left border. Each row is a labelled group so the four repeated field labels read as
+// "Discipline, group: Boring logs – west levee alignment".
+//
+// bcn-lego-checked: composes esa-badge, esa-select, esa-button, esa-icon. No esa-* row
+// lego carries a coded line with inline fields (esa-card is a whole surface; checked
+// Beacon: invoice coding does not exist there yet). The CSS is row padding, the tint,
+// the reasoning note box and tabular figures.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaIcon from '@esa/ecology/esa-icon.astro';
+import { getDiscipline, money2, type CostLine } from '../../data/program-budget';
+import { SPARKLES_PATHS } from './invoice-review-figures';
+
+interface Props {
+  invoiceId: string;
+  /** The line as the AI suggested it (the fixture line, before user decisions). */
+  line: CostLine;
+}
+const { invoiceId, line } = Astro.props;
+const undecided = !line.disciplineId;
+const descId = `bcn-clr-${invoiceId}-${line.no}`;
+const candidates = (line.candidates ?? []).map((c) => ({ ...c, name: getDiscipline(c.disciplineId)?.name ?? c.disciplineId }));
+const note = candidates.length
+  ? `Could be ${candidates.map((c) => `${c.name} (${c.confidence}%)`).join(' or ')}. ${line.reasoning ?? ''}`.trim()
+  : '';
+---
+
+<div
+  class="bcn-clr stack"
+  data-gap="sm"
+  role="group"
+  aria-labelledby={descId}
+  data-cl-row={line.no}
+  data-state={undecided ? 'undecided' : 'ai'}
+>
+  <div class="repel bcn-clr__head" data-gap="sm">
+    <p class="cluster bcn-clr__title" data-gap="sm">
+      <span class="bcn-clr__no typography-label-md">{line.no}</span>
+      <span class="typography-label-md-strong" id={descId}>{line.description}</span>
+    </p>
+    <div class="cluster" data-gap="md">
+      <span data-cl-badge>
+        <EsaBadge
+          size="sm"
+          variant={undecided ? 'danger' : 'neutral'}
+          value={undecided ? 'Needs your decision' : `AI suggested · ${line.confidence}%`}
+        />
+      </span>
+      <span class="bcn-clr__amount typography-label-md-strong">{money2(line.amount)}</span>
+    </div>
+  </div>
+
+  <div class="grid bcn-clr__fields" data-gap="sm">
+    <esa-select data-cl-field="disciplineId" label="Discipline" size="md" placeholder="Choose discipline"></esa-select>
+    <esa-select data-cl-field="agencyId" label="Agency" size="md"></esa-select>
+    <esa-select data-cl-field="programId" label="Program" size="md"></esa-select>
+    <esa-select data-cl-field="category" label="Cost category" size="md"></esa-select>
+  </div>
+
+  {
+    candidates.length > 0 && (
+      <>
+        <div class="stack" data-gap="sm" data-cl-decide hidden={!undecided}>
+          <div class="bcn-clr__note">
+            <EsaIcon name="sparkles" paths={SPARKLES_PATHS} size="sm" />
+            <p class="typography-body-sm">{note}</p>
+          </div>
+          <div class="cluster" data-gap="sm">
+            {candidates.map((c) => (
+              <EsaButton variant="secondary" appearance="outline" size="sm" data-cl-use={c.disciplineId}>
+                Use {c.name}
+              </EsaButton>
+            ))}
+            <EsaButton variant="ghost" size="sm" data-cl-split>
+              Split line
+            </EsaButton>
+          </div>
+        </div>
+        <div class="cluster bcn-clr__split" data-gap="sm" data-cl-split-view hidden>
+          <p class="typography-body-sm">
+            Split: <span data-cl-split-text></span>
+          </p>
+          <EsaButton variant="ghost" size="sm" data-cl-unsplit>
+            Undo split
+          </EsaButton>
+        </div>
+      </>
+    )
+  }
+</div>
+
+<style>
+  .bcn-clr {
+    padding: var(--spacing-400);
+    border-block-start: var(--border-width-default, 1px) solid var(--color-border-default-subtle);
+  }
+  .bcn-clr[data-state='undecided'] {
+    background: var(--color-background-utility-danger-subtle);
+  }
+  /* .stack / .cluster set display; hidden has to out-rank them. */
+  .bcn-clr [hidden] {
+    display: none;
+  }
+  .bcn-clr__head {
+    align-items: baseline;
+  }
+  .bcn-clr__title {
+    margin: 0;
+    flex-wrap: nowrap;
+    align-items: baseline;
+  }
+  .bcn-clr__no {
+    color: var(--color-content-default-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-clr__amount {
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-clr__fields {
+    --grid-min: 9.5rem;
+  }
+  .bcn-clr__note {
+    display: flex;
+    gap: var(--spacing-200);
+    align-items: start;
+    padding: var(--spacing-200) var(--spacing-300);
+    background: var(--color-background-elevation-raised);
+    border: var(--border-width-default, 1px) solid var(--color-border-default-subtle);
+    border-radius: var(--radius-sm);
+  }
+  .bcn-clr__note :global(.esa-icon) {
+    flex: none;
+    margin-block-start: var(--spacing-050);
+    color: var(--color-content-ai);
+  }
+  .bcn-clr__note p,
+  .bcn-clr__split p {
+    margin: 0;
+    color: var(--color-content-default);
+  }
+</style>

@@ -1,0 +1,292 @@
+---
+// <BcnForecastMethod> — the Program Budget Forecast page's "Method" card: how the
+// months after the last reconciled actual are projected.
+//
+// Three single-choice tiles (Flat: past spend / Flat: budget remaining / Edited), then
+// the three settings that shape the projection — which flat projection an edited
+// forecast starts from (only live while the method is Edited), the averaging window,
+// and the horizon — and the live forecast total for that window. Every control writes
+// through setForecast; the card re-reads the store on every change event, so a quarter
+// cell typed in BcnForecastTable (which flips the method to Edited) moves the tile and
+// the total here too.
+//
+// bcn-lego-checked: the method choice is a radio group whose options each carry a
+// paragraph and a link, and esa-radio-group (checked its source) renders label-only
+// options — no description, no slotted content, no card/tile variant. Checked Beacon's
+// shared ui-* components: no option-card group there either. So the tiles are a native
+// <fieldset> + <input type="radio"> per option (keyboard arrows, form semantics and
+// the accessible name all come from the platform), with the tile look as the only CSS.
+// Shell = esa-card; the three settings = esa-select; layout = .switcher / .cluster /
+// .stack. Logged as a lego gap: esa-radio-group needs a `tile` variant with per-option
+// description.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import { FIRST_FORECAST, PROGRAM, ROUTES, addMonths, fyLabel, money, monthLabelLong } from '../../data/program-budget';
+import { forecastGrid, getState } from '../../lib/program-budget-store';
+import { withBase } from '../../lib/base';
+
+interface Props {
+  /** Card title. */
+  title?: string;
+}
+const { title = 'Method' } = Astro.props;
+
+// Build-time render is the seed; the client script re-syncs from saved state.
+const f = getState().forecast;
+const total = forecastGrid().total;
+
+const METHODS = [
+  {
+    value: 'flat-past',
+    label: 'Flat: past spend',
+    body: 'Each discipline keeps spending at its recent monthly average until the end of the forecast.',
+  },
+  {
+    value: 'flat-remaining',
+    label: 'Flat: budget remaining',
+    body: 'Each contract’s remaining value is spread evenly over the months left until the contract ends. Contract values are on the',
+    link: { text: 'Contracts page', href: withBase(ROUTES.contracts) },
+  },
+  {
+    value: 'edited',
+    label: 'Edited',
+    body: 'Start from either flat projection, then type each discipline’s expected spend by quarter, for example from discipline leads’ estimates to complete.',
+  },
+] as const;
+
+const EDITS_FROM = [
+  { label: 'Past spend', value: 'flat-past' },
+  { label: 'Budget remaining', value: 'flat-remaining' },
+];
+const AVG = [3, 6, 12].map((n) => ({ label: `${n} months`, value: String(n) }));
+// Horizons end on a fiscal year (Sep): the end of the study, and the year before it.
+const THROUGH = [addMonths(PROGRAM.studyEnd, -12), PROGRAM.studyEnd].map((ym) => ({
+  label: `${monthLabelLong(ym)} (end ${fyLabel(ym)})`,
+  value: ym,
+}));
+
+const uid = 'bcn-fm';
+---
+
+<section class="bcn-forecast-method" data-bcn-fm>
+  <EsaCard title={title}>
+    <div class="stack" data-gap="lg">
+      <fieldset class="bcn-forecast-method__set">
+        <legend class="visually-hidden">Forecast method</legend>
+        <div class="switcher bcn-forecast-method__tiles" data-gap="md">
+          {
+            METHODS.map((m) => (
+              <div class="bcn-forecast-method__tile">
+                <label class="bcn-forecast-method__label typography-label-md-strong">
+                  <input
+                    class="bcn-forecast-method__radio"
+                    type="radio"
+                    name={`${uid}-method`}
+                    value={m.value}
+                    checked={f.method === m.value}
+                    aria-describedby={`${uid}-${m.value}`}
+                    data-bcn-fm-method
+                  />
+                  {m.label}
+                </label>
+                <p class="bcn-forecast-method__body typography-body-sm" id={`${uid}-${m.value}`}>
+                  {m.body}
+                  {'link' in m && m.link && (
+                    <>
+                      {' '}
+                      <a class="bcn-forecast-method__link" href={m.link.href}>
+                        {m.link.text}
+                      </a>
+                      .
+                    </>
+                  )}
+                </p>
+              </div>
+            ))
+          }
+        </div>
+      </fieldset>
+
+      <div class="cluster bcn-forecast-method__settings" data-gap="md">
+        <esa-select
+          class="bcn-forecast-method__select"
+          label="Edits start from"
+          size="md"
+          options={JSON.stringify(EDITS_FROM)}
+          disabled={f.method !== 'edited'}
+          data-bcn-fm-select="editsFrom"
+        ></esa-select>
+        <esa-select
+          class="bcn-forecast-method__select"
+          label="Average of the last"
+          size="md"
+          options={JSON.stringify(AVG)}
+          data-bcn-fm-select="avgMonths"
+        ></esa-select>
+        <esa-select
+          class="bcn-forecast-method__select"
+          label="Forecast through"
+          size="md"
+          options={JSON.stringify(THROUGH)}
+          data-bcn-fm-select="through"
+        ></esa-select>
+        <p class="bcn-forecast-method__total typography-body-md">
+          Forecast total <strong class="bcn-forecast-method__amount" data-bcn-fm-total>{money(total)}</strong>
+          <span class="bcn-forecast-method__range">
+            · <span data-bcn-fm-range>{monthLabelLong(FIRST_FORECAST)} – {monthLabelLong(f.through)}</span>
+          </span>
+        </p>
+      </div>
+    </div>
+  </EsaCard>
+</section>
+
+<script>
+  import '@esa/ecology/esa-select';
+  import { FIRST_FORECAST, money, monthLabelLong, type ForecastMethod } from '../../data/program-budget';
+  import { forecastGrid, getState, onChange, setForecast } from '../../lib/program-budget-store';
+
+  type SelectEl = HTMLElement & { value: string | string[]; disabled: boolean };
+
+  for (const mount of document.querySelectorAll<HTMLElement>('[data-bcn-fm]')) {
+    const radios = [...mount.querySelectorAll<HTMLInputElement>('[data-bcn-fm-method]')];
+    const select = (key: string) => mount.querySelector<SelectEl>(`[data-bcn-fm-select="${key}"]`);
+    const editsFrom = select('editsFrom');
+    const avgMonths = select('avgMonths');
+    const through = select('through');
+    const totalEl = mount.querySelector<HTMLElement>('[data-bcn-fm-total]');
+    const rangeEl = mount.querySelector<HTMLElement>('[data-bcn-fm-range]');
+
+    const sync = () => {
+      const f = getState().forecast;
+      for (const r of radios) r.checked = r.value === f.method;
+      if (editsFrom) {
+        editsFrom.value = f.editsFrom;
+        editsFrom.disabled = f.method !== 'edited';
+      }
+      if (avgMonths) avgMonths.value = String(f.avgMonths);
+      if (through) through.value = f.through;
+      if (totalEl) totalEl.textContent = money(forecastGrid().total);
+      if (rangeEl) rangeEl.textContent = `${monthLabelLong(FIRST_FORECAST)} – ${monthLabelLong(f.through)}`;
+    };
+
+    for (const r of radios) {
+      r.addEventListener('change', () => {
+        if (r.checked) setForecast({ method: r.value as ForecastMethod });
+      });
+    }
+
+    const valueOf = (e: Event) => String((e as CustomEvent<{ value: string }>).detail?.value ?? '');
+    editsFrom?.addEventListener('change', (e) => {
+      const v = valueOf(e);
+      if (v === 'flat-past' || v === 'flat-remaining') setForecast({ editsFrom: v });
+    });
+    avgMonths?.addEventListener('change', (e) => {
+      const n = Number(valueOf(e));
+      if (n) setForecast({ avgMonths: n });
+    });
+    through?.addEventListener('change', (e) => {
+      const v = valueOf(e);
+      if (v) setForecast({ through: v });
+    });
+
+    // The selects upgrade after this module runs; set their values once defined.
+    customElements.whenDefined('esa-select').then(sync);
+    onChange((area) => {
+      if (area !== 'invoices') sync();
+    });
+  }
+</script>
+
+<style>
+  /* bcn-lego-checked: option-tile look for the native radio group (see header — no
+     esa-radio-group tile variant) plus the inline total. Layout is .switcher/.cluster. */
+  .bcn-forecast-method__set {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+
+  /* Three across; one per row once the card is narrower than three readable tiles. */
+  .bcn-forecast-method__tiles {
+    --switcher-threshold: 44rem;
+  }
+
+  .bcn-forecast-method__tile {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-100);
+    padding: var(--spacing-300) var(--spacing-400);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    background: var(--color-background-elevation-raised);
+  }
+  .bcn-forecast-method__tile:hover {
+    border-color: var(--color-border-default-strong);
+  }
+  .bcn-forecast-method__tile:has(:checked) {
+    border-color: var(--color-border-utility-success);
+    background: var(--color-background-utility-success-muted);
+  }
+  /* The radio keeps its own ring; the tile echoes it so the focused option reads at a glance. */
+  .bcn-forecast-method__tile:has(:focus-visible) {
+    outline: 2px solid var(--color-border-default-focus);
+    outline-offset: 2px;
+  }
+
+  .bcn-forecast-method__label {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-200);
+    color: var(--color-content-default);
+    cursor: pointer;
+  }
+  /* The whole tile is the hit area for its radio. */
+  .bcn-forecast-method__label::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+
+  .bcn-forecast-method__radio {
+    flex: none;
+    margin: 0;
+    inline-size: 1rem;
+    block-size: 1rem;
+    accent-color: var(--color-background-utility-success);
+  }
+
+  .bcn-forecast-method__body {
+    margin: 0;
+    /* Lines up under the label text, past the radio. */
+    padding-inline-start: calc(1rem + var(--spacing-200));
+    color: var(--color-content-default-secondary);
+  }
+
+  /* The link sits above the tile's stretched hit area so it stays clickable. */
+  .bcn-forecast-method__link {
+    position: relative;
+    z-index: 1;
+  }
+
+  .bcn-forecast-method__settings {
+    align-items: flex-end;
+  }
+  .bcn-forecast-method__select {
+    inline-size: 13rem;
+  }
+
+  .bcn-forecast-method__total {
+    margin: 0;
+    /* Sits on the fields' box row, not their label row. */
+    padding-block-end: var(--spacing-200);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-forecast-method__amount {
+    color: var(--color-content-default);
+    font-weight: var(--typography-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+  }
+</style>

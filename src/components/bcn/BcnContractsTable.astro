@@ -1,0 +1,395 @@
+---
+// <BcnContractsTable> — the Program Budget Contracts page's table: every contract and
+// agency staff budget with its value, spend, remaining balance, and the month the money
+// runs out at its recent monthly average.
+//
+// CONTRACT VALUE is the one input. A single click opens the cell; it takes "$1,720,000"
+// or "1720000", and a commit writes setContractValue — typing the set-up value back
+// clears the override. A typed value carries the success-tinted cell, so the reader can
+// tell their own numbers from the set-up ones. Reset values clears every override.
+//
+// Everything else is DERIVED by the store (contractRows): remaining, % spent, run-out
+// month, months short. The grid re-reads the store on every change event, so Remaining,
+// Money runs out and the pinned Total row move the moment a value commits — and so do
+// the stats band and run-out chart elsewhere on the page, off the same event.
+//
+// bcn-lego-checked: no esa-* lego is a data grid — checked the full catalog (esa-card is
+// a box, esa-link-column a card of links); Beacon's lists ARE AG Grid, shipped here as
+// the shared kit src/lib/beacon-grid.ts (settingsEsaTheme, the card-hosted light-header
+// variant). Shell = esa-card; action = esa-button; run-out chip = esa-badge (danger,
+// cloned from an SSR template so it keeps the lego's scoped styles); toast =
+// esa-snackbar-container via src/lib/snackbar.ts. The % spent bar is a tiny token-driven
+// track + fill because esa-progress-bar is a compile-time .astro lego and cannot be
+// rendered inside an AG Grid cell renderer (the same reason BcnVizMeter draws its own).
+// Remaining CSS is grid-host geometry plus the injected-cell glue AG Grid renders
+// outside Astro's scope.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+
+interface Props {
+  /** Card title. */
+  title?: string;
+}
+const { title = 'Contracts' } = Astro.props;
+---
+
+<section class="bcn-contracts" data-bcn-contracts>
+  <EsaCard title={title}>
+    <Fragment slot="actions">
+      <EsaButton variant="secondary" appearance="outline" size="sm" data-bcn-contracts-reset>Reset values</EsaButton>
+    </Fragment>
+
+    <div class="stack" data-gap="md">
+      <p class="bcn-contracts__note typography-body-sm">
+        Average monthly spend is over the last 6 months (change it on the Forecast page). Values you have typed are highlighted.
+      </p>
+      <div class="bcn-contracts__host" data-bcn-contracts-host></div>
+    </div>
+  </EsaCard>
+
+  <!-- Cell template: cloned into the run-out cell so the chip keeps esa-badge's scoped styles. -->
+  <template data-bcn-contracts-tpl-short><EsaBadge variant="danger" size="sm" value="0 mo before it ends" /></template>
+</section>
+
+<script>
+  import { createGrid, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
+  import type { ColDef, GridApi, GridOptions, ICellRendererParams, ValueSetterParams, CellClassParams } from 'ag-grid-community';
+  import { settingsEsaTheme } from '../../lib/beacon-grid';
+  import { CONTRACTS, money, monthLabelLong } from '../../data/program-budget';
+  import { contractRows, contractColors, onChange, setContractValue, resetContractValues, type ContractRow } from '../../lib/program-budget-store';
+  import { toast } from '../../lib/snackbar';
+
+  ModuleRegistry.registerModules([AllCommunityModule]);
+
+  // The dense floor is 14px; the kit's 13px suits the full-page catalogs, not this card.
+  const theme = settingsEsaTheme.withParams({
+    dataFontSize: '14px',
+    headerFontSize: '14px',
+    rowHeight: 60,
+  });
+
+  interface TotalRow {
+    id: '__total';
+    name: string;
+    value: number;
+    spent: number;
+    remaining: number;
+    pctSpent: number;
+    avgMonthly: number;
+  }
+  type Row = ContractRow | TotalRow;
+  const isTotal = (r: Row | undefined): r is TotalRow => r?.id === '__total';
+
+  /** "$1,720,000", "1720000", "1,720,000.00" → 1720000; anything else → null. */
+  function parseMoney(raw: unknown): number | null {
+    if (typeof raw === 'number') return Number.isFinite(raw) && raw >= 0 ? Math.round(raw) : null;
+    const cleaned = String(raw ?? '').replace(/[$,\s]/g, '');
+    if (!/^\d+(\.\d+)?$/.test(cleaned)) return null;
+    return Math.round(Number(cleaned));
+  }
+
+  const setUpValue = (id: string) => {
+    const c = CONTRACTS.find((x) => x.id === id);
+    return c ? (c.originalValue ?? c.value) : null;
+  };
+
+  function totalRow(rows: ContractRow[]): TotalRow {
+    const value = rows.reduce((a, r) => a + r.value, 0);
+    const spent = rows.reduce((a, r) => a + r.spent, 0);
+    return {
+      id: '__total',
+      name: 'Total',
+      value,
+      spent,
+      remaining: value - spent,
+      pctSpent: value > 0 ? spent / value : 0,
+      avgMonthly: rows.reduce((a, r) => a + r.avgMonthly, 0),
+    };
+  }
+
+  for (const mount of document.querySelectorAll<HTMLElement>('[data-bcn-contracts]')) {
+    const host = mount.querySelector<HTMLElement>('[data-bcn-contracts-host]');
+    if (!host) continue;
+    const resetBtn = mount.querySelector<HTMLButtonElement>('[data-bcn-contracts-reset]');
+    const shortTpl = mount.querySelector<HTMLTemplateElement>('[data-bcn-contracts-tpl-short]');
+    const colors = contractColors();
+
+    const el = (tag: string, className: string, text?: string) => {
+      const node = document.createElement(tag);
+      node.className = className;
+      if (text != null) node.textContent = text;
+      return node;
+    };
+
+    // Contract: colour square + name, reference beneath. The Total row is just its label.
+    const contractRenderer = (p: ICellRendererParams<Row>) => {
+      const r = p.data;
+      if (!r) return '';
+      if (isTotal(r)) return el('span', 'bcn-contracts__total-label', r.name);
+      const wrap = el('span', 'bcn-contracts__contract');
+      const swatch = el('span', 'bcn-contracts__swatch');
+      swatch.setAttribute('aria-hidden', 'true');
+      swatch.style.setProperty('--_swatch', `var(--bcn-mark-${colors[r.id] ?? 'slate'})`);
+      const names = el('span', 'bcn-contracts__names');
+      names.append(el('span', 'bcn-contracts__name', r.name), el('span', 'bcn-contracts__ref', r.reference));
+      wrap.append(swatch, names);
+      return wrap;
+    };
+
+    // % spent: short bar + percentage. Over 100% draws the danger fill.
+    const pctRenderer = (p: ICellRendererParams<Row>) => {
+      const r = p.data;
+      if (!r) return '';
+      const pct = Math.round(r.pctSpent * 100);
+      const wrap = el('span', 'bcn-contracts__pct');
+      const track = el('span', 'bcn-contracts__track');
+      track.setAttribute('aria-hidden', 'true');
+      const fill = el('span', 'bcn-contracts__fill');
+      fill.style.inlineSize = `${Math.min(100, Math.max(0, pct))}%`;
+      if (pct > 100) fill.dataset.over = '';
+      track.append(fill);
+      wrap.append(track, el('span', 'bcn-contracts__pct-label', `${pct}%`));
+      return wrap;
+    };
+
+    // Money runs out: month + either the danger chip or a muted "after/when it ends".
+    const runOutRenderer = (p: ICellRendererParams<Row>) => {
+      const r = p.data;
+      if (!r || isTotal(r)) return '';
+      if (!r.runOut) return el('span', 'bcn-contracts__muted', 'Not at this rate');
+      const wrap = el('span', 'bcn-contracts__runout');
+      wrap.append(el('span', '', monthLabelLong(r.runOut)));
+      if (r.monthsShort > 0) {
+        const chip = shortTpl?.content.firstElementChild?.cloneNode(true) as HTMLElement | undefined;
+        const text = `${r.monthsShort} mo before it ends`;
+        if (chip) {
+          const label = chip.querySelector('.esa-badge__text') ?? chip;
+          label.textContent = text;
+          wrap.append(chip);
+        } else {
+          wrap.append(el('span', '', text));
+        }
+      } else {
+        wrap.append(el('span', 'bcn-contracts__muted', r.monthsShort === 0 ? '· when it ends' : '· after it ends'));
+      }
+      return wrap;
+    };
+
+    const moneyCol = (field: keyof TotalRow & keyof ContractRow, headerName: string, minWidth = 120): ColDef<Row> => ({
+      field,
+      headerName,
+      type: 'rightAligned',
+      minWidth,
+      flex: 1,
+      valueFormatter: (p) => (p.value == null ? '' : money(p.value as number)),
+    });
+
+    const columnDefs: ColDef<Row>[] = [
+      {
+        field: 'name',
+        headerName: 'Contract',
+        minWidth: 170,
+        flex: 1.6,
+        cellRenderer: contractRenderer,
+      },
+      {
+        ...moneyCol('value', 'Contract value', 130),
+        editable: (p) => !isTotal(p.data),
+        cellEditor: 'agTextCellEditor',
+        cellEditorParams: { maxLength: 20 },
+        cellClassRules: {
+          'bcn-contracts__editable': (p: CellClassParams<Row>) => !isTotal(p.data),
+          'bcn-contracts__editable--typed': (p: CellClassParams<Row>) => !isTotal(p.data) && !!(p.data as ContractRow).edited,
+        },
+        // Commit goes to the store; the store's change event redraws the grid, so the
+        // grid itself never holds a value the store doesn't.
+        valueSetter: (p: ValueSetterParams<Row>) => {
+          const r = p.data;
+          if (!r || isTotal(r)) return false;
+          const next = parseMoney(p.newValue);
+          if (next == null) {
+            toast('Enter a dollar amount, like $1,720,000', 'warning');
+            return false;
+          }
+          if (next === r.value) return false;
+          setContractValue(r.id, next === setUpValue(r.id) ? null : next);
+          return false;
+        },
+      },
+      moneyCol('spent', 'Spent to date', 120),
+      moneyCol('remaining', 'Remaining', 110),
+      {
+        field: 'pctSpent',
+        headerName: '% spent',
+        minWidth: 110,
+        flex: 1,
+        cellRenderer: pctRenderer,
+      },
+      moneyCol('avgMonthly', 'Avg / month', 100),
+      {
+        colId: 'runOut',
+        headerName: 'Money runs out',
+        valueGetter: (p) => (isTotal(p.data) ? null : (p.data as ContractRow | undefined)?.runOut ?? null),
+        minWidth: 210,
+        flex: 1.6,
+        cellRenderer: runOutRenderer,
+        filter: false,
+      },
+      {
+        colId: 'end',
+        headerName: 'Contract end',
+        valueGetter: (p) => (isTotal(p.data) ? null : (p.data as ContractRow | undefined)?.end ?? null),
+        valueFormatter: (p) => (p.value ? monthLabelLong(p.value as string) : ''),
+        minWidth: 110,
+        flex: 1,
+        filter: false,
+      },
+    ];
+
+    const gridOptions: GridOptions<Row> = {
+      theme,
+      columnDefs,
+      rowData: [],
+      pinnedBottomRowData: [],
+      getRowId: (p) => p.data.id,
+      domLayout: 'autoHeight',
+      singleClickEdit: true,
+      stopEditingWhenCellsLoseFocus: true,
+      getRowClass: (p) => (p.node.rowPinned ? 'bcn-contracts__total-row' : undefined),
+      defaultColDef: {
+        sortable: true,
+        resizable: true,
+        filter: false,
+        suppressHeaderMenuButton: true,
+        wrapHeaderText: true,
+        autoHeaderHeight: true,
+      },
+    };
+
+    const api: GridApi<Row> = createGrid(host, gridOptions);
+
+    const refresh = () => {
+      const rows = contractRows();
+      api.setGridOption('rowData', rows);
+      api.setGridOption('pinnedBottomRowData', [totalRow(rows)]);
+      // The typed-value tint rides a flag, not the cell's value — force the class rules.
+      api.refreshCells({ force: true });
+      if (resetBtn) resetBtn.disabled = !rows.some((r) => r.edited);
+    };
+
+    refresh();
+    onChange((area) => {
+      if (area !== 'invoices') refresh();
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      resetContractValues();
+      toast('Contract values reset', 'success');
+    });
+  }
+</script>
+
+<style>
+  /* bcn-lego-checked: grid host geometry + the injected-cell looks AG Grid renders
+     outside Astro's scope (see the header note). No primitive is reinvented here. */
+  .bcn-contracts__host {
+    inline-size: 100%;
+  }
+
+  .bcn-contracts__note {
+    margin: 0;
+    color: var(--color-content-default-secondary);
+  }
+
+  /* Amounts line up by digit, in the grid's own face — never monospace. */
+  .bcn-contracts :global(.ag-cell) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .bcn-contracts :global(.bcn-contracts__contract) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-200);
+    line-height: 1.3;
+  }
+  .bcn-contracts :global(.bcn-contracts__swatch) {
+    flex: none;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: var(--radius-xs);
+    background: var(--_swatch);
+  }
+  .bcn-contracts :global(.bcn-contracts__names) {
+    display: flex;
+    flex-direction: column;
+  }
+  .bcn-contracts :global(.bcn-contracts__name),
+  .bcn-contracts :global(.bcn-contracts__total-label) {
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+  .bcn-contracts :global(.bcn-contracts__ref) {
+    color: var(--color-content-default-secondary);
+  }
+
+  /* The editable value: a hairline box says "type here"; a typed value takes the
+     success tint so the reader can tell their numbers from the set-up ones. */
+  .bcn-contracts :global(.bcn-contracts__editable:not(.ag-cell-inline-editing) .ag-cell-value) {
+    display: block;
+    margin-block: var(--spacing-200);
+    padding-inline: var(--spacing-200);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm);
+    background: var(--color-background-elevation-raised);
+    line-height: calc(60px - 2 * var(--spacing-200) - 2px);
+    cursor: text;
+  }
+  .bcn-contracts :global(.bcn-contracts__editable--typed:not(.ag-cell-inline-editing) .ag-cell-value) {
+    border-color: var(--color-border-utility-success);
+    background: var(--color-background-utility-success-muted);
+    color: var(--color-content-utility-success);
+    font-weight: var(--typography-font-weight-semibold);
+  }
+
+  .bcn-contracts :global(.bcn-contracts__pct) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-200);
+    inline-size: 100%;
+  }
+  .bcn-contracts :global(.bcn-contracts__track) {
+    flex: 1 1 auto;
+    max-inline-size: 72px;
+    block-size: 6px;
+    border-radius: var(--radius-xs);
+    background: var(--color-background-elevation-sunken);
+    overflow: hidden;
+  }
+  .bcn-contracts :global(.bcn-contracts__fill) {
+    display: block;
+    block-size: 100%;
+    background: var(--color-background-utility-success);
+  }
+  .bcn-contracts :global(.bcn-contracts__fill[data-over]) {
+    background: var(--color-background-utility-danger);
+  }
+  .bcn-contracts :global(.bcn-contracts__pct-label) {
+    margin-inline-start: auto;
+  }
+
+  .bcn-contracts :global(.bcn-contracts__runout) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-200);
+  }
+  .bcn-contracts :global(.bcn-contracts__muted) {
+    color: var(--color-content-default-secondary);
+  }
+
+  /* The pinned Total row sits on the sunken surface and carries the weight of a sum. */
+  .bcn-contracts :global(.bcn-contracts__total-row) {
+    background: var(--color-background-elevation-sunken);
+    font-weight: var(--typography-font-weight-semibold);
+  }
+</style>

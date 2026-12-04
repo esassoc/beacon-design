@@ -1,0 +1,452 @@
+---
+// <BcnCostLines> — the "Cost lines" card on the invoice review page: one BcnCostLineRow per
+// line, each coded by Discipline / Agency / Program / Cost category, pre-filled from the
+// store's effective lines; a change writes back with setLineField. The first five lines
+// (plus any the AI could not decide) show; the rest sit behind an esa-collapsible. A
+// footer strip states the line total against the invoice total and the live
+// "12 lines · 1 to decide" count.
+//
+// An undecided line offers "Use <candidate>" and "Split line". Split opens an esa-dialog
+// with two parts (discipline + amount) that must sum to the line amount; the parts are
+// kept in this section's own localStorage key ('program-budget:splits:v1', see
+// invoice-review-figures.ts) and the LARGER part's discipline is recorded with
+// setLineField, so the line counts as decided everywhere the store is read.
+//
+// Focus or a click inside a row dispatches document CustomEvent
+// 'program-budget:line-focus' { lineNo } (BcnInvoiceFilePreview highlights that row).
+//
+// bcn-lego-checked: composes esa-card, esa-button, esa-collapsible, esa-icon, esa-dialog,
+// esa-select, esa-text-field and BcnCostLineRow. No esa-* coded-line list exists; checked
+// Beacon (no invoice coding). The CSS is the card header padding, the collapsible inset,
+// the total strip tint and the split dialog's two-column part rows.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaCollapsible from '@esa/ecology/esa-collapsible.astro';
+import EsaIcon from '@esa/ecology/esa-icon.astro';
+import BcnCostLineRow from './BcnCostLineRow.astro';
+import { getInvoice, money2 } from '../../data/program-budget';
+import { effectiveLines, undecidedLines } from '../../lib/program-budget-store';
+import { lineTotal } from './invoice-review-figures';
+
+interface Props {
+  invoiceId: string;
+}
+const { invoiceId } = Astro.props;
+const inv = getInvoice(invoiceId);
+if (!inv) throw new Error(`BcnCostLines: no invoice ${invoiceId}`);
+
+const VISIBLE = 5;
+// Rows render from the fixture line (the AI's suggestion); the controller layers saved
+// decisions on top in the browser.
+const shown = inv.lines.filter((l, i) => i < VISIBLE || !l.disciplineId);
+const more = inv.lines.filter((l) => !shown.includes(l));
+const moreAllAi = more.every((l) => l.disciplineId);
+const moreMin = Math.min(...more.map((l) => l.confidence));
+const moreTitle = (verb: string) =>
+  `${verb} ${more.length} more ${more.length === 1 ? 'line' : 'lines'}` +
+  (more.length && moreAllAi ? ` (all AI suggested, ${moreMin}% confidence or higher)` : '');
+
+const eff = effectiveLines(inv);
+const total = lineTotal(eff);
+const matches = inv.amount != null && Math.round(total * 100) === Math.round(inv.amount * 100);
+const undecided = undecidedLines(inv).length;
+const countText = `${inv.lines.length} lines · ${undecided ? `${undecided} to decide` : 'all decided'}`;
+---
+
+<section class="bcn-cl" data-bcn-cl={inv.id} aria-labelledby={`bcn-cl-title-${inv.id}`}>
+  <EsaCard padding="none">
+    <div slot="header" class="repel bcn-cl__head" data-gap="md">
+      <div>
+        <h2 class="bcn-cl__title typography-title-sm-strong" id={`bcn-cl-title-${inv.id}`}>Cost lines</h2>
+        <p class="bcn-cl__sub typography-body-sm">
+          Check each suggestion. Change any field and the AI learns your choice for this contractor.
+        </p>
+      </div>
+      <EsaButton variant="ai" appearance="outline" size="sm" data-cl-rerun>Re-run AI</EsaButton>
+    </div>
+
+    <div class="bcn-cl__rows">
+      {shown.map((l) => <BcnCostLineRow invoiceId={inv.id} line={l} />)}
+      {
+        more.length > 0 && (
+          <div class="bcn-cl__more" data-cl-more data-show={moreTitle('Show')} data-hide={moreTitle('Hide')}>
+            <EsaCollapsible flush title={moreTitle('Show')}>
+              {more.map((l) => (
+                <BcnCostLineRow invoiceId={inv.id} line={l} />
+              ))}
+            </EsaCollapsible>
+          </div>
+        )
+      }
+    </div>
+
+    <div class="repel bcn-cl__strip typography-body-sm" data-gap="sm" data-tone={matches ? 'success' : 'warning'}>
+      <span class="cluster bcn-cl__strip-total" data-gap="xs">
+        <EsaIcon name={matches ? 'check' : 'triangle-alert'} size="sm" />
+        <span data-cl-total>
+          {
+            matches
+              ? `Line total ${money2(total)} matches the invoice total.`
+              : `Line total ${money2(total)} does not match the invoice total of ${inv.amount != null ? money2(inv.amount) : '—'}.`
+          }
+        </span>
+      </span>
+      <span class="bcn-cl__count" data-cl-count>{countText}</span>
+    </div>
+  </EsaCard>
+
+  <esa-dialog data-cl-split-dialog heading="Split line" size="md">
+    <div class="stack" data-gap="md">
+      <p class="bcn-cl__split-line typography-body-md" data-split-line></p>
+      {
+        [0, 1].map((i) => (
+          <div class="grid bcn-cl__part" data-gap="sm" role="group" aria-label={`Part ${i + 1}`}>
+            <esa-select data-split-d={i} label="Discipline" size="md" placeholder="Choose discipline"></esa-select>
+            <esa-text-field data-split-a={i} label="Amount" size="md" prefix="$" inputmode="decimal" autocomplete="off"></esa-text-field>
+          </div>
+        ))
+      }
+    </div>
+    <div slot="footer" class="cluster bcn-cl__footer" data-gap="sm">
+      <EsaButton variant="primary" data-split-save>Split</EsaButton>
+      <EsaButton variant="ghost" appearance="outline" data-split-cancel>Cancel</EsaButton>
+    </div>
+  </esa-dialog>
+</section>
+
+<style>
+  .bcn-cl__head {
+    inline-size: 100%;
+    padding-inline: var(--spacing-400);
+    align-items: start;
+  }
+  .bcn-cl__title,
+  .bcn-cl__sub,
+  .bcn-cl__split-line {
+    margin: 0;
+  }
+  .bcn-cl__sub {
+    color: var(--color-content-default-secondary);
+  }
+  /* The first row sits right under the card header's own rule. */
+  .bcn-cl__rows > :global(.bcn-clr:first-child) {
+    border-block-start: none;
+  }
+  .bcn-cl__more {
+    padding-inline: var(--spacing-400);
+    border-block-start: var(--border-width-default, 1px) solid var(--color-border-default-subtle);
+  }
+  /* Rows inside the disclosure take its inset instead of their own. */
+  .bcn-cl__more :global(.bcn-clr) {
+    padding-inline: 0;
+  }
+  .bcn-cl__strip {
+    padding: var(--spacing-300) var(--spacing-400);
+    border-block-start: var(--border-width-default, 1px) solid var(--color-border-default-subtle);
+  }
+  .bcn-cl__strip[data-tone='success'] {
+    background: var(--color-background-utility-success-subtle);
+  }
+  .bcn-cl__strip[data-tone='success'] .bcn-cl__strip-total {
+    color: var(--color-content-success);
+  }
+  .bcn-cl__strip[data-tone='warning'] {
+    background: var(--color-background-utility-warning-subtle);
+  }
+  .bcn-cl__strip-total {
+    flex-wrap: nowrap;
+  }
+  .bcn-cl__strip-total :global(.esa-icon) {
+    flex: none;
+  }
+  .bcn-cl__count {
+    color: var(--color-content-default-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-cl__part {
+    --grid-min: 12rem;
+  }
+  .bcn-cl__footer {
+    inline-size: 100%;
+    justify-content: end;
+  }
+</style>
+
+<script>
+  import '@esa/ecology/esa-select';
+  import '@esa/ecology/esa-text-field';
+  import '@esa/ecology/esa-dialog';
+  import { COST_CATEGORIES, PROGRAMS, getInvoice, money2, type CostLine } from '../../data/program-budget';
+  import { agencies, disciplines, effectiveLines, getState, onChange, setLineField } from '../../lib/program-budget-store';
+  import { toast } from '../../lib/snackbar';
+  import {
+    LINE_FOCUS_EVENT,
+    SPLITS_EVENT,
+    getSplit,
+    lineTotal,
+    setSplit,
+    splitText,
+    type SplitPart,
+  } from './invoice-review-figures';
+
+  type Opt = { value: string; label: string };
+  type SelectEl = HTMLElement & { options: Opt[]; value: string | string[] | null; errorText: string };
+  type FieldEl = HTMLElement & { value: string; errorText: string };
+  type DialogEl = HTMLElement & { show(): void; close(): void; heading: string };
+  type Field = 'disciplineId' | 'agencyId' | 'programId' | 'category';
+
+  const FIELDS: Field[] = ['disciplineId', 'agencyId', 'programId', 'category'];
+  const cents = (n: number) => Math.round(n * 100);
+  const parseAmount = (v: unknown) => {
+    const n = Number(String(v ?? '').replace(/[$,\s]/g, ''));
+    return Number.isFinite(n) ? n : NaN;
+  };
+
+  function setOptions(sel: SelectEl, opts: Opt[]) {
+    const json = JSON.stringify(opts);
+    if (sel.dataset.opts === json) return;
+    sel.options = opts;
+    sel.dataset.opts = json;
+  }
+  function setValue(sel: SelectEl, v: string | null) {
+    const now = Array.isArray(sel.value) ? (sel.value[0] ?? '') : String(sel.value ?? '');
+    if (now !== (v ?? '')) sel.value = v || null;
+  }
+  const selectValue = (sel: SelectEl) => (Array.isArray(sel.value) ? (sel.value[0] ?? '') : String(sel.value ?? ''));
+
+  /** Swap an esa-badge's variant class and text in place. */
+  function setBadge(host: Element | null, label: string, variant: string) {
+    const badge = host?.querySelector('.esa-badge');
+    if (!badge) return;
+    badge.className = badge.className.replace(/esa-badge--(neutral|primary|secondary|success|warning|danger|info)\b/, `esa-badge--${variant}`);
+    const text = badge.querySelector('.esa-badge__text');
+    if (text) text.textContent = label;
+  }
+
+  /** Focus the trigger inside a Lit control (its host does not delegate focus). */
+  function focusControl(el: HTMLElement | null) {
+    const inner = el?.shadowRoot?.querySelector<HTMLElement>('button, input, [tabindex="0"]');
+    (inner ?? el)?.focus();
+  }
+
+  function init(root: HTMLElement) {
+    const inv = getInvoice(root.dataset.bcnCl!);
+    if (!inv) return;
+    const original = new Map(inv.lines.map((l) => [l.no, l]));
+    const rows = [...root.querySelectorAll<HTMLElement>('[data-cl-row]')];
+    const rowOf = (no: number) => rows.find((r) => Number(r.dataset.clRow) === no);
+    const sel = (row: HTMLElement, f: Field) => row.querySelector<SelectEl>(`esa-select[data-cl-field="${f}"]`)!;
+
+    const draw = () => {
+      const s = getState();
+      const eff = new Map(effectiveLines(inv, s).map((l) => [l.no, l]));
+      const ds = disciplines(s);
+      const as = agencies(s);
+      let undecided = 0;
+
+      for (const row of rows) {
+        const no = Number(row.dataset.clRow);
+        const l = eff.get(no)!;
+        const o = original.get(no)!;
+        const isUndecided = !l.disciplineId;
+        if (isUndecided) undecided++;
+        const changed = FIELDS.some((f) => (l[f] ?? '') !== (o[f] ?? ''));
+
+        const d = sel(row, 'disciplineId');
+        setOptions(d, ds.filter((x) => x.active || x.id === l.disciplineId).map((x) => ({ value: x.id, label: x.name })));
+        setValue(d, l.disciplineId);
+        d.errorText = isUndecided ? 'Choose one to approve' : '';
+
+        const a = sel(row, 'agencyId');
+        setOptions(a, as.filter((x) => x.active || x.id === l.agencyId).map((x) => ({ value: x.id, label: x.short })));
+        setValue(a, l.agencyId);
+
+        const p = sel(row, 'programId');
+        setOptions(p, PROGRAMS.map((x) => ({ value: x.id, label: x.name })));
+        setValue(p, l.programId);
+
+        const c = sel(row, 'category');
+        setOptions(c, COST_CATEGORIES.map((x) => ({ value: x, label: x })));
+        setValue(c, l.category);
+
+        row.dataset.state = isUndecided ? 'undecided' : changed ? 'user' : 'ai';
+        const badge = row.querySelector('[data-cl-badge]');
+        if (isUndecided) setBadge(badge, 'Needs your decision', 'danger');
+        else if (changed) setBadge(badge, 'Set by you', 'neutral');
+        else setBadge(badge, `AI suggested · ${o.confidence}%`, 'neutral');
+
+        const decide = row.querySelector<HTMLElement>('[data-cl-decide]');
+        if (decide) decide.hidden = !isUndecided;
+        const splitView = row.querySelector<HTMLElement>('[data-cl-split-view]');
+        if (splitView) {
+          const parts = getSplit(inv.id, no);
+          splitView.hidden = !parts || isUndecided;
+          const text = splitView.querySelector('[data-cl-split-text]');
+          if (text && parts) text.textContent = splitText(parts);
+        }
+      }
+
+      const count = root.querySelector('[data-cl-count]');
+      if (count) count.textContent = `${inv.lines.length} lines · ${undecided ? `${undecided} to decide` : 'all decided'}`;
+      const total = lineTotal([...eff.values()]);
+      const totalEl = root.querySelector('[data-cl-total]');
+      if (totalEl && inv.amount != null && cents(total) === cents(inv.amount)) {
+        totalEl.textContent = `Line total ${money2(total)} matches the invoice total.`;
+      }
+    };
+
+    draw();
+    onChange(draw);
+    document.addEventListener(SPLITS_EVENT, (e) => {
+      if ((e as CustomEvent<{ invoiceId: string }>).detail?.invoiceId === inv.id) draw();
+    });
+
+    // Field edits → store. Programmatic value sets do not emit `change`, so draw() cannot loop.
+    root.addEventListener('change', (e) => {
+      const target = (e.target as HTMLElement).closest<SelectEl>('esa-select[data-cl-field]');
+      const row = target?.closest<HTMLElement>('[data-cl-row]');
+      if (!target || !row) return;
+      const value = selectValue(target);
+      if (!value) return;
+      const no = Number(row.dataset.clRow);
+      const field = target.dataset.clField as Field;
+      // Picking one discipline outright replaces a split.
+      if (field === 'disciplineId' && getSplit(inv.id, no)) setSplit(inv.id, no, null);
+      setLineField(inv.id, no, field, value);
+    });
+
+    // Row focus → the file preview highlights that line.
+    let lastFocus = 0;
+    const announce = (e: Event) => {
+      const row = (e.target as HTMLElement).closest<HTMLElement>('[data-cl-row]');
+      if (!row || !root.contains(row)) return;
+      const lineNo = Number(row.dataset.clRow);
+      if (lineNo === lastFocus) return;
+      lastFocus = lineNo;
+      document.dispatchEvent(new CustomEvent(LINE_FOCUS_EVENT, { detail: { lineNo } }));
+    };
+    root.addEventListener('focusin', announce);
+    root.addEventListener('click', announce);
+
+    root.querySelector('[data-cl-rerun]')?.addEventListener('click', () => toast('AI re-ran: no changes'));
+
+    /* ------------------------------------------------------------ decide */
+
+    root.addEventListener('click', (e) => {
+      const t = e.target as HTMLElement;
+      const row = t.closest<HTMLElement>('[data-cl-row]');
+      if (!row) return;
+      const no = Number(row.dataset.clRow);
+      const use = t.closest<HTMLElement>('[data-cl-use]');
+      if (use) {
+        setLineField(inv.id, no, 'disciplineId', use.dataset.clUse!);
+        // The decide buttons hide; keep focus in the row, on the field that now holds the answer.
+        requestAnimationFrame(() => focusControl(sel(row, 'disciplineId')));
+        return;
+      }
+      if (t.closest('[data-cl-split]')) return openSplit(no);
+      if (t.closest('[data-cl-unsplit]')) {
+        setSplit(inv.id, no, null);
+        setLineField(inv.id, no, 'disciplineId', original.get(no)!.disciplineId ?? '');
+        requestAnimationFrame(() => focusControl(sel(rowOf(no)!, 'disciplineId')));
+      }
+    });
+
+    /* ------------------------------------------------------------- split */
+
+    const dialog = root.querySelector<DialogEl>('[data-cl-split-dialog]')!;
+    const dSel = [0, 1].map((i) => dialog.querySelector<SelectEl>(`[data-split-d="${i}"]`)!);
+    const aFld = [0, 1].map((i) => dialog.querySelector<FieldEl>(`[data-split-a="${i}"]`)!);
+    let splitting: CostLine | null = null;
+    let attempted = false;
+
+    const validate = () => {
+      if (!splitting) return false;
+      const amounts = aFld.map((f) => parseAmount(f.value));
+      const ids = dSel.map(selectValue);
+      const amountsOk = amounts.every((n) => n > 0);
+      const sumOk = amountsOk && cents(amounts[0]) + cents(amounts[1]) === cents(splitting.amount);
+      const distinct = ids[0] && ids[1] && ids[0] !== ids[1];
+      if (attempted) {
+        dSel[0].errorText = ids[0] ? '' : 'Choose a discipline';
+        dSel[1].errorText = !ids[1] ? 'Choose a discipline' : distinct ? '' : 'Choose a different discipline';
+        aFld[0].errorText = amounts[0] > 0 ? '' : 'Enter an amount';
+        aFld[1].errorText = sumOk ? '' : `Parts must add up to ${money2(splitting.amount)}`;
+      }
+      return !!(sumOk && distinct);
+    };
+
+    function openSplit(no: number) {
+      const s = getState();
+      const line = effectiveLines(inv, s).find((l) => l.no === no);
+      const o = original.get(no);
+      if (!line || !o) return;
+      splitting = line;
+      attempted = false;
+      const half = Math.round(cents(line.amount) / 2) / 100;
+      const parts: SplitPart[] = getSplit(inv.id, no) ?? [
+        { disciplineId: o.candidates?.[0]?.disciplineId ?? '', amount: half },
+        { disciplineId: o.candidates?.[1]?.disciplineId ?? '', amount: Math.round(cents(line.amount) - cents(half)) / 100 },
+      ];
+      const opts = disciplines(s)
+        .filter((d) => d.active || parts.some((p) => p.disciplineId === d.id))
+        .map((d) => ({ value: d.id, label: d.name }));
+      dSel.forEach((d, i) => {
+        setOptions(d, opts);
+        setValue(d, parts[i].disciplineId || null);
+        d.errorText = '';
+      });
+      aFld.forEach((f, i) => {
+        f.value = parts[i].amount.toFixed(2);
+        f.errorText = '';
+      });
+      dialog.heading = `Split line ${no}`;
+      dialog.querySelector('[data-split-line]')!.textContent = `${line.description} · ${money2(line.amount)}`;
+      dialog.show();
+    }
+
+    // Typing the first amount fills the second with what is left.
+    aFld[0].addEventListener('input', () => {
+      if (!splitting) return;
+      const first = parseAmount(aFld[0].value);
+      if (first > 0 && cents(first) < cents(splitting.amount)) {
+        aFld[1].value = ((cents(splitting.amount) - cents(first)) / 100).toFixed(2);
+      }
+      validate();
+    });
+    aFld[1].addEventListener('input', validate);
+    dSel.forEach((d) => d.addEventListener('change', validate));
+
+    dialog.querySelector('[data-split-save]')?.addEventListener('click', () => {
+      attempted = true;
+      if (!splitting || !validate()) {
+        const firstBad = [dSel[0], aFld[0], dSel[1], aFld[1]].find((el) => el.errorText);
+        focusControl(firstBad ?? null);
+        return;
+      }
+      const parts: SplitPart[] = dSel.map((d, i) => ({ disciplineId: selectValue(d), amount: parseAmount(aFld[i].value) }));
+      const larger = parts[0].amount >= parts[1].amount ? parts[0] : parts[1];
+      const no = splitting.no;
+      setSplit(inv.id, no, parts);
+      setLineField(inv.id, no, 'disciplineId', larger.disciplineId);
+      dialog.close();
+      toast(`Line ${no} split: ${splitText(parts)}`, 'success');
+      splitting = null;
+    });
+    dialog.querySelector('[data-split-cancel]')?.addEventListener('click', () => dialog.close());
+  }
+
+  /* ---------------------------------------------------------- disclosure */
+
+  document.querySelectorAll<HTMLElement>('[data-cl-more]').forEach((more) => {
+    const details = more.querySelector('details');
+    const title = more.querySelector('.esa-collapsible__title');
+    details?.addEventListener('toggle', () => {
+      if (title) title.textContent = (details.open ? more.dataset.hide : more.dataset.show) ?? '';
+    });
+  });
+
+  Promise.all(['esa-select', 'esa-text-field', 'esa-dialog'].map((t) => customElements.whenDefined(t))).then(() =>
+    document.querySelectorAll<HTMLElement>('[data-bcn-cl]').forEach(init),
+  );
+</script>

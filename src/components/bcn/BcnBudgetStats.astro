@@ -1,0 +1,82 @@
+---
+// <BcnBudgetStats> — the Program Budget headline band: one card holding four esa-stat
+// figures in a row that wraps on narrow widths. `source` picks the set:
+//   overview  — approved budget · spent to date · projected at completion · invoices awaiting review
+//   contracts — total contract value · spent to date · remaining · contracts running out early
+//
+// Figures come from program-budget-figures.ts (over the store), so the first paint is
+// the seed and the client script re-draws from seed + saved edits on load and on every
+// store change — approving an invoice moves spent/awaiting, typing a contract value
+// moves remaining/run-outs.
+//
+// esa-stat is presentational .astro, so the script writes each figure's value/sub
+// textContent through a data hook on the wrapper. Tone rides esa-stat's own public
+// surface: `accent` tints the value with --stat-accent-color, which the wrapper sets
+// to the success or danger content color.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaStat from '@esa/ecology/esa-stat.astro';
+import { budgetStats, type StatsSource } from './program-budget-figures';
+
+interface Props {
+  source: StatsSource;
+}
+const { source } = Astro.props;
+const figures = budgetStats(source);
+---
+
+<div class="bcn-budget-stats" data-bcn-budget-stats={source}>
+  <EsaCard>
+    <div class="grid bcn-budget-stats__grid" data-gap="lg">
+      {
+        figures.map((f) => (
+          <div class="bcn-budget-stats__item" data-stat={f.key} data-tone={f.tone ?? undefined}>
+            <EsaStat value={f.value} label={f.label} sub={f.sub} accent={f.tone != null} />
+          </div>
+        ))
+      }
+    </div>
+  </EsaCard>
+</div>
+
+<style>
+  .bcn-budget-stats__grid {
+    /* Four across in the content column; wraps to two, then one. */
+    --grid-min: 13rem;
+  }
+
+  .bcn-budget-stats__item[data-tone='success'] {
+    --stat-accent-color: var(--color-content-success);
+  }
+
+  .bcn-budget-stats__item[data-tone='danger'] {
+    --stat-accent-color: var(--color-content-danger);
+  }
+
+  .bcn-budget-stats__item :global(.esa-stat__value) {
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<script>
+  import { getState, onChange } from '../../lib/program-budget-store';
+  import { budgetStats, type StatsSource } from './program-budget-figures';
+
+  function draw(root: HTMLElement) {
+    const figures = budgetStats(root.dataset.bcnBudgetStats as StatsSource, getState());
+    for (const f of figures) {
+      const item = root.querySelector<HTMLElement>(`[data-stat="${f.key}"]`);
+      if (!item) continue;
+      const value = item.querySelector('.esa-stat__value');
+      const sub = item.querySelector('.esa-stat__sub');
+      if (value) value.textContent = f.value;
+      if (sub) sub.textContent = f.sub;
+      if (f.tone) item.dataset.tone = f.tone;
+      else delete item.dataset.tone;
+      item.querySelector('.esa-stat')?.classList.toggle('esa-stat--accent', f.tone != null);
+    }
+  }
+
+  const roots = [...document.querySelectorAll<HTMLElement>('[data-bcn-budget-stats]')];
+  roots.forEach(draw);
+  onChange(() => roots.forEach(draw));
+</script>

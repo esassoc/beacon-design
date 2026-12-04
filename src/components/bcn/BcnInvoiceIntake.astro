@@ -1,0 +1,238 @@
+---
+// <BcnInvoiceIntake> — the Program Budget Invoices page's upload band: the dropzone on
+// the left, "Processing now" on the right (the panel drops below the dropzone when the
+// row gets narrow — the `sidebar` primitive, aside at the end).
+//
+// THE PANEL LISTS THE FILES IN FLIGHT. The seed rows are the fixture's PROCESSING_FILES;
+// a file the user drops or browses joins the top of the list and runs a simulated,
+// DETERMINISTIC pipeline — "Reading line items…" with a progress bar for ~3 s, then
+// "N cost lines found · all suggested" with an "AI suggested" badge. N comes from the
+// file name's length, so the same file always finds the same count. The new file does
+// NOT join the review queue: the store has no add-invoice write, and a queue row would
+// need lines the simulation never produced.
+//
+// Rows added in the browser are CLONED from an SSR'd row template, and their badges and
+// progress bar from SSR'd esa-badge / esa-progress-bar templates, so a runtime row
+// carries the legos' own scoped classes rather than a hand-copied look.
+//
+// bcn-lego-checked: the dropzone IS esa-file-upload; the panel shell IS esa-card; badges
+// are esa-badge, progress is esa-progress-bar, glyphs esa-icon. esa-file-list is the
+// file-list lego but it renders into a closed shadow root with only `downloadable` /
+// `removable` — no per-row progress, status badge or detail line can be slotted into
+// it, so the ROW is ours (bcn-file-row has the same reason). Checked Beacon: its upload
+// queue is page markup. The remaining CSS is row geometry and the detail line's tone.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaIcon from '@esa/ecology/esa-icon.astro';
+import EsaProgressBar from '@esa/ecology/esa-progress-bar.astro';
+import { PROCESSING_FILES } from '../../data/program-budget';
+
+type ProcessingFile = (typeof PROCESSING_FILES)[number];
+
+interface Props {
+  /** The files in flight when the page opens. Defaults to the fixture's. */
+  files?: readonly ProcessingFile[];
+}
+
+const { files = PROCESSING_FILES } = Astro.props;
+
+const BADGE = {
+  processing: { variant: 'info', value: 'Processing' },
+  'needs-review': { variant: 'danger', value: 'Needs review' },
+  failed: { variant: 'danger', value: 'Failed' },
+} as const;
+
+// Lucide `sparkles` — not in the esa-icon registry, so supplied as paths.
+const SPARKLES =
+  '<path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/>';
+
+const fileCount = (n: number) => `${n} file${n === 1 ? '' : 's'}`;
+---
+
+<section class="bcn-pbi" data-pbi aria-label="Upload invoices">
+  <div class="sidebar bcn-pbi__layout" data-side="end" data-gap="lg">
+    <EsaCard title="Processing now" padding="compact">
+      <Fragment slot="actions">
+        <span class="bcn-pbi__count typography-body-sm" data-pbi-count>{fileCount(files.length)}</span>
+      </Fragment>
+      <ul class="bcn-pbi__files" data-pbi-list>
+        {
+          files.map((f) => (
+            <li class="bcn-pbi__file" data-pbi-file={f.fileName}>
+              <span class="bcn-pbi__glyph"><EsaIcon name="file-text" size="sm" /></span>
+              <div class="stack bcn-pbi__body" data-gap="xs">
+                <span class="typography-label-md bcn-pbi__name">{f.fileName}</span>
+                <span class={`typography-body-sm bcn-pbi__detail${f.state === 'failed' ? ' bcn-pbi__detail--danger' : ''}`} data-pbi-detail>
+                  {f.detail}
+                </span>
+                {f.state === 'processing' && (
+                  <span class="bcn-pbi__bar" data-pbi-bar>
+                    <EsaProgressBar value={Math.round(("progress" in f ? f.progress : 0) * 100)} size="sm" showValue={false} />
+                  </span>
+                )}
+              </div>
+              <span class="bcn-pbi__badge" data-pbi-badge>
+                <EsaBadge variant={BADGE[f.state].variant} value={BADGE[f.state].value} size="sm" />
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </EsaCard>
+
+    <div class="stack bcn-pbi__drop" data-gap="sm">
+      <esa-file-upload
+        data-pbi-upload
+        label="Invoices as PDF, XLSX or CSV"
+        accept=".pdf,.xlsx,.csv"
+        max-size-mb="10"
+        multiple
+        name="invoices"
+      ></esa-file-upload>
+      <p class="cluster bcn-pbi__hint typography-body-sm" data-gap="xs">
+        <EsaIcon name="sparkles" paths={SPARKLES} size="sm" />
+        <span>AI extracts line items and suggests categories. You confirm every one.</span>
+      </p>
+    </div>
+  </div>
+
+  <!-- Runtime templates: a dropped file's row, plus the legos it swaps between. -->
+  <template data-pbi-tpl-row>
+    <li class="bcn-pbi__file">
+      <span class="bcn-pbi__glyph"><EsaIcon name="file-text" size="sm" /></span>
+      <div class="stack bcn-pbi__body" data-gap="xs">
+        <span class="typography-label-md bcn-pbi__name" data-pbi-name></span>
+        <span class="typography-body-sm bcn-pbi__detail" data-pbi-detail>Reading line items…</span>
+        <span class="bcn-pbi__bar" data-pbi-bar><EsaProgressBar value={0} size="sm" showValue={false} /></span>
+      </div>
+      <span class="bcn-pbi__badge" data-pbi-badge><EsaBadge variant="info" value="Processing" size="sm" /></span>
+    </li>
+  </template>
+  <template data-pbi-tpl-suggested><EsaBadge variant="neutral" value="AI suggested" size="sm" /></template>
+</section>
+
+<script>
+  import '@esa/ecology/esa-file-upload';
+  import { announce } from '@esa/ecology/announcer';
+
+  /** esa-file-upload keeps its picked files in `_files` and lists them itself; there is
+   *  no public clear, and this panel is where a picked file is shown. */
+  type UploadEl = HTMLElement & { _files: File[] };
+
+  const DURATION_MS = 3000;
+  const TICK_MS = 150;
+
+  /** Deterministic: the same file name always finds the same number of lines (3–14). */
+  const linesFound = (name: string) => 3 + (name.length % 12);
+  const fileCount = (n: number) => `${n} file${n === 1 ? '' : 's'}`;
+
+  const nameBar = (li: Element, name: string) =>
+    li.querySelector('[role="progressbar"]')?.setAttribute('aria-label', `Reading ${name}`);
+
+  const setProgress = (li: Element, pct: number) => {
+    const bar = li.querySelector<HTMLElement>('[role="progressbar"]');
+    const fill = li.querySelector<HTMLElement>('.esa-progress-bar__fill');
+    if (bar) bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+    if (fill) fill.style.width = `${pct}%`;
+  };
+
+  for (const mount of document.querySelectorAll<HTMLElement>('[data-pbi]')) {
+    const list = mount.querySelector<HTMLElement>('[data-pbi-list]');
+    const count = mount.querySelector<HTMLElement>('[data-pbi-count]');
+    const upload = mount.querySelector<UploadEl>('[data-pbi-upload]');
+    const rowTpl = mount.querySelector<HTMLTemplateElement>('[data-pbi-tpl-row]');
+    const doneTpl = mount.querySelector<HTMLTemplateElement>('[data-pbi-tpl-suggested]');
+    if (!list || !upload || !rowTpl || !doneTpl) continue;
+
+    // The seed's in-flight bar gets a name too (esa-progress-bar has no aria-label prop).
+    for (const li of list.querySelectorAll<HTMLElement>('[data-pbi-file]')) nameBar(li, li.dataset.pbiFile ?? '');
+
+    const recount = () => {
+      if (count) count.textContent = fileCount(list.children.length);
+    };
+
+    const run = (file: File) => {
+      const li = rowTpl.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      li.querySelector('[data-pbi-name]')!.textContent = file.name;
+      nameBar(li, file.name);
+      list.prepend(li);
+      recount();
+
+      const started = performance.now();
+      const timer = window.setInterval(() => {
+        const pct = Math.min(100, ((performance.now() - started) / DURATION_MS) * 100);
+        setProgress(li, pct);
+        if (pct < 100) return;
+        window.clearInterval(timer);
+        const n = linesFound(file.name);
+        li.querySelector('[data-pbi-detail]')!.textContent = `${n} cost lines found · all suggested`;
+        li.querySelector('[data-pbi-bar]')?.remove();
+        li.querySelector('[data-pbi-badge]')!.replaceChildren(doneTpl.content.firstElementChild!.cloneNode(true));
+        announce(`${file.name}: ${n} cost lines found, all suggested.`);
+      }, TICK_MS);
+    };
+
+    upload.addEventListener('change', (e) => {
+      const picked = ((e as CustomEvent).detail?.files as File[] | undefined) ?? [];
+      if (!picked.length) return;
+      picked.forEach(run);
+      // Hand the files to this panel and empty the lego's own list, so a file is
+      // shown once (assigning the state field re-renders it; no change event fires).
+      upload._files = [];
+    });
+  }
+</script>
+
+<style>
+  /* bcn-lego-checked: row geometry for the in-flight file list + the detail line's tone.
+     Shell, badges, bar and glyphs are legos; see the header. */
+  .bcn-pbi__layout {
+    --sidebar-width: 24rem;
+    --sidebar-content-min: 55%;
+    align-items: stretch;
+  }
+  .bcn-pbi__drop {
+    justify-content: center;
+  }
+  .bcn-pbi__count {
+    color: var(--color-content-default-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-pbi__files {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .bcn-pbi__file {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--spacing-300);
+    padding-block: var(--spacing-300);
+  }
+  .bcn-pbi__file + .bcn-pbi__file {
+    border-block-start: 1px solid var(--color-border-default);
+  }
+  .bcn-pbi__glyph {
+    color: var(--color-content-default-secondary);
+    padding-block-start: var(--spacing-050);
+  }
+  .bcn-pbi__name {
+    color: var(--color-content-default);
+    overflow-wrap: anywhere;
+  }
+  .bcn-pbi__detail {
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-pbi__detail--danger {
+    color: var(--color-content-utility-danger);
+  }
+  .bcn-pbi__bar {
+    display: block;
+    padding-block-start: var(--spacing-100);
+  }
+  .bcn-pbi__hint {
+    margin: 0;
+    color: var(--color-content-default-secondary);
+  }
+</style>

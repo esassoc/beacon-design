@@ -1,0 +1,36 @@
+---
+// Program Budget — Contracts. Each contract and agency staff budget with its value (an
+// input: typed over when a contract or task order changes), spent, remaining and the
+// month the money runs out at its recent monthly average — flagged when that falls
+// before the contract ends.
+// Fixture: src/data/program-budget.ts; edits: src/lib/program-budget-store.ts.
+import ProgramBudgetLayout from '../../../layouts/ProgramBudgetLayout.astro';
+import EsaPageHeader from '@esa/ecology/esa-page-header.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnBudgetStats from '../../../components/bcn/BcnBudgetStats.astro';
+import BcnContractsTable from '../../../components/bcn/BcnContractsTable.astro';
+import BcnBudgetChart from '../../../components/bcn/BcnBudgetChart.astro';
+---
+
+<!-- manifest:
+  layout: ProgramBudgetLayout > stack(2xl)     # SPINE — esa-app-shell with the app's own nav
+  sections:
+    - page header -> esa-page-header           # "Contract values and remaining" + Export CSV
+    - stats       -> bcn-budget-stats          # total value, spent, remaining, running out early
+    - contracts   -> bcn-contracts-table       # editable contract values, run-out per contract
+    - run-out     -> bcn-budget-chart          # "When the money runs out" lines
+-->
+
+<ProgramBudgetLayout title="Contracts" active="contracts">
+  <div class="stack" data-gap="2xl">
+    <EsaPageHeader title="Contract values and remaining">
+      <Fragment slot="actions">
+        <EsaButton variant="secondary" icon="download">Export CSV</EsaButton>
+      </Fragment>
+    </EsaPageHeader>
+
+    <BcnBudgetStats source="contracts" />
+    <BcnContractsTable />
+    <BcnBudgetChart id="run-out" chart="run-out" heading="When the money runs out" />
+  </div>
+</ProgramBudgetLayout>

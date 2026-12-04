@@ -1,0 +1,234 @@
+---
+// <BcnInvoiceFilePreview> — the invoice file beside the cost lines on the review page:
+// file name + "Page 1 of 3 · uploaded Nov 4, 2026" + Open, over a SCHEMATIC of the
+// invoice page (contractor, invoice number, one placeholder row per cost line, total).
+// The row for the cost line in focus is highlighted; BcnCostLines announces focus with
+// a document CustomEvent 'program-budget:line-focus' { lineNo }. Default highlight: the
+// first undecided line, else line 1. Sticky at the top of its column on wide screens.
+//
+// The schematic is decorative (aria-hidden); the caption under it carries the state.
+// Open shows the spoke's one document-viewer stand-in (BcnFilePreview, an esa-dialog).
+//
+// bcn-lego-checked: shell = esa-card, Open = esa-button, viewer = BcnFilePreview
+// (esa-dialog). No esa-* document thumbnail / page schematic exists (checked the catalog;
+// esa-file-list is upload rows, not a page); Beacon's PDF viewer is Angular and not
+// importable. The CSS draws the placeholder page: grey bars, a highlighted row, sticky.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaIcon from '@esa/ecology/esa-icon.astro';
+import BcnFilePreview from './BcnFilePreview.astro';
+import { getInvoice, getOrganization, money2 } from '../../data/program-budget';
+import { effectiveLines } from '../../lib/program-budget-store';
+import { defaultFocusLine } from './invoice-review-figures';
+
+interface Props {
+  invoiceId: string;
+}
+const { invoiceId } = Astro.props;
+const inv = getInvoice(invoiceId);
+if (!inv) throw new Error(`BcnInvoiceFilePreview: no invoice ${invoiceId}`);
+
+const org = getOrganization(inv.orgId);
+const uploaded = new Date(`${inv.uploaded}T00:00:00Z`).toLocaleDateString('en-US', {
+  month: 'short',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+const invoiceNo = inv.id.split('-').pop();
+const focus = defaultFocusLine(effectiveLines(inv));
+// Deterministic bar widths from the description, so the page reads as varied text.
+const descWidth = (s: string) => 40 + ((s.length * 7) % 38);
+const amountWidth = (n: number) => 14 + Math.min(String(Math.round(n)).length, 6) * 2;
+---
+
+<div class="bcn-ifp" data-bcn-ifp={inv.id} data-focus={focus}>
+  <EsaCard padding="compact">
+    <div slot="header" class="repel bcn-ifp__head" data-gap="sm">
+      <div class="cluster bcn-ifp__file" data-gap="sm">
+        <EsaIcon name="file-text" size="sm" />
+        <div>
+          <p class="bcn-ifp__name typography-label-md-strong">{inv.fileName}</p>
+          <p class="bcn-ifp__meta typography-body-sm">Page 1 of {inv.pages} · uploaded {uploaded}</p>
+        </div>
+      </div>
+      <EsaButton variant="chrome" size="sm" data-ifp-open data-file={inv.fileName}>Open</EsaButton>
+    </div>
+
+    <div class="stack" data-gap="sm">
+      <div class="bcn-ifp__stage" aria-hidden="true">
+        <div class="bcn-ifp__page">
+          <div class="repel bcn-ifp__doc-head">
+            <span class="typography-label-sm-strong">{org?.name ?? inv.orgId}</span>
+            <span class="typography-body-sm">Invoice {invoiceNo}</span>
+          </div>
+          <div class="bcn-ifp__address">
+            <span class="bcn-ifp__bar" style="--w: 60%"></span>
+            <span class="bcn-ifp__bar" style="--w: 45%"></span>
+          </div>
+          <ol class="bcn-ifp__rows">
+            {
+              inv.lines.map((l) => (
+                <li class="bcn-ifp__row" data-line={l.no} data-on={l.no === focus ? '' : undefined}>
+                  <span class="bcn-ifp__bar" style={`--w: ${descWidth(l.description)}%`} />
+                  <span class="bcn-ifp__bar bcn-ifp__bar--amount" style={`--w: ${amountWidth(l.amount)}%`} />
+                </li>
+              ))
+            }
+          </ol>
+          <div class="bcn-ifp__total typography-body-sm">
+            <span>Total</span>
+            <span>{inv.amount != null ? money2(inv.amount) : '—'}</span>
+          </div>
+        </div>
+      </div>
+      <p class="bcn-ifp__caption typography-body-sm">Highlighted: line <span data-ifp-caption>{focus}</span></p>
+    </div>
+  </EsaCard>
+  <BcnFilePreview />
+</div>
+
+<style>
+  .bcn-ifp {
+    --_ifp-bar: var(--color-border-default, #cecece);
+    --_ifp-hl-bg: var(--color-background-ai-subtle, #fbf3ee);
+    --_ifp-hl-border: var(--color-ai, #a0593a);
+    /* A flex/grid item whose nowrap head would otherwise set its min-content width
+       and push it onto its own row beside the cost lines. */
+    min-inline-size: 0;
+  }
+  @media (min-width: 64rem) {
+    /* As a grid item, `start` keeps the box its own height so sticky has room to travel. */
+    .bcn-ifp {
+      position: sticky;
+      top: var(--spacing-400);
+      align-self: start;
+    }
+  }
+  .bcn-ifp__head {
+    inline-size: 100%;
+    flex-wrap: nowrap;
+  }
+  .bcn-ifp__file {
+    flex-wrap: nowrap;
+    align-items: start;
+    min-inline-size: 0;
+  }
+  .bcn-ifp__file :global(.esa-icon) {
+    flex: none;
+    margin-block-start: var(--spacing-050);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ifp__name,
+  .bcn-ifp__meta,
+  .bcn-ifp__caption {
+    margin: 0;
+  }
+  .bcn-ifp__name {
+    overflow-wrap: anywhere;
+  }
+  .bcn-ifp__meta,
+  .bcn-ifp__caption {
+    color: var(--color-content-default-secondary);
+  }
+
+  /* The sunken stage + white page read as "a document", not as content of the card. */
+  .bcn-ifp__stage {
+    padding: var(--spacing-300);
+    background: var(--color-background-elevation-sunken);
+    border-radius: var(--radius-sm);
+  }
+  .bcn-ifp__page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-400);
+    padding: var(--spacing-400);
+    background: var(--color-background-default);
+    border: var(--border-width-default, 1px) solid var(--color-border-default-subtle);
+    color: var(--color-content-default);
+  }
+  .bcn-ifp__doc-head {
+    align-items: baseline;
+  }
+  .bcn-ifp__address {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-150);
+  }
+  .bcn-ifp__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-100);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bcn-ifp__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--spacing-300);
+    padding: var(--spacing-100) var(--spacing-150);
+    border: var(--border-width-default, 1px) solid transparent;
+    border-radius: var(--radius-xs);
+  }
+  .bcn-ifp__row[data-on] {
+    background: var(--_ifp-hl-bg);
+    border-color: var(--_ifp-hl-border);
+    --_ifp-bar: var(--_ifp-hl-border, #a0593a);
+  }
+  .bcn-ifp__bar {
+    display: block;
+    inline-size: var(--w, 50%);
+    block-size: var(--spacing-100);
+    background: var(--_ifp-bar);
+    border-radius: var(--radius-full);
+  }
+  .bcn-ifp__bar--amount {
+    flex: none;
+  }
+  .bcn-ifp__total {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-400);
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<script>
+  import { getInvoice } from '../../data/program-budget';
+  import { effectiveLines } from '../../lib/program-budget-store';
+  import { LINE_FOCUS_EVENT, defaultFocusLine } from './invoice-review-figures';
+
+  type DialogEl = HTMLElement & { show(): void; heading: string };
+
+  document.querySelectorAll<HTMLElement>('[data-bcn-ifp]').forEach((root) => {
+    const caption = root.querySelector('[data-ifp-caption]');
+    const highlight = (lineNo: number) => {
+      const rows = root.querySelectorAll<HTMLElement>('.bcn-ifp__row');
+      if (![...rows].some((r) => Number(r.dataset.line) === lineNo)) return;
+      rows.forEach((r) => r.toggleAttribute('data-on', Number(r.dataset.line) === lineNo));
+      if (caption) caption.textContent = String(lineNo);
+      root.dataset.focus = String(lineNo);
+    };
+
+    // First paint used the seed; saved decisions may have settled the undecided line.
+    const inv = getInvoice(root.dataset.bcnIfp!);
+    if (inv) highlight(defaultFocusLine(effectiveLines(inv)));
+
+    document.addEventListener(LINE_FOCUS_EVENT, (e) => {
+      const lineNo = Number((e as CustomEvent<{ lineNo: number }>).detail?.lineNo);
+      if (lineNo) highlight(lineNo);
+    });
+
+    const viewer = root.querySelector<DialogEl>('[data-bcn-filepreview]');
+    root.querySelector<HTMLElement>('[data-ifp-open]')?.addEventListener('click', (e) => {
+      const file = (e.currentTarget as HTMLElement).dataset.file ?? '';
+      if (!viewer) return;
+      viewer.heading = file;
+      const name = viewer.querySelector('[data-bcn-filepreview-name]');
+      if (name) name.textContent = file;
+      viewer.show();
+    });
+  });
+</script>
