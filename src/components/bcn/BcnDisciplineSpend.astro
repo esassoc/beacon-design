@@ -1,0 +1,113 @@
+---
+// <BcnDisciplineSpend> — the overview's "Spend by …" card: study-to-date cost per
+// discipline, agency or program as ranked horizontal bars in each key's chart color.
+//
+// esa-card is the surface (title + actions slot), esa-button-toggle picks the
+// dimension, BcnVizBars draws the bars. All three variants render server-side from the
+// seed and the toggle shows one; the card title follows the choice.
+//
+// Live: on load and on every store change the script re-draws each variant from
+// program-budget-figures.ts — approved invoices add preliminary cost, settings order /
+// active flags re-color, an added discipline can add a row. BcnVizBars is
+// server-rendered DOM with scoped styles, so rows are rebuilt by cloning one of its
+// own rendered rows (keeping its scope attribute) rather than writing new markup.
+// The value cell is re-written with money() — BcnVizBars itself formats plain numbers.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import BcnVizBars from './BcnVizBars.astro';
+import type { Dimension } from '../../lib/program-budget-store';
+import { SPEND_DIMENSIONS, spendRows } from './program-budget-figures';
+
+interface Props {
+  /** Dimension shown first. Default `discipline`. */
+  dimension?: Dimension;
+}
+const { dimension = 'discipline' } = Astro.props;
+const heading = SPEND_DIMENSIONS.find((d) => d.value === dimension)?.heading ?? 'Spend by discipline';
+---
+
+<div class="bcn-discipline-spend" data-bcn-discipline-spend data-dim={dimension}>
+  <EsaCard title={heading}>
+    <esa-button-toggle slot="actions" size="sm" value={dimension} data-bcn-spend-toggle></esa-button-toggle>
+    {
+      SPEND_DIMENSIONS.map((d) => (
+        <div data-spend-panel={d.value} hidden={d.value !== dimension}>
+          <BcnVizBars rows={spendRows(d.value)} />
+        </div>
+      ))
+    }
+  </EsaCard>
+</div>
+
+<style>
+  .bcn-discipline-spend :global(.bcn-viz-bars__val) {
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<script>
+  import '@esa/ecology/esa-button-toggle';
+  import { money } from '../../data/program-budget';
+  import { getState, onChange, type Dimension } from '../../lib/program-budget-store';
+  import { SPEND_DIMENSIONS, spendRows } from './program-budget-figures';
+
+  type ToggleEl = HTMLElement & { options: { label: string; value: string }[]; value: string };
+
+  function setup(root: HTMLElement) {
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-spend-panel]')];
+    const title = root.querySelector('.esa-card__title');
+    // One rendered row, detached, is the template every redraw clones.
+    const sample = root.querySelector('.bcn-viz-bars__row');
+    const template = sample ? (sample.cloneNode(true) as HTMLElement) : null;
+
+    function show(dim: Dimension) {
+      root.dataset.dim = dim;
+      for (const p of panels) p.hidden = p.dataset.spendPanel !== dim;
+      const heading = SPEND_DIMENSIONS.find((d) => d.value === dim)?.heading;
+      if (title && heading) title.textContent = heading;
+    }
+
+    function draw() {
+      if (!template) return;
+      const s = getState();
+      for (const p of panels) {
+        const list = p.querySelector('.bcn-viz-bars');
+        if (!list) continue;
+        const rows = spendRows(p.dataset.spendPanel as Dimension, s);
+        const max = Math.max(0, ...rows.map((r) => r.value));
+        list.replaceChildren(
+          ...rows.map((r) => {
+            const row = template.cloneNode(true) as HTMLElement;
+            const name = row.querySelector('.bcn-viz-bars__name');
+            const fill = row.querySelector<HTMLElement>('.bcn-viz-bars__fill');
+            const val = row.querySelector('.bcn-viz-bars__val');
+            if (name) name.textContent = r.name;
+            if (fill) {
+              fill.style.width = `${max > 0 ? Math.round((r.value / max) * 10000) / 100 : 0}%`;
+              fill.style.setProperty('--_bar-fill', r.color);
+            }
+            if (val) val.textContent = money(r.value);
+            return row;
+          }),
+        );
+      }
+    }
+
+    const toggle = root.querySelector<ToggleEl>('[data-bcn-spend-toggle]');
+    if (toggle) {
+      customElements.whenDefined('esa-button-toggle').then(() => {
+        // `options` is an array: a property, never an attribute.
+        toggle.options = SPEND_DIMENSIONS.map(({ value, label }) => ({ value, label }));
+        toggle.value = root.dataset.dim ?? 'discipline';
+      });
+      toggle.addEventListener('change', (event) => {
+        const value = (event as CustomEvent<{ value: string }>).detail?.value as Dimension | undefined;
+        if (value) show(value);
+      });
+    }
+
+    draw();
+    onChange(draw);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-bcn-discipline-spend]').forEach(setup);
+</script>

@@ -1,0 +1,30 @@
+---
+// Program Budget — Forecast settings. The forecast fills every chart from the first
+// month after the last actuals. It is set by discipline (flat past spend, flat budget
+// remaining, or typed by quarter) and spread across agencies and programs by each
+// discipline's recent mix.
+// Fixture: src/data/program-budget.ts; edits: src/lib/program-budget-store.ts.
+import ProgramBudgetLayout from '../../../layouts/ProgramBudgetLayout.astro';
+import EsaPageHeader from '@esa/ecology/esa-page-header.astro';
+import BcnForecastMethod from '../../../components/bcn/BcnForecastMethod.astro';
+import BcnForecastTable from '../../../components/bcn/BcnForecastTable.astro';
+import BcnBudgetChart from '../../../components/bcn/BcnBudgetChart.astro';
+---
+
+<!-- manifest:
+  layout: ProgramBudgetLayout > stack(2xl)     # SPINE — esa-app-shell with the app's own nav
+  sections:
+    - page header -> esa-page-header           # "Forecast settings"
+    - method      -> bcn-forecast-method       # flat past / flat remaining / edited + window + horizon
+    - grid        -> bcn-forecast-table        # discipline × quarter, typed cells highlighted
+    - preview     -> bcn-budget-chart          # quarterly spend by discipline, forecast dashed
+-->
+
+<ProgramBudgetLayout title="Forecast" active="forecast">
+  <div class="stack" data-gap="2xl">
+    <EsaPageHeader title="Forecast settings" />
+    <BcnForecastMethod />
+    <BcnForecastTable />
+    <BcnBudgetChart id="forecast-preview" chart="forecast-preview" heading="Preview: quarterly spend by discipline" />
+  </div>
+</ProgramBudgetLayout>

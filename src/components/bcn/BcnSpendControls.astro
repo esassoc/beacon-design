@@ -1,0 +1,147 @@
+---
+// <BcnSpendControls> — the overview's chart controls: Time scale, Period, Group by,
+// Include. Every change dispatches 'program-budget:controls' on document with the
+// FULL Controls object (types + defaults live in src/lib/program-budget-charts.ts,
+// shared with <BcnBudgetChart chart="spend-by">, which listens).
+//
+// It has no surface of its own: it sits in <BcnBudgetChart>'s `controls` slot, inside
+// the chart card it drives.
+//
+// ONE ROW, ONE HEIGHT. Every control is label-over-field at the same label rung and
+// the same field height, bottom-aligned, so labels and fields line up:
+//   - esa-button-toggle's md track measured 45px against the md esa-select's 46px
+//     field, so its own `--_pad-y` gets the missing half pixel each side.
+//     legoGap: the toggle should match the form-field height at each size.
+//   - Include is a native fieldset/legend around two esa-checkbox, not
+//     esa-checkbox-group: that lego's shadow fieldset keeps the browser's default
+//     border and padding (no part or token reaches it), so it drew a box twice the
+//     row's height. legoGap: esa-checkbox-group should reset its fieldset.
+// bcn-lego-checked: the fieldset is the grouping semantics esa-checkbox-group would
+// give; the boxes themselves are esa-checkbox. Beacon prod has no chart-control bar.
+import { DEFAULT_CONTROLS, DIMENSION_OPTIONS, PERIOD_OPTIONS, TIME_SCALE_OPTIONS } from '../../lib/program-budget-charts';
+
+interface Props {
+  /** Unique per page. */
+  id?: string;
+}
+const { id = 'spend-controls' } = Astro.props;
+
+const include = [
+  { value: 'preliminary', label: 'Preliminary costs' },
+  { value: 'forecast', label: 'Forecast' },
+] as const;
+---
+
+<div class="bcn-spend-controls cluster" id={id} role="group" aria-label="Chart controls" data-gap="md" data-align="end" data-bcn-spend-controls>
+  <esa-button-toggle
+    class="bcn-spend-controls__toggle"
+    label="Time scale"
+    size="md"
+    value={DEFAULT_CONTROLS.timeScale}
+    options={JSON.stringify(TIME_SCALE_OPTIONS)}
+    data-control="timeScale"
+  />
+  <esa-select
+    class="bcn-spend-controls__select"
+    label="Period"
+    size="md"
+    data-options={JSON.stringify(PERIOD_OPTIONS)}
+    data-value={DEFAULT_CONTROLS.period}
+    data-control="period"
+  />
+  <esa-button-toggle
+    class="bcn-spend-controls__toggle"
+    label="Group by"
+    size="md"
+    value={DEFAULT_CONTROLS.groupBy}
+    options={JSON.stringify(DIMENSION_OPTIONS)}
+    data-control="groupBy"
+  />
+  <fieldset class="bcn-spend-controls__include">
+    <legend class="bcn-spend-controls__legend typography-label-md">Include</legend>
+    <div class="bcn-spend-controls__boxes cluster" data-gap="lg">
+      {include.map((o) => <esa-checkbox label={o.label} checked={DEFAULT_CONTROLS[o.value]} data-control={o.value} />)}
+    </div>
+  </fieldset>
+</div>
+
+<script>
+  import '@esa/ecology/esa-button-toggle';
+  import '@esa/ecology/esa-select';
+  import '@esa/ecology/esa-checkbox';
+  import { CONTROLS_EVENT, DEFAULT_CONTROLS, type Controls } from '../../lib/program-budget-charts';
+
+  document.querySelectorAll<HTMLElement>('[data-bcn-spend-controls]').forEach((root) => {
+    const controls: Controls = { ...DEFAULT_CONTROLS };
+
+    // esa-select takes options/value as properties.
+    const select = root.querySelector<HTMLElement & { options: unknown; value: string }>('esa-select[data-control="period"]');
+    if (select) {
+      select.options = JSON.parse(select.dataset.options ?? '[]');
+      select.value = select.dataset.value ?? DEFAULT_CONTROLS.period;
+    }
+
+    const emit = () => document.dispatchEvent(new CustomEvent<Controls>(CONTROLS_EVENT, { detail: { ...controls } }));
+
+    root.addEventListener('change', (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('[data-control]');
+      if (!el) return;
+      // Only the legos' own CustomEvents carry a detail; ignore any native change.
+      const detail = (e as CustomEvent<{ value?: string; checked?: boolean }>).detail;
+      if (!detail) return;
+      switch (el.dataset.control) {
+        case 'timeScale':
+          controls.timeScale = detail.value as Controls['timeScale'];
+          break;
+        case 'period':
+          controls.period = detail.value as Controls['period'];
+          break;
+        case 'groupBy':
+          controls.groupBy = detail.value as Controls['groupBy'];
+          break;
+        case 'preliminary':
+        case 'forecast':
+          controls[el.dataset.control] = !!detail.checked;
+          break;
+        default:
+          return;
+      }
+      emit();
+    });
+  });
+</script>
+
+<style>
+  .bcn-spend-controls {
+    inline-size: 100%;
+  }
+  /* Row height — see the header note. */
+  .bcn-spend-controls__toggle {
+    --_pad-y: calc(var(--spacing-300, 0.75rem) + 0.5px);
+  }
+  .bcn-spend-controls__select {
+    min-inline-size: 12rem;
+  }
+
+  /* Native fieldset reset; the legend matches the legos' label rung, colour and gap. */
+  .bcn-spend-controls__include {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-inline-size: 0;
+  }
+  /* Floated, so it lays out as an ordinary block instead of sitting in the border. */
+  .bcn-spend-controls__legend {
+    float: inline-start;
+    margin-block-end: var(--spacing-100, 4px);
+    padding: 0;
+    color: var(--form-label-color, var(--color-content-default-secondary));
+  }
+  /* A field-height row (the md select's measured 46px, border included), so the
+     boxes centre on the fields beside them. A deliberate hard-code: controls size
+     from their padding and the hub has no height token (--form-height-* is retired). */
+  .bcn-spend-controls__boxes {
+    clear: both;
+    min-block-size: 2.875rem;
+  }
+</style>

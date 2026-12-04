@@ -1,0 +1,79 @@
+---
+// ProgramBudgetLayout — the frame every Program Budget page renders inside. Like the
+// Permit Tracker, Program Budget is a SATELLITE app, not a Beacon module, so it does NOT
+// use AppShell (Beacon's side nav, tenant/project switcher). It is BaseLayout (Beacon
+// theme + tokens) around the hub's canonical esa-app-shell with the app's own nav and an
+// omnibox over invoices, contracts and disciplines.
+//
+// The Figma puts a program picker and a "Data through" footer in the sidebar; the shell
+// has no slot for either. The program is one fixed study in this prototype, so the
+// breadcrumb-free page titles carry it and the picker is left out (logged as a lego gap
+// for esa-app-shell: a sidenav context slot).
+//
+// bcn-lego-checked: esa-app-shell IS the chrome (bar + sidenav + omnibox + profile menu);
+// this layout only feeds it data. The one rule below is the fixed-height parent the
+// shell's header asks for ("render it inside a parent with a fixed height").
+import BaseLayout from './BaseLayout.astro';
+import EsaAppShell from '@esa/ecology/esa-app-shell.astro';
+import { CONTRACTS, CURRENT_USER, DISCIPLINES, INVOICES, PROGRAM, ROUTES, getOrganization } from '../data/program-budget';
+import { reviewQueue } from '../lib/program-budget-store';
+import { withBase } from '../lib/base';
+
+interface Props {
+  title: string;
+  /** Nav key that reads as current. */
+  active: 'overview' | 'invoices' | 'contracts' | 'forecast' | 'settings';
+}
+const { title, active } = Astro.props;
+
+// Lucide glyphs (inner SVG markup) — layout-grid, receipt, file-text, trending-up, sliders-horizontal.
+const GRID = '<rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/>';
+const RECEIPT =
+  '<path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"/><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"/><path d="M12 17.5v-11"/>';
+const FILE_TEXT =
+  '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/>';
+const TRENDING = '<polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/>';
+const SLIDERS =
+  '<line x1="21" x2="14" y1="4" y2="4"/><line x1="10" x2="3" y1="4" y2="4"/><line x1="21" x2="12" y1="12" y2="12"/><line x1="8" x2="3" y1="12" y2="12"/><line x1="21" x2="16" y1="20" y2="20"/><line x1="12" x2="3" y1="20" y2="20"/><line x1="14" x2="14" y1="2" y2="6"/><line x1="8" x2="8" y1="10" y2="14"/><line x1="16" x2="16" y1="18" y2="22"/>';
+// Temporary mark: Lucide's chart-pie, in the shell's brand ink (currentColor).
+const MARK =
+  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12c.552 0 1.005-.449.95-.998a10 10 0 0 0-8.953-8.951c-.55-.055-.998.398-.998.95v8a1 1 0 0 0 1 1z"/><path d="M21.21 15.89A10 10 0 1 1 8 2.83"/></svg>';
+
+const items = [
+  { key: 'overview', label: 'Overview', href: withBase(ROUTES.overview), icon: GRID },
+  { key: 'invoices', label: 'Invoices', href: withBase(ROUTES.invoices), icon: RECEIPT, badge: reviewQueue().length },
+  { key: 'contracts', label: 'Contracts', href: withBase(ROUTES.contracts), icon: FILE_TEXT },
+  { key: 'forecast', label: 'Forecast', href: withBase(ROUTES.forecast), icon: TRENDING },
+  { key: 'settings', label: 'System settings', href: withBase(ROUTES.settings), icon: SLIDERS, group: 'Administration' },
+];
+
+const searchIndex = [
+  ...INVOICES.map((i) => ({ id: withBase(ROUTES.invoice(i.id)), title: i.id, subtitle: `${getOrganization(i.orgId)?.name} · ${i.contractLabel}`, category: 'Invoices' })),
+  ...CONTRACTS.map((c) => ({ id: withBase(ROUTES.contracts), title: c.name, subtitle: c.reference, category: 'Contracts' })),
+  ...DISCIPLINES.map((d) => ({ id: withBase(ROUTES.settings), title: d.name, subtitle: d.code, category: 'Disciplines' })),
+];
+---
+
+<BaseLayout title={`${title} · ${PROGRAM.name}`}>
+  <div class="program-budget-frame">
+    <EsaAppShell
+      id="program-budget"
+      title="Program Budget"
+      mark={MARK}
+      brandHref={withBase(ROUTES.overview)}
+      active={active}
+      items={items}
+      userName={CURRENT_USER.name}
+      searchIndex={searchIndex}
+      searchPlaceholder="Search invoices, contracts, disciplines"
+    >
+      <slot />
+    </EsaAppShell>
+  </div>
+</BaseLayout>
+
+<style>
+  .program-budget-frame {
+    height: 100dvh;
+  }
+</style>

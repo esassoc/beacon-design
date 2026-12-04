@@ -1,0 +1,224 @@
+---
+// <BcnAddDisciplineDialog> — the Program Budget "Add discipline" dialog. Opened by a
+// document CustomEvent 'program-budget:add-discipline' (BcnBudgetSettingsList's Add
+// button dispatches it); place one per page.
+//
+//   Name *            esa-text-field
+//   Short code *      esa-text-field (narrow) — unique among ACTIVE codes; matching an
+//                     inactive discipline's code (CUL) re-activates that discipline
+//   AI keywords       esa-textarea, with the matching hint
+//   Chart color       the six slot swatches + Other (gray), the slot this discipline
+//                     would take ringed: the next free one by order among active
+//                     disciplines. With all six taken it shows gray "Other", and the
+//                     esa-alert-box warning says why (colors never cycle)
+//   Used in programs  esa-checkbox-group over PROGRAMS
+//   Active            esa-switch-toggle
+//
+// Opens empty every time (the Figma's values are an example, not a default). Submit
+// validates through the fields' own error-text (name + code required, code unique),
+// focuses the first problem, then addDiscipline(), a toast, and close. Esc, the scrim
+// and the close button are esa-dialog's own.
+//
+// bcn-lego-checked: shell = esa-dialog, fields = esa-text-field / esa-textarea /
+// esa-checkbox-group / esa-switch-toggle, warning = esa-alert-box, actions = esa-button.
+// The CSS is the name/code row's widths and the color preview swatches (a read-out of
+// which slot the discipline takes, not a picker — esa-color-picker chooses arbitrary
+// colors, and the slot is decided by order, not by the user).
+import EsaAlertBox from '@esa/ecology/esa-alert-box.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import '@esa/tokens/a11y.css';
+import { CHART_SLOTS, OTHER_SLOT, PROGRAMS } from '../../data/program-budget';
+
+const programOptions = PROGRAMS.map((p) => ({ value: p.id, label: p.name }));
+const swatches = [...CHART_SLOTS, OTHER_SLOT];
+---
+
+<div class="bcn-add-disc" data-add-disc data-programs={JSON.stringify(programOptions)}>
+  <esa-dialog heading="Add discipline" data-add-disc-dialog>
+    <form class="stack" data-gap="lg" data-add-disc-form novalidate>
+      <div class="cluster bcn-add-disc__ids" data-gap="sm">
+        <esa-text-field class="bcn-add-disc__name" data-field="name" label="Name" size="md" required autocomplete="off"></esa-text-field>
+        <esa-text-field class="bcn-add-disc__code" data-field="code" label="Short code" size="md" required maxlength="6" autocomplete="off"></esa-text-field>
+      </div>
+
+      <esa-textarea
+        data-field="keywords"
+        label="AI keywords"
+        size="md"
+        rows="3"
+        help-text="Words contractors use on invoices for this work. The AI matches cost lines against them."
+      ></esa-textarea>
+
+      <div class="stack" data-gap="xs">
+        <p class="typography-label-md bcn-add-disc__label" id="bcn-add-disc-color-label">Chart color</p>
+        <div class="cluster" data-gap="xs" aria-hidden="true">
+          {swatches.map((key) => <span class="bcn-add-disc__swatch" data-swatch={key} style={`--_swatch: var(--bcn-mark-${key})`} />)}
+          <span class="typography-body-sm">Other (gray)</span>
+        </div>
+        <p class="visually-hidden" data-add-disc-color-status></p>
+        <div data-add-disc-full hidden>
+          <EsaAlertBox variant="warning">
+            All 6 chart colors are in use, and colors never cycle. This discipline shows as gray "Other" in charts until you turn
+            another discipline off or reorder.
+          </EsaAlertBox>
+        </div>
+      </div>
+
+      <esa-checkbox-group data-field="programs" label="Used in programs" size="md"></esa-checkbox-group>
+
+      <esa-switch-toggle data-field="active" size="sm" label="Active: AI can suggest it on new invoices" checked></esa-switch-toggle>
+    </form>
+
+    <div slot="footer" class="cluster bcn-add-disc__footer" data-gap="sm">
+      <EsaButton variant="primary" data-add-disc-save>Add discipline</EsaButton>
+      <EsaButton variant="ghost" appearance="outline" data-add-disc-cancel>Cancel</EsaButton>
+    </div>
+  </esa-dialog>
+</div>
+
+<script>
+  import '@esa/ecology/esa-dialog';
+  import '@esa/ecology/esa-text-field';
+  import '@esa/ecology/esa-textarea';
+  import '@esa/ecology/esa-checkbox-group';
+  import '@esa/ecology/esa-switch-toggle';
+  import { OTHER_SLOT, slotColors, type MarkKey } from '../../data/program-budget';
+  import { addDiscipline, disciplines } from '../../lib/program-budget-store';
+  import { toast } from '../../lib/snackbar';
+
+  type DialogEl = HTMLElement & { show(): void; close(): void; open: boolean };
+  type FieldEl = HTMLElement & { value: string; errorText: string; focus(): void };
+  type GroupEl = HTMLElement & { options: { value: string; label: string }[]; value: string[] };
+  type SwitchEl = HTMLElement & { checked: boolean };
+
+  const OPEN_EVENT = 'program-budget:add-discipline';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-add-disc]')) {
+    const dialog = root.querySelector<DialogEl>('[data-add-disc-dialog]')!;
+    const field = <T extends HTMLElement>(name: string) => root.querySelector<T>(`[data-field="${name}"]`)!;
+    const name = field<FieldEl>('name');
+    const code = field<FieldEl>('code');
+    const keywords = field<FieldEl>('keywords');
+    const programs = field<GroupEl>('programs');
+    const active = field<SwitchEl>('active');
+    const fullAlert = root.querySelector<HTMLElement>('[data-add-disc-full]')!;
+    const colorStatus = root.querySelector<HTMLElement>('[data-add-disc-color-status]')!;
+    const programOptions = JSON.parse(root.dataset.programs ?? '[]');
+
+    /** The slot the discipline would take: next by order among active, or none while off. */
+    function previewSlot(): MarkKey | null {
+      if (!active.checked) return null;
+      const list = disciplines();
+      const id = code.value.trim().toLowerCase() || '__new';
+      const order = list.map((d) => d.id);
+      if (!order.includes(id)) order.push(id);
+      const activeIds = order.filter((x) => x === id || list.find((d) => d.id === x)?.active);
+      return slotColors(activeIds)[id] ?? null;
+    }
+
+    function syncColor() {
+      const slot = previewSlot();
+      for (const s of root.querySelectorAll<HTMLElement>('[data-swatch]')) s.toggleAttribute('data-assigned', s.dataset.swatch === slot);
+      fullAlert.hidden = slot !== OTHER_SLOT;
+      const all = [...root.querySelectorAll<HTMLElement>('[data-swatch]')].map((s) => s.dataset.swatch);
+      colorStatus.textContent = !slot
+        ? 'Chart color: none while inactive.'
+        : slot === OTHER_SLOT
+          ? 'Chart color: gray Other.'
+          : `Chart color: slot ${all.indexOf(slot) + 1} of 6.`;
+    }
+
+    function reset() {
+      name.value = '';
+      code.value = '';
+      keywords.value = '';
+      name.errorText = '';
+      code.errorText = '';
+      programs.options = programOptions;
+      programs.value = [];
+      active.checked = true;
+      syncColor();
+    }
+
+    function validate(): boolean {
+      const n = name.value.trim();
+      const c = code.value.trim().toUpperCase();
+      name.errorText = n ? '' : 'Enter a name.';
+      const clash = c ? disciplines().find((d) => d.active && d.code.toUpperCase() === c) : undefined;
+      code.errorText = !c ? 'Enter a short code.' : clash ? `${c} is already used by ${clash.name}.` : '';
+      const first = [name, code].find((f) => f.errorText);
+      first?.focus();
+      return !first;
+    }
+
+    function save() {
+      if (!validate()) return;
+      const discipline = {
+        name: name.value.trim(),
+        code: code.value.trim().toUpperCase(),
+        keywords: keywords.value.trim(),
+        programs: [...(programs.value ?? [])],
+        active: active.checked,
+      };
+      addDiscipline(discipline);
+      dialog.close();
+      toast(`${discipline.name} added`, 'success');
+    }
+
+    document.addEventListener(OPEN_EVENT, () => {
+      Promise.all(['esa-dialog', 'esa-text-field', 'esa-textarea', 'esa-checkbox-group', 'esa-switch-toggle'].map((t) => customElements.whenDefined(t))).then(() => {
+        reset();
+        dialog.show();
+        requestAnimationFrame(() => name.focus());
+      });
+    });
+
+    // A fixed error clears as the user fixes it; the color preview follows the code
+    // (an inactive discipline's code takes that discipline's place) and the switch.
+    name.addEventListener('change', () => name.value.trim() && (name.errorText = ''));
+    code.addEventListener('change', () => {
+      if (code.value.trim()) code.errorText = '';
+      syncColor();
+    });
+    active.addEventListener('change', syncColor);
+
+    root.querySelector('[data-add-disc-form]')!.addEventListener('submit', (e) => {
+      e.preventDefault();
+      save();
+    });
+    root.querySelector('[data-add-disc-save]')?.addEventListener('click', save);
+    root.querySelector('[data-add-disc-cancel]')?.addEventListener('click', () => dialog.close());
+  }
+</script>
+
+<style>
+  .bcn-add-disc__ids {
+    --align: flex-start;
+  }
+  .bcn-add-disc__name {
+    flex: 1 1 14rem;
+  }
+  .bcn-add-disc__code {
+    flex: 0 0 8rem;
+  }
+  .bcn-add-disc__label {
+    margin: 0;
+  }
+  .bcn-add-disc__footer {
+    inline-size: 100%;
+    justify-content: end;
+  }
+
+  /* Color preview: one square per chart slot, the slot this discipline takes ringed. */
+  .bcn-add-disc__swatch {
+    display: inline-block;
+    inline-size: var(--spacing-500, 1.5rem);
+    block-size: var(--spacing-500, 1.5rem);
+    border-radius: var(--radius-100, 4px);
+    background: var(--_swatch);
+  }
+  .bcn-add-disc__swatch[data-assigned] {
+    outline: 2px solid var(--color-content-default);
+    outline-offset: 2px;
+  }
+</style>

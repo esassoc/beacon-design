@@ -1,0 +1,190 @@
+---
+// <BcnInvoiceReviewHeader> — the top of the Program Budget invoice review page:
+//
+//   ← Back to invoices
+//   Review invoice HDR-3137  [status]
+//   Contractor · Contract · Billing period · Invoice total        Reject file  Save draft  [Approve 12 lines]
+//   (info) AI found 12 cost lines totalling $98,412.50. …
+//
+// Live from the store (src/lib/program-budget-store.ts): the status badge, the approve
+// button (disabled while any line still has no discipline) and the alert's counts re-draw
+// on every store change, so deciding a line in BcnCostLines enables Approve here.
+//
+//   Reject file   esa-confirm-dialog (danger) → rejectInvoice → toast → back to invoices
+//   Save draft    toast "Draft saved" (every field edit is already saved by the store)
+//   Approve       approveInvoice → toast → back to invoices
+//
+// bcn-lego-checked: composes esa-button (back link, actions), esa-badge (status),
+// bcn-key-value (facts), esa-alert-box (AI summary), esa-confirm-dialog (reject). No
+// esa-* page header carries a facts row + status + live-disabled primary — esa-page-header
+// takes title/actions only; checked Beacon (no review-header ui-*). The CSS is
+// composition glue: facts spacing, tabular figures, the h1 margin reset.
+import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaAlertBox from '@esa/ecology/esa-alert-box.astro';
+import BcnKeyValue from './BcnKeyValue.astro';
+import { ROUTES, getInvoice, getOrganization, money2 } from '../../data/program-budget';
+import { effectiveLines, invoiceStatus, undecidedLines } from '../../lib/program-budget-store';
+import { withBase } from '../../lib/base';
+import { headerFigures, statusBadge } from './invoice-review-figures';
+
+interface Props {
+  invoiceId: string;
+}
+const { invoiceId } = Astro.props;
+const inv = getInvoice(invoiceId);
+if (!inv) throw new Error(`BcnInvoiceReviewHeader: no invoice ${invoiceId}`);
+
+const org = getOrganization(inv.orgId);
+const [y, m] = inv.period.split('-').map(Number);
+const monthShort = new Date(Date.UTC(y, m - 1, 1)).toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
+const lastDay = new Date(Date.UTC(y, m, 0)).getUTCDate();
+const billingPeriod = `${monthShort} 1 – ${monthShort} ${lastDay}, ${y}`;
+
+const lines = effectiveLines(inv);
+const status = statusBadge(invoiceStatus(inv));
+const fig = headerFigures(inv, lines, undecidedLines(inv).length);
+const invoicesHref = withBase(ROUTES.invoices);
+---
+
+<header class="bcn-irh stack" data-gap="md" data-bcn-irh={inv.id} data-invoices-href={invoicesHref}>
+  <div>
+    <EsaButton variant="chrome" size="sm" icon="chevron-left" href={invoicesHref}>Back to invoices</EsaButton>
+  </div>
+
+  <div class="cluster" data-gap="sm">
+    <h1 class="bcn-irh__title typography-heading-lg">Review invoice {inv.id}</h1>
+    <span data-irh-status><EsaBadge value={status.label} variant={status.variant} size="sm" /></span>
+  </div>
+
+  <div class="repel bcn-irh__row" data-gap="md">
+    <div class="cluster bcn-irh__facts" data-gap="lg">
+      <BcnKeyValue size="sm" label="Contractor" value={org?.name ?? inv.orgId} />
+      <BcnKeyValue size="sm" label="Contract" value={inv.contractLabel} />
+      <BcnKeyValue size="sm" label="Billing period" value={billingPeriod} />
+      <BcnKeyValue size="sm" label="Invoice total" value={inv.amount != null ? money2(inv.amount) : '—'} />
+    </div>
+    <div class="cluster" data-gap="sm">
+      <EsaButton variant="ghost" appearance="outline" data-irh-reject>Reject file</EsaButton>
+      <EsaButton variant="ghost" appearance="outline" data-irh-draft>Save draft</EsaButton>
+      <EsaButton variant="primary" icon="check" disabled={!fig.canApprove} data-irh-approve>
+        <span data-irh-approve-label>{fig.approveLabel}</span>
+      </EsaButton>
+    </div>
+  </div>
+
+  <EsaAlertBox variant="info">
+    <p class="bcn-irh__alert-lead typography-label-sm-strong" data-irh-found>{fig.found}</p>
+    <p class="bcn-irh__alert-body" data-irh-decide>{fig.decide}</p>
+  </EsaAlertBox>
+
+  <esa-confirm-dialog
+    data-irh-confirm
+    variant="danger"
+    heading={`Reject ${inv.id}?`}
+    message={`${inv.fileName} leaves the review queue and none of its ${inv.lines.length} lines are recorded.`}
+    confirm-label="Reject file"
+    cancel-label="Cancel"
+  ></esa-confirm-dialog>
+</header>
+
+<style>
+  .bcn-irh__title {
+    margin: 0;
+  }
+  .bcn-irh__row {
+    align-items: end;
+  }
+  .bcn-irh__facts {
+    row-gap: var(--spacing-200);
+  }
+  .bcn-irh__facts :global(.bcn-key-value__val) {
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-irh__alert-lead,
+  .bcn-irh__alert-body {
+    margin: 0;
+  }
+  .bcn-irh__alert-body {
+    margin-block-start: var(--spacing-050);
+  }
+</style>
+
+<script>
+  import '@esa/ecology/esa-confirm-dialog';
+  import { getInvoice } from '../../data/program-budget';
+  import {
+    approveInvoice,
+    effectiveLines,
+    getState,
+    invoiceStatus,
+    onChange,
+    rejectInvoice,
+    undecidedLines,
+  } from '../../lib/program-budget-store';
+  import { toast } from '../../lib/snackbar';
+  import { headerFigures, statusBadge } from './invoice-review-figures';
+
+  type ConfirmEl = HTMLElement & { show(): void };
+
+  /** Swap an esa-badge's variant class and text in place. */
+  function setBadge(host: Element | null, label: string, variant: string) {
+    const badge = host?.querySelector('.esa-badge');
+    if (!badge) return;
+    badge.className = badge.className.replace(/esa-badge--(neutral|primary|secondary|success|warning|danger|info)\b/, `esa-badge--${variant}`);
+    const text = badge.querySelector('.esa-badge__text');
+    if (text) text.textContent = label;
+  }
+
+  /** The native button inside an esa-button wrapper, and its wrapper's disabled look. */
+  function setDisabled(native: HTMLButtonElement | null, disabled: boolean) {
+    if (!native) return;
+    native.disabled = disabled;
+    native.parentElement?.classList.toggle('esa-button--disabled', disabled);
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-bcn-irh]').forEach((root) => {
+    const inv = getInvoice(root.dataset.bcnIrh!);
+    if (!inv) return;
+    const backTo = root.dataset.invoicesHref!;
+    const approve = root.querySelector<HTMLButtonElement>('[data-irh-approve]');
+    const reject = root.querySelector<HTMLButtonElement>('[data-irh-reject]');
+    const confirm = root.querySelector<ConfirmEl>('[data-irh-confirm]');
+
+    const draw = () => {
+      const s = getState();
+      const status = invoiceStatus(inv, s);
+      const b = statusBadge(status);
+      setBadge(root.querySelector('[data-irh-status]'), b.label, b.variant);
+      const fig = headerFigures(inv, effectiveLines(inv, s), undecidedLines(inv, s).length);
+      const closed = status === 'approved' || status === 'rejected';
+      setDisabled(approve, !fig.canApprove || closed);
+      setDisabled(reject, closed);
+      const label = root.querySelector('[data-irh-approve-label]');
+      if (label) label.textContent = fig.approveLabel;
+      root.querySelector('[data-irh-found]')!.textContent = fig.found;
+      root.querySelector('[data-irh-decide]')!.textContent = fig.decide;
+    };
+    draw();
+    onChange(draw);
+
+    // Leave once the toast has had a moment on screen; the queue page re-reads the store.
+    const leave = () => window.setTimeout(() => window.location.assign(backTo), 1200);
+
+    approve?.addEventListener('click', () => {
+      if (undecidedLines(inv).length) return;
+      approveInvoice(inv.id);
+      toast(`${inv.id} approved · ${inv.lines.length} lines sent to Records as Preliminary`, 'success');
+      leave();
+    });
+
+    root.querySelector('[data-irh-draft]')?.addEventListener('click', () => toast('Draft saved', 'success'));
+
+    reject?.addEventListener('click', () => confirm?.show());
+    confirm?.addEventListener('confirm', () => {
+      rejectInvoice(inv.id);
+      toast(`${inv.id} rejected`, 'info');
+      leave();
+    });
+  });
+</script>

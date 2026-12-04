@@ -1,0 +1,432 @@
+---
+// <BcnForecastTable> — the Program Budget Forecast page's "Forecast by discipline and
+// quarter" table: one row per active discipline, its recent monthly average, one
+// EDITABLE column per forecast quarter, and the row total, with a pinned Total row.
+//
+// Every quarter cell takes a typed dollar figure ("$140,000" or "140000"). A commit
+// writes setForecastCell; if the method was a flat projection, the commit also switches
+// it to Edited (setForecast) and a toast says so, because a typed cell only counts under
+// Edited. Emptying a cell clears the edit (setForecastCell(…, null)) and the cell falls
+// back to the projection. Typed cells carry the success tint.
+//
+// The grid never holds a value the store doesn't: everything is re-read from
+// forecastGrid() on every change event — so the columns rebuild when "Forecast through"
+// changes the quarter count, the "last N mo" header follows the averaging window, and
+// the sentence above the grid counts the edits and names the projection the rest follow.
+//
+// bcn-lego-checked: no esa-* lego is a data grid — checked the full catalog; Beacon's
+// lists ARE AG Grid, shipped here as the shared kit src/lib/beacon-grid.ts
+// (settingsEsaTheme, the card-hosted light-header variant, as BcnContractsTable uses).
+// Shell = esa-card; actions = esa-button; toast = esa-snackbar-container via
+// src/lib/snackbar.ts. The two-line quarter header is a tiny AG Grid header component
+// (AG Grid's header has no subtitle line). Remaining CSS is grid-host geometry plus the
+// injected-cell glue AG Grid renders outside Astro's scope.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+
+interface Props {
+  /** Card title. */
+  title?: string;
+}
+const { title = 'Forecast by discipline and quarter' } = Astro.props;
+---
+
+<section class="bcn-forecast-table" data-bcn-ft>
+  <EsaCard title={title}>
+    <Fragment slot="actions">
+      <div class="cluster" data-gap="xs">
+        <EsaButton variant="secondary" appearance="outline" size="sm" data-bcn-ft-clear>Clear edits</EsaButton>
+        <EsaButton variant="secondary" appearance="outline" size="sm" icon="download" data-bcn-ft-export>Export CSV</EsaButton>
+      </div>
+    </Fragment>
+
+    <div class="stack" data-gap="md">
+      <p class="bcn-forecast-table__note typography-body-sm" data-bcn-ft-note>Type over any cell, in dollars.</p>
+      <div class="bcn-forecast-table__host" data-bcn-ft-host></div>
+    </div>
+  </EsaCard>
+</section>
+
+<script>
+  import { createGrid, ModuleRegistry, AllCommunityModule } from 'ag-grid-community';
+  import type { ColDef, GridApi, GridOptions, ICellRendererParams, IHeaderComp, IHeaderParams, ValueSetterParams, CellClassParams } from 'ag-grid-community';
+  import { settingsEsaTheme } from '../../lib/beacon-grid';
+  import { money, monthLabel } from '../../data/program-budget';
+  import {
+    clearForecastEdits,
+    disciplineColors,
+    disciplines,
+    forecastGrid,
+    getState,
+    onChange,
+    setForecast,
+    setForecastCell,
+    type ForecastCell,
+    type Quarter,
+  } from '../../lib/program-budget-store';
+  import { toast } from '../../lib/snackbar';
+
+  ModuleRegistry.registerModules([AllCommunityModule]);
+
+  // The dense floor is 14px; the kit's 13px suits the full-page catalogs, not this card.
+  const theme = settingsEsaTheme.withParams({
+    dataFontSize: '14px',
+    headerFontSize: '14px',
+    headerHeight: 56,
+    rowHeight: 44,
+  });
+
+  interface Row {
+    id: string;
+    name: string;
+    color: string | null;
+    monthlyAvg: number;
+    cells: Record<string, ForecastCell>;
+    total: number;
+    pinned?: boolean;
+  }
+
+  /** "$140,000", "140000", "140,000.00" → 140000; "" → null (clear); anything else → undefined. */
+  function parseMoney(raw: unknown): number | null | undefined {
+    if (raw == null) return null;
+    if (typeof raw === 'number') return Number.isFinite(raw) && raw >= 0 ? Math.round(raw) : undefined;
+    const cleaned = String(raw).replace(/[$,\s]/g, '');
+    if (cleaned === '') return null;
+    if (!/^\d+(\.\d+)?$/.test(cleaned)) return undefined;
+    return Math.round(Number(cleaned));
+  }
+
+  const monthAbbr = (ym: string) => monthLabel(ym).slice(0, 3);
+  /** "Nov–Dec" for a quarter the forecast only partly covers; null for a whole one. */
+  const partialSpan = (q: Quarter) =>
+    q.months.length < 3 ? (q.months.length === 1 ? monthAbbr(q.months[0]) : `${monthAbbr(q.months[0])}–${monthAbbr(q.months[q.months.length - 1])}`) : null;
+
+  // A two-line header: the column name, and a muted qualifier beneath it. AG Grid's
+  // default header has one text line, and sorting is off on this grid, so the
+  // component only has to draw text.
+  interface TwoLineParams extends IHeaderParams {
+    main: string;
+    sub?: string | null;
+    align?: 'start' | 'end';
+  }
+  class TwoLineHeader implements IHeaderComp {
+    private gui!: HTMLElement;
+    init(p: TwoLineParams) {
+      this.gui = document.createElement('span');
+      this.gui.className = 'bcn-forecast-table__head';
+      if (p.align === 'end') this.gui.dataset.align = 'end';
+      this.draw(p);
+    }
+    private draw(p: TwoLineParams) {
+      const main = document.createElement('span');
+      main.className = 'bcn-forecast-table__head-main';
+      main.textContent = p.main;
+      this.gui.replaceChildren(main);
+      if (p.sub) {
+        const sub = document.createElement('span');
+        sub.className = 'bcn-forecast-table__head-sub';
+        sub.textContent = p.sub;
+        this.gui.append(sub);
+      }
+    }
+    getGui() {
+      return this.gui;
+    }
+    refresh(p: TwoLineParams) {
+      this.draw(p);
+      return true;
+    }
+  }
+
+  const el = (tag: string, className: string, text?: string) => {
+    const node = document.createElement(tag);
+    node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  };
+
+  // Discipline: colour square + name. The Total row is just its label.
+  const disciplineRenderer = (p: ICellRendererParams<Row>) => {
+    const r = p.data;
+    if (!r) return '';
+    if (r.pinned) return el('span', 'bcn-forecast-table__total-label', r.name);
+    const wrap = el('span', 'bcn-forecast-table__discipline');
+    const swatch = el('span', 'bcn-forecast-table__swatch');
+    swatch.setAttribute('aria-hidden', 'true');
+    swatch.style.setProperty('--_swatch', `var(--bcn-mark-${r.color ?? 'slate'})`);
+    wrap.append(swatch, el('span', 'bcn-forecast-table__name', r.name));
+    wrap.title = r.name;
+    return wrap;
+  };
+
+  const fmt = (v: unknown) => (v == null ? '' : money(v as number));
+
+  function columnsFor(quarters: Quarter[], avgMonths: number): ColDef<Row>[] {
+    const quarterCols: ColDef<Row>[] = quarters.map((q) => {
+      const span = partialSpan(q);
+      return {
+        colId: q.key,
+        // headerName feeds the CSV and the column's accessible name; the component draws two lines.
+        headerName: span ? `${q.label} (${span})` : q.label,
+        headerComponent: TwoLineHeader,
+        headerComponentParams: { main: q.label, sub: span, align: 'end' },
+        type: 'rightAligned',
+        minWidth: 82,
+        flex: 1,
+        valueGetter: (p) => p.data?.cells[q.key]?.value ?? null,
+        valueFormatter: (p) => fmt(p.value),
+        editable: (p) => !p.data?.pinned,
+        cellEditor: 'agTextCellEditor',
+        cellEditorParams: { maxLength: 14 },
+        cellClassRules: {
+          'bcn-forecast-table__editable': (p: CellClassParams<Row>) => !p.data?.pinned,
+          'bcn-forecast-table__editable--typed': (p: CellClassParams<Row>) => !p.data?.pinned && !!p.data?.cells[q.key]?.edited,
+        },
+        // Commit goes to the store; the store's change event redraws the grid.
+        valueSetter: (p: ValueSetterParams<Row>) => {
+          const r = p.data;
+          if (!r || r.pinned) return false;
+          const next = parseMoney(p.newValue);
+          if (next === undefined) {
+            toast('Enter a dollar amount, like $140,000', 'warning');
+            return false;
+          }
+          const cell = r.cells[q.key];
+          const method = getState().forecast.method;
+          if (next === null) {
+            // Emptying a cell drops the edit; under a flat method there is none to drop.
+            if (cell?.edited) setForecastCell(r.id, q.key, null);
+            return false;
+          }
+          if (next === cell?.value && (cell.edited || method !== 'edited')) return false;
+          setForecastCell(r.id, q.key, next);
+          if (method !== 'edited') {
+            setForecast({ method: 'edited' });
+            toast('Method switched to Edited', 'info');
+          }
+          return false;
+        },
+      };
+    });
+
+    return [
+      {
+        colId: 'discipline',
+        field: 'name',
+        headerName: 'Discipline',
+        minWidth: 180,
+        flex: 2,
+        pinned: 'left',
+        cellRenderer: disciplineRenderer,
+      },
+      {
+        colId: 'monthlyAvg',
+        field: 'monthlyAvg',
+        headerName: `Monthly avg (last ${avgMonths} mo)`,
+        headerComponent: TwoLineHeader,
+        headerComponentParams: { main: 'Monthly avg', sub: `last ${avgMonths} mo`, align: 'end' },
+        type: 'rightAligned',
+        minWidth: 92,
+        flex: 1,
+        cellClass: 'bcn-forecast-table__muted',
+        valueFormatter: (p) => fmt(p.value),
+      },
+      ...quarterCols,
+      {
+        colId: 'total',
+        field: 'total',
+        headerName: 'Total',
+        type: 'rightAligned',
+        minWidth: 104,
+        flex: 1.1,
+        cellClass: 'bcn-forecast-table__strong',
+        valueFormatter: (p) => fmt(p.value),
+      },
+    ];
+  }
+
+  for (const mount of document.querySelectorAll<HTMLElement>('[data-bcn-ft]')) {
+    const host = mount.querySelector<HTMLElement>('[data-bcn-ft-host]');
+    if (!host) continue;
+    const clearBtn = mount.querySelector<HTMLButtonElement>('[data-bcn-ft-clear]');
+    const exportBtn = mount.querySelector<HTMLButtonElement>('[data-bcn-ft-export]');
+    const note = mount.querySelector<HTMLElement>('[data-bcn-ft-note]');
+
+    const gridOptions: GridOptions<Row> = {
+      theme,
+      columnDefs: [],
+      rowData: [],
+      pinnedBottomRowData: [],
+      getRowId: (p) => p.data.id,
+      domLayout: 'autoHeight',
+      singleClickEdit: true,
+      stopEditingWhenCellsLoseFocus: true,
+      getRowClass: (p) => (p.node.rowPinned ? 'bcn-forecast-table__total-row' : undefined),
+      defaultColDef: {
+        sortable: false,
+        resizable: true,
+        suppressHeaderMenuButton: true,
+        suppressMovable: true,
+      },
+    };
+
+    const api: GridApi<Row> = createGrid(host, gridOptions);
+    let shape = '';
+
+    const refresh = () => {
+      const s = getState();
+      const f = s.forecast;
+      const g = forecastGrid(s);
+      const names = new Map(disciplines(s).map((d) => [d.id, d.name]));
+      const colors = disciplineColors(s);
+
+      // Columns only rebuild when the quarters or the averaging window change.
+      const nextShape = `${g.quarters.map((q) => `${q.key}:${q.months.length}`).join(',')}|${f.avgMonths}`;
+      if (nextShape !== shape) {
+        shape = nextShape;
+        api.setGridOption('columnDefs', columnsFor(g.quarters, f.avgMonths));
+      }
+
+      const rows: Row[] = g.rows.map((r) => ({
+        id: r.disciplineId,
+        name: names.get(r.disciplineId) ?? r.disciplineId,
+        color: colors[r.disciplineId] ?? null,
+        monthlyAvg: r.monthlyAvg,
+        cells: r.cells,
+        total: r.total,
+      }));
+      const totalRow: Row = {
+        id: '__total',
+        name: 'Total',
+        color: null,
+        monthlyAvg: g.monthlyAvgTotal,
+        cells: Object.fromEntries(g.quarters.map((q) => [q.key, { value: g.quarterTotals[q.key], edited: false }])),
+        total: g.total,
+        pinned: true,
+      };
+      api.setGridOption('rowData', rows);
+      api.setGridOption('pinnedBottomRowData', [totalRow]);
+      // The typed-cell tint rides a flag, not the cell's value — force the class rules.
+      api.refreshCells({ force: true });
+
+      const edited = g.rows.reduce((n, r) => n + Object.values(r.cells).filter((c) => c.edited).length, 0);
+      const base = f.method === 'flat-remaining' || (f.method === 'edited' && f.editsFrom === 'flat-remaining') ? 'budget-remaining' : 'past-spend';
+      if (note) {
+        note.textContent =
+          f.method !== 'edited'
+            ? `Type over any cell, in dollars, to switch to an edited forecast. Every cell follows the ${base} projection.`
+            : edited === 0
+              ? `Type over any cell, in dollars. No cells edited yet; every cell follows the ${base} projection.`
+              : `Type over any cell, in dollars. ${edited} ${edited === 1 ? 'cell' : 'cells'} edited (highlighted); the rest follow the ${base} projection.`;
+      }
+      if (clearBtn) clearBtn.disabled = Object.keys(f.cells).length === 0;
+    };
+
+    refresh();
+    // Deferred a tick: a commit fires the change event from inside the grid's own
+    // valueSetter, and the grid should finish its edit before its rows are replaced.
+    onChange((area) => {
+      if (area !== 'invoices') queueMicrotask(refresh);
+    });
+
+    clearBtn?.addEventListener('click', () => {
+      clearForecastEdits();
+      toast('Edits cleared', 'success');
+    });
+
+    exportBtn?.addEventListener('click', () => {
+      api.exportDataAsCsv({
+        fileName: 'forecast-by-discipline-and-quarter.csv',
+        // Raw dollars in the file, not "$1,234" strings a spreadsheet reads as text.
+        processCellCallback: (p) => (typeof p.value === 'number' ? String(Math.round(p.value)) : String(p.value ?? '')),
+      });
+    });
+  }
+</script>
+
+<style>
+  /* bcn-lego-checked: grid host geometry + the injected-cell looks AG Grid renders
+     outside Astro's scope (see the header note). No primitive is reinvented here. */
+  .bcn-forecast-table__host {
+    inline-size: 100%;
+  }
+
+  .bcn-forecast-table__note {
+    margin: 0;
+    color: var(--color-content-default-secondary);
+  }
+
+  /* Amounts line up by digit, in the grid's own face — never monospace. */
+  .bcn-forecast-table :global(.ag-cell) {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Two-line header: name over a muted qualifier ("last 6 mo", "Nov–Dec"). */
+  .bcn-forecast-table :global(.bcn-forecast-table__head) {
+    display: flex;
+    flex-direction: column;
+    inline-size: 100%;
+    line-height: 1.3;
+  }
+  .bcn-forecast-table :global(.bcn-forecast-table__head[data-align='end']) {
+    align-items: flex-end;
+    text-align: end;
+  }
+  .bcn-forecast-table :global(.bcn-forecast-table__head-sub) {
+    color: var(--color-content-default-secondary);
+    font-weight: var(--typography-font-weight-regular);
+  }
+
+  .bcn-forecast-table :global(.bcn-forecast-table__discipline) {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-200);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+  .bcn-forecast-table :global(.bcn-forecast-table__swatch) {
+    flex: none;
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: var(--radius-xs);
+    background: var(--_swatch);
+  }
+  .bcn-forecast-table :global(.bcn-forecast-table__name) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bcn-forecast-table :global(.bcn-forecast-table__muted) {
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-forecast-table :global(.bcn-forecast-table__strong),
+  .bcn-forecast-table :global(.bcn-forecast-table__total-label) {
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+
+  /* Every quarter cell takes typing; a typed value takes the success tint so the
+     reader can tell their numbers from the projection. */
+  .bcn-forecast-table :global(.bcn-forecast-table__editable) {
+    cursor: text;
+  }
+  .bcn-forecast-table :global(.bcn-forecast-table__editable--typed:not(.ag-cell-inline-editing) .ag-cell-value) {
+    display: block;
+    margin-block: var(--spacing-150);
+    margin-inline-end: calc(-1 * var(--spacing-150));
+    padding-inline: var(--spacing-150);
+    border: 1px solid var(--color-border-utility-success);
+    border-radius: var(--radius-sm);
+    background: var(--color-background-utility-success-muted);
+    color: var(--color-content-utility-success);
+    font-weight: var(--typography-font-weight-semibold);
+    line-height: calc(44px - 2 * var(--spacing-150) - 2px);
+  }
+
+  /* The pinned Total row sits on the sunken surface and carries the weight of a sum. */
+  .bcn-forecast-table :global(.bcn-forecast-table__total-row) {
+    background: var(--color-background-elevation-sunken);
+    font-weight: var(--typography-font-weight-semibold);
+  }
+</style>

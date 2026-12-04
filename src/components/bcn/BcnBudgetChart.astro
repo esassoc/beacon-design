@@ -1,0 +1,272 @@
+---
+// <BcnBudgetChart> — one Program Budget chart card: heading + period line, actions
+// (optional esa-button-toggle, Export CSV), the esa-chart, and its paired data table.
+//
+// The figures come from src/lib/program-budget-charts.ts (pure builders). The card
+// renders its heading/period from the seed at build time, then the client script
+// builds the chart from saved state and rebuilds it on every store change — and,
+// for `spend-by`, on the overview's 'program-budget:controls' event, retitling
+// itself "Spend by agency / program / discipline".
+//
+// THE TABLE IS THE CHART'S TEXT ALTERNATIVE, NOT AN EXTRA. esa-chart's header is
+// explicit: a canvas has no text, and three dataviz slots sit under 3:1 in light
+// mode, so the chart is only legal with its data reachable as a grid. That is the
+// esa-collapsible "View as data" under the plot.
+//
+// bcn-lego-checked: card = esa-card (header slot), actions = esa-button-toggle +
+// esa-button, chart = esa-chart, disclosure = esa-collapsible. The data table is a
+// native <table> rendered on the client because it must re-render on every control
+// change: there is no esa-grid in the ecology catalog (ls), and BcnMiniTable is an
+// .astro (compile-time) component that cannot be rebuilt from JS. Beacon prod has no
+// chart + data-table pair to port.
+//
+// Slot `controls`: a control row drawn inside the card, between header and chart
+// (the overview passes <BcnSpendControls> to spend-by).
+//
+// The card fills its cell's height, so cards sharing a row match.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaCollapsible from '@esa/ecology/esa-collapsible.astro';
+import '@esa/tokens/a11y.css';
+import { buildChart, type ChartKind } from '../../lib/program-budget-charts';
+
+interface Props {
+  chart: ChartKind;
+  /** Card heading. `spend-by` replaces it with "Spend by <dimension>". */
+  heading: string;
+  /** Optional segmented toggle in the header — cumulative's Total | Agency | Discipline. */
+  toggle?: { label: string; options: { value: string; label: string }[]; value: string };
+  /** Unique per page; ids the heading, table and toggle. */
+  id: string;
+}
+
+const { chart, heading, toggle, id } = Astro.props;
+
+// First paint from the seed — the same builder the client runs.
+const first = buildChart(chart, { toggle: toggle?.value });
+const title = first.heading ?? heading;
+
+const HEIGHT: Record<ChartKind, string> = {
+  'spend-by': '360px',
+  // The overview's paired cards: equal heights keep the row level.
+  cumulative: '360px',
+  'spend-share': '360px',
+  'run-out': '360px',
+  'forecast-preview': '360px',
+};
+---
+
+<section class="bcn-budget-chart" data-bcn-budget-chart={chart} data-toggle-value={toggle?.value} aria-labelledby={`${id}-heading`}>
+  <EsaCard>
+    <div slot="header" class="bcn-budget-chart__header repel" data-gap="md" data-align="start">
+      <div class="stack" data-gap="2xs">
+        <h2 id={`${id}-heading`} class="typography-title-sm-strong" data-bcn-chart-heading>{title}</h2>
+        {first.period && <p class="bcn-budget-chart__period typography-body-sm" data-bcn-chart-period>{first.period}</p>}
+      </div>
+      <div class="cluster" data-gap="sm">
+        {
+          toggle && (
+            <esa-button-toggle
+              size="sm"
+              aria-label={toggle.label}
+              value={toggle.value}
+              options={JSON.stringify(toggle.options)}
+              data-bcn-chart-toggle
+            />
+          )
+        }
+        <EsaButton variant="secondary" appearance="outline" size="sm" icon="download" data-bcn-chart-export>Export</EsaButton>
+      </div>
+    </div>
+
+    <div class="stack" data-gap="sm">
+      {Astro.slots.has('controls') && <slot name="controls" />}
+      <esa-chart class="bcn-budget-chart__chart" label={first.label} height={HEIGHT[chart]} data-bcn-chart></esa-chart>
+      <EsaCollapsible title="View as data" flush>
+        <div class="bcn-budget-chart__table-wrap" tabindex="0" role="region" aria-label={`${title}, data`} data-bcn-chart-table-wrap>
+          <table class="bcn-budget-chart__table typography-body-sm" data-bcn-chart-table>
+            <caption class="visually-hidden" data-bcn-chart-caption>{first.label}</caption>
+            <thead></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </EsaCollapsible>
+    </div>
+  </EsaCard>
+</section>
+
+<script>
+  import '@esa/ecology/esa-chart';
+  import '@esa/ecology/esa-button-toggle';
+  import { onChange } from '../../lib/program-budget-store';
+  import {
+    CONTROLS_EVENT,
+    DEFAULT_CONTROLS,
+    buildChart,
+    documentPalette,
+    formatCell,
+    tableToCsv,
+    type ChartBuild,
+    type ChartKind,
+    type Controls,
+  } from '../../lib/program-budget-charts';
+
+  interface ChartEl extends HTMLElement {
+    label: string;
+    data: unknown[];
+    series: unknown[];
+    options: Record<string, unknown>;
+  }
+
+  function renderTable(table: HTMLTableElement, built: ChartBuild) {
+    const head = table.tHead!;
+    const body = table.tBodies[0];
+    const cols = built.table.columns;
+    const hr = document.createElement('tr');
+    cols.forEach((c) => {
+      const th = document.createElement('th');
+      th.scope = 'col';
+      th.textContent = c.label;
+      if (c.num) th.dataset.num = '';
+      hr.append(th);
+    });
+    head.replaceChildren(hr);
+    body.replaceChildren(
+      ...built.table.rows.map((row) => {
+        const tr = document.createElement('tr');
+        row.forEach((v, i) => {
+          const cell = document.createElement(i === 0 ? 'th' : 'td');
+          if (i === 0) (cell as HTMLTableCellElement).scope = 'row';
+          if (cols[i]?.num) cell.dataset.num = '';
+          cell.textContent = formatCell(v, cols[i] ?? { label: '' });
+          tr.append(cell);
+        });
+        return tr;
+      }),
+    );
+    const caption = table.querySelector<HTMLElement>('[data-bcn-chart-caption]');
+    if (caption) caption.textContent = built.label;
+  }
+
+  function init(root: HTMLElement) {
+    const kind = root.dataset.bcnBudgetChart as ChartKind;
+    const chartEl = root.querySelector<ChartEl>('[data-bcn-chart]')!;
+    const heading = root.querySelector<HTMLElement>('[data-bcn-chart-heading]');
+    const period = root.querySelector<HTMLElement>('[data-bcn-chart-period]');
+    const table = root.querySelector<HTMLTableElement>('[data-bcn-chart-table]')!;
+    const tableWrap = root.querySelector<HTMLElement>('[data-bcn-chart-table-wrap]');
+    const toggle = root.querySelector<HTMLElement & { value: string }>('[data-bcn-chart-toggle]');
+
+    let controls: Controls = { ...DEFAULT_CONTROLS };
+    let toggleValue = root.dataset.toggleValue ?? '';
+    let built: ChartBuild | null = null;
+
+    const draw = () => {
+      built = buildChart(kind, { controls, toggle: toggleValue }, documentPalette());
+      chartEl.label = built.label;
+      chartEl.data = built.data;
+      chartEl.series = built.series;
+      chartEl.options = built.options;
+      if (heading && built.heading) heading.textContent = built.heading;
+      if (period) period.textContent = built.period;
+      if (tableWrap) tableWrap.setAttribute('aria-label', `${heading?.textContent ?? ''}, data`);
+      renderTable(table, built);
+    };
+
+    toggle?.addEventListener('change', (e) => {
+      toggleValue = (e as CustomEvent<{ value: string }>).detail.value;
+      draw();
+    });
+
+    if (kind === 'spend-by') {
+      document.addEventListener(CONTROLS_EVENT, (e) => {
+        controls = { ...DEFAULT_CONTROLS, ...(e as CustomEvent<Controls>).detail };
+        draw();
+      });
+    }
+
+    onChange(() => draw());
+
+    root.querySelector('[data-bcn-chart-export]')?.addEventListener('click', () => {
+      if (!built) return;
+      const blob = new Blob([tableToCsv(built.table)], { type: 'text/csv;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(heading?.textContent ?? kind).trim().toLowerCase().replace(/[^a-z0-9]+/g, '-')}.csv`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 0);
+    });
+
+    draw();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-bcn-budget-chart]').forEach(init);
+</script>
+
+<style>
+  .bcn-budget-chart {
+    display: block;
+    min-inline-size: 0;
+  }
+  .bcn-budget-chart > :global(*) {
+    block-size: 100%;
+  }
+
+  .bcn-budget-chart__header {
+    inline-size: 100%;
+  }
+  .bcn-budget-chart__header h2 {
+    margin: 0;
+  }
+  .bcn-budget-chart__period {
+    margin: 0;
+    color: var(--color-content-default-secondary);
+  }
+
+  /*
+   * The card IS the frame. esa-chart draws its own bordered, padded box, which
+   * inside esa-card reads as a card in a card. It exposes no flush mode or part,
+   * so the two tokens its frame reads are re-pointed on the host only — they
+   * inherit into its shadow root, and nothing else in esa-chart reads them (its
+   * gridlines use --color-border-default-subtle). legoGap: esa-chart `flush`.
+   */
+  .bcn-budget-chart__chart {
+    --color-border-default: transparent;
+    --spacing-300: 0px;
+  }
+
+  /* Data table: scrolls inside the disclosure rather than growing the page. */
+  .bcn-budget-chart__table-wrap {
+    max-block-size: 24rem;
+    overflow: auto;
+  }
+  .bcn-budget-chart__table-wrap:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color);
+    outline-offset: var(--focus-ring-offset, 2px);
+  }
+  .bcn-budget-chart__table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    color: var(--color-content-default);
+  }
+  /* Rows are built on the client, so they carry no Astro scope attribute — :global. */
+  .bcn-budget-chart__table :global(:is(th, td)) {
+    padding: var(--spacing-200) var(--spacing-300);
+    text-align: start;
+    white-space: nowrap;
+    border-block-end: var(--border-width-default, 1px) solid var(--color-border-default-subtle);
+  }
+  .bcn-budget-chart__table :global(thead th) {
+    position: sticky;
+    inset-block-start: 0;
+    background: var(--color-background-elevation-raised);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-budget-chart__table :global(tbody th) {
+    font-weight: inherit;
+  }
+  .bcn-budget-chart__table :global([data-num]) {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
