@@ -36,7 +36,7 @@ export type StripPart = Term | '×' | '=';
 
 export type ReportStatus = 'needs-look' | 'ready' | 'locked';
 export type UnitBasis = 'logged' | 'mobilized' | 'not-reported' | 'fuel-based';
-export type Fuel = 'Diesel' | 'Renewable Diesel' | 'Hybrid' | 'Electric';
+export type Fuel = 'Diesel' | 'Renewable Diesel' | 'Hybrid' | 'Electric' | 'Hydrogen' | 'Gasoline';
 
 export interface Contractor {
   id: string;
@@ -66,6 +66,18 @@ export interface EquipmentUnit {
   whenMissing?: string;
   /** Standing multipliers this source's equation carries (see MODIFIERS). */
   modifiers?: { id: string; value: number }[];
+  /** A fuel factor set that replaces the class set's CO2 factor (renewable diesel,
+   *  zero emission). The class set's diesel factor then becomes the BASELINE: what
+   *  conventional diesel would have emitted, so the difference is the reduction
+   *  (mitigation measure GHG-1; Valley Water, 2026-12-03). */
+  fuelSetId?: string;
+  /** The equation's method when it is not implied by the factor set (on-road trips,
+   *  worker commutes). */
+  method?: MethodId;
+  /** The standing distance per trip or per worker, for on-road methods. */
+  distance?: number;
+  /** Where that distance comes from (an EIR assumption, a route). */
+  distanceSource?: string;
 }
 
 /* ── Method library: the shapes an equation can take ─────────────────────
@@ -73,9 +85,9 @@ export interface EquipmentUnit {
    whose units multiply out to t CO2e; it lists the modifiers it allows. Modifiers are
    unitless multipliers, so adding one never breaks the units. The source picks the
    method and its standing modifiers; a daily line changes values, never structure. */
-export type MethodId = 'hours' | 'miles' | 'fuel';
+export type MethodId = 'hours' | 'miles' | 'fuel' | 'trips' | 'commute';
 export interface MethodSlot {
-  key: 'hp' | 'lf' | 'activity' | 'rate';
+  key: 'hp' | 'lf' | 'activity' | 'distance' | 'rate';
   label: string;
   name: string;
   unit: string;
@@ -102,7 +114,7 @@ export const METHODS: Method[] = [
       { key: 'rate', label: 'g/bhp-hr', name: 'CO2 Factor', unit: 'g/bhp-hr' },
     ],
     divisor: 1_000_000,
-    modifiers: ['renewable-diesel', 'deterioration', 'control', 'utilization'],
+    modifiers: ['deterioration', 'control', 'utilization'],
   },
   {
     id: 'miles',
@@ -113,7 +125,35 @@ export const METHODS: Method[] = [
       { key: 'rate', label: 'g/mi', name: 'CO2 Factor', unit: 'g/mi' },
     ],
     divisor: 1_000_000,
-    modifiers: ['renewable-diesel'],
+    modifiers: [],
+  },
+  {
+    // Haul trucks and the worker shuttle: trips counted at check-in, each at a trip
+    // length (logged when the specs require it, else the EIR's).
+    id: 'trips',
+    name: 'Trips (haul trucks, shuttle)',
+    rateUnit: 'g/mi',
+    slots: [
+      { key: 'activity', label: 'trips', name: 'Trips', unit: 'trips' },
+      { key: 'distance', label: 'mi/trip', name: 'Trip Length', unit: 'mi' },
+      { key: 'rate', label: 'g/mi', name: 'CO2 Factor', unit: 'g/mi' },
+    ],
+    divisor: 1_000_000,
+    modifiers: [],
+  },
+  {
+    // Worker commutes: headcount is the only daily input; the round trip per worker
+    // comes from the EIR (or CARB and NPFAC defaults).
+    id: 'commute',
+    name: 'Worker commutes (headcount)',
+    rateUnit: 'g/mi',
+    slots: [
+      { key: 'activity', label: 'workers', name: 'Workers', unit: 'workers' },
+      { key: 'distance', label: 'mi/worker', name: 'Round Trip', unit: 'mi' },
+      { key: 'rate', label: 'g/mi', name: 'CO2 Factor', unit: 'g/mi' },
+    ],
+    divisor: 1_000_000,
+    modifiers: [],
   },
   {
     id: 'fuel',
@@ -124,7 +164,7 @@ export const METHODS: Method[] = [
       { key: 'rate', label: 'kg/gal', name: 'CO2 Factor', unit: 'kg/gal' },
     ],
     divisor: 1_000,
-    modifiers: ['renewable-diesel'],
+    modifiers: [],
   },
 ];
 export const method = (id: MethodId) => METHODS.find((m) => m.id === id)!;
@@ -138,7 +178,6 @@ export interface Modifier {
   definition: string;
 }
 export const MODIFIERS: Modifier[] = [
-  { id: 'renewable-diesel', name: 'Renewable Diesel Adjustment', label: 'renewable diesel', value: 0.85, definition: 'Share of fossil CO2 left when the unit burns renewable diesel. Illustrative value.' },
   { id: 'deterioration', name: 'Engine Deterioration', label: 'deterioration', value: 1.05, definition: 'Raises emissions for an engine past its rated hours. Illustrative value.' },
   { id: 'control', name: 'Emissions Control Device', label: 'control device', value: 0.9, definition: 'Reduction from a retrofit control device. Illustrative value.' },
   { id: 'utilization', name: 'Utilization', label: 'utilization', value: 0.9, definition: 'Share of reported hours the engine actually ran under load. Illustrative value.' },
@@ -156,7 +195,7 @@ export interface FactorSet {
   ch4: number;
   n2o: number;
   loadFactor: number | null;
-  source: 'OFFROAD2017' | 'EMFAC2021' | 'EPA GHG Hub';
+  source: 'OFFROAD2017' | 'EMFAC2021' | 'EPA GHG Hub' | 'Rincon feasibility draft';
   version: number;
   setBy: string;
   setOn: string;
@@ -190,10 +229,30 @@ export interface ReportLine {
   parts: StripPart[];
   /** Tons CO2e; null while a term is missing. */
   tons: number | null;
+  /** The line as a composition, when its shape is not engine hours or miles (on-road
+   *  trips, worker commutes). The report table reads it as is. */
+  composition?: {
+    unitId: string;
+    measure: MethodId;
+    factorSetId: string | null;
+    hp: { value: number | null; how: string };
+    lf: { value: number | null; how: string };
+    activity: { value: number | null; how: string; assumptionId?: string };
+    distance?: { value: number | null; how: string };
+    rate: { value: number | null; how: string };
+    modifiers?: { id: string; value: number; how?: string }[];
+  };
 }
+
+/** What kind of source document a report row is. Daily reports stream in; the others
+ *  are uploaded as they arrive (Valley Water, 2026-12-03). */
+export type DocType = 'Daily Report' | 'Haul Truck Log' | 'Headcount Sheet';
 
 export interface DailyReport {
   id: string;
+  docType?: DocType;
+  /** For a document covering several days: "Jan 11 to 15, 2027". */
+  period?: string;
   date: string;
   dateLabel: string;
   contractorId: string;
@@ -261,10 +320,29 @@ export const FACTOR_SETS: FactorSet[] = [
   { id: 'fs-comp-175', name: 'Air Compressors, 175 to 300 hp', fuel: 'Hybrid', tier: 'Tier 4 Final', co2: 265, co2Unit: 'g/bhp-hr', ch4: 0.011, n2o: 0.002, loadFactor: 0.48, source: 'OFFROAD2017', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Jan 4, 2027' },
   { id: 'fs-watertruck', name: 'Water Trucks, heavy-duty', fuel: 'Diesel', tier: 'MY 2019', co2: 1780, co2Unit: 'g/mi', ch4: 0.005, n2o: 0.05, loadFactor: null, source: 'EMFAC2021', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Jan 4, 2027' },
   { id: 'fs-diesel-fuel', name: 'Diesel Fuel Combustion', fuel: 'Diesel', tier: '', co2: 10.21, co2Unit: 'kg/gal', ch4: 0.0004, n2o: 0.0001, loadFactor: null, source: 'EPA GHG Hub', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Jan 4, 2027' },
+  { id: 'fs-fan-100', name: 'Ventilation Fans, 100 to 175 hp', fuel: 'Diesel', tier: 'Tier 4 Final', co2: 530, co2Unit: 'g/bhp-hr', ch4: 0.021, n2o: 0.004, loadFactor: 0.43, source: 'OFFROAD2017', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Jan 4, 2027' },
+  // Fuel sets: they replace a class set's CO2 factor, and the class set's diesel factor
+  // becomes the baseline. Renewable diesel per Rincon's draft feasibility report (about
+  // a 98 to 99 percent cut in fossil CO2 against conventional diesel); electric and
+  // hydrogen count as zero for now (no charging on site).
+  { id: 'fs-fuel-rd', name: 'Renewable Diesel', fuel: 'Renewable Diesel', tier: '', co2: 8, co2Unit: 'g/bhp-hr', ch4: 0.021, n2o: 0.004, loadFactor: null, source: 'Rincon feasibility draft', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Dec 3, 2026' },
+  { id: 'fs-fuel-zero', name: 'Zero Emission (electric, hydrogen)', fuel: 'Electric', tier: '', co2: 0, co2Unit: 'g/bhp-hr', ch4: 0, n2o: 0, loadFactor: null, source: 'Rincon feasibility draft', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Dec 3, 2026' },
+  // On-road classes (EMFAC2021, illustrative).
+  { id: 'fs-hhdt', name: 'Haul Trucks, heavy-heavy duty', fuel: 'Diesel', tier: 'MY 2020', co2: 1650, co2Unit: 'g/mi', ch4: 0.005, n2o: 0.05, loadFactor: null, source: 'EMFAC2021', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Jan 4, 2027' },
+  { id: 'fs-ldv', name: 'Passenger Vehicles, light duty', fuel: 'Gasoline', tier: 'Fleet mix', co2: 330, co2Unit: 'g/mi', ch4: 0.01, n2o: 0.01, loadFactor: null, source: 'EMFAC2021', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Jan 4, 2027' },
+  { id: 'fs-bus', name: 'Shuttle Buses, diesel', fuel: 'Diesel', tier: 'MY 2022', co2: 1300, co2Unit: 'g/mi', ch4: 0.005, n2o: 0.04, loadFactor: null, source: 'EMFAC2021', version: 1, setBy: 'R. Lin (Rincon)', setOn: 'Jan 4, 2027' },
 ];
 export const factorSet = (id: string | null) => FACTOR_SETS.find((f) => f.id === id) ?? null;
+/** The CO2 factor a source burns at: its fuel set's, else its class set's. */
+export const co2For = (u: { factorSetId: string | null; fuelSetId?: string; co2Override?: number }) =>
+  u.co2Override ?? factorSet(u.fuelSetId ?? null)?.co2 ?? factorSet(u.factorSetId)?.co2 ?? null;
+/** The conventional diesel factor a source is compared against, when it burns another fuel. */
+export const baselineFor = (u: { factorSetId: string | null; fuelSetId?: string }) =>
+  u.fuelSetId ? factorSet(u.factorSetId)?.co2 ?? null : null;
 /** The method a factor set implies by its unit. */
 export const methodForUnit = (unit: string | undefined): MethodId => (unit === 'g/mi' ? 'miles' : unit === 'kg/gal' ? 'fuel' : 'hours');
+/** A source's method: its own when set (on-road trips, commutes), else its factor set's. */
+export const methodOfUnit = (u: { method?: MethodId; factorSetId: string | null }) => u.method ?? methodForUnit(factorSet(u.factorSetId)?.co2Unit);
 /** A modifier's term, for a strip. */
 export const modifierTerm = (id: string, value: number, kind: Term['kind'] = 'known', source = 'Emission source'): Term => {
   const m = modifier(id);
@@ -278,12 +356,19 @@ export const EQUIPMENT: EquipmentUnit[] = [
   { id: 'LD-05', type: 'Wheel Loader', contractorId: 'ng', fuel: 'Diesel', horsepower: 320, tier: 'Tier 4 Final', factorSetId: 'fs-loader-300', onSiteFrom: 'Jan 4, 2027' },
   { id: 'EX-07', type: 'Compact Excavator', contractorId: 'ng', fuel: 'Diesel', horsepower: 190, tier: 'Tier 4 Final', factorSetId: 'fs-exc-175', onSiteFrom: 'Jan 11, 2027' },
   { id: 'GN-01', isNew: true, type: 'Generator, 60 kW', contractorId: 'ng', fuel: 'Diesel', horsepower: null, tier: '', factorSetId: 'fs-gen-75', onSiteFrom: 'Jan 15, 2027' },
-  { id: 'EX-11', type: 'Large Excavator', contractorId: 'gr', fuel: 'Renewable Diesel', horsepower: 505, tier: 'Tier 4 Final', factorSetId: 'fs-exc-300', onSiteFrom: 'Jan 4, 2027', hpSource: 'Contractor submittal', modifiers: [{ id: 'renewable-diesel', value: 0.85 }] },
+  { id: 'EX-11', type: 'Large Excavator', contractorId: 'gr', fuel: 'Renewable Diesel', horsepower: 505, tier: 'Tier 4 Final', factorSetId: 'fs-exc-300', fuelSetId: 'fs-fuel-rd', onSiteFrom: 'Jan 4, 2027', hpSource: 'Contractor submittal' },
   { id: 'HT-03', type: 'Off-Highway Haul Truck', contractorId: 'gr', fuel: 'Diesel', horsepower: 760, tier: 'Tier 4 Final', factorSetId: 'fs-truck-600', onSiteFrom: 'Jan 4, 2027' },
   { id: 'HT-04', type: 'Off-Highway Haul Truck', contractorId: 'gr', fuel: 'Diesel', horsepower: 760, tier: 'Tier 4 Final', factorSetId: 'fs-truck-600', onSiteFrom: 'Jan 4, 2027' },
-  { id: 'LD-02', type: 'Wheel Loader', contractorId: 'gr', fuel: 'Renewable Diesel', horsepower: 350, tier: 'Tier 4 Final', factorSetId: 'fs-loader-300', onSiteFrom: 'Jan 4, 2027', modifiers: [{ id: 'renewable-diesel', value: 0.85 }] },
+  { id: 'LD-02', type: 'Wheel Loader', contractorId: 'gr', fuel: 'Renewable Diesel', horsepower: 350, tier: 'Tier 4 Final', factorSetId: 'fs-loader-300', fuelSetId: 'fs-fuel-rd', onSiteFrom: 'Jan 4, 2027' },
   { id: 'CR-01', type: 'Crawler Crane', contractorId: 'gr', fuel: 'Diesel', horsepower: 440, tier: 'Tier 4 Interim', factorSetId: 'fs-crane-300', onSiteFrom: 'Jan 6, 2027', hpSource: 'Manufacturer specification', lfOverride: 0.29, whenMissing: 'mobilized', modifiers: [{ id: 'deterioration', value: 1.05 }] },
-  { id: 'VF-01', type: 'Ventilation Fan', contractorId: 'gr', fuel: 'Electric', horsepower: 150, tier: '', factorSetId: null, onSiteFrom: 'Jan 4, 2027' },
+  { id: 'VF-01', type: 'Ventilation Fan', contractorId: 'gr', fuel: 'Electric', horsepower: 150, tier: '', factorSetId: 'fs-fan-100', fuelSetId: 'fs-fuel-zero', onSiteFrom: 'Jan 4, 2027' },
+  // On-road sources. Haul trucks come off the check-in log; worker commutes from the
+  // headcount (daily report personnel line, or the weekly headcount sheet); the shuttle
+  // from its run log. Distances fall back to the EIR (Valley Water, 2026-12-03).
+  { id: 'HT-21', type: 'Haul Trucks, on-road', contractorId: 'ng', fuel: 'Diesel', horsepower: null, tier: 'MY 2020', factorSetId: 'fs-hhdt', method: 'trips', distance: 18.6, distanceSource: 'EIR Appendix E, haul trip length', onSiteFrom: 'Jan 4, 2027' },
+  { id: 'WK-NG', type: 'Worker Commutes', contractorId: 'ng', fuel: 'Gasoline', horsepower: null, tier: '', factorSetId: 'fs-ldv', method: 'commute', distance: 28.4, distanceSource: 'EIR Appendix E, worker round trip', onSiteFrom: 'Jan 4, 2027' },
+  { id: 'WK-GR', type: 'Worker Commutes', contractorId: 'gr', fuel: 'Gasoline', horsepower: null, tier: '', factorSetId: 'fs-ldv', method: 'commute', distance: 28.4, distanceSource: 'EIR Appendix E, worker round trip', onSiteFrom: 'Jan 4, 2027' },
+  { id: 'SH-01', type: 'Worker Shuttle', contractorId: 'gr', fuel: 'Diesel', horsepower: null, tier: 'MY 2022', factorSetId: 'fs-bus', method: 'trips', distance: 12.4, distanceSource: 'Shuttle route, park-and-ride to site', onSiteFrom: 'Jan 4, 2027' },
   { id: 'CP-02', type: 'Air Compressor', contractorId: 'gr', fuel: 'Hybrid', horsepower: 185, tier: 'Tier 4 Final', factorSetId: 'fs-comp-175', onSiteFrom: 'Jan 4, 2027' },
 ];
 export const unit = (id: string) => EQUIPMENT.find((u) => u.id === id) ?? null;
@@ -445,11 +530,62 @@ const wt: { parts: StripPart[]; tons: number | null } = {
 };
 const gn = strip(null, 0.74, { value: '?', label: 'hours', kind: 'missing', term: 'Hours', definition: 'The report says the generator "ran full shift". No assumption covers that yet.', source: 'Needed' }, 568, 'generator sets');
 
+/** An on-road line (trips or worker commutes): activity × distance × g/mi. */
+function roadLine(
+  unitId: string,
+  m: 'trips' | 'commute',
+  activity: number,
+  reportText: string,
+  basis: UnitBasis = 'logged',
+): ReportLine {
+  const u = EQUIPMENT.find((x) => x.id === unitId)!;
+  const fs = factorSet(u.factorSetId)!;
+  const dist = u.distance ?? 0;
+  const tons = (activity * dist * fs.co2) / 1_000_000;
+  const actLabel = m === 'trips' ? 'trips' : 'workers';
+  const distLabel = m === 'trips' ? 'mi/trip' : 'mi/worker';
+  return {
+    unitId,
+    basis,
+    reportText,
+    parts: [
+      { value: String(activity), label: actLabel, kind: 'known', term: m === 'trips' ? 'Trips' : 'Workers', definition: m === 'trips' ? 'Trips counted for the period.' : 'Workers on site, from the headcount.', source: 'Source document' },
+      '×',
+      { value: dist.toFixed(1), label: distLabel, kind: 'assumed', term: m === 'trips' ? 'Trip Length' : 'Round Trip', definition: 'Distance per trip or per worker.', source: u.distanceSource ?? 'EIR' },
+      '×',
+      { value: fs.co2.toLocaleString('en-US'), label: 'g/mi', kind: 'known', term: 'CO2 Factor', definition: 'Grams of CO2 per mile. Illustrative value.', source: `${fs.name}, ${fs.source}` },
+      '=',
+      resultTerm(tons),
+    ],
+    tons,
+    composition: {
+      unitId,
+      measure: m,
+      factorSetId: u.factorSetId,
+      hp: { value: null, how: 'inventory' },
+      lf: { value: null, how: 'factor-set' },
+      activity: { value: activity, how: 'report' },
+      distance: { value: dist, how: 'source' },
+      rate: { value: fs.co2, how: 'factor-set' },
+      modifiers: [],
+    },
+  };
+}
+
 export const DR_0115_LINES: ReportLine[] = [
   { unitId: 'DZ-02', basis: 'logged', reportText: 'Cat D6 dozer, unit DZ-02: 7.5 hours, excavation and spreading.', parts: dz.parts, tons: dz.tons },
   { unitId: 'EX-04', basis: 'mobilized', reportText: 'Cat 336 excavator, unit EX-04: mobilized, on standby pending survey.', assumptionId: 'mobilized', parts: ex.parts, tons: ex.tons },
   { unitId: 'WT-01', basis: 'not-reported', reportText: null, assumptionId: 'unreported', parts: wt.parts, tons: wt.tons },
   { unitId: 'GN-01', basis: 'logged', reportText: '60 kW portable generator (light plant at the spillway): ran full shift.', parts: gn.parts, tons: gn.tons },
+  // The personnel line gives the headcount; the round trip comes from the EIR.
+  roadLine('WK-NG', 'commute', 12, '14 on site, including 2 Valley Water inspectors.'),
+];
+
+/** Documents other than daily reports, uploaded as they arrive. */
+export const HL_0115_LINES: ReportLine[] = [roadLine('HT-21', 'trips', 63, 'Haul trucks checked out to Stockpile B, Jan 11 to 15: 63 loads.')];
+export const HC_0115_LINES: ReportLine[] = [
+  roadLine('WK-GR', 'commute', 205, 'Worker-days on site, Jan 11 to 15: 205 (41 a day).'),
+  roadLine('SH-01', 'trips', 50, 'Shuttle runs, park-and-ride to site, Jan 11 to 15: 50.'),
 ];
 
 /** The generator's hours once the Full shift rule exists (the flow's end state). */
@@ -477,24 +613,36 @@ export const DR_0115_DOCUMENT = {
 const reportHref = (id: string) => withBase(`/prototypes/ghg-emissions/reports/${id.toLowerCase()}`);
 
 const R = (id: string, date: string, dateLabel: string, contractorId: string, status: ReportStatus, units: number, assumed: string, tons: number): DailyReport => ({
-  id, date, dateLabel, contractorId, status, units, assumed, tons, file: `${id}.pdf`,
+  id, docType: 'Daily Report', date, dateLabel, contractorId, status, units, assumed, tons, file: `${id}.pdf`,
 });
+/** A report's total is the sum of its counted lines, so the queue, header and Total agree. */
+const sumTons = (lines: ReportLine[]) => Math.round(lines.reduce((s, l) => s + (l.tons ?? 0), 0) * 100) / 100;
 
-export const DAILY_REPORTS: DailyReport[] = [
+const RAW_REPORTS: DailyReport[] = [
   // Its total is the sum of its counted lines, so the queue, the header and the Total row agree.
-  { ...R('DR-0115', '2027-01-15', 'Jan 15, 2027', 'ng', 'needs-look', 4, '2', Math.round(DR_0115_LINES.reduce((s, l) => s + (l.tons ?? 0), 0) * 100) / 100), file: DR_0115_DOCUMENT.file, lines: DR_0115_LINES },
-  R('DR-2215', '2027-01-15', 'Jan 15, 2027', 'gr', 'ready', 6, '1', 3.42),
+  { ...R('DR-0115', '2027-01-15', 'Jan 15, 2027', 'ng', 'needs-look', 5, '2', sumTons(DR_0115_LINES)), file: DR_0115_DOCUMENT.file, lines: DR_0115_LINES },
+  // Uploaded documents: a weekly haul truck check-in log and a weekly headcount sheet.
+  { ...R('HL-0115', '2027-01-15', 'Jan 15, 2027', 'ng', 'ready', 1, '—', sumTons(HL_0115_LINES)), docType: 'Haul Truck Log', period: 'Jan 11 to 15, 2027', file: 'HL-0115_Northgate_haul-log.xlsx', lines: HL_0115_LINES },
+  { ...R('HC-0115', '2027-01-15', 'Jan 15, 2027', 'gr', 'ready', 2, '—', sumTons(HC_0115_LINES)), docType: 'Headcount Sheet', period: 'Jan 11 to 15, 2027', file: 'HC-0115_Granite-Ruiz_headcount.xlsx', lines: HC_0115_LINES },
+  R('DR-2215', '2027-01-15', 'Jan 15, 2027', 'gr', 'ready', 7, '1', 3.42),
   R('DR-0114', '2027-01-14', 'Jan 14, 2027', 'ng', 'locked', 4, '—', 1.18),
-  R('DR-2214', '2027-01-14', 'Jan 14, 2027', 'gr', 'locked', 6, '1', 3.87),
+  R('DR-2214', '2027-01-14', 'Jan 14, 2027', 'gr', 'locked', 7, '1', 3.87),
   R('DR-0113', '2027-01-13', 'Jan 13, 2027', 'ng', 'locked', 3, '—', 0.98),
-  R('DR-2213', '2027-01-13', 'Jan 13, 2027', 'gr', 'locked', 6, '—', 2.94),
+  R('DR-2213', '2027-01-13', 'Jan 13, 2027', 'gr', 'locked', 7, '—', 2.94),
   R('DR-0112', '2027-01-12', 'Jan 12, 2027', 'ng', 'locked', 4, '—', 1.04),
-  R('DR-2212', '2027-01-12', 'Jan 12, 2027', 'gr', 'locked', 6, '2', 3.56),
+  R('DR-2212', '2027-01-12', 'Jan 12, 2027', 'gr', 'locked', 7, '2', 3.56),
   R('DR-0111', '2027-01-11', 'Jan 11, 2027', 'ng', 'locked', 4, 'Fuel-based', 1.12),
-  R('DR-2211', '2027-01-11', 'Jan 11, 2027', 'gr', 'locked', 6, '—', 3.31),
-  R('DR-2208', '2027-01-08', 'Jan 8, 2027', 'gr', 'locked', 6, '—', 3.02),
+  R('DR-2211', '2027-01-11', 'Jan 11, 2027', 'gr', 'locked', 7, '—', 3.31),
+  R('DR-2208', '2027-01-08', 'Jan 8, 2027', 'gr', 'locked', 7, '—', 3.02),
   R('DR-0108', '2027-01-08', 'Jan 8, 2027', 'ng', 'locked', 3, '—', 0.91),
 ];
+/** Every report with its lines, and its total as the sum of them (renewable diesel and
+ *  zero-emission sources pull a report below its diesel-equivalent figure). */
+export const DAILY_REPORTS: DailyReport[] = RAW_REPORTS.map((r) => {
+  if (r.lines) return r;
+  const lines = linesFor(r);
+  return { ...r, lines, tons: sumTons(lines) };
+});
 export const reportLink = reportHref;
 
 /**
@@ -507,16 +655,22 @@ export function linesFor(report: DailyReport): ReportLine[] {
   const units = EQUIPMENT.filter(
     (u) => u.contractorId === report.contractorId && !u.isNew && u.horsepower !== null && factorSet(u.factorSetId)?.co2Unit === 'g/bhp-hr',
   ).slice(0, report.units);
+  // Hours are solved so each source's DIESEL-equivalent share of the report's tons is
+  // equal (realistic run times); renewable diesel and zero-emission sources then emit
+  // far less at those hours, which is the reduction.
   const share = report.tons / Math.max(units.length, 1);
   return units.map((u) => {
     const fs = factorSet(u.factorSetId)!;
-    // The source's standing equation: its own values where it has them, and its modifiers.
+    // The source's standing equation: its own values where it has them, its fuel's CO2
+    // factor (renewable diesel, zero emission), and its modifiers.
     const lf = u.lfOverride ?? fs.loadFactor ?? 0.4;
-    const co2 = u.co2Override ?? fs.co2;
+    const co2 = co2For(u) ?? fs.co2;
+    const solveCo2 = baselineFor(u) ?? co2;
     const mods = u.modifiers ?? [];
     const factor = mods.reduce((p, m) => p * m.value, 1);
-    const hours = Math.round(((share * 1_000_000) / (u.horsepower! * lf * co2 * factor)) * 10) / 10;
-    const s = strip(u.horsepower, lf, hoursLogged(hours), co2, fs.name.split(',')[0].toLowerCase(), mods);
+    const hours = Math.round(((share * 1_000_000) / (u.horsepower! * lf * solveCo2 * factor)) * 10) / 10;
+    const setName = (factorSet(u.fuelSetId ?? null) ?? fs).name.split(',')[0].toLowerCase();
+    const s = strip(u.horsepower, lf, hoursLogged(hours), co2, setName, mods);
     return { unitId: u.id, basis: 'logged' as UnitBasis, reportText: `${u.type}, unit ${u.id}: ${hours.toFixed(1)} hours.`, parts: s.parts, tons: s.tons };
   });
 }
@@ -592,6 +746,24 @@ export const WORK_AREAS = [
   { name: 'North Channel and Live Oak Maintenance', who: 'No reports received', parts: null, total: '—', note: 'Included under GHG-2' },
 ];
 
+/** Construction years against the EIR and the offset credits Valley Water bought early
+ *  (Valley Water, 2026-12-03). Actuals are Beacon's estimate; reductions are against
+ *  conventional diesel for renewable diesel and zero-emission sources. Illustrative. */
+export interface ConstructionYear {
+  year: string;
+  status: 'closed' | 'current' | 'upcoming';
+  eir: number;
+  actual: number | null;
+  credits: number;
+  reduction: number | null;
+}
+export const CONSTRUCTION_YEARS: ConstructionYear[] = [
+  { year: 'Year 0, 2026', status: 'closed', eir: 2180, actual: 1945, credits: 2200, reduction: 118 },
+  { year: 'Year 1, 2027', status: 'current', eir: 6040, actual: 42.9, credits: 6000, reduction: 9.6 },
+  { year: 'Year 2, 2028', status: 'upcoming', eir: 7450, actual: null, credits: 7400, reduction: null },
+  { year: 'Year 3, 2029', status: 'upcoming', eir: 5210, actual: null, credits: 5200, reduction: null },
+];
+
 /* ── Activity ─────────────────────────────────────────────────────────── */
 
 export interface ActivityEvent {
@@ -610,7 +782,7 @@ export const ACTIVITY: { date: string; events: ActivityEvent[] }[] = [
   {
     date: 'Jan 15, 2027',
     events: [
-      { id: 'DR-2215', type: 'Report received', detail: 'Granite-Ruiz JV  ·  6 sources  ·  1 assumed', meta: '5:10 PM', status: { label: 'Ready to Finalize', tone: 'info' }, href: reportHref('DR-2215') },
+      { id: 'DR-2215', type: 'Report received', detail: 'Granite-Ruiz JV  ·  7 sources  ·  1 assumed', meta: '5:10 PM', status: { label: 'Ready to Finalize', tone: 'info' }, href: reportHref('DR-2215') },
       { id: 'GN-01', type: 'Unit added', detail: 'Generator, 60 kW  ·  from DR-0115', meta: '4:53 PM', status: { label: 'Incomplete', tone: 'warning' } },
       { id: 'DR-0115', type: 'Report received', detail: 'Northgate Constructors  ·  4 sources  ·  2 assumed', meta: '4:52 PM', status: { label: 'Needs Review', tone: 'warning' }, href: reportHref('DR-0115') },
     ],

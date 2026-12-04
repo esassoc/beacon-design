@@ -153,6 +153,10 @@ const proto: Term = { value: '—', label: '', kind: 'known' };
     co2Override?: number;
     whenMissing?: string;
     modifiers?: { id: string; value: number }[];
+    fuelSetId?: string;
+    method?: MethodId;
+    distance?: number;
+    distanceSource?: string;
   }
   interface Payload {
     units: Unit[];
@@ -189,21 +193,28 @@ const proto: Term = { value: '—', label: '', kind: 'known' };
     /** A source's standing equation as a composition. */
     const standingOf = (u: Unit): Composition => {
       const set = factorSetOf(u.factorSetId);
+      const fuel = factorSetOf(u.fuelSetId ?? null);
       return {
         unitId: u.id,
-        measure: methodForUnit(set?.co2Unit),
+        measure: u.method ?? methodForUnit(set?.co2Unit),
         factorSetId: u.factorSetId,
         hp: { value: u.horsepower, how: 'inventory' },
         lf: u.lfOverride != null ? { value: u.lfOverride, how: 'source' } : { value: set?.loadFactor ?? null, how: 'factor-set' },
-        rate: u.co2Override != null ? { value: u.co2Override, how: 'source' } : { value: set?.co2 ?? null, how: 'factor-set' },
+        // A fuel set (renewable diesel, zero emission) sets the CO2 factor; the class
+        // set's diesel factor becomes the baseline.
+        rate: u.co2Override != null ? { value: u.co2Override, how: 'source' } : { value: fuel?.co2 ?? set?.co2 ?? null, how: 'factor-set' },
         activity: { value: null, how: 'report' },
+        distance: u.distance != null ? { value: u.distance, how: 'source' } : undefined,
         modifiers: (u.modifiers ?? []).map((m) => ({ ...m, how: 'source' as const })),
+        baselineRate: fuel ? set?.co2 ?? null : null,
       };
     };
     const setName = (x: Composition) => {
       const s = factorSetOf(x.factorSetId);
       return s ? `${s.name}, ${s.source}` : '';
     };
+    /** Fuel decides the fuel set: renewable diesel, or zero for electric and hydrogen. */
+    const fuelSetFor = (fuel: string) => (fuel === 'Renewable Diesel' ? 'fs-fuel-rd' : fuel === 'Electric' || fuel === 'Hydrogen' ? 'fs-fuel-zero' : undefined);
 
     // ── VIEW ──
     function fillView(u: Unit) {
@@ -224,14 +235,19 @@ const proto: Term = { value: '—', label: '', kind: 'known' };
       // Where each piece comes from, in the strip's order.
       const m = methodOf(x.measure);
       const rows: [string, string][] = [['Method', m.name]];
+      const fuel = factorSetOf(u.fuelSetId ?? null);
       for (const s of m.slots) {
         if (s.key === 'activity') {
-          rows.push([s.name, 'Each daily report']);
-          rows.push(['When None Given', u.whenMissing ? ruleName(u.whenMissing) : 'Left for review']);
+          rows.push([s.name, 'Each source document']);
+          if (m.id === 'hours' || m.id === 'miles') rows.push(['When None Given', u.whenMissing ? ruleName(u.whenMissing) : 'Left for review']);
         } else if (s.key === 'hp') rows.push([s.name, x.hp.value === null ? 'Not entered yet' : u.hpSource || 'Equipment record']);
-        else rows.push([s.name, x[s.key].how === 'source' ? 'This source' : 'Factor set']);
+        else if (s.key === 'distance') rows.push([s.name, u.distanceSource || 'This source']);
+        else if (s.key === 'rate' && fuel) rows.push([s.name, `${fuel.name}, ${fuel.source}`]);
+        else rows.push([s.name, x[s.key]?.how === 'source' ? 'This source' : 'Factor set']);
       }
       for (const mod of x.modifiers ?? []) rows.push([modifierOf(mod.id)?.name ?? mod.id, 'This source']);
+      // Renewable diesel and zero-emission sources are compared against conventional diesel.
+      if (x.baselineRate != null) rows.push(['Diesel Baseline', `${x.baselineRate.toLocaleString('en-US')} ${set.co2Unit}, ${set.name}`]);
       $('v-rows').replaceChildren(
         ...rows.map(([k, v]) => {
           const d = document.createElement('div');
@@ -382,11 +398,33 @@ const proto: Term = { value: '—', label: '', kind: 'known' };
         body.append(setSel, grid);
         return;
       }
+      if (s === 'distance') {
+        const slotDef = methodOf(x.measure).slots.find((d) => d.key === 'distance')!;
+        name.textContent = slotDef.name;
+        x.distance ??= { value: null, how: 'source' };
+        grid.append(
+          card({
+            piece: { value: fmt(x.distance.value, 1), label: slotDef.label, kind: x.distance.value === null ? 'missing' : 'assumed' },
+            from: current?.distanceSource || 'Standing distance for this source',
+            selected: true,
+            input: {
+              value: x.distance.value,
+              suffix: 'mi',
+              onInput: (v) => {
+                x.distance = { value: v, how: 'source' };
+                paint();
+              },
+            },
+          }),
+        );
+        body.append(grid);
+        return;
+      }
       if (s === 'activity') {
         const m = methodOf(x.measure);
         const slotDef = m.slots.find((d) => d.key === 'activity')!;
-        name.textContent = `Daily ${slotDef.name}`;
-        grid.append(card({ piece: { value: 'daily', label: slotDef.label, kind: 'input' }, from: 'Read from each daily report', selected: true }));
+        name.textContent = `${slotDef.name}, per Document`;
+        grid.append(card({ piece: { value: 'daily', label: slotDef.label, kind: 'input' }, from: 'Read from each source document', selected: true }));
         const miss = document.createElement('esa-select') as Field;
         miss.setAttribute('size', 'sm');
         miss.setAttribute('label', 'When a report gives none');
@@ -470,6 +508,18 @@ const proto: Term = { value: '—', label: '', kind: 'known' };
       choose(c.hp.value === null && c.measure === 'hours' ? 'hp' : null);
     }
 
+    // Fuel drives the CO2 factor: renewable diesel and zero emission take a fuel set and
+    // compare against the class set's diesel factor; other fuels burn at the class set's.
+    $('f-fuel').addEventListener('change', (e) => {
+      if (!c) return;
+      const fuel = String((e as CustomEvent).detail?.value ?? '');
+      const fs = factorSetOf(fuelSetFor(fuel) ?? null);
+      const cls = factorSetOf(c.factorSetId);
+      if (c.rate.how === 'factor-set') c.rate = { value: fs?.co2 ?? cls?.co2 ?? null, how: 'factor-set' };
+      c.baselineRate = fs ? cls?.co2 ?? null : null;
+      paint();
+    });
+
     function fill(u: Unit) {
       $('title').textContent = u.id;
       $('badge').hidden = u.horsepower !== null || methodForUnit(factorSetOf(u.factorSetId)?.co2Unit) !== 'hours';
@@ -536,6 +586,9 @@ const proto: Term = { value: '—', label: '', kind: 'known' };
         co2Override: x.rate.how === 'source' ? x.rate.value ?? undefined : undefined,
         whenMissing: whenMissing || undefined,
         modifiers: (x.modifiers ?? []).map(({ id, value }) => ({ id, value })),
+        method: x.measure === methodForUnit(factorSetOf(x.factorSetId)?.co2Unit) ? undefined : x.measure,
+        distance: x.distance?.value ?? undefined,
+        fuelSetId: fuelSetFor(String($('f-fuel').value || current.fuel)),
       });
       document.dispatchEvent(new CustomEvent('ghg:equipment-saved', { detail: { unitId: current.id, horsepower: current.horsepower } }));
       document.dispatchEvent(new CustomEvent('ghg:source-saved', { detail: { unitId: current.id, standing: standingOf(current), setName: setName(x) } }));

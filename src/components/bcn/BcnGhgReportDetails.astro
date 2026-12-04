@@ -31,8 +31,15 @@ const locked = report.status === 'locked';
     <BcnKeyValue layout="row" size="sm" label="Report" value={report.id} />
     <BcnKeyValue layout="row" size="sm" label="Contractor" value={d.contractor} />
     <BcnKeyValue layout="row" size="sm" label="Work Area" value={d.workArea} />
-    <BcnKeyValue layout="row" size="sm" label="Report Date" value={d.date} />
-    <BcnKeyValue layout="row" size="sm" label="Shift" value={d.shift} />
+    <BcnKeyValue layout="row" size="sm" label="Document Type" value={report.docType ?? 'Daily Report'} />
+    {report.period ? (
+      <BcnKeyValue layout="row" size="sm" label="Period" value={report.period} />
+    ) : (
+      <>
+        <BcnKeyValue layout="row" size="sm" label="Report Date" value={d.date} />
+        <BcnKeyValue layout="row" size="sm" label="Shift" value={d.shift} />
+      </>
+    )}
     <BcnKeyValue layout="row" size="sm" label="Submitted By" value={d.submittedBy} />
     <BcnKeyValue layout="row" size="sm" label="Received" value={d.received} />
     {locked && <BcnKeyValue layout="row" size="sm" label="Finalized" value={`${d.finalizedOn}, ${d.finalizedBy}`} />}

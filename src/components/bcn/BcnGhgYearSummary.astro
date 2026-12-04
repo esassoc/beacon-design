@@ -23,7 +23,8 @@
 import EsaCard from '@esa/ecology/esa-card.astro';
 import EsaStat from '@esa/ecology/esa-stat.astro';
 import EsaIcon from '@esa/ecology/esa-icon.astro';
-import { PROJECT, BASIS_SHARE, WORK_AREAS } from '../../data/ghg-emissions';
+import { PROJECT, BASIS_SHARE, WORK_AREAS, CONSTRUCTION_YEARS } from '../../data/ghg-emissions';
+import type { ConstructionYear } from '../../data/ghg-emissions';
 
 interface BasisSlice {
   key: string;
@@ -57,6 +58,8 @@ interface Props {
   asOf?: string;
   /** Report still pending at the stamp, e.g. "DR-0115". Omitted renders no pending note. */
   pending?: string;
+  /** Construction years against the EIR and offset credits. */
+  years?: readonly ConstructionYear[];
 }
 
 const {
@@ -69,6 +72,7 @@ const {
   workAreas = WORK_AREAS,
   asOf = PROJECT.asOf,
   pending = 'DR-0115',
+  years = CONSTRUCTION_YEARS,
 } = Astro.props;
 
 const fmtTons = (t: number) => t.toLocaleString('en-US', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
@@ -169,6 +173,55 @@ const widthOf = (t: number) => (maxArea > 0 ? `${((t / maxArea) * 100).toFixed(2
       </div>
     </div>
     <p class="bcn-ghg-sum__asof">As of {asOf}.{pending && ` ${pending} pending.`}</p>
+  </EsaCard>
+
+  <!-- Each construction year against the EIR and the credits bought early, with the
+       reduction from renewable diesel and zero-emission equipment (Valley Water,
+       2026-12-03: Emily's EIR column, Nick and Wendy's credits, GHG-1 reductions). -->
+  <EsaCard title="Construction Years">
+    <table class="bcn-ghg-sum__years">
+      <thead>
+        <tr>
+          <th scope="col">Year</th>
+          <th scope="col" class="bcn-ghg-sum__num">EIR Estimate</th>
+          <th scope="col" class="bcn-ghg-sum__num">Actual</th>
+          <th scope="col">Against the EIR</th>
+          <th scope="col" class="bcn-ghg-sum__num">Credits Purchased</th>
+          <th scope="col" class="bcn-ghg-sum__num">Reduced vs. Diesel</th>
+        </tr>
+      </thead>
+      <tbody>
+        {years.map((y) => {
+          const pct = y.actual === null ? null : (y.actual / y.eir) * 100;
+          return (
+            <tr class:list={[y.status === 'current' && 'is-current']}>
+              <th scope="row">
+                <span class="bcn-ghg-sum__year">{y.year}</span>
+                {y.status === 'current' && <span class="bcn-ghg-sum__year-tag">to date</span>}
+              </th>
+              <td class="bcn-ghg-sum__num">{y.eir.toLocaleString('en-US')} t</td>
+              <td class="bcn-ghg-sum__num">{y.actual === null ? '—' : `${fmtTons(y.actual)} t`}</td>
+              <td>
+                {pct === null ? (
+                  <span class="bcn-ghg-sum__muted">Not started</span>
+                ) : (
+                  <span class="bcn-ghg-sum__vs">
+                    <span class="bcn-ghg-sum__vs-track" aria-hidden="true">
+                      <span class="bcn-ghg-sum__vs-fill" style={`width: ${Math.min(pct, 100).toFixed(1)}%;`}></span>
+                    </span>
+                    <span class="bcn-ghg-sum__vs-pct">{pct < 1 ? pct.toFixed(1) : Math.round(pct)}%</span>
+                  </span>
+                )}
+              </td>
+              <td class="bcn-ghg-sum__num">{y.credits.toLocaleString('en-US')} t</td>
+              <td class="bcn-ghg-sum__num">
+                {y.reduction === null ? '—' : <span class="bcn-ghg-sum__reduced">{fmtTons(y.reduction)} t</span>}
+              </td>
+            </tr>
+          );
+        })}
+      </tbody>
+    </table>
   </EsaCard>
 
   <EsaCard title="Emissions by Work Area">
@@ -377,6 +430,78 @@ const widthOf = (t: number) => (maxArea > 0 ? `${((t / maxArea) * 100).toFixed(2
   }
 
   /* Work-area rows */
+  /* ── Construction years: EIR, actual, the share of the EIR used, credits, reductions ── */
+  .bcn-ghg-sum__years {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+  }
+  .bcn-ghg-sum__years th,
+  .bcn-ghg-sum__years td {
+    padding: var(--spacing-200) var(--spacing-300);
+    border-block-end: 1px solid var(--color-border-default-subtle);
+    text-align: start;
+    vertical-align: middle;
+  }
+  .bcn-ghg-sum__years thead th {
+    font-size: 0.75rem;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+    border-block-end-color: var(--color-border-default);
+  }
+  .bcn-ghg-sum__years tbody th {
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-sum__years tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+  .bcn-ghg-sum__years tr.is-current > * {
+    background: var(--color-background-default);
+  }
+  .bcn-ghg-sum__years .bcn-ghg-sum__num {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-ghg-sum__year-tag {
+    margin-inline-start: var(--spacing-150);
+    font-size: 0.6875rem;
+    font-weight: var(--typography-font-weight-regular, 400);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ghg-sum__vs {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-200);
+  }
+  .bcn-ghg-sum__vs-track {
+    flex: 1;
+    min-inline-size: 6rem;
+    block-size: 8px;
+    border-radius: 999px;
+    background: var(--color-background-elevation-sunken);
+    overflow: hidden;
+  }
+  .bcn-ghg-sum__vs-fill {
+    display: block;
+    block-size: 100%;
+    border-radius: inherit;
+    background: var(--_shade-1);
+  }
+  .bcn-ghg-sum__vs-pct {
+    min-inline-size: 2.5rem;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ghg-sum__muted {
+    color: var(--color-content-default-tertiary);
+  }
+  .bcn-ghg-sum__reduced {
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-utility-success, var(--color-content-brand));
+  }
+
   .bcn-ghg-sum__areas {
     list-style: none;
     margin: 0;

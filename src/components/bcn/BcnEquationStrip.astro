@@ -218,6 +218,18 @@ const summary =
   .bcn-eq__piece--adjusted .bcn-eq__label {
     color: var(--color-content-brand);
   }
+  /* A reduction against the diesel baseline (mitigation measure GHG-1): the success
+     tint, since it is the measure working. */
+  .bcn-eq__piece--reduced {
+    background: var(--color-background-utility-success-subtle, color-mix(in srgb, var(--color-content-brand) 10%, white));
+    color: var(--color-content-utility-success, var(--color-content-brand));
+  }
+  .bcn-eq__piece--reduced .bcn-eq__value {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-eq__piece--reduced .bcn-eq__label {
+    color: var(--color-content-utility-success, var(--color-content-brand));
+  }
   /* A slot each daily report fills (a source's standing equation): no value of its own,
      a dashed outline where the day's hours or miles go. */
   .bcn-eq__piece--input {

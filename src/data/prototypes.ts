@@ -100,7 +100,7 @@ export const prototypeGroups: PrototypeGroup[] = [
       {
         slug: 'ghg-emissions-index',
         title: 'GHG Emissions',
-        description: 'Daily Reports (the triage queue), Data (Equipment, Emission Factors, Assumptions), Annual Summary against the EIR estimate, and Activity; records open in right slide-in panels.',
+        description: 'Reports (daily reports plus uploaded haul truck logs and headcount sheets), Data (Equipment, Emission Factors, Assumptions), Annual Summary against the EIR estimate and offset credits with reductions, and Activity; records open in right slide-in panels.',
         route: '/prototypes/ghg-emissions',
         createdAt: '2026-12-01',
         status: 'in-progress',

@@ -24,7 +24,7 @@
 // large strip scale, the selected ring, the chooser's fixed frame and candidate cards.
 import EsaButton from '@esa/ecology/esa-button.astro';
 import BcnEquationStrip from './BcnEquationStrip.astro';
-import { ASSUMPTIONS, EQUIPMENT, FACTOR_SETS, FULL_SHIFT_DRAFT, contractorName, methodForUnit } from '../../data/ghg-emissions';
+import { ASSUMPTIONS, EQUIPMENT, FULL_SHIFT_DRAFT, baselineFor, co2For, contractorName, methodOfUnit } from '../../data/ghg-emissions';
 import type { StripPart, Term } from '../../data/ghg-emissions';
 
 const proto: Term = { value: '—', label: '', kind: 'known' };
@@ -44,7 +44,14 @@ const payload = {
     lfOverride: u.lfOverride ?? null,
     co2Override: u.co2Override ?? null,
     modifiers: u.modifiers ?? [],
-    measure: methodForUnit(FACTOR_SETS.find((f) => f.id === u.factorSetId)?.co2Unit),
+    measure: methodOfUnit(u),
+    // The CO2 factor it burns at (its fuel's, for renewable diesel and zero emission),
+    // and the diesel factor it is compared against.
+    fuelSetId: u.fuelSetId ?? null,
+    co2: co2For(u),
+    baselineRate: baselineFor(u),
+    distance: u.distance ?? null,
+    distanceSource: u.distanceSource ?? '',
   })),
   assumptions: [...ASSUMPTIONS, FULL_SHIFT_DRAFT]
     .map((a) => ({ id: a.id, name: a.name, hours: lastValue(a.method) }))
@@ -126,6 +133,11 @@ const payload = {
     co2Override: number | null;
     modifiers: { id: string; value: number }[];
     measure: Composition['measure'];
+    fuelSetId: string | null;
+    co2: number | null;
+    baselineRate: number | null;
+    distance: number | null;
+    distanceSource: string;
   }
   interface Data {
     units: UnitRec[];
@@ -230,7 +242,7 @@ const payload = {
       if (!c) return [];
       const u = unitOf(c.unitId);
       const set = factorSetOf(c.factorSetId);
-      const own: Candidate = { value: c[key].how === 'override' ? c[key].value : null, how: 'override', from: 'This line only', typed: true };
+      const own: Candidate = { value: c[key]?.how === 'override' ? c[key]?.value ?? null : null, how: 'override', from: 'This line only', typed: true };
       if (key === 'hp') {
         return [
           u?.hp != null
@@ -239,12 +251,23 @@ const payload = {
           own,
         ];
       }
+      if (key === 'distance') {
+        return [
+          { value: u?.distance ?? null, how: 'source', from: u?.distanceSource || 'Emission source' },
+          own,
+        ];
+      }
       if (key === 'lf' || key === 'rate') {
-        const fromSet = key === 'lf' ? set?.loadFactor ?? null : set?.co2 ?? null;
+        const fuelSet = key === 'rate' && u?.fuelSetId ? factorSetOf(u.fuelSetId) : undefined;
+        const fromSet = key === 'lf' ? set?.loadFactor ?? null : fuelSet ? fuelSet.co2 : set?.co2 ?? null;
         const sourceVal = key === 'lf' ? u?.lfOverride : u?.co2Override;
         const list: Candidate[] = [];
         if (sourceVal != null) list.push({ value: sourceVal, how: 'source', from: 'Emission source' });
-        list.push({ value: fromSet, how: 'factor-set', from: set ? `Factor set, ${set.source}` : 'Factor set' });
+        list.push({
+          value: fromSet,
+          how: 'factor-set',
+          from: fuelSet ? `${fuelSet.name}, ${fuelSet.source}` : set ? `Factor set, ${set.source}` : 'Factor set',
+        });
         list.push(own);
         return list;
       }
@@ -254,7 +277,7 @@ const payload = {
       list.push(own);
       return list;
     }
-    const isCurrent = (key: SlotKey, k: Candidate) => c![key].how === k.how && (k.how !== 'assumption' || c![key].assumptionId === k.assumptionId);
+    const isCurrent = (key: SlotKey, k: Candidate) => c![key]?.how === k.how && (k.how !== 'assumption' || c![key]?.assumptionId === k.assumptionId);
 
     /** The chooser for the selected piece, in its fixed frame. */
     function choose(s: string | null) {
@@ -318,7 +341,7 @@ const payload = {
         body.append(btn);
       }
       // A typed value already chosen: put the caret in its card.
-      if (c[key].how === 'override' || c[key].how === 'record-new') {
+      if (c[key]?.how === 'override' || c[key]?.how === 'record-new') {
         setTimeout(() => (grid.querySelector('[aria-selected="true"] esa-text-field') as Field | null)?.focus(), 60);
       }
     }
@@ -332,7 +355,9 @@ const payload = {
       c.factorSetId = u.factorSetId;
       c.hp = { value: u.hp, how: u.hp == null ? 'record-new' : 'inventory' };
       c.lf = u.lfOverride != null ? { value: u.lfOverride, how: 'source' } : { value: set?.loadFactor ?? null, how: 'factor-set' };
-      c.rate = u.co2Override != null ? { value: u.co2Override, how: 'source' } : { value: set?.co2 ?? null, how: 'factor-set' };
+      c.rate = u.co2Override != null ? { value: u.co2Override, how: 'source' } : { value: u.co2 ?? set?.co2 ?? null, how: 'factor-set' };
+      c.distance = u.distance != null ? { value: u.distance, how: 'source' } : undefined;
+      c.baselineRate = u.baselineRate;
       c.modifiers = u.modifiers.map((m) => ({ ...m, how: 'source' as const }));
       if (open?.mode === 'add' || c.activity.how === 'report') {
         c.activity = { value: null, how: 'override' };
@@ -367,7 +392,7 @@ const payload = {
         if (d.focus === 'hp' && c.hp.value === null) c.hp = { value: null, how: unitOf(c.unitId)?.hp == null ? 'record-new' : 'override' };
         if (d.focus === 'activity' && c.activity.value === null) c.activity = { value: null, how: 'override' };
         const slots = methodOf(c.measure).slots.map((s) => s.key);
-        const first = (d.focus as SlotKey | undefined) ?? slots.find((k) => c![k].value === null) ?? 'activity';
+        const first = (d.focus as SlotKey | undefined) ?? slots.find((k) => (c![k]?.value ?? null) === null) ?? 'activity';
         choose(slots.includes(first) ? first : 'activity');
       }
       if (!dialog.open) dialog.show();
@@ -386,7 +411,7 @@ const payload = {
     function save() {
       if (!c || !open) return;
       if (!c.unitId) return void ($('source').errorText = 'Choose an emission source');
-      const empty = methodOf(c.measure).slots.map((s) => s.key).find((k) => c![k].value === null);
+      const empty = methodOf(c.measure).slots.map((s) => s.key).find((k) => (c![k]?.value ?? null) === null);
       if (empty) return choose(empty);
       const reason = String($('reason').value ?? '').trim();
       if (!reason) return void ($('reason').errorText = 'Say why the calculation changes');

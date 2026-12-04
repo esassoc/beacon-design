@@ -49,6 +49,7 @@ const workAreaOf = (contractorId: string) => CONTRACTORS.find((c) => c.id === co
 // Data order is the default sort (newest first); AG Grid keeps rowData order until sorted.
 const rows = reports.map((r) => ({
   id: r.id,
+  docType: r.docType ?? 'Daily Report',
   href: reportLink(r.id),
   date: r.date,
   dateLabel: r.dateLabel,
@@ -64,6 +65,7 @@ const rows = reports.map((r) => ({
 
 const uniq = (xs: string[]) => [...new Set(xs)].filter(Boolean);
 const facets = {
+  docType: uniq(rows.map((r) => r.docType)).map((v) => ({ value: v, label: v })),
   contractor: uniq(rows.map((r) => r.contractor)).map((v) => ({ value: v, label: v })),
   workArea: uniq(rows.map((r) => r.workArea)).map((v) => ({ value: v, label: v })),
   assumption: uniq(rows.flatMap((r) => r.assumptions)).sort().map((v) => ({ value: v, label: v })),
@@ -79,8 +81,10 @@ const facets = {
       <span data-gr-search-clear hidden>
         <EsaButton variant="chrome" iconOnly icon="x" label="Clear search" size="sm" />
       </span>
+      <EsaButton variant="secondary" appearance="outline" size="sm" icon="upload" data-ghgr-upload>Upload Document</EsaButton>
     </Fragment>
 
+    <esa-filter-dropdown label="Type" multiple size="sm" data-ghgr-facet="docType"></esa-filter-dropdown>
     <esa-filter-dropdown label="Contractor" multiple size="sm" data-ghgr-facet="contractor"></esa-filter-dropdown>
     <esa-filter-dropdown label="Work Area" multiple size="sm" data-ghgr-facet="workArea"></esa-filter-dropdown>
     <esa-filter-dropdown label="Assumption" multiple size="sm" data-ghgr-facet="assumption"></esa-filter-dropdown>
@@ -98,6 +102,21 @@ const facets = {
 
   <script type="application/json" data-ghgr-data set:html={JSON.stringify({ rows, facets })}></script>
 
+  <!-- Upload a document that is not a daily report (haul truck log, headcount sheet):
+       Beacon parses it like a daily report, and it joins the queue as Needs Review. -->
+  <esa-side-dialog size="sm" data-ghgr-upload-dialog>
+    <div slot="header"><h2 class="typography-title bcn-ghgr__upload-title">Upload Document</h2></div>
+    <div class="stack" data-gap="md">
+      <esa-select data-ghgr-up-type label="Document type" size="sm" options={JSON.stringify(['Haul Truck Log', 'Headcount Sheet', 'Daily Report'].map((v) => ({ value: v, label: v })))}></esa-select>
+      <esa-select data-ghgr-up-contractor label="Contractor" size="sm" options={JSON.stringify(CONTRACTORS.map((c) => ({ value: c.id, label: c.name })))}></esa-select>
+      <esa-file-upload data-ghgr-up-file label="File" accept=".pdf,.xlsx,.csv"></esa-file-upload>
+    </div>
+    <div slot="footer" class="cluster" data-gap="xs" data-justify="end">
+      <EsaButton variant="primary" data-ghgr-up-save>Upload</EsaButton>
+      <EsaButton variant="secondary" appearance="outline" data-ghgr-up-cancel>Cancel</EsaButton>
+    </div>
+  </esa-side-dialog>
+
   <!-- Cell templates: cloned into AG Grid cells so they keep esa-badge's scoped styles. -->
   <template data-ghgr-tpl="needs-look"><EsaBadge variant="warning" size="sm" value={STATUS_LABEL['needs-look']} /></template>
   <template data-ghgr-tpl="ready"><EsaBadge variant="info" size="sm" value={STATUS_LABEL.ready} /></template>
@@ -110,9 +129,13 @@ const facets = {
   import '@esa/ecology/esa-text-field';
   import '@esa/ecology/esa-button-toggle';
   import '@esa/ecology/esa-filter-dropdown';
+  import '@esa/ecology/esa-side-dialog';
+  import '@esa/ecology/esa-select';
+  import '@esa/ecology/esa-file-upload';
 
   interface Row {
     id: string;
+    docType: string;
     href: string;
     date: string;
     dateLabel: string;
@@ -127,7 +150,7 @@ const facets = {
     factorSets: string[];
   }
   type Option = { value: string; label: string };
-  type FacetKey = 'contractor' | 'workArea' | 'assumption' | 'factorSet';
+  type FacetKey = 'docType' | 'contractor' | 'workArea' | 'assumption' | 'factorSet';
   /** esa-filter-dropdown exposes no public clear(); `_selected` is its own state field. */
   type FilterDropdownEl = HTMLElement & { options: Option[]; _selected: string[] };
   type ToggleEl = HTMLElement & { options: Option[]; value: string };
@@ -145,7 +168,7 @@ const facets = {
 
     // ── Filter state: the View pivot + two facets, all external to AG Grid ──
     let view = 'all';
-    const selected: Record<FacetKey, string[]> = { contractor: [], workArea: [], assumption: [], factorSet: [] };
+    const selected: Record<FacetKey, string[]> = { docType: [], contractor: [], workArea: [], assumption: [], factorSet: [] };
 
     const toggle = mount.querySelector<ToggleEl>('[data-ghgr-view]');
     if (toggle) {
@@ -176,6 +199,7 @@ const facets = {
 
     const passes = (r: Row) =>
       (view === 'all' || r.status === view) &&
+      (!selected.docType.length || selected.docType.includes(r.docType)) &&
       (!selected.contractor.length || selected.contractor.includes(r.contractor)) &&
       (!selected.workArea.length || selected.workArea.includes(r.workArea)) &&
       (!selected.assumption.length || r.assumptions.some((a) => selected.assumption.includes(a))) &&
@@ -197,6 +221,7 @@ const facets = {
 
     const columnDefs: ColDef<Row>[] = [
       { field: 'id', headerName: 'Report', flex: 1, minWidth: 120, cellRenderer: reportRenderer },
+      { field: 'docType', headerName: 'Type', flex: 1, minWidth: 140 },
       {
         field: 'dateLabel',
         headerName: 'Date',
@@ -292,12 +317,61 @@ const facets = {
     // the facets are this component's state, so they reset here. The View pivot stays put —
     // it is a view, not a filter.
     mount.querySelector('[data-gr-clear-filters]')?.addEventListener('click', () => {
+      selected.docType = [];
       selected.contractor = [];
       selected.workArea = [];
       selected.assumption = [];
       selected.factorSet = [];
       for (const dd of dropdowns) dd._selected = [];
       refilter();
+    });
+
+    // ── Upload Document: a log or sheet joins the queue as Needs Review ──
+    type Dialog = HTMLElement & { open: boolean; show(): void; close(): void };
+    type Pick = HTMLElement & { value: string; errorText: string };
+    const dlg = mount.querySelector<Dialog>('[data-ghgr-upload-dialog]');
+    const upType = mount.querySelector<Pick>('[data-ghgr-up-type]');
+    const upWho = mount.querySelector<Pick>('[data-ghgr-up-contractor]');
+    let upFile = '';
+    mount.querySelector('[data-ghgr-up-file]')?.addEventListener('change', (e) => {
+      const files = (e as CustomEvent<{ files: File[] }>).detail?.files ?? [];
+      upFile = files[0]?.name ?? '';
+    });
+    mount.querySelector('[data-ghgr-upload]')?.addEventListener('click', () => {
+      if (upType) upType.value = 'Haul Truck Log';
+      dlg?.show();
+    });
+    mount.querySelector('[data-ghgr-up-cancel]')?.addEventListener('click', () => dlg?.close());
+    let uploaded = 0;
+    mount.querySelector('[data-ghgr-up-save]')?.addEventListener('click', () => {
+      const docType = String(upType?.value ?? '');
+      const who = String(upWho?.value ?? '');
+      if (!docType || !who) {
+        if (!who && upWho) upWho.errorText = 'Choose the contractor';
+        return;
+      }
+      uploaded++;
+      const prefix = docType === 'Haul Truck Log' ? 'HL' : docType === 'Headcount Sheet' ? 'HC' : 'DR';
+      const contractor = who === 'ng' ? 'Northgate Constructors' : 'Granite-Ruiz JV';
+      const row: Row = {
+        id: `${prefix}-01${15 + uploaded}`,
+        docType,
+        href: '#',
+        date: '2027-01-16',
+        dateLabel: 'Jan 16, 2027',
+        contractor,
+        workArea: who === 'ng' ? 'Main Dam Embankment' : 'Spillway and Outlet Works',
+        status: 'needs-look',
+        statusLabel: 'Needs Review',
+        units: 0,
+        assumed: '—',
+        tons: 0,
+        assumptions: [],
+        factorSets: [],
+      } as Row;
+      handle?.api.applyTransaction({ add: [row], addIndex: 0 });
+      void upFile;
+      dlg?.close();
     });
   }
 </script>

@@ -44,6 +44,10 @@ const report = { ...base, lines: linesFor(base) };
 const older = DAILY_REPORTS[index + 1];
 const newer = DAILY_REPORTS[index - 1];
 
+// The document type names the page: a daily report, or an uploaded log or sheet.
+const docType = report.docType ?? 'Daily Report';
+const isDaily = docType === 'Daily Report';
+
 // Reports without a hand-built document get one written from their lines.
 const doc =
   report.id === 'DR-0115'
@@ -52,8 +56,12 @@ const doc =
         ...DR_0115_DOCUMENT,
         file: report.file,
         letterhead: contractorName(report.contractorId).toUpperCase(),
-        title: `Daily Construction Report No. ${report.id.slice(3)}`,
-        header: `Anderson Dam Seismic Retrofit Project. Date: ${report.dateLabel}. Shift: 7:00 to 17:30.`,
+        title: isDaily ? `Daily Construction Report No. ${report.id.slice(3)}` : docType,
+        header: isDaily
+          ? `Anderson Dam Seismic Retrofit Project. Date: ${report.dateLabel}. Shift: 7:00 to 17:30.`
+          : `Anderson Dam Seismic Retrofit Project. Period: ${report.period ?? report.dateLabel}. Received through ProjectMates.`,
+        work: isDaily ? DR_0115_DOCUMENT.work : '',
+        personnel: isDaily ? DR_0115_DOCUMENT.personnel : '',
         equipment: report.lines.map((l) => ({ unitId: l.unitId, isNew: unit(l.unitId)?.isNew, text: l.reportText ?? '' })),
       };
 ---
@@ -73,7 +81,7 @@ const doc =
     - edit a line's calculation, add an emission source -> bcn-ghg-calc-panel
 -->
 <AppShell
-  title={`Daily Report ${report.id} — GHG Emissions`}
+  title={`${docType} ${report.id} — GHG Emissions`}
   activeNavId="ghg-emissions"
   expandedSections={['monitoring']}
   sectionItems={{ monitoring: MONITORING_NAV }}
@@ -81,7 +89,7 @@ const doc =
   projectName={PROJECT.project}
 >
   <PageLayout
-    title={`Daily Report ${report.id}`}
+    title={`${docType} ${report.id}`}
     icon="chart-column-decreasing"
     iconPaths={CHART_DECREASING}
     iconColor="var(--color-content-brand)"

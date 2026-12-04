@@ -40,9 +40,13 @@ const { doc } = Astro.props;
       <p class="bcn-ghgsrc__letterhead">{doc.letterhead}</p>
       <p class="bcn-ghgsrc__doctitle">{doc.title}</p>
       <p>{doc.header}</p>
-      <p class="bcn-ghgsrc__h">Work Performed</p>
-      <p>{doc.work}</p>
-      <p class="bcn-ghgsrc__h">Equipment</p>
+      {doc.work && (
+        <>
+          <p class="bcn-ghgsrc__h">Work Performed</p>
+          <p>{doc.work}</p>
+        </>
+      )}
+      <p class="bcn-ghgsrc__h">{doc.work ? 'Equipment' : 'Entries'}</p>
       {
         doc.equipment.map((e) => (
           <div class="bcn-ghgsrc__line" data-ghg-source-unit={e.unitId}>
@@ -54,8 +58,12 @@ const { doc } = Astro.props;
           </div>
         ))
       }
-      <p class="bcn-ghgsrc__h">Personnel</p>
-      <p>{doc.personnel}</p>
+      {doc.personnel && (
+        <>
+          <p class="bcn-ghgsrc__h">Personnel</p>
+          <p>{doc.personnel}</p>
+        </>
+      )}
       <p class="bcn-ghgsrc__signoff">{doc.signoff}</p>
     </article>
   </div>

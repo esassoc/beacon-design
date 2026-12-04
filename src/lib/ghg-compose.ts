@@ -12,7 +12,7 @@
 import { METHODS, MODIFIERS, FACTOR_SETS, type MethodId } from '../data/ghg-emissions';
 
 export type How = 'inventory' | 'record-new' | 'factor-set' | 'source' | 'report' | 'assumption' | 'override';
-export type SlotKey = 'hp' | 'lf' | 'activity' | 'rate';
+export type SlotKey = 'hp' | 'lf' | 'activity' | 'distance' | 'rate';
 export interface El {
   value: number | null;
   how: How;
@@ -27,7 +27,12 @@ export interface Composition {
   lf: El;
   rate: El;
   activity: El;
+  /** Trip length or round trip, for on-road methods. */
+  distance?: El;
   modifiers?: { id: string; value: number; how?: 'source' | 'override' }[];
+  /** The conventional diesel CO2 factor this source is compared against, when it burns
+   *  renewable diesel or runs zero-emission (mitigation measure GHG-1). */
+  baselineRate?: number | null;
 }
 
 export const methodOf = (id: MethodId) => METHODS.find((m) => m.id === id) ?? METHODS[0];
@@ -38,9 +43,9 @@ export const slotsOf = (c: Composition) => methodOf(c.measure).slots;
 export const kindOf = (el: El) =>
   el.value === null ? 'missing' : el.how === 'assumption' ? 'assumed' : el.how === 'override' || el.how === 'record-new' ? 'adjusted' : 'known';
 
-export const DIGITS: Record<SlotKey, number> = { hp: 0, lf: 2, activity: 1, rate: 0 };
+export const DIGITS: Record<SlotKey, number> = { hp: 0, lf: 2, activity: 1, distance: 1, rate: 0 };
 export const digitsFor = (c: Composition, key: SlotKey) =>
-  key === 'activity' && c.measure === 'miles' ? 0 : key === 'rate' && c.measure === 'fuel' ? 2 : DIGITS[key];
+  key === 'activity' && c.measure !== 'hours' && c.measure !== 'fuel' ? 0 : key === 'rate' && c.measure === 'fuel' ? 2 : DIGITS[key];
 export const fmt = (v: number | null, d: number) =>
   v === null ? '—' : v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
 
@@ -49,12 +54,40 @@ export function tonsOf(c: Composition): number | null {
   const m = methodOf(c.measure);
   let product = 1;
   for (const s of m.slots) {
-    const v = c[s.key].value;
+    const v = c[s.key]?.value ?? null;
     if (v === null) return null;
     product *= v;
   }
   for (const mod of c.modifiers ?? []) product *= mod.value;
   return product / m.divisor;
+}
+
+/** What the same activity would have emitted on conventional diesel, or null when the
+ *  source has no baseline (it already burns diesel) or a piece is missing. */
+export function baselineTonsOf(c: Composition): number | null {
+  if (c.baselineRate == null) return null;
+  return tonsOf({ ...c, rate: { value: c.baselineRate, how: 'factor-set' } });
+}
+/** Tons avoided against the diesel baseline. */
+export function reductionOf(c: Composition): number | null {
+  const base = baselineTonsOf(c);
+  const actual = tonsOf(c);
+  return base === null || actual === null ? null : base - actual;
+}
+
+/** The comparison strip under a line: the diesel factor, what it would have emitted,
+ *  and the reduction. */
+export function baselineItems(c: Composition): Item[] {
+  const base = baselineTonsOf(c);
+  const red = reductionOf(c);
+  const unit = methodOf(c.measure).rateUnit;
+  return [
+    { value: fmt(c.baselineRate ?? null, 0), label: `${unit}, diesel`, kind: 'known', title: 'Conventional diesel, the baseline' },
+    { op: '→' },
+    { value: base === null ? '—' : base.toFixed(2), label: 't if diesel', kind: 'result', title: 'Emissions on conventional diesel' },
+    { op: '−' },
+    { value: red === null ? '—' : red.toFixed(2), label: 't reduced', kind: 'reduced', title: 'Reduction from mitigation measure GHG-1' },
+  ];
 }
 
 export interface Piece {
@@ -144,7 +177,7 @@ export function itemsFor(
   const items: Item[] = [];
   m.slots.forEach((s, i) => {
     if (i > 0) items.push({ op: '×' });
-    const el = c[s.key];
+    const el = c[s.key] ?? { value: null, how: 'source' as const };
     const daily = opts.input && s.key === 'activity';
     items.push({
       value: daily ? 'daily' : fmt(el.value, digitsFor(c, s.key)),

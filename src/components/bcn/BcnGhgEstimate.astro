@@ -37,6 +37,7 @@ import {
   assumption,
   strip,
   factorSet,
+  baselineFor,
   BASIS_LABEL,
   FULL_SHIFT_DRAFT,
   GN_HOURS_FULL_SHIFT,
@@ -92,26 +93,34 @@ const rows = lines.map((line) => {
   const actTerm = termAt(parts, measureIdx);
   const actValue = actTerm && actTerm.kind !== 'missing' ? Number(actTerm.value.replace(/,/g, '')) : null;
   const fromReport = line.basis === 'logged';
+  // On-road lines (trips, commutes) carry their composition; the others are read off
+  // their strip.
   const composition = {
-    unitId: line.unitId,
-    measure,
-    factorSetId: u?.factorSetId ?? null,
-    hp: { value: hpMissing ? null : Number(hpValue), how: 'inventory' },
-    lf: { value: measure === 'hours' ? lf : null, how: u?.lfOverride != null ? 'source' : 'factor-set' },
-    rate: { value: rate, how: u?.co2Override != null ? 'source' : 'factor-set' },
-    activity: fromReport
-      ? { value: actValue, how: 'report' }
-      : line.assumptionId
-        ? { value: actValue, how: 'assumption', assumptionId: line.assumptionId }
-        : { value: actValue, how: 'report' },
-    // The source's standing modifiers ride every line; a line cannot add or drop them.
-    modifiers: (u?.modifiers ?? []).map((m) => ({ ...m, how: 'source' })),
+    ...(line.composition ?? {
+      unitId: line.unitId,
+      measure,
+      factorSetId: u?.factorSetId ?? null,
+      hp: { value: hpMissing ? null : Number(hpValue), how: 'inventory' },
+      lf: { value: measure === 'hours' ? lf : null, how: u?.lfOverride != null ? 'source' : 'factor-set' },
+      rate: { value: rate, how: u?.co2Override != null ? 'source' : 'factor-set' },
+      activity: fromReport
+        ? { value: actValue, how: 'report' }
+        : line.assumptionId
+          ? { value: actValue, how: 'assumption', assumptionId: line.assumptionId }
+          : { value: actValue, how: 'report' },
+      // The source's standing modifiers ride every line; a line cannot add or drop them.
+      modifiers: (u?.modifiers ?? []).map((m) => ({ ...m, how: 'source' })),
+    }),
+    // Renewable diesel and zero-emission sources compare against conventional diesel.
+    baselineRate: u ? baselineFor(u) : null,
   };
   const setLabel = (() => {
-    const s = factorSet(u?.factorSetId ?? null);
+    const s = factorSet(u?.fuelSetId ?? null) ?? factorSet(u?.factorSetId ?? null);
     return s ? `${s.name}, ${s.source}` : '';
   })();
-  const reportValue = fromReport ? actValue : null;
+  const reportValue = line.composition
+    ? line.composition.activity.how === 'report' ? line.composition.activity.value : null
+    : fromReport ? actValue : null;
 
   // Alternate strips for a pending line: each combination of hp known / hours filled.
   // hp is SSR'd as a placeholder and written at runtime from the saved value.
@@ -196,11 +205,7 @@ const total = fmtTons(report.tons);
       </EsaButton>
     )}
   </header>
-  {editable && (
-    <>
-      <template data-ghg-proto><BcnEquationStrip parts={PROTO} definitions={false} /></template>
-    </>
-  )}
+  <template data-ghg-proto><BcnEquationStrip parts={PROTO} definitions={false} /></template>
 
   <table class="bcn-ghgest__table">
     <colgroup>
@@ -337,6 +342,19 @@ const total = fmtTons(report.tons);
         <td></td>
         {editable && <td></td>}
       </tr>
+      <tr class="bcn-ghgest__totalline bcn-ghgest__reductionline" data-ghg-reduction-row hidden>
+        <td>Reduced vs. Diesel</td>
+        <td>
+          <BcnEquationStrip
+            parts={[{ value: '0.00', label: 't reduced', kind: 'reduced' }]}
+            definitions={false}
+            label="Reduced against conventional diesel"
+            hook="reduction"
+          />
+        </td>
+        <td></td>
+        {editable && <td></td>}
+      </tr>
     </tfoot>
   </table>
 
@@ -371,7 +389,7 @@ const total = fmtTons(report.tons);
 
 <script>
   import '@esa/ecology/esa-dropdown-menu';
-  import { buildStrip, factorSetOf, itemsFor, tonsOf, type Composition } from '../../lib/ghg-compose';
+  import { baselineItems, buildStrip, itemsFor, reductionOf, tonsOf, type Composition } from '../../lib/ghg-compose';
 
   interface LineState {
     hp: number | null;
@@ -487,7 +505,36 @@ const total = fmtTons(report.tons);
         footVal.textContent = total.toFixed(2);
         footEq.setAttribute('aria-label', `Total: ${total.toFixed(2)} t CO2e`);
       }
+      // Reductions against conventional diesel, summed over lines that have a baseline.
+      let reduced = 0;
+      let any = false;
+      for (const r of counting()) {
+        const c = JSON.parse(r.dataset.ghgCompose ?? 'null') as Composition | null;
+        const red = c ? reductionOf(c) : null;
+        if (red !== null && c?.baselineRate != null) {
+          reduced += red;
+          any = true;
+        }
+      }
+      const redRow = root.querySelector<HTMLElement>('[data-ghg-reduction-row]');
+      if (redRow) redRow.hidden = !any;
+      const redVal = root.querySelector('[data-eq="reduction"] .bcn-eq__value');
+      if (redVal) redVal.textContent = reduced.toFixed(2);
       dispatchReady(isReady());
+    };
+
+    /** Under a line that burns renewable diesel or runs zero-emission: what conventional
+     *  diesel would have emitted, and the reduction. */
+    const renderBaseline = (row: HTMLElement) => {
+      const tpl = root.querySelector<HTMLTemplateElement>('template[data-ghg-proto]');
+      const cell = row.querySelector<HTMLElement>('[data-ghg-calc]');
+      cell?.querySelector(':scope > .bcn-ghgest__baseline')?.remove();
+      const c = JSON.parse(row.dataset.ghgCompose ?? 'null') as Composition | null;
+      if (!tpl || !cell || !c || c.baselineRate == null) return;
+      const wrap = document.createElement('div');
+      wrap.className = 'bcn-ghgest__baseline';
+      wrap.append(buildStrip(tpl, baselineItems(c)));
+      cell.append(wrap);
     };
 
     /* ── Reviewer changes: Edit Line, Remove from Report, Add Unit ───────── */
@@ -545,6 +592,7 @@ const total = fmtTons(report.tons);
       row.dataset.ghgLine = c.unitId;
       row.dataset.ghgTons = tons === null ? '' : String(tons);
       row.dataset.ghgCompose = JSON.stringify(c);
+      renderBaseline(row);
       const badge = row.querySelector('.bcn-cbadge');
       if (badge) {
         badge.textContent = c.unitId;
@@ -728,6 +776,9 @@ const total = fmtTons(report.tons);
     });
 
     // Initial state, after the page's listeners have had a chance to register.
+    // Comparison strips and the reduction total for the lines as served.
+    lineRows().forEach(renderBaseline);
+    renderTotals();
     setTimeout(() => dispatchReady(isReady()), 0);
   });
 </script>
@@ -865,6 +916,26 @@ const total = fmtTons(report.tons);
   }
   .bcn-ghgest__totalline :global(.bcn-eq) {
     margin-inline-start: calc(4 * var(--_ghg-term) + 4 * 19px);
+  }
+  .bcn-ghgest__reductionline td {
+    border-block-start: 0;
+  }
+  .bcn-ghgest__reductionline[hidden] {
+    display: none;
+  }
+  /* The diesel comparison under a renewable diesel or zero-emission line: smaller, a
+     step below the line it explains. */
+  .bcn-ghgest__table :global(.bcn-ghgest__baseline) {
+    margin-block-start: var(--spacing-150);
+    --_strip-h: 24px;
+  }
+  .bcn-ghgest__table :global(.bcn-ghgest__baseline .bcn-eq) {
+    --_strip-h: 24px;
+    --_term-min: 3rem;
+  }
+  .bcn-ghgest__table :global(.bcn-ghgest__baseline .bcn-eq__value) {
+    font-size: 0.6875rem;
+    line-height: 11px;
   }
   /* The table's strips run a little narrower than the strip's default term width, so a
      full strip fits beside the Basis and menu columns with room to breathe. */
