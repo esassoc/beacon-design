@@ -199,42 +199,6 @@ summary.esa-button--variant-chrome:focus-visible {
   line-height: var(--typography-meta-line-height);
   letter-spacing: var(--typography-meta-letter-spacing);
 }
-.bcn-ptd__grid {
-  block-size: calc(100vh - 340px);
-  min-block-size: 26rem;
-  inline-size: 100%;
-}
-.bcn-ptd .ag-row {
-  cursor: pointer;
-}
-.bcn-ptd .bcn-ptd__num {
-  font-variant-numeric: tabular-nums;
-}
-.bcn-ptd .bcn-ptd__strip {
-  align-items: center;
-  gap: var(--spacing-300);
-  block-size: 100%;
-  display: flex;
-}
-.bcn-ptd .bcn-ptd__range-figures {
-  font-variant-numeric: tabular-nums;
-  flex: 0 0 4.5rem;
-}
-.bcn-ptd .bcn-ptd__link {
-  color: var(--color-content-link);
-  text-decoration: underline;
-}
-.bcn-ptd .bcn-ptd__link:hover {
-  color: var(--color-content-link-hover, var(--color-content-link));
-}
-.bcn-ptd .bcn-ptd__rules {
-  padding-block: var(--spacing-050);
-  align-items: center;
-}
-.bcn-ptd .ag-cell-wrap-text {
-  padding-block: var(--spacing-200);
-  line-height: 1.35;
-}
 .bcn-key-value__key .esa-icon {
   color: var(--color-content-default-tertiary);
 }
@@ -372,6 +336,42 @@ summary.esa-button--variant-chrome:focus-visible {
 }
 .bcn-gfoot__filtered[hidden] {
   display: none;
+}
+.bcn-ptd__grid {
+  block-size: calc(100vh - 340px);
+  min-block-size: 26rem;
+  inline-size: 100%;
+}
+.bcn-ptd .ag-row {
+  cursor: pointer;
+}
+.bcn-ptd .bcn-ptd__num {
+  font-variant-numeric: tabular-nums;
+}
+.bcn-ptd .bcn-ptd__strip {
+  align-items: center;
+  gap: var(--spacing-300);
+  block-size: 100%;
+  display: flex;
+}
+.bcn-ptd .bcn-ptd__range-figures {
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 4.5rem;
+}
+.bcn-ptd .bcn-ptd__link {
+  color: var(--color-content-link);
+  text-decoration: underline;
+}
+.bcn-ptd .bcn-ptd__link:hover {
+  color: var(--color-content-link-hover, var(--color-content-link));
+}
+.bcn-ptd .bcn-ptd__rules {
+  padding-block: var(--spacing-050);
+  align-items: center;
+}
+.bcn-ptd .ag-cell-wrap-text {
+  padding-block: var(--spacing-200);
+  line-height: 1.35;
 }
 .stack {
   --gap: var(--spacing-400, 1rem);

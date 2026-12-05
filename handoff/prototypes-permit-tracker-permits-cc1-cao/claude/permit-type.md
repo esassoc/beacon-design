@@ -19,10 +19,10 @@ What the permit's type says in general (level, how long it stays valid, typical 
 
 ## Components
 
-- `bcn-gl` (spoke) · `src/components/bcn/BcnGoverningLaw.astro`
-- `bcn-pti` (spoke) · `src/components/bcn/BcnPermitTypeInfo.astro`
-- `esa-badge` (hub) · `packages/ecology/src/components/esa-badge.astro` → use `ui-badge` in the Beacon app
-- `esa-card` (hub) · `packages/ecology/src/components/esa-card.astro`
+- `bcn-gl` (spoke) · `src\components\bcn\BcnGoverningLaw.astro`
+- `bcn-pti` (spoke) · `src\components\bcn\BcnPermitTypeInfo.astro`
+- `esa-badge` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-badge` in the Beacon app
+- `esa-card` (hub) · `packages\ecology\src\components\esa-card.astro`
 
 ## Markup
 
@@ -171,14 +171,14 @@ _5 repeated elements are collapsed in the markup below; the comments say where._
   <template data-pti-badge="suggested"
     ><span
       class="esa-badge esa-badge--info esa-badge--md typography-microcopy-sm-strong"
-      data-astro-cid-yahmuvtj=""
-      ><span class="esa-badge__text" data-astro-cid-yahmuvtj="">AI suggested</span></span
+      data-astro-cid-v3fnotwi=""
+      ><span class="esa-badge__text" data-astro-cid-v3fnotwi="">AI suggested</span></span
     ></template
   ><template data-pti-badge="edited"
     ><span
       class="esa-badge esa-badge--warning esa-badge--md typography-microcopy-sm-strong"
-      data-astro-cid-yahmuvtj=""
-      ><span class="esa-badge__text" data-astro-cid-yahmuvtj="">Edited, not validated</span></span
+      data-astro-cid-v3fnotwi=""
+      ><span class="esa-badge__text" data-astro-cid-v3fnotwi="">Edited, not validated</span></span
     ></template
   ><!-- …and 3 more like this (<template>) -->
 </div>
@@ -234,40 +234,17 @@ _5 repeated elements are collapsed in the markup below; the comments say where._
   clip: rect(0 0 0 0);
   clip-path: inset(50%);
 }
-.typography-body-md {
-  font-family: var(--typography-body-md-font-family);
-  font-size: var(--typography-body-md-font-size);
-  font-weight: var(--typography-body-md-font-weight);
-  line-height: var(--typography-body-md-line-height);
-  letter-spacing: var(--typography-body-md-letter-spacing);
-}
-.typography-body-sm {
-  font-family: var(--typography-body-sm-font-family);
-  font-size: var(--typography-body-sm-font-size);
-  font-weight: var(--typography-body-sm-font-weight);
-  line-height: var(--typography-body-sm-line-height);
-  letter-spacing: var(--typography-body-sm-letter-spacing);
-}
-.typography-label-md-strong {
-  font-family: var(--typography-label-md-strong-font-family);
-  font-size: var(--typography-label-md-strong-font-size);
-  font-weight: var(--typography-label-md-strong-font-weight);
-  line-height: var(--typography-label-md-strong-line-height);
-  letter-spacing: var(--typography-label-md-strong-letter-spacing);
-}
-.typography-microcopy-sm-strong {
-  font-family: var(--typography-microcopy-sm-strong-font-family);
-  font-size: var(--typography-microcopy-sm-strong-font-size);
-  font-weight: var(--typography-microcopy-sm-strong-font-weight);
-  line-height: var(--typography-microcopy-sm-strong-line-height);
-  letter-spacing: var(--typography-microcopy-sm-strong-letter-spacing);
-}
-.typography-title-sm-strong {
-  font-family: var(--typography-title-sm-strong-font-family);
-  font-size: var(--typography-title-sm-strong-font-size);
-  font-weight: var(--typography-title-sm-strong-font-weight);
-  line-height: var(--typography-title-sm-strong-line-height);
-  letter-spacing: var(--typography-title-sm-strong-letter-spacing);
+.visually-hidden {
+  white-space: nowrap;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  border: 0;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  position: absolute;
+  overflow: hidden;
 }
 .esa-badge {
   --_badge-bg: var(--badge-bg, var(--color-background-elevation-raised, #fcfcfc));
@@ -321,6 +298,41 @@ _5 repeated elements are collapsed in the markup below; the comments say where._
   .esa-badge {
     border: 1px solid canvastext;
   }
+}
+.typography-body-md {
+  font-family: var(--typography-body-md-font-family);
+  font-size: var(--typography-body-md-font-size);
+  font-weight: var(--typography-body-md-font-weight);
+  line-height: var(--typography-body-md-line-height);
+  letter-spacing: var(--typography-body-md-letter-spacing);
+}
+.typography-body-sm {
+  font-family: var(--typography-body-sm-font-family);
+  font-size: var(--typography-body-sm-font-size);
+  font-weight: var(--typography-body-sm-font-weight);
+  line-height: var(--typography-body-sm-line-height);
+  letter-spacing: var(--typography-body-sm-letter-spacing);
+}
+.typography-label-md-strong {
+  font-family: var(--typography-label-md-strong-font-family);
+  font-size: var(--typography-label-md-strong-font-size);
+  font-weight: var(--typography-label-md-strong-font-weight);
+  line-height: var(--typography-label-md-strong-line-height);
+  letter-spacing: var(--typography-label-md-strong-letter-spacing);
+}
+.typography-microcopy-sm-strong {
+  font-family: var(--typography-microcopy-sm-strong-font-family);
+  font-size: var(--typography-microcopy-sm-strong-font-size);
+  font-weight: var(--typography-microcopy-sm-strong-font-weight);
+  line-height: var(--typography-microcopy-sm-strong-line-height);
+  letter-spacing: var(--typography-microcopy-sm-strong-letter-spacing);
+}
+.typography-title-sm-strong {
+  font-family: var(--typography-title-sm-strong-font-family);
+  font-size: var(--typography-title-sm-strong-font-size);
+  font-weight: var(--typography-title-sm-strong-font-weight);
+  line-height: var(--typography-title-sm-strong-line-height);
+  letter-spacing: var(--typography-title-sm-strong-letter-spacing);
 }
 .bcn-pti .bcn-pti__facts {
   margin: 0;
@@ -439,18 +451,6 @@ _5 repeated elements are collapsed in the markup below; the comments say where._
 }
 .esa-card__body {
   padding: var(--_card-padding);
-}
-.visually-hidden {
-  white-space: nowrap;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  border: 0;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  position: absolute;
-  overflow: hidden;
 }
 ```
 

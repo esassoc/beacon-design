@@ -1,384 +1,189 @@
 # What's-new popover (the doorway in)
 
-Release Notes · source prototype: https://esassoc.github.io/beacon-design/prototypes/release-notes/
-
-![What's-new popover (the doorway in), desktop](https://esassoc.github.io/beacon-design/handoff/prototypes-release-notes/claude/what-s-new-popover-the-doorway-in.desktop.png)
-
-Phone width: https://esassoc.github.io/beacon-design/handoff/prototypes-release-notes/claude/what-s-new-popover-the-doorway-in.phone.png
-
-The app-wide entry point to this page: a popover above the floating help bar with the latest release's version pill and date, its features, one row per earlier release, and an "All release notes" footer.
+The app-wide entry point to this page: a popover anchored above the floating help bar listing the newest release's headline stories, each deep-linking to that release on this page, with an "All release notes →" footer. It is how a user finds out something shipped without going looking.
 
 ## Key decisions
-
-- Derived, not curated separately: the entries are LATEST_RELEASE.features, so the popover and the post always agree.
-- Each entry is the feature title (serif) over its one-sentence `summary`, written for the popover. No clamping or ellipsis; the page has the full paragraph.
-- Each entry links to `<release-notes>#<release anchor>-<feature id>`, landing on the feature itself.
-- Under "Earlier", the two releases before the latest get one row each: a smaller version pill and that release's feature titles joined by " · ", linking to the release's anchor. No dates on these rows.
-- No screenshots and no unread dot: the button is a doorway, not a notifier.
-- The panel is the esa-popover lego (position="top", trigger="click"), which owns open/close, Esc and outside-click. The bar's own script only fits the panel to narrow screens.
+- Framed by RELEASE, not by date alone: the panel header pairs the "What's new" title with the latest version and its long date, mirroring the quiet meta line the release itself carries. The popover and the page state the same fact the same way.
+- Entries are text-only — a serif title over a sans blurb, matching the stream's typographic voice. Per-entry icons were tried and dropped: they added chrome without adding information.
+- Every entry links to `<release-notes>#<anchor>` — the anchor is a field on the entry record, so an entry always lands on the release it belongs to.
+- The panel is the esa-popover lego (position="top", trigger="click"), which owns open/close, Esc, and outside-click. The bar's own script only persists the seen state.
+- The bar is dark glass but this panel stays a white content surface — chrome and content are visibly different materials.
+- WHATS_NEW is a curated authored record (the top three headline stories of the newest release), not a derivation over every entry — the point is editorial selection.
 
 ## Gotchas
-
-- Trigger the popover from the real button.
-- esa-popover exposes no public padding or radius hook, so the bar sets its private --_popover-padding, --_popover-radius and --_popover-bg.
+- The unread dot is retired by writing the NEWEST ENTRY DATE to localStorage, not a boolean — that is what makes the dot come back when the next release ships.
+- Trigger the popover from a real button; the dot is an aria-hidden decoration and must not be the click target on its own.
+- The panel must layer above the floating bar and above page content, and it opens upward — verify it does not clip at the viewport bottom on short windows.
 
 ## Done when
-
-- Clicking What's new opens a white panel above the bar headed by the latest version pill and date; it lists that release's features with a one-sentence summary each; clicking one lands on that feature on this page; each Earlier row lands on that release.
-
-## Components
-
-- `bcn-help-bar` (spoke) · `src/components/bcn/BcnHelpBar.astro`
-- `esa-icon` (hub) · `packages/ecology/src/components/esa-icon.astro`
+- Clicking What's new opens a white panel above the bar headed by the latest version and date; each entry is a serif title over a blurb with no icon; clicking one lands on that release on this page; "All release notes →" opens the page itself; the unread dot is gone afterward and stays gone on reload.
 
 ## Markup
-
 ```html
-<div slot="content" class="bcn-help-bar__panel" style="--_room: 1112px; --_room-h: 703px">
-  <p class="bcn-help-bar__panel-release">
-    <span class="bcn-help-bar__pill">1.41.0</span
-    ><time class="bcn-help-bar__panel-date" datetime="2026-10-13">October 13, 2026</time>
-  </p>
-  <p class="bcn-help-bar__panel-title">What's New</p>
+<div slot="content" class="bcn-help-bar__panel">
+  <header class="bcn-help-bar__panel-header">
+    <p class="bcn-help-bar__panel-title">What's new</p>
+    <p class="bcn-help-bar__panel-release">
+      1.33.0 · <time datetime="2026-06-02">Jun 2, 2026</time>
+    </p>
+  </header>
   <ul class="bcn-help-bar__panel-list">
-    <li>
+    <li class="bcn-help-bar__panel-item">
       <a
         class="bcn-help-bar__panel-link"
-        href="/beacon-design/prototypes/release-notes#v1-41-0-lists"
-        ><span class="bcn-help-bar__panel-item-title">Lists replace Action Lists</span
-        ><span class="bcn-help-bar__panel-item-text"
-          >One Lists page per project holds action lists and commitment lists.</span
-        ></a
+        href="/beacon-design/prototypes/release-notes#v1-33-0"
+        ><p class="bcn-help-bar__panel-item-title">Commitment Lists</p>
+        <p class="bcn-help-bar__panel-item-blurb">
+          Save a filtered view of commitments as a reusable, named List, then reopen it
+          anytime to scope the grid to just its members.
+        </p></a
       >
     </li>
-    <li>
+    <li class="bcn-help-bar__panel-item">
       <a
         class="bcn-help-bar__panel-link"
-        href="/beacon-design/prototypes/release-notes#v1-41-0-monitoring-dashboard"
-        ><span class="bcn-help-bar__panel-item-title">Configurable Monitoring Portal dashboard</span
-        ><span class="bcn-help-bar__panel-item-text"
-          >Admins build the dashboard from a gallery of widgets.</span
-        ></a
+        href="/beacon-design/prototypes/release-notes#v1-33-0"
+        ><p class="bcn-help-bar__panel-item-title">Evidence of Compliance</p>
+        <p class="bcn-help-bar__panel-item-blurb">
+          Every Evidence of Compliance record now lives in one Data Catalog grid with
+          Project, Component, and Work Area scope selectors, instead of separate tabs on
+          each page.
+        </p></a
       >
     </li>
-    <li>
+    <li class="bcn-help-bar__panel-item">
       <a
         class="bcn-help-bar__panel-link"
-        href="/beacon-design/prototypes/release-notes#v1-41-0-list-evidence"
-        ><span class="bcn-help-bar__panel-item-title">Evidence for a whole action list</span
-        ><span class="bcn-help-bar__panel-item-text"
-          >Save one set of evidence to every action on a component.</span
-        ></a
+        href="/beacon-design/prototypes/release-notes#v1-33-0"
+        ><p class="bcn-help-bar__panel-item-title">Commitment Compliance</p>
+        <p class="bcn-help-bar__panel-item-blurb">
+          A new Monitoring Portal section shows which commitments are out of compliance
+          and the field observations driving it, matched by species.
+        </p></a
       >
     </li>
   </ul>
-  <div class="bcn-help-bar__panel-prev">
-    <p class="bcn-help-bar__panel-earlier">Earlier</p>
-    <ul class="bcn-help-bar__panel-prev-list">
-      <li>
-        <a
-          class="bcn-help-bar__panel-prev-link"
-          href="/beacon-design/prototypes/release-notes#v1-40-0"
-          ><span class="bcn-help-bar__pill bcn-help-bar__pill--sm">1.40.0</span
-          ><span class="bcn-help-bar__panel-prev-text"
-            >Component dashboards&nbsp;· Evidence upload in the evidence drawer</span
-          ></a
-        >
-      </li>
-      <li>
-        <a
-          class="bcn-help-bar__panel-prev-link"
-          href="/beacon-design/prototypes/release-notes#v1-39-0"
-          ><span class="bcn-help-bar__pill bcn-help-bar__pill--sm">1.39.0</span
-          ><span class="bcn-help-bar__panel-prev-text"
-            >Project dashboard homepage&nbsp;· Global search ranking and results</span
-          ></a
-        >
-      </li>
-    </ul>
+  <div class="bcn-help-bar__panel-footer">
+    <a class="bcn-help-bar__panel-all" href="/beacon-design/prototypes/release-notes"
+      >All release notes<span class="bcn-help-bar__panel-all-arrow" aria-hidden="true"
+        >→</span
+      ></a
+    >
   </div>
-  <a class="bcn-help-bar__panel-all" href="/beacon-design/prototypes/release-notes"
-    >All release notes
-    <span class="esa-icon esa-icon--sm" aria-hidden="true"
-      ><svg
-        width="16"
-        height="16"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        focusable="false"
-      >
-        <path d="M5 12h14"></path>
-        <path d="m12 5 7 7-7 7"></path></svg></span
-  ></a>
 </div>
 ```
 
 ## Styles
-
 ```css
-.bcn-search-trigger .esa-icon {
-  color: var(--color-content-default-tertiary);
-  flex: none;
-}
 .bcn-help-bar__panel {
-  width: min(400px, var(--_room, 400px));
-  max-block-size: var(--_room-h, none);
+  width: 340px;
+  max-width: 84vw;
   color: var(--color-content-default);
-  white-space: normal;
-  text-align: start;
-  flex-direction: column;
-  display: flex;
-  overflow-y: auto;
 }
-:where(.bcn-help-bar__panel) p {
+.bcn-help-bar__panel-header {
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--spacing-200);
+  margin: 0 0 var(--spacing-300);
+  display: flex;
+}
+.bcn-help-bar__panel-title {
+  font-size: var(--font-size-200, 0.9375rem);
+  font-weight: var(--typography-font-weight-semibold);
+  color: var(--color-content-default);
   margin: 0;
 }
 .bcn-help-bar__panel-release {
-  align-items: center;
-  gap: 10px;
-  display: flex;
-}
-.bcn-help-bar__pill {
-  padding: 3px var(--spacing-200);
-  background: color-mix(in srgb, var(--color-content-brand) 10%, transparent);
-  color: var(--color-content-brand);
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: var(--typography-font-weight-medium);
-  font-variant-numeric: tabular-nums;
-  border-radius: 7px;
-  flex: none;
-}
-.bcn-help-bar__pill--sm {
-  border-radius: 6px;
-  padding: 2px 6px;
-  font-size: 12px;
-  line-height: 16px;
-}
-.bcn-help-bar__panel-date,
-.bcn-help-bar__panel-earlier {
+  font-size: var(--font-size-150, 0.875rem);
   color: var(--color-content-default-tertiary);
-  font-size: 13px;
-  line-height: 18px;
-}
-.bcn-help-bar__panel-title,
-.bcn-help-bar__panel-item-title {
-  font-family: var(--font-decorative);
-  font-weight: var(--typography-font-weight-medium);
-  color: var(--color-content-default);
-}
-.bcn-help-bar__panel-title {
-  margin: 12px 0 4px;
-  font-size: 24px;
-  line-height: 30px;
+  white-space: nowrap;
+  margin: 0;
 }
 .bcn-help-bar__panel-list {
+  gap: var(--spacing-200);
+  flex-direction: column;
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.bcn-help-bar__panel-list li + li {
-  border-block-start: 1px solid var(--color-border-default-subtle);
+  display: flex;
 }
 .bcn-help-bar__panel-link {
-  gap: var(--spacing-050);
+  padding: var(--spacing-150) var(--spacing-150);
+  margin: 0 calc(var(--spacing-150) * -1);
+  border-radius: var(--radius-200, 8px);
   color: inherit;
-  flex-direction: column;
-  padding-block: 14px;
+  transition: background var(--transition-fast, 0.15s ease);
   text-decoration: none;
-  display: flex;
+  display: block;
+}
+.bcn-help-bar__panel-link:hover {
+  background: var(--color-background-elevation-sunken);
+}
+.bcn-help-bar__panel-link:focus-visible {
+  outline: 2px solid var(--color-content-link);
+  outline-offset: 2px;
 }
 .bcn-help-bar__panel-item-title {
-  transition: color var(--transition-fast, 0.15s ease);
-  font-size: 17px;
-  line-height: 23px;
+  font-family: var(--font-decorative);
+  font-size: 1.0625rem;
+  font-weight: var(--typography-font-weight-semibold);
+  color: var(--color-content-default);
+  margin: 0 0 2px;
+  line-height: 1.3;
 }
-.bcn-help-bar__panel-link:hover .bcn-help-bar__panel-item-title {
-  color: var(--color-content-brand);
-}
-.bcn-help-bar__panel-item-text {
-  color: var(--color-content-default-tertiary);
-  font-size: 14px;
-  line-height: 21px;
-}
-.bcn-help-bar__panel-link:focus-visible,
-.bcn-help-bar__panel-prev-link:focus-visible,
-.bcn-help-bar__panel-all:focus-visible {
-  outline: 2px solid var(--color-content-link);
-  outline-offset: 1px;
-  border-radius: var(--radius-md);
-}
-.bcn-help-bar__panel-prev {
-  border-block-start: 1px solid var(--color-border-default-subtle);
-}
-.bcn-help-bar__panel-earlier {
-  font-weight: var(--typography-font-weight-medium);
-  padding-block: 14px 6px;
-}
-.bcn-help-bar__panel-prev-list {
-  margin: 0 calc(var(--spacing-200) * -1) 14px;
-  padding: 0;
-  list-style: none;
-}
-.bcn-help-bar__panel-prev-link {
-  padding: 6px var(--spacing-200);
-  border-radius: var(--radius-lg);
+.bcn-help-bar__panel-item-blurb {
+  font-size: var(--font-size-150, 0.875rem);
+  font-weight: var(--typography-font-weight-regular, 400);
   color: var(--color-content-default-secondary);
-  transition:
-    background var(--transition-fast, 0.15s ease),
-    color var(--transition-fast, 0.15s ease);
-  align-items: flex-start;
-  gap: 10px;
-  text-decoration: none;
-  display: flex;
+  margin: 0;
+  line-height: 1.45;
 }
-.bcn-help-bar__panel-prev-link .bcn-help-bar__pill--sm {
-  margin-block-start: 2px;
-}
-.bcn-help-bar__panel-prev-link:hover {
-  background: var(--color-background-elevation-sunken);
-  color: var(--color-content-brand);
-}
-.bcn-help-bar__panel-prev-text {
-  font-size: 14px;
-  line-height: 20px;
+.bcn-help-bar__panel-footer {
+  margin-top: var(--spacing-300);
+  padding-top: var(--spacing-250, 0.625rem);
+  border-top: 1px solid var(--color-border-default);
 }
 .bcn-help-bar__panel-all {
-  align-items: center;
-  gap: var(--spacing-100);
-  border-block-start: 1px solid var(--color-border-default-subtle);
-  inline-size: 100%;
-  font-size: 14px;
-  line-height: 20px;
+  font-size: var(--font-size-150, 0.875rem);
   font-weight: var(--typography-font-weight-medium);
-  color: var(--color-content-brand);
-  align-self: flex-start;
-  padding-block-start: 14px;
+  color: var(--color-content-link);
+  align-items: center;
+  gap: 4px;
   text-decoration: none;
   display: inline-flex;
 }
 .bcn-help-bar__panel-all:hover {
   text-decoration: underline;
 }
-.bcn-admin-btn .esa-icon {
-  block-size: 14px;
-  inline-size: 14px;
+.bcn-help-bar__panel-all:focus-visible {
+  outline: 2px solid var(--color-content-link);
+  outline-offset: 2px;
+  border-radius: 2px;
 }
-.bcn-gd__label .esa-icon {
-  color: var(--color-content-default-tertiary);
-  flex: none;
-}
-.bcn-gd-row .esa-icon {
-  color: var(--color-content-default-tertiary);
-  flex: none;
-}
-.bcn-disclosure .esa-icon {
+.bcn-help-bar__panel-all-arrow {
   transition: transform 0.15s;
 }
-.bcn-disclosure[aria-expanded="false"] .esa-icon {
-  transform: rotate(-90deg);
-}
-@media (prefers-reduced-motion: reduce) {
-  .bcn-disclosure .esa-icon {
-    transition: none;
-  }
-}
-.bcn-ev-staging__title .esa-icon {
-  color: var(--color-content-default-tertiary);
-  flex: none;
-}
-.bcn-ev-targets__title .esa-icon {
-  color: var(--color-content-default-tertiary);
-  flex: none;
-}
-.user-panel__item .esa-icon {
-  color: var(--bcn-gray-500);
-}
-.user-panel__item--danger .esa-icon {
-  color: var(--color-background-utility-danger);
-}
-.project-switcher__trigger > .esa-icon:first-child {
-  color: var(--bcn-gray-500);
-  flex-shrink: 0;
-}
-.nav-section__header:hover .esa-icon,
-.nav-section--active .nav-section__header,
-.nav-section--active .nav-section__header .esa-icon {
-  color: var(--color-background-brand);
-}
-.nav-section__header > .esa-icon:first-child {
-  color: var(--bcn-gray-950);
-  flex-shrink: 0;
-  transition: color 0.15s;
-}
-.nav-section__header > .esa-icon:last-child {
-  color: var(--bcn-gray-400);
-  flex-shrink: 0;
-  transition:
-    transform 0.15s,
-    opacity 0.2s ease-in-out;
-}
-.nav-section--collapsed .nav-section__header > .esa-icon:last-child {
-  transform: rotate(-90deg);
-}
-.side-nav.collapsed .nav-section__title,
-.side-nav.collapsed .nav-section__header > .esa-icon:last-child {
-  display: none;
-}
-.esa-icon {
-  --_icon-size: var(--icon-size-md, 20px);
-  width: var(--_icon-size);
-  height: var(--_icon-size);
-  color: inherit;
-  justify-content: center;
-  align-items: center;
-  display: inline-flex;
-}
-.esa-icon--sm {
-  --_icon-size: var(--icon-size-sm, 16px);
-}
-.esa-icon svg {
-  width: var(--_icon-size);
-  height: var(--_icon-size);
-  display: block;
-}
-.breadcrumbs__items .esa-icon {
-  color: var(--bcn-gray-400);
-}
-.page-layout__title h1 .esa-icon {
-  color: var(--page-title-icon-color, var(--bcn-gray-1000));
-  flex-shrink: 0;
+.bcn-help-bar__panel-all:hover .bcn-help-bar__panel-all-arrow {
+  transform: translate(2px);
 }
 ```
 
 ## Tokens
-
-| Token | Value | Tier |
-|---|---|---|
-| `--bcn-gray-1000` | `#000` | component |
-| `--bcn-gray-400` | `#989898` | component |
-| `--bcn-gray-500` | `#7c7c7c` | component |
-| `--bcn-gray-950` | `#292929` | component |
-| `--color-background-brand` | `#005862` | semantic |
-| `--color-background-elevation-sunken` | `#efefef` | semantic |
-| `--color-background-utility-danger` | `#ce2c31` | semantic |
-| `--color-border-default-subtle` | `#efefef` | semantic |
-| `--color-content-brand` | `#005862` | semantic |
-| `--color-content-default` | `#3d3d3d` | semantic |
-| `--color-content-default-secondary` | `#525252` | semantic |
-| `--color-content-default-tertiary` | `#656565` | semantic |
-| `--color-content-link` | `#005862` | semantic |
-| `--font-decorative` | `"Besley", serif` | component |
-| `--icon-size-md` | `20px` | primitive |
-| `--icon-size-sm` | `16px` | primitive |
-| `--radius-lg` | `.75rem` | semantic |
-| `--radius-md` | `.25rem` | semantic |
-| `--spacing-050` | `.125rem` | primitive |
-| `--spacing-100` | `.25rem` | primitive |
-| `--spacing-200` | `.5rem` | primitive |
-| `--transition-fast` | `.15s ease` | semantic |
-| `--typography-font-weight-medium` | `500` | semantic |
+- `--color-background-elevation-sunken`: #efefef _(semantic)_
+- `--color-border-default`: #dcdcdc _(semantic)_
+- `--color-content-default`: #3d3d3d _(semantic)_
+- `--color-content-default-secondary`: #525252 _(semantic)_
+- `--color-content-default-tertiary`: #656565 _(semantic)_
+- `--color-content-link`: #005862 _(semantic)_
+- `--font-decorative`: "Besley", serif _(component)_
+- `--font-size-150`: clamp(.6875rem, .61rem + .38vw, .875rem) _(primitive)_
+- `--font-size-200`: clamp(.75rem, .66rem + .44vw, .9375rem) _(primitive)_
+- `--radius-200`: .5rem _(primitive)_
+- `--spacing-150`: .375rem _(primitive)_
+- `--spacing-200`: .5rem _(primitive)_
+- `--spacing-250`: .625rem _(primitive)_
+- `--spacing-300`: .75rem _(primitive)_
+- `--transition-fast`: .15s ease _(semantic)_
+- `--typography-font-weight-medium`: 500 _(semantic)_
+- `--typography-font-weight-regular`: 400 _(semantic)_
+- `--typography-font-weight-semibold`: 550 _(semantic)_
