@@ -19,12 +19,14 @@ interface Props {
    * overflow tag sitting beside one). Extending this component keeps a single definition
    * of the chip's metrics; a hand-matched copy would drift the first time either moved.
    */
-  tone?: 'commitment' | 'neutral';
+  /** `record` — the same mono chip in brand teal for IDs that are not commitments
+   *  (equipment units, daily reports); the purple stays reserved for commitments. */
+  tone?: 'commitment' | 'neutral' | 'record';
 }
 const { code, size = 'md', tone = 'commitment' } = Astro.props;
 ---
 
-<span class:list={['bcn-cbadge', `bcn-cbadge--${size}`, tone === 'neutral' && 'bcn-cbadge--neutral']}>{code}</span>
+<span class:list={['bcn-cbadge', `bcn-cbadge--${size}`, tone === 'neutral' && 'bcn-cbadge--neutral', tone === 'record' && 'bcn-cbadge--record']}>{code}</span>
 
 <style>
   .bcn-cbadge {
@@ -44,6 +46,13 @@ const { code, size = 'md', tone = 'commitment' } = Astro.props;
   .bcn-cbadge--sm {
     font-size: 0.75rem;
     padding: 1px var(--spacing-150);
+  }
+  /* Same mono chip for a record that is NOT a commitment (equipment units, daily
+     reports): the purple is reserved for commitments (Andy, 2026-12-01), so these wear
+     the brand teal. bcn-lego-checked: same component, one more tone. */
+  .bcn-cbadge--record {
+    color: var(--color-content-brand);
+    background: color-mix(in srgb, var(--color-content-brand) 10%, white);
   }
   /* Same chip, no entity colour — the gray companion. */
   .bcn-cbadge--neutral {

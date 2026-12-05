@@ -1,0 +1,120 @@
+---
+// GHG Emissions — one daily report: what it adds to the construction year, written as
+// equation strips (horsepower × load factor × hours × CO2 factor = t CO2e) beside the
+// source document Beacon read. Missing terms are where triage happens: the generator's
+// "ran full shift" opens the choice popover, and "Create an assumption" opens the new
+// rule panel; saving it applies at once (no approval step, Andy 2026-11-30).
+// A document you review gets a page; records (unit, factor set, assumption) open in the
+// right slide-in panels, the same ones the Data tab uses.
+import AppShell from '../../../../layouts/AppShell.astro';
+import PageLayout from '../../../../layouts/PageLayout.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnGhgEstimate from '../../../../components/bcn/BcnGhgEstimate.astro';
+import BcnGhgSourceReport from '../../../../components/bcn/BcnGhgSourceReport.astro';
+import BcnGhgReportLayout from '../../../../components/bcn/BcnGhgReportLayout.astro';
+import BcnGhgReportDetails from '../../../../components/bcn/BcnGhgReportDetails.astro';
+import BcnGhgReportStatus from '../../../../components/bcn/BcnGhgReportStatus.astro';
+import BcnGhgEquipmentPanel from '../../../../components/bcn/BcnGhgEquipmentPanel.astro';
+import BcnGhgFactorPanel from '../../../../components/bcn/BcnGhgFactorPanel.astro';
+import BcnGhgAssumptionPanel from '../../../../components/bcn/BcnGhgAssumptionPanel.astro';
+import BcnGhgLinePanel from '../../../../components/bcn/BcnGhgLinePanel.astro';
+import BcnGhgCalcPanel from '../../../../components/bcn/BcnGhgCalcPanel.astro';
+import {
+  DAILY_REPORTS,
+  DR_0115_DOCUMENT,
+  CHART_DECREASING,
+  MONITORING_NAV,
+  PROJECT,
+  contractorName,
+  linesFor,
+  reportLink,
+  unit,
+} from '../../../../data/ghg-emissions';
+import { withBase } from '../../../../lib/base';
+
+export function getStaticPaths() {
+  return DAILY_REPORTS.map((r) => ({ params: { id: r.id.toLowerCase() } }));
+}
+
+const { id } = Astro.params;
+const index = DAILY_REPORTS.findIndex((r) => r.id.toLowerCase() === id);
+const base = DAILY_REPORTS[index];
+const report = { ...base, lines: linesFor(base) };
+// The queue runs newest first, so "previous day" is the next row down.
+const older = DAILY_REPORTS[index + 1];
+const newer = DAILY_REPORTS[index - 1];
+
+// The document type names the page: a daily report, or an uploaded log or sheet.
+const docType = report.docType ?? 'Daily Report';
+const isDaily = docType === 'Daily Report';
+
+// Reports without a hand-built document get one written from their lines.
+const doc =
+  report.id === 'DR-0115'
+    ? DR_0115_DOCUMENT
+    : {
+        ...DR_0115_DOCUMENT,
+        file: report.file,
+        letterhead: contractorName(report.contractorId).toUpperCase(),
+        title: isDaily ? `Daily Construction Report No. ${report.id.slice(3)}` : docType,
+        header: isDaily
+          ? `Anderson Dam Seismic Retrofit Project. Date: ${report.dateLabel}. Shift: 7:00 to 17:30.`
+          : `Anderson Dam Seismic Retrofit Project. Period: ${report.period ?? report.dateLabel}. Received through ProjectMates.`,
+        work: isDaily ? DR_0115_DOCUMENT.work : '',
+        personnel: isDaily ? DR_0115_DOCUMENT.personnel : '',
+        equipment: report.lines.map((l) => ({ unitId: l.unitId, isNew: unit(l.unitId)?.isNew, text: l.reportText ?? '' })),
+      };
+---
+
+<!-- manifest:
+  layout: stack(lg)
+  sections:
+    - estimate and source split -> bcn-ghg-report-layout
+    - report details and Finalize Report -> bcn-ghg-report-details
+    - status beside the title -> bcn-ghg-report-status
+    - estimate card (total, equation strips, assumptions applied) -> bcn-ghg-estimate
+    - source document -> bcn-ghg-source-report
+    - equipment panel -> bcn-ghg-equipment-panel
+    - factor set panel -> bcn-ghg-factor-panel
+    - assumption panel -> bcn-ghg-assumption-panel
+    - remove a line -> bcn-ghg-line-panel
+    - edit a line's calculation, add an emission source -> bcn-ghg-calc-panel
+-->
+<AppShell
+  title={`${docType} ${report.id} — GHG Emissions`}
+  activeNavId="ghg-emissions"
+  expandedSections={['monitoring']}
+  sectionItems={{ monitoring: MONITORING_NAV }}
+  tenantName={PROJECT.tenant}
+  projectName={PROJECT.project}
+>
+  <PageLayout
+    title={`${docType} ${report.id}`}
+    icon="chart-column-decreasing"
+    iconPaths={CHART_DECREASING}
+    iconColor="var(--color-content-brand)"
+    breadcrumbs={[
+      { label: PROJECT.project, href: '#project' },
+      { label: 'GHG Emissions', href: withBase('/prototypes/ghg-emissions') },
+      { label: report.id },
+    ]}
+  >
+    <BcnGhgReportStatus status={report.status} slot="title-badge" />
+    <span slot="utilities">
+      <EsaButton variant="ghost" size="sm" iconOnly icon="chevron-left" label="Previous report" href={older ? reportLink(older.id) : undefined} disabled={!older} />
+      <EsaButton variant="ghost" size="sm" iconOnly icon="chevron-right" label="Next report" href={newer ? reportLink(newer.id) : undefined} disabled={!newer} />
+    </span>
+
+    <BcnGhgReportLayout>
+      <BcnGhgEstimate report={report} />
+      <BcnGhgReportDetails report={report} slot="details" />
+      <BcnGhgSourceReport doc={doc} slot="document" />
+    </BcnGhgReportLayout>
+  </PageLayout>
+
+  <BcnGhgEquipmentPanel />
+  <BcnGhgFactorPanel />
+  <BcnGhgAssumptionPanel />
+  <BcnGhgLinePanel />
+  <BcnGhgCalcPanel />
+</AppShell>
