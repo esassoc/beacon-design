@@ -82,4 +82,6 @@ export default [
   'permits-permits',
   'permits-permit',
   'permits-permit-types',
+  'ghg-emissions-index',
+  'ghg-emissions-report',
 ];
