@@ -1,0 +1,1 @@
+var e=e=>`/beacon-design/preview/comp-mitigation/`+e.replace(/^\//,``);export{e as t};
