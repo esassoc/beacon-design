@@ -32,7 +32,8 @@
 //   actions — optional; the clear-all, pinned right on the bottom band.
 //
 // The top band renders only when `lead` or `search` is filled, so a filters-only bar
-// collapses to a single band instead of leaving an empty strip.
+// collapses to a single band instead of leaving an empty strip. The bottom band follows the
+// same rule: no facets, sort, search or clear to hold, no band.
 //
 // bcn-lego-checked: no esa-* lego is a two-band filter-bar CARD. esa-filter-container is
 // only the flex row of dropdowns (composed INSIDE here, not reimplemented); esa-search-panel
@@ -67,6 +68,7 @@ const searchOnTop = hasSearch && searchPlacement === 'top';
 const searchInFilters = hasSearch && searchPlacement === 'filters';
 const hasTop = hasLead || hasScope || searchOnTop;
 const hasActions = Astro.slots.has('actions');
+const hasBottom = Astro.slots.has('default') || hasSort || searchInFilters || hasActions;
 ---
 
 <div class:list={['bcn-filterbar', compact && 'bcn-filterbar--compact']}>
@@ -94,6 +96,7 @@ const hasActions = Astro.slots.has('actions');
     )
   }
 
+  {hasBottom && (
   <div class="bcn-filterbar__bottom">
     {/* Passing filtersLabel="" drops the label entirely — a bar whose facets are each
         labelled already has nothing for a leading "Filters" to add. */}
@@ -122,6 +125,7 @@ const hasActions = Astro.slots.has('actions');
       )
     }
   </div>
+  )}
 </div>
 
 <style>

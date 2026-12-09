@@ -1,0 +1,224 @@
+---
+// <BcnMitigationYearTable> — one row per year: acres newly needed, the deficit carried in,
+// how much of the total is covered, and the difference. With a comparison on, the columns
+// become Acres Needed and Difference under each schedule, and the change between them.
+// A year opens its card in <BcnMitigationYearList>. Also owns the CSV behind any
+// [data-mitigation-export] button, since the file is this table.
+//
+// bcn-lego-checked: this is a ten-row summary whose cells hold a labeled meter, not a data
+// grid to sort and search, so AG Grid chrome is the wrong frame (BcnGhgYearSummary made the
+// same call for its years table). esa-progress-bar is compile-time, and these rows re-render
+// on every filter. Checked Beacon prod: no year summary table with meters.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+---
+
+<section class="bcn-myt" data-mitigation-year-table aria-label="Years">
+  <template data-badge="on-track"><EsaBadge value="On Track" variant="success" size="sm" /></template>
+  <template data-badge="off-track"><EsaBadge value="Off Track" variant="danger" size="sm" /></template>
+  <template data-badge="not-started"><EsaBadge value="Not Started" size="sm" /></template>
+  <table class="bcn-myt__table"></table>
+</section>
+
+<script>
+  import { STATUS_LABEL } from '../../data/comp-mitigation';
+  import type { PlanYear } from '../../data/comp-mitigation';
+  import { acresUnit, badges, current, escapeHtml, plain, signed, subscribe, tone } from './comp-mitigation-store';
+  import type { MitigationResult } from './comp-mitigation-store';
+
+  const root = document.querySelector<HTMLElement>('[data-mitigation-year-table]')!;
+  const table = root.querySelector('table')!;
+  const badge = badges(root);
+
+  const yearCell = (y: PlanYear) =>
+    `<th scope="row"><button type="button" class="bcn-myt__year" data-year="${y.year}">${y.year}</button></th>`;
+  const num = (value: string, cls = '') => `<td class="bcn-myt__num ${cls}">${value}</td>`;
+  const difference = (y: PlanYear) => num(y.needed ? `${signed(y.difference)} ac` : '–', tone(y.difference));
+
+  function planTable({ years }: MitigationResult): string {
+    const rows = years.map((y) => {
+      const width = y.needed ? (y.covered / y.needed) * 100 : 0;
+      const meter = y.needed ? (y.covered < y.needed ? 'is-short' : 'is-full') : '';
+      return `<tr>${yearCell(y)}
+        ${num(acresUnit(y.newNeed))}
+        ${num(acresUnit(y.priorDeficit), y.priorDeficit ? 'is-negative' : '')}
+        <td><span class="bcn-myt__meter ${meter}" aria-hidden="true"><span style="inline-size:${width.toFixed(2)}%"></span></span>
+          <span class="bcn-myt__covered">${y.needed ? `${plain(y.covered)} / ${plain(y.needed)} ac` : '0 ac needed'}</span></td>
+        ${difference(y)}
+        ${num(y.habitatsNeeding ? `${y.habitatsInDeficit} of ${y.habitatsNeeding}` : '–')}
+        <td>${badge[y.status]}</td></tr>`;
+    });
+    return `<thead><tr><th scope="col">Year</th><th scope="col" class="bcn-myt__num">Acres Needed</th><th scope="col" class="bcn-myt__num">Prior Deficit</th>
+      <th scope="col" class="bcn-myt__wide">Acres Covered</th><th scope="col" class="bcn-myt__num">Difference</th>
+      <th scope="col" class="bcn-myt__num">Habitats in Deficit</th><th scope="col">Status</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+  }
+
+  function compareTable({ years, against, revision, compared }: MitigationResult): string {
+    const rows = years.map((y) => {
+      const other = against!.get(y.year)!;
+      const change = y.difference - other.difference;
+      const started = y.needed || other.needed;
+      return `<tr>${yearCell(y)}
+        ${num(acresUnit(other.newNeed))}${num(acresUnit(y.newNeed))}
+        ${difference(other)}${difference(y)}
+        ${num(started ? `${signed(change)} ac` : '–', `bcn-myt__change ${tone(change)}`)}
+        <td>${badge[y.status]}</td></tr>`;
+    });
+    const pair = `<th scope="col" class="bcn-myt__num">${escapeHtml(compared!.name)}</th><th scope="col" class="bcn-myt__num">${escapeHtml(revision.name)}</th>`;
+    return `<thead><tr class="bcn-myt__groups"><th scope="col" rowspan="2">Year</th><th scope="colgroup" colspan="2"><span>Acres Needed</span></th><th scope="colgroup" colspan="2"><span>Difference</span></th>
+      <th scope="col" rowspan="2" class="bcn-myt__num">Change</th><th scope="col" rowspan="2">Status</th></tr><tr>${pair}${pair}</tr></thead><tbody>${rows.join('')}</tbody>`;
+  }
+
+  subscribe((r) => {
+    table.classList.toggle('is-compare', !!r.against);
+    table.innerHTML = r.against ? compareTable(r) : planTable(r);
+    root.hidden = r.years.length === 0;
+  });
+
+  table.addEventListener('click', (e) => {
+    const year = (e.target as HTMLElement).closest<HTMLElement>('[data-year]')?.dataset.year;
+    if (year) document.dispatchEvent(new CustomEvent('bcn:mitigation-open-year', { detail: { year: Number(year) } }));
+  });
+
+  function csv({ years, against, revision, compared }: MitigationResult): string {
+    const head = against
+      ? ['Year', `Acres Needed (${compared!.name})`, `Acres Needed (${revision.name})`, `Difference (${compared!.name})`, `Difference (${revision.name})`, 'Change', 'Status']
+      : ['Year', 'Acres Needed', 'Prior Deficit', 'Acres Covered', 'Difference', 'Habitats in Deficit', 'Status'];
+    const body = years.map((y) => {
+      const o = against?.get(y.year);
+      return o
+        ? [y.year, o.newNeed, y.newNeed, o.difference, y.difference, y.difference - o.difference, STATUS_LABEL[y.status]]
+        : [y.year, y.newNeed, y.priorDeficit, y.covered, y.difference, y.habitatsInDeficit, STATUS_LABEL[y.status]];
+    });
+    return [head, ...body].map((row) => row.join(',')).join('\n');
+  }
+  document.querySelector('[data-mitigation-export]')?.addEventListener('click', () => {
+    const r = current();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([csv(r)], { type: 'text/csv;charset=utf-8' }));
+    a.download = `compensatory-mitigation-${r.revision.id}${r.compared ? `-vs-${r.compared.id}` : ''}.csv`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+</script>
+
+<style is:global>
+  .bcn-myt {
+    overflow-x: auto;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-200);
+    background: var(--color-background-elevation-raised);
+  }
+  .bcn-myt__table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-content-default);
+  }
+  .bcn-myt__table th,
+  .bcn-myt__table td {
+    padding: var(--spacing-200) var(--spacing-250);
+    text-align: start;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .bcn-myt__table tr > :first-child:not([colspan]):not(.bcn-myt__num) {
+    padding-inline-start: 22px;
+  }
+  .bcn-myt__table thead th {
+    padding-block: var(--spacing-250);
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-semibold);
+    vertical-align: bottom;
+    border-block-end: 1px solid var(--color-border-default);
+  }
+  .bcn-myt__table tbody td,
+  .bcn-myt__table tbody th {
+    block-size: 50px;
+    border-block-end: 1px solid var(--color-border-default-subtle);
+  }
+  .bcn-myt__table tbody tr:last-child > * {
+    border-block-end: 0;
+  }
+  .bcn-myt__table .bcn-myt__num {
+    text-align: end;
+  }
+  .bcn-myt__wide {
+    inline-size: 32%;
+  }
+  .bcn-myt__year {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: var(--typography-font-weight-semibold);
+    color: inherit;
+    cursor: pointer;
+  }
+  .bcn-myt__year:hover {
+    color: var(--color-content-brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bcn-myt__year:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color);
+    outline-offset: 3px;
+    border-radius: var(--radius-100);
+  }
+
+  .bcn-myt__meter {
+    display: block;
+    block-size: 10px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    background: var(--color-background-elevation-sunken);
+    overflow: hidden;
+  }
+  .bcn-myt__meter.is-short {
+    border-color: var(--color-border-utility-danger);
+    background: var(--color-background-utility-danger-muted);
+  }
+  .bcn-myt__meter.is-full {
+    border-color: var(--color-background-brand);
+  }
+  .bcn-myt__meter > span {
+    display: block;
+    block-size: 100%;
+    background: var(--color-background-brand);
+  }
+  .bcn-myt__covered {
+    display: block;
+    margin-block-start: 3px;
+    font-size: 0.8125rem;
+    color: var(--color-content-default-secondary);
+  }
+
+  /* Compare: two header rows, the pair named once above its revisions. */
+  .bcn-myt__table .bcn-myt__groups > [colspan] {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+  .bcn-myt__groups > [colspan] > span {
+    display: block;
+    margin-inline-start: var(--spacing-600);
+    padding-block-end: var(--spacing-100);
+    border-block-end: 1px solid var(--color-border-default);
+    text-align: center;
+  }
+  .bcn-myt__table.is-compare thead tr:last-child > th {
+    padding-block-start: var(--spacing-100);
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-myt__change {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-myt__table .is-negative {
+    color: var(--color-content-utility-danger);
+  }
+  .bcn-myt__table .bcn-myt__change.is-positive {
+    color: var(--color-content-utility-success);
+  }
+</style>

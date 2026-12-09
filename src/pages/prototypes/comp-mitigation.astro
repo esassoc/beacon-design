@@ -1,0 +1,87 @@
+---
+// Compensatory Mitigation, Plan tab: acres needed and covered per year under a project
+// schedule revision. One mitigation revision per schedule revision; the newest is current
+// and the rest are read-only. Invented data through the real calculation:
+// src/data/comp-mitigation.ts.
+import EsaButton from '@esa/ecology/esa-button.astro';
+import AppShell from '../../layouts/AppShell.astro';
+import PageLayout from '../../layouts/PageLayout.astro';
+import BcnMitigationFilterBar from '../../components/bcn/BcnMitigationFilterBar.astro';
+import BcnMitigationYearList from '../../components/bcn/BcnMitigationYearList.astro';
+import BcnMitigationYearTable from '../../components/bcn/BcnMitigationYearTable.astro';
+import BcnRevisionPicker from '../../components/bcn/BcnRevisionPicker.astro';
+import { REVISIONS } from '../../data/comp-mitigation';
+import { withBase } from '../../lib/base';
+
+const MAP_PINNED =
+  '<path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0"/><circle cx="12" cy="8" r="2"/><path d="M8.714 14h-3.71a1 1 0 0 0-.948.683l-2.004 6A1 1 0 0 0 3 22h18a1 1 0 0 0 .948-1.316l-2-6a1 1 0 0 0-.949-.684h-3.712"/>';
+const TRACKING = [
+  { id: 'tracking-summary', label: 'Tracking Summary' },
+  { id: 'permit-tracking', label: 'Permit Tracking', href: withBase('/prototypes/permit-tracking') },
+  { id: 'comp-mitigation', label: 'Compensatory Mitigation', href: withBase('/prototypes/comp-mitigation') },
+  { id: 'site-clearance', label: 'Site Clearance', href: withBase('/prototypes/site-clearance') },
+];
+---
+
+<!-- manifest:
+  layout: stack(md)
+  sections:
+    - revision picker (title badge) -> bcn-revision-picker
+    - export (title utilities) -> esa-button
+    - tabs (Plan / Data / Activity) -> esa-tab-layout
+    - filter bar -> bcn-mitigation-filter-bar
+    - years -> bcn-mitigation-year-table
+    - habitats by year -> bcn-mitigation-year-list
+-->
+<AppShell
+  title="Compensatory Mitigation"
+  activeNavId="comp-mitigation"
+  expandedSections={['tracking']}
+  sectionItems={{ tracking: TRACKING }}
+  tenantName="DWR"
+  projectName="Delta Conveyance Project"
+>
+  <PageLayout
+    title="Compensatory Mitigation"
+    icon="map-pinned"
+    iconPaths={MAP_PINNED}
+    iconColor="var(--color-content-brand)"
+    breadcrumbs={[{ label: 'Delta Conveyance Project', href: '#project' }, { label: 'Compensatory Mitigation' }]}
+  >
+    <span slot="title-badge">
+      <BcnRevisionPicker revisions={REVISIONS} mark={{ glyph: 'sun', color: 'orange', style: 'fill' }} />
+    </span>
+    <EsaButton slot="utilities" variant="secondary" appearance="soft" size="sm" icon="download" data-mitigation-export>Export</EsaButton>
+
+    <esa-tab-layout id="mitigation-tabs" appearance="underline">
+      <section slot="panel-0" class="stack" data-gap="md" aria-label="Plan">
+        <BcnMitigationFilterBar />
+        <BcnMitigationYearTable />
+        <BcnMitigationYearList />
+      </section>
+    </esa-tab-layout>
+  </PageLayout>
+</AppShell>
+
+<script>
+  import '@esa/ecology/esa-tab-layout';
+  import { current, subscribe, update } from '../../components/bcn/comp-mitigation-store';
+
+  const ICON = (paths: string) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${paths}</svg>`;
+  const tabs = document.getElementById('mitigation-tabs') as HTMLElement & { tabs: { label: string; icon: string; disabled?: boolean }[] };
+  tabs.tabs = [
+    { label: 'Plan', icon: ICON('<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>') },
+    { label: 'Data', disabled: true, icon: ICON('<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>') },
+    { label: 'Activity', disabled: true, icon: ICON('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>') },
+  ];
+
+  const picker = document.querySelector<HTMLElement>('[data-revision-picker]')!;
+  document.addEventListener('bcn:revision-change', (e) => {
+    const { revision } = (e as CustomEvent<{ revision: string }>).detail;
+    if (revision !== current().state.revision) update({ revision });
+  });
+  subscribe(({ state }) => {
+    if (picker.dataset.value !== state.revision) picker.dataset.value = state.revision;
+  });
+</script>

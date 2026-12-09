@@ -554,6 +554,23 @@ export const prototypeGroups: PrototypeGroup[] = [
     ],
   },
   {
+    slug: 'comp-mitigation',
+    tenant: 'dcp',
+    title: 'Compensatory Mitigation',
+    description: 'Acres of habitat needed and covered, year by year, under each revision of the project schedule.',
+    pages: [
+      {
+        slug: 'comp-mitigation',
+        title: 'Compensatory Mitigation Plan',
+        description:
+          'Acres needed, prior deficit and acres covered per year, with the habitats behind each one. Switch schedule revisions, or compare the plan against another schedule.',
+        route: '/prototypes/comp-mitigation',
+        createdAt: '2026-12-09',
+        status: 'in-progress',
+      },
+    ],
+  },
+  {
     slug: 'site-clearance',
     tenant: 'dcp',
     title: 'Site Clearance',

@@ -1,0 +1,108 @@
+---
+// <BcnMitigationFilterBar> — the Plan tab's filter card: View by year status, Compare
+// With another schedule revision, and a habitat search. Composes BcnFilterBar; writes to
+// comp-mitigation-store. Compare With shows only on the current revision, because it
+// measures the plan as it stands today against another schedule.
+import BcnFilterBar from './BcnFilterBar.astro';
+---
+
+<BcnFilterBar leadLabel="View" compact>
+  <esa-button-toggle slot="lead" data-mitigation-view></esa-button-toggle>
+  <div slot="search" class="bcn-mitigation-filter">
+    <div class="bcn-mitigation-filter__compare" data-mitigation-compare>
+      <span class="bcn-mitigation-filter__label" id="mitigation-compare-label">Compare With</span>
+      <esa-select size="sm" aria-labelledby="mitigation-compare-label"></esa-select>
+    </div>
+    <esa-text-field data-mitigation-search placeholder="Search species or habitats…" aria-label="Search species or habitats"></esa-text-field>
+  </div>
+</BcnFilterBar>
+
+<script>
+  import '@esa/ecology/esa-button-toggle';
+  import '@esa/ecology/esa-select';
+  import '@esa/ecology/esa-text-field';
+  import { CURRENT_REVISION, REVISIONS, STATUS_LABEL } from '../../data/comp-mitigation';
+  import type { YearStatus } from '../../data/comp-mitigation';
+  import { current, subscribe, update } from './comp-mitigation-store';
+  import type { View } from './comp-mitigation-store';
+
+  type Field = HTMLElement & { value: string; options: { label: string; value: string }[] };
+
+  const view = document.querySelector('[data-mitigation-view]') as Field;
+  const compareBox = document.querySelector<HTMLElement>('[data-mitigation-compare]')!;
+  const compare = compareBox.querySelector('esa-select') as Field;
+  const search = document.querySelector('[data-mitigation-search]') as Field;
+
+  // "None" needs a real value: an empty string reads as nothing selected.
+  const NONE = 'none';
+  const read = (e: Event) => {
+    const detail: unknown = (e as CustomEvent).detail;
+    return typeof detail === 'string' ? detail : ((detail as { value?: string } | null)?.value ?? '');
+  };
+
+  void Promise.all(['esa-button-toggle', 'esa-select', 'esa-text-field'].map((t) => customElements.whenDefined(t))).then(() => {
+    compare.options = [
+      { label: 'None', value: NONE },
+      ...REVISIONS.filter((r) => r !== CURRENT_REVISION).map((r) => ({ label: r.name, value: r.id })),
+    ];
+    compare.value = current().state.compare || NONE;
+    view.value = current().state.view;
+
+    view.addEventListener('change', (e) => update({ view: read(e) as View }));
+    compare.addEventListener('change', (e) => {
+      const next = read(e);
+      update({ compare: next === NONE ? '' : next });
+    });
+    search.addEventListener('change', (e) => update({ query: read(e) }));
+
+    subscribe(({ all, state }) => {
+      const count = (s: YearStatus) => all.filter((y) => y.status === s).length;
+      view.options = [
+        { label: `All (${all.length})`, value: 'all' },
+        ...(Object.keys(STATUS_LABEL) as YearStatus[]).map((s) => ({ label: `${STATUS_LABEL[s]} (${count(s)})`, value: s })),
+      ];
+      compareBox.hidden = state.revision !== CURRENT_REVISION.id;
+      if (!state.compare) compare.value = NONE;
+    });
+  });
+</script>
+
+<style>
+  .bcn-mitigation-filter,
+  .bcn-mitigation-filter__compare {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-300);
+  }
+  .bcn-mitigation-filter {
+    inline-size: 100%;
+    justify-content: flex-end;
+  }
+  .bcn-mitigation-filter__compare[hidden] {
+    display: none;
+  }
+  .bcn-mitigation-filter__compare {
+    gap: var(--spacing-200);
+  }
+  .bcn-mitigation-filter__label {
+    font-size: var(--font-size-150);
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default-tertiary);
+    white-space: nowrap;
+  }
+  /* The bar's own technique for a select on its 32px control line. */
+  .bcn-mitigation-filter__compare esa-select {
+    inline-size: 7rem;
+    --typography-microcopy-sm-font-size: 14px;
+    --typography-microcopy-sm-subtle-font-size: 14px;
+    --_field-padding-y: calc((32px - 1lh) / 2 - var(--form-border-width, 1px));
+  }
+  .bcn-mitigation-filter esa-text-field {
+    inline-size: 18rem;
+  }
+  @media (max-width: 60rem) {
+    .bcn-mitigation-filter {
+      flex-wrap: wrap;
+    }
+  }
+</style>

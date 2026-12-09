@@ -1,0 +1,404 @@
+---
+// <BcnMitigationYearList> — one card per year. Closed, it carries the year's totals; open,
+// every habitat with acres needed or available that year, deficits first. With a comparison
+// on, the rows show both schedules and the change, largest loss first.
+//
+// bcn-lego-checked: esa-collapsible is compile-time with a title-only summary; these cards
+// re-render on every filter and their summary is a row of figures. Same native
+// <details>/<summary> underneath. The +N source list rides esa-popover. Checked Beacon prod:
+// its accordions are the same title-only shape.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaEmptyState from '@esa/ecology/esa-empty-state.astro';
+import EsaIcon from '@esa/ecology/esa-icon.astro';
+
+const EXPAND = "<path d='m7 15 5 5 5-5'/><path d='m7 9 5-5 5 5'/>";
+const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
+---
+
+<section class="bcn-myl" data-mitigation-year-list aria-label="Habitats by year">
+  <template data-badge="on-track"><EsaBadge value="On Track" variant="success" size="sm" /></template>
+  <template data-badge="off-track"><EsaBadge value="Off Track" variant="danger" size="sm" /></template>
+  <template data-badge="not-started"><EsaBadge value="Not Started" size="sm" /></template>
+  <div class="bcn-myl__actions">
+    <EsaButton variant="ghost" size="sm" data-mitigation-expand="all"><span class="bcn-myl__verb"><EsaIcon name="chevrons-up-down" size="xs" paths={EXPAND} />Expand All</span></EsaButton>
+    <EsaButton variant="ghost" size="sm" data-mitigation-expand="none"><span class="bcn-myl__verb"><EsaIcon name="chevrons-down-up" size="xs" paths={COLLAPSE} />Collapse All</span></EsaButton>
+  </div>
+  <div class="bcn-myl__cards"></div>
+  <div class="bcn-myl__empty" hidden><EsaEmptyState title="No Habitats or Years Found" /></div>
+</section>
+
+<script>
+  import '@esa/ecology/esa-popover';
+  import type { HabitatYear, PlanYear, SourceAcres } from '../../data/comp-mitigation';
+  import { acres, acresUnit, badges, current, escapeHtml, plain, signed, subscribe, tone } from './comp-mitigation-store';
+  import type { MitigationResult } from './comp-mitigation-store';
+
+  const root = document.querySelector<HTMLElement>('[data-mitigation-year-list]')!;
+  const cards = root.querySelector<HTMLElement>('.bcn-myl__cards')!;
+  const badge = badges(root);
+
+  const firstOffTrack = current().all.find((y) => y.status === 'off-track')?.year;
+  const open = new Set<number>(firstOffTrack ? [firstOffTrack] : []);
+
+  const CHEVRON = '<svg class="bcn-myl__chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+
+  const num = (value: string, cls = '') => `<td class="bcn-myl__num ${cls}">${value}</td>`;
+  const habitatCell = ({ habitat: h }: HabitatYear) =>
+    `<th scope="row"><span class="bcn-myl__species">${escapeHtml(h.species)}</span><span class="bcn-myl__type">${escapeHtml(h.habitatType)}</span></th>`;
+
+  function sourcesCell(sources: SourceAcres[], year: number): string {
+    if (!sources.length) return '<td class="bcn-myl__none">None</td>';
+    const named = sources.slice(0, 2).map((s) => escapeHtml(s.source)).join(', ');
+    const more = sources.length - 2;
+    if (more < 1) return `<td>${named}</td>`;
+    const list = sources.map((s) => `<li><span>${escapeHtml(s.source)}</span><span>${plain(s.acres)} ac</span></li>`).join('');
+    return `<td>${named} <esa-popover class="bcn-myl__pop" label="Sources in ${year}" has-arrow="false">
+      <button type="button" class="bcn-myl__more" aria-label="All ${sources.length} sources">+${more}</button>
+      <div slot="content" class="bcn-myl__sources"><strong>Sources in ${year}</strong><ul>${list}</ul></div></esa-popover></td>`;
+  }
+
+  function meterCell(r: HabitatYear): string {
+    const short = r.difference < 0;
+    const of = short ? r.needed : r.available;
+    const width = of ? ((short ? r.available : r.needed) / of) * 100 : 0;
+    return `<td><span class="bcn-myl__meter ${short ? 'is-short' : 'is-over'}" aria-hidden="true"><span style="inline-size:${width.toFixed(2)}%"></span></span></td>`;
+  }
+
+  interface Row {
+    now: HabitatYear;
+    before?: HabitatYear;
+    change: number;
+  }
+
+  function planRow({ now }: Row, year: number): string {
+    return `<tr>${habitatCell(now)}${sourcesCell(now.sources, year)}${meterCell(now)}
+      ${num(acres(now.needed))}${num(acres(now.available))}${num(signed(now.difference), tone(now.difference))}</tr>`;
+  }
+  function compareRow({ now, before, change }: Row, year: number): string {
+    return `<tr>${habitatCell(now)}${sourcesCell(now.sources, year)}
+      ${num(acres(before!.needed))}${num(acres(now.needed))}
+      ${num(signed(before!.difference), tone(before!.difference))}${num(signed(now.difference), tone(now.difference))}
+      ${num(signed(change), `bcn-myl__change ${tone(change)}`)}</tr>`;
+  }
+
+  function body(y: PlanYear, r: MitigationResult): string {
+    const other = r.against?.get(y.year);
+    const rows: Row[] = y.habitats
+      .map((now) => {
+        const before = other?.habitats.find((h) => h.habitat === now.habitat);
+        return { now, before, change: before ? now.difference - before.difference : 0 };
+      })
+      .filter(({ now, before }) => now.needed || now.available || before?.needed);
+    const columns = other ? 7 : 6;
+    const row = other ? compareRow : planRow;
+    const group = (name: string, cls: string, list: Row[]) =>
+      list.length
+        ? `<tbody class="${cls}"><tr class="bcn-myl__group"><th scope="colgroup" colspan="${columns}"><span class="bcn-myl__dot"></span>${name}<span class="bcn-myl__count">${list.length}</span></th></tr>${list.map((x) => row(x, y.year)).join('')}</tbody>`
+        : '';
+    const order = other
+      ? (a: Row, b: Row) => a.change - b.change || a.now.difference - b.now.difference
+      : (a: Row, b: Row) => a.now.difference - b.now.difference;
+    const deficit = rows.filter((x) => x.now.difference < 0).sort(order);
+    const surplus = rows.filter((x) => x.now.difference >= 0).sort(other ? order : (a, b) => b.now.needed - a.now.needed || b.now.difference - a.now.difference);
+    if (!rows.length) return '';
+    const pair = r.compared ? `<th scope="col" class="bcn-myl__num">${escapeHtml(r.compared.name)}</th><th scope="col" class="bcn-myl__num">${escapeHtml(r.revision.name)}</th>` : '';
+    const head = other
+      ? `<tr class="bcn-myl__groups"><th scope="col" rowspan="2">Habitat</th><th scope="col" rowspan="2">Sources</th><th scope="colgroup" colspan="2"><span>Acres Needed</span></th><th scope="colgroup" colspan="2"><span>Difference</span></th><th scope="col" rowspan="2" class="bcn-myl__num">Change</th></tr><tr>${pair}${pair}</tr>`
+      : '<tr><th scope="col">Habitat</th><th scope="col">Sources</th><th scope="col" class="bcn-myl__bar">Needed vs Available</th><th scope="col" class="bcn-myl__num">Acres Needed</th><th scope="col" class="bcn-myl__num">Acres Available</th><th scope="col" class="bcn-myl__num">Difference</th></tr>';
+    return `<div class="bcn-myl__body"><table class="${other ? 'is-compare' : ''}"><thead>${head}</thead>${group('Deficit', 'is-deficit', deficit)}${group('Surplus', 'is-surplus', surplus)}</table></div>`;
+  }
+
+  function card(y: PlanYear, r: MitigationResult): string {
+    const fact = (label: string, value: string, cls = '') => `<span class="bcn-myl__fact"><span>${label}</span><strong class="${cls}">${value}</strong></span>`;
+    const inside = body(y, r);
+    const other = r.against?.get(y.year);
+    const change = other ? y.difference - other.difference : 0;
+    const summary = `${CHEVRON}<span class="bcn-myl__year">${y.year}</span>${badge[y.status]}
+      <span class="bcn-myl__facts">${fact('Acres Needed', acresUnit(y.needed))}${fact('Acres Covered', acresUnit(y.covered))}
+      ${fact('Difference', y.needed ? `${signed(y.difference)} ac` : '–', tone(y.difference))}
+      ${other ? fact('Change', y.needed || other.needed ? `${signed(change)} ac` : '–', tone(change)) : ''}</span>`;
+    return inside
+      ? `<details class="bcn-myl__card" id="year-${y.year}" data-year="${y.year}" ${open.has(y.year) ? 'open' : ''}><summary>${summary}</summary>${inside}</details>`
+      : `<div class="bcn-myl__card is-empty" id="year-${y.year}"><div class="bcn-myl__summary">${summary}</div></div>`;
+  }
+
+  const paint = (r: MitigationResult) => {
+    const { years } = r;
+    cards.innerHTML = years.map((y) => card(y, r)).join('');
+    root.querySelector<HTMLElement>('.bcn-myl__empty')!.hidden = years.length > 0;
+    root.querySelector<HTMLElement>('.bcn-myl__actions')!.hidden = years.length === 0;
+  };
+  subscribe(paint);
+
+  // `toggle` does not bubble.
+  cards.addEventListener(
+    'toggle',
+    (e) => {
+      const d = e.target as HTMLDetailsElement;
+      if (!d.dataset?.year) return;
+      if (d.open) open.add(Number(d.dataset.year));
+      else open.delete(Number(d.dataset.year));
+    },
+    true,
+  );
+
+  root.querySelectorAll<HTMLElement>('[data-mitigation-expand]').forEach((b) =>
+    b.addEventListener('click', () => {
+      cards.querySelectorAll('details').forEach((d) => (d.open = b.dataset.mitigationExpand === 'all'));
+    }),
+  );
+
+  document.addEventListener('bcn:mitigation-open-year', (e) => {
+    const el = document.getElementById(`year-${(e as CustomEvent<{ year: number }>).detail.year}`);
+    if (el instanceof HTMLDetailsElement) el.open = true;
+    el?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+</script>
+
+<style is:global>
+  .bcn-myl__actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--spacing-200);
+    margin-block-end: var(--spacing-200);
+  }
+  .bcn-myl__actions[hidden] {
+    display: none;
+  }
+  .bcn-myl__verb {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-150);
+  }
+  .bcn-myl__cards {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-300);
+  }
+  .bcn-myl__card {
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-200);
+    background: var(--color-background-elevation-raised);
+    scroll-margin-block-start: var(--spacing-500);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-content-default);
+  }
+  .bcn-myl__card > summary,
+  .bcn-myl__summary {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-300);
+    min-block-size: 62px;
+    padding: var(--spacing-200) 20px;
+    list-style: none;
+  }
+  .bcn-myl__card > summary {
+    cursor: pointer;
+    border-radius: inherit;
+  }
+  .bcn-myl__card > summary::-webkit-details-marker {
+    display: none;
+  }
+  .bcn-myl__card > summary:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color);
+    outline-offset: -2px;
+  }
+  .bcn-myl__chevron {
+    flex-shrink: 0;
+    color: var(--color-content-default-secondary);
+    transition: transform 120ms ease-out;
+  }
+  .bcn-myl__card[open] > summary .bcn-myl__chevron {
+    transform: rotate(90deg);
+  }
+  .is-empty .bcn-myl__chevron {
+    visibility: hidden;
+  }
+  .bcn-myl__year {
+    font-size: 1.125rem;
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-myl__facts {
+    display: flex;
+    margin-inline-start: auto;
+  }
+  .bcn-myl__fact {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    min-inline-size: 7.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-myl__fact strong {
+    font-size: 0.9375rem;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+  .bcn-myl__fact strong.is-negative {
+    color: var(--color-content-utility-danger);
+  }
+  .bcn-myl__fact strong.is-positive {
+    color: var(--color-content-utility-success);
+  }
+
+  .bcn-myl__body {
+    padding: var(--spacing-200) 24px var(--spacing-300);
+    border-block-start: 1px solid var(--color-border-default);
+  }
+  .bcn-myl__body table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+  .bcn-myl__body th,
+  .bcn-myl__body td {
+    padding: var(--spacing-200) var(--spacing-200);
+    text-align: start;
+    vertical-align: middle;
+    font-weight: inherit;
+  }
+  .bcn-myl__body tr > :first-child:not(.bcn-myl__num) {
+    padding-inline-start: 0;
+  }
+  .bcn-myl__body thead th {
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-semibold);
+    vertical-align: bottom;
+    border-block-end: 1px solid var(--color-border-default);
+  }
+  .bcn-myl__body .bcn-myl__num {
+    text-align: end;
+    white-space: nowrap;
+  }
+  .bcn-myl__bar {
+    inline-size: 160px;
+  }
+  .bcn-myl__body tbody tr + tr > * {
+    border-block-start: 1px solid var(--color-border-default-subtle);
+  }
+  .bcn-myl__body .bcn-myl__group th {
+    padding-block: var(--spacing-300) var(--spacing-200);
+    font-size: 0.9375rem;
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .is-deficit + .is-surplus .bcn-myl__group th {
+    padding-block-start: var(--spacing-600);
+  }
+  .bcn-myl__dot {
+    display: inline-block;
+    inline-size: 10px;
+    block-size: 10px;
+    margin-inline-end: var(--spacing-200);
+    border-radius: var(--radius-full, 999px);
+    background: var(--color-content-utility-success);
+  }
+  .is-deficit .bcn-myl__dot {
+    background: var(--color-content-utility-danger);
+  }
+  .bcn-myl__count {
+    margin-inline-start: var(--spacing-200);
+    font-weight: var(--typography-font-weight-regular, 400);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-myl__species,
+  .bcn-myl__type {
+    display: block;
+  }
+  .bcn-myl__species {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-myl__type,
+  .bcn-myl__none {
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-myl__type {
+    font-size: 0.8125rem;
+  }
+  .bcn-myl__meter {
+    display: block;
+    block-size: 12px;
+    min-inline-size: 120px;
+    border-radius: 3px;
+    border: 1px solid var(--color-border-utility-success);
+    background: var(--color-background-utility-success-muted);
+    overflow: hidden;
+  }
+  .bcn-myl__meter.is-short {
+    border-color: var(--color-border-utility-danger);
+    background: var(--color-background-utility-danger-muted);
+  }
+  .bcn-myl__meter > span {
+    display: block;
+    block-size: 100%;
+    background: var(--color-background-brand);
+  }
+  .bcn-myl__body .is-negative {
+    color: var(--color-content-utility-danger);
+  }
+  .bcn-myl__body .is-positive {
+    color: var(--color-content-utility-success);
+  }
+  .bcn-myl__change {
+    font-weight: var(--typography-font-weight-semibold) !important;
+  }
+
+  .bcn-myl__body .bcn-myl__groups > [colspan] {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+  /* The rule spans both revisions, so the name reads as the pair's and not the second one's. */
+  .bcn-myl__groups > [colspan] > span {
+    display: block;
+    margin-inline-start: var(--spacing-300);
+    padding-block-end: var(--spacing-100);
+    border-block-end: 1px solid var(--color-border-default);
+    text-align: center;
+  }
+  .bcn-myl__body .is-compare thead tr:last-child > th {
+    padding-block-start: var(--spacing-100);
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--color-content-default-secondary);
+  }
+
+  .bcn-myl__pop {
+    margin-inline-start: var(--spacing-100);
+  }
+  .bcn-myl__more {
+    margin: 0;
+    padding: 1px 5px;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm, 4px);
+    background: var(--color-background-elevation-sunken);
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.3;
+    color: var(--color-content-default-secondary);
+    cursor: pointer;
+  }
+  .bcn-myl__more:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color);
+    outline-offset: 2px;
+  }
+  .bcn-myl__sources {
+    min-inline-size: 200px;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+  }
+  .bcn-myl__sources ul {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-150);
+    margin: var(--spacing-150) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bcn-myl__sources li {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-400);
+  }
+</style>
