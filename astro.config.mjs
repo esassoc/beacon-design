@@ -25,6 +25,17 @@ const localMitigationData = {
   },
 };
 
+// MITIGATION_DATA=locked builds the password-protected preview (scripts/preview-comp-mitigation.mjs).
+const lockedMitigationData = {
+  name: 'locked-mitigation-data',
+  enforce: 'pre',
+  resolveId(id) {
+    if (process.env.MITIGATION_DATA === 'locked' && id === './comp-mitigation-sample') {
+      return fileURLToPath(new URL('./src/data/comp-mitigation-locked.ts', import.meta.url));
+    }
+  },
+};
+
 export default defineConfig({
   // Off: the design layer and the Handoff pill run without Astro's dev toolbar.
   devToolbar: { enabled: false },
@@ -37,5 +48,5 @@ export default defineConfig({
   // dep that needs pre-bundling; `noDiscovery` skips the crawl that throws.
   // ag-charts-community is esa-chart's optional peer, imported dynamically.
   // Production build is unaffected.
-  vite: { plugins: [localMitigationData], optimizeDeps: { include: ['leaflet', 'ag-grid-community', 'ag-charts-community'], noDiscovery: true } },
+  vite: { plugins: [lockedMitigationData, localMitigationData], optimizeDeps: { include: ['leaflet', 'ag-grid-community', 'ag-charts-community'], noDiscovery: true } },
 });

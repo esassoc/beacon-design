@@ -17,10 +17,15 @@ import BcnMitigationRevisionConfirm from '../../components/bcn/BcnMitigationRevi
 import BcnMitigationScheduleDialog from '../../components/bcn/BcnMitigationScheduleDialog.astro';
 import BcnMitigationYearList from '../../components/bcn/BcnMitigationYearList.astro';
 import BcnMitigationYearTable from '../../components/bcn/BcnMitigationYearTable.astro';
+import BcnPreviewLock from '../../components/bcn/BcnPreviewLock.astro';
 import BcnRevisionPicker from '../../components/bcn/BcnRevisionPicker.astro';
 import { REVISIONS } from '../../data/comp-mitigation';
+import { UNLOCKED_KEY } from '../../data/comp-mitigation-locked';
 import { withBase } from '../../lib/base';
 import '../../styles/theme-beacon-app.css';
+
+// The password-protected preview; see scripts/preview-comp-mitigation.mjs.
+const locked = process.env.MITIGATION_DATA === 'locked';
 
 const MAP_PINNED =
   '<path d="M18 8c0 3.613-3.869 7.429-5.393 8.795a1 1 0 0 1-1.214 0C9.87 15.429 6 11.613 6 8a6 6 0 0 1 12 0"/><circle cx="12" cy="8" r="2"/><path d="M8.714 14h-3.71a1 1 0 0 0-.948.683l-2.004 6A1 1 0 0 0 3 22h18a1 1 0 0 0 .948-1.316l-2-6a1 1 0 0 0-.949-.684h-3.712"/>';
@@ -47,6 +52,7 @@ const TRACKING = [
     - edit a record -> bcn-mitigation-record-panel
     - new schedule -> bcn-mitigation-schedule-dialog
     - new current revision -> bcn-mitigation-current-dialog
+    - password (protected preview only) -> bcn-preview-lock
     - remove a schedule, undo make current -> bcn-mitigation-revision-confirm
 -->
 <AppShell
@@ -88,6 +94,7 @@ const TRACKING = [
     <BcnMitigationCurrentDialog />
     <BcnMitigationRevisionConfirm />
   </PageLayout>
+  {locked && <BcnPreviewLock title="Compensatory Mitigation" src={withBase('/prototypes/comp-mitigation/data.enc')} storageKey={UNLOCKED_KEY} />}
 </AppShell>
 
 <script>

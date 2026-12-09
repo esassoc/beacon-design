@@ -1,0 +1,93 @@
+---
+// <BcnPreviewLock> — a password screen over a preview whose data is encrypted. The right
+// password decrypts the file at `src` into sessionStorage under `storageKey` and reloads;
+// the page then reads its data from there until the tab closes. The password is the key, so
+// nothing in the published files holds it or the data in the clear.
+//
+// File layout: 16-byte salt, 12-byte IV, AES-256-GCM ciphertext. PBKDF2-SHA256, 600,000
+// rounds. Written by scripts/preview-comp-mitigation.mjs.
+//
+// bcn-lego-checked: the field is esa-text-field and the button esa-button. No esa-* lego is a
+// sign-in screen; Beacon prod signs in through Keystone, outside the app.
+import EsaButton from '@esa/ecology/esa-button.astro';
+
+interface Props {
+  title: string;
+  src: string;
+  storageKey: string;
+}
+const { title, src, storageKey } = Astro.props;
+---
+
+<div class="bcn-lock" data-preview-lock data-src={src} data-key={storageKey}>
+  <form class="bcn-lock__form stack" data-gap="md">
+    <h1 class="typography-heading-md">{title}</h1>
+    <esa-text-field label="Password" type="password" name="password" live-error></esa-text-field>
+    <EsaButton variant="primary" type="submit">Open</EsaButton>
+  </form>
+</div>
+<script is:inline define:vars={{ storageKey }}>
+  try {
+    if (sessionStorage.getItem(storageKey)) document.querySelector('[data-preview-lock]').remove();
+  } catch {}
+</script>
+
+<script>
+  import '@esa/ecology/esa-text-field';
+
+  type Field = HTMLElement & { value: string; errorText: string };
+
+  const lock = document.querySelector<HTMLElement>('[data-preview-lock]');
+  if (lock) {
+    // Over the whole page, with nothing behind it reachable.
+    document.body.append(lock);
+    for (const el of document.body.children) if (el !== lock) el.setAttribute('inert', '');
+    const form = lock.querySelector('form')!;
+    const field = lock.querySelector<Field>('esa-text-field')!;
+
+    const decrypt = async (password: string): Promise<string> => {
+      const file = new Uint8Array(await (await fetch(lock.dataset.src!)).arrayBuffer());
+      const secret = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+      const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: file.slice(0, 16), iterations: 600_000 }, secret, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+      return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: file.slice(16, 28) }, key, file.slice(28)));
+    };
+    const open = async () => {
+      field.errorText = '';
+      try {
+        sessionStorage.setItem(lock.dataset.key!, await decrypt(field.value));
+        location.reload();
+      } catch {
+        field.errorText = 'Incorrect password';
+      }
+    };
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      void open();
+    });
+    field.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') void open();
+    });
+  }
+</script>
+
+<style>
+  .bcn-lock {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: grid;
+    place-items: center;
+    padding: var(--spacing-400);
+    background: var(--color-background-default);
+  }
+  .bcn-lock__form {
+    inline-size: min(360px, 100%);
+    padding: var(--spacing-600);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-200);
+    background: var(--color-background-elevation-raised);
+  }
+  .bcn-lock__form h1 {
+    margin: 0;
+  }
+</style>
