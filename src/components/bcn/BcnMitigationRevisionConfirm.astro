@@ -1,0 +1,47 @@
+---
+// <BcnMitigationRevisionConfirm> — take back a step of the new-schedule path: remove a
+// schedule that is not current yet, or undo making one current. Both ask first;
+// comp-mitigation-store does the work and records it in Activity.
+//
+// Opens on document 'bcn:mitigation-remove-schedule' and 'bcn:mitigation-undo-current'.
+// Mounted once. The shell is esa-confirm-dialog.
+---
+
+<esa-confirm-dialog data-mitigation-revision-confirm></esa-confirm-dialog>
+
+<script>
+  import '@esa/ecology/esa-confirm-dialog';
+  import { toast } from '../../lib/snackbar';
+  import { current, removeSchedule, undoCurrent } from './comp-mitigation-store';
+
+  type Confirm = HTMLElement & { heading: string; message: string; confirmLabel: string; variant: string; show(): void };
+
+  const confirm = document.querySelector<Confirm>('[data-mitigation-revision-confirm]')!;
+  let run = () => {};
+
+  function ask(heading: string, message: string, confirmLabel: string, variant: string, then: () => void): void {
+    Object.assign(confirm, { heading, message, confirmLabel, variant });
+    run = then;
+    confirm.show();
+  }
+
+  document.addEventListener('bcn:mitigation-remove-schedule', () => {
+    const { next, revision } = current();
+    if (!next) return;
+    ask(`Remove ${next.name}?`, `The ${next.name} schedule will be removed. The ${revision.name} plan stays as it is.`, 'Remove', 'danger', () => {
+      removeSchedule();
+      toast(`${next.name} Removed`, 'success');
+    });
+  });
+
+  document.addEventListener('bcn:mitigation-undo-current', () => {
+    const { undo, revision } = current();
+    if (!undo) return;
+    ask('Undo Make Current?', `${undo.name} will be current again. ${revision.name} stays available to compare.`, 'Undo', 'default', () => {
+      undoCurrent();
+      toast(`${undo.name} Is Current`, 'success');
+    });
+  });
+
+  confirm.addEventListener('confirm', () => run());
+</script>

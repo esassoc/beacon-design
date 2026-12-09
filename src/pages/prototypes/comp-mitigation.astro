@@ -13,6 +13,7 @@ import BcnMitigationDataGrids from '../../components/bcn/BcnMitigationDataGrids.
 import BcnMitigationFilterBar from '../../components/bcn/BcnMitigationFilterBar.astro';
 import BcnMitigationHabitatDialog from '../../components/bcn/BcnMitigationHabitatDialog.astro';
 import BcnMitigationRecordPanel from '../../components/bcn/BcnMitigationRecordPanel.astro';
+import BcnMitigationRevisionConfirm from '../../components/bcn/BcnMitigationRevisionConfirm.astro';
 import BcnMitigationScheduleDialog from '../../components/bcn/BcnMitigationScheduleDialog.astro';
 import BcnMitigationYearList from '../../components/bcn/BcnMitigationYearList.astro';
 import BcnMitigationYearTable from '../../components/bcn/BcnMitigationYearTable.astro';
@@ -35,7 +36,7 @@ const TRACKING = [
   layout: stack(md)
   sections:
     - revision picker (title badge) -> bcn-revision-picker
-    - export, update schedule, make current (title utilities) -> esa-button
+    - export, update schedule, make current, take either back (title utilities) -> esa-button
     - tabs (Plan / Data / Activity) -> esa-tab-layout
     - filter bar -> bcn-mitigation-filter-bar
     - years -> bcn-mitigation-year-table
@@ -46,6 +47,7 @@ const TRACKING = [
     - edit a record -> bcn-mitigation-record-panel
     - new schedule -> bcn-mitigation-schedule-dialog
     - new current revision -> bcn-mitigation-current-dialog
+    - remove a schedule, undo make current -> bcn-mitigation-revision-confirm
 -->
 <AppShell
   title="Compensatory Mitigation"
@@ -66,8 +68,10 @@ const TRACKING = [
       <BcnRevisionPicker revisions={REVISIONS} mark={{ glyph: 'sun', color: 'orange', style: 'fill' }} />
     </span>
     <EsaButton slot="utilities" variant="secondary" appearance="soft" size="sm" icon="download" data-mitigation-export>Export</EsaButton>
+    <EsaButton slot="utilities" variant="secondary" appearance="soft" size="sm" data-mitigation-undo>Undo Make Current</EsaButton>
+    <EsaButton slot="utilities" variant="secondary" appearance="soft" size="sm" data-mitigation-remove><span data-mitigation-next="Remove"></span></EsaButton>
     <EsaButton slot="utilities" variant="secondary" appearance="soft" size="sm" icon="upload" data-mitigation-update>Update Schedule</EsaButton>
-    <EsaButton slot="utilities" variant="primary" size="sm" data-mitigation-make-current><span data-mitigation-next></span></EsaButton>
+    <EsaButton slot="utilities" variant="primary" size="sm" data-mitigation-make-current><span data-mitigation-next="Make Current"></span></EsaButton>
 
     <esa-tab-layout id="mitigation-tabs" data-app-palette appearance="underline">
       <section slot="panel-0" class="stack" data-gap="md" aria-label="Plan">
@@ -82,6 +86,7 @@ const TRACKING = [
     <BcnMitigationRecordPanel />
     <BcnMitigationScheduleDialog />
     <BcnMitigationCurrentDialog />
+    <BcnMitigationRevisionConfirm />
   </PageLayout>
 </AppShell>
 
@@ -111,18 +116,24 @@ const TRACKING = [
   // One step at a time: a schedule that is waiting is made current before the next one.
   const updateButton = button('update');
   const makeCurrentButton = button('make-current');
-  updateButton.addEventListener('click', () => document.dispatchEvent(new CustomEvent('bcn:mitigation-update-schedule')));
-  makeCurrentButton.addEventListener('click', () => document.dispatchEvent(new CustomEvent('bcn:mitigation-make-current')));
+  const removeButton = button('remove');
+  const undoButton = button('undo');
+  for (const [el, event] of [[updateButton, 'update-schedule'], [makeCurrentButton, 'make-current'], [removeButton, 'remove-schedule'], [undoButton, 'undo-current']] as const) {
+    el.addEventListener('click', () => document.dispatchEvent(new CustomEvent(`bcn:mitigation-${event}`)));
+  }
 
   const picker = document.querySelector<HTMLElement>('[data-revision-picker]')!;
   document.addEventListener('bcn:revision-change', (e) => {
     const { revision } = (e as CustomEvent<{ revision: string }>).detail;
     if (revision !== current().state.revision) update({ revision });
   });
-  subscribe(({ state, revisions, next, editable }) => {
+  subscribe(({ state, revisions, next, undo, editable }) => {
     updateButton.style.display = editable && !next ? '' : 'none';
     makeCurrentButton.style.display = editable && next ? '' : 'none';
-    document.querySelector('[data-mitigation-next]')!.textContent = `Make ${next?.name ?? ''} Current`;
+    removeButton.style.display = editable && next ? '' : 'none';
+    undoButton.style.display = undo && !next ? '' : 'none';
+    document.querySelector('[data-mitigation-next="Make Current"]')!.textContent = `Make ${next?.name ?? ''} Current`;
+    document.querySelector('[data-mitigation-next="Remove"]')!.textContent = `Remove ${next?.name ?? ''}`;
     const list = JSON.stringify(revisions.map(({ id, name, published }) => ({ id, name, published })));
     if (picker.dataset.revisions !== list) picker.dataset.revisions = list;
     if (picker.dataset.value !== state.revision) picker.dataset.value = state.revision;

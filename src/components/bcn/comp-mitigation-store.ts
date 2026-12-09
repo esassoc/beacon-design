@@ -30,6 +30,8 @@ export interface MitigationResult {
   revisions: readonly ScheduleRevision[];
   /** A published schedule that is not the current revision yet. */
   next: ScheduleRevision | null;
+  /** The revision to go back to, until the current one is first edited. */
+  undo: ScheduleRevision | null;
   /** The plan the revision holds, with any edits. */
   plan: MitigationPlan;
   /** Only the current revision can be edited. */
@@ -65,6 +67,8 @@ interface Kept {
   schedules: readonly ScheduleRevision[];
   /** Id of the current revision. */
   current: string;
+  /** Id of the revision that was current before, while making this one current can be undone. */
+  undo?: string;
   /** Plans and histories that have moved on from the starting data, by revision. */
   edited: Readonly<Record<string, Edited>>;
 }
@@ -136,6 +140,7 @@ function compute(): MitigationResult {
     revision,
     revisions: revisionsNow(),
     next,
+    undo: kept.undo && state.revision === kept.current ? scheduleOf(kept.undo) : null,
     plan,
     editable: state.revision === kept.current,
     history,
@@ -177,14 +182,14 @@ function entries(edits: readonly Edit[]): HistoryEntry[] {
 export function save({ plan, edits }: Saved): void {
   if (!edits.length || !result.editable) return;
   const history = [...entries(edits), ...heldBy(kept.current).history];
-  keep({ ...kept, edited: { ...kept.edited, [kept.current]: { plan, history } } });
+  keep({ ...kept, undo: undefined, edited: { ...kept.edited, [kept.current]: { plan, history } } });
   publish();
 }
 
 /** Keep a new schedule and show the current plan against it. */
 export function addSchedule(schedule: ScheduleRevision, edit: Edit): void {
   const { plan, history } = heldBy(kept.current);
-  keep({ ...kept, schedules: [schedule, ...kept.schedules], edited: { ...kept.edited, [kept.current]: { plan, history: [...entries([edit]), ...history] } } });
+  keep({ ...kept, undo: undefined, schedules: [schedule, ...kept.schedules], edited: { ...kept.edited, [kept.current]: { plan, history: [...entries([edit]), ...history] } } });
   update({ revision: kept.current, compare: schedule.id, view: 'all' });
 }
 
@@ -193,8 +198,33 @@ export function makeCurrent(years: Readonly<Record<string, number>>): void {
   const next = nextNow();
   if (!next) return;
   const { plan, edits } = carryOver(heldBy(kept.current).plan, scheduleOf(kept.current), next, years);
-  keep({ ...kept, current: next.id, edited: { ...kept.edited, [next.id]: { plan, history: entries(edits) } } });
+  keep({ ...kept, undo: kept.current, current: next.id, edited: { ...kept.edited, [next.id]: { plan, history: entries(edits) } } });
   update({ revision: next.id, compare: '', view: 'all' });
+}
+
+/** Add an entry to a revision's history without touching its plan. */
+function note(id: string, edit: Edit): Kept['edited'] {
+  const { plan, history } = heldBy(id);
+  return { ...kept.edited, [id]: { plan, history: [...entries([edit]), ...history] } };
+}
+
+/** Take back a schedule that never became current. */
+export function removeSchedule(): void {
+  const next = nextNow();
+  if (!next) return;
+  const edited = note(kept.current, { action: 'Deleted', record: 'Schedule', recordId: next.id, name: next.name, habitats: [], changes: [] });
+  keep({ ...kept, schedules: kept.schedules.filter((s) => s.id !== next.id), edited });
+  update({ revision: kept.current, compare: '', view: 'all' });
+}
+
+/** Go back to the last revision. The schedule stays published, waiting as it was before. */
+export function undoCurrent(): void {
+  const { current: id, undo } = kept;
+  if (!undo) return;
+  const [from, to] = [scheduleOf(id).name, scheduleOf(undo).name];
+  const { [id]: _, ...edited } = note(undo, { action: 'Deleted', record: 'Revision', recordId: id, name: from, habitats: [], changes: [{ field: 'Current Revision', before: from, after: to }] });
+  keep({ ...kept, undo: undefined, current: undo, edited });
+  update({ revision: undo, compare: id, view: 'all' });
 }
 
 /** Runs now and after every change. */
