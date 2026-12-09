@@ -7,7 +7,7 @@
 // opens that habitat and year in the habitat dialog. On a read-only revision only Habitat
 // Years rows open anything.
 //   bcn:mitigation-edit-record  { type, id }   id left out adds a record
-//   bcn:mitigation-open-habitat { habitat, year }
+//   bcn:mitigation-open-habitat { habitat, year, view? }
 //
 // Each grid mounts the first time its pane has a width: AG Grid measures zero while hidden.
 //
@@ -210,7 +210,8 @@ const VIEWS = [
       return;
     }
     const [habitat, at] = id.split(':');
-    emit('bcn:mitigation-open-habitat', { habitat, year: Number(at) });
+    // Habitat Years is the need schedule, so its rows open on Acres Needed.
+    emit('bcn:mitigation-open-habitat', { habitat, year: Number(at), view: v === 'years' ? 'needed' : undefined });
   }
 
   function mountGrid(v: ViewKey): void {

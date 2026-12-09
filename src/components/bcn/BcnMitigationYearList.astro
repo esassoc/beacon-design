@@ -59,6 +59,9 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
       ? `<td>${namesHtml(`Sources in ${year}`, sources.map((s) => ({ name: s.source, value: `${plain(s.acres)} ac` })))}</td>`
       : '<td class="bcn-myl__none">None</td>';
   const meterCell = (r: HabitatYear): string => `<td>${meterHtml(r)}</td>`;
+  // Acres Needed opens the habitat on the calculation behind it.
+  const neededCell = (n: number): string =>
+    n ? `<td class="bcn-myl__num"><button type="button" class="bcn-myl__needed" data-view="needed">${acres(n)}</button></td>` : num(acres(n));
 
   interface Row {
     now: HabitatYear;
@@ -68,11 +71,11 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
 
   function planRow({ now }: Row, year: number): string {
     return `<tr>${habitatCell(now)}${sourcesCell(now.sources, year)}${meterCell(now)}
-      ${num(acres(now.needed))}${num(acres(now.available))}${num(signed(now.difference), tone(now.difference))}</tr>`;
+      ${neededCell(now.needed)}${num(acres(now.available))}${num(signed(now.difference), tone(now.difference))}</tr>`;
   }
   function compareRow({ now, before, change }: Row, year: number): string {
     return `<tr>${habitatCell(now)}${sourcesCell(now.sources, year)}
-      ${num(acres(before!.needed))}${num(acres(now.needed))}
+      ${num(acres(before!.needed))}${neededCell(now.needed)}
       ${num(signed(before!.difference), tone(before!.difference))}${num(signed(now.difference), tone(now.difference))}
       ${num(signed(change), `bcn-myl__change ${tone(change)}`)}</tr>`;
   }
@@ -140,7 +143,8 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     if (el.closest('esa-popover')) return;
     const habitat = el.closest('tr')?.querySelector<HTMLElement>('[data-habitat]')?.dataset.habitat;
     const year = Number(el.closest<HTMLElement>('[data-year]')?.dataset.year);
-    if (habitat && year) document.dispatchEvent(new CustomEvent('bcn:mitigation-open-habitat', { detail: { habitat, year } }));
+    const view = el.closest<HTMLElement>('[data-view]')?.dataset.view;
+    if (habitat && year) document.dispatchEvent(new CustomEvent('bcn:mitigation-open-habitat', { detail: { habitat, year, view } }));
   });
 
   root.querySelectorAll<HTMLElement>('[data-mitigation-expand]').forEach((b) =>
@@ -157,6 +161,26 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
 </script>
 
 <style is:global>
+  /* bcn-lego-checked: an inline number inside a table cell that opens the record on one view; esa-button is a full control, too heavy for a figure in a dense grid. */
+  .bcn-myl__needed {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration: underline dotted var(--color-border-default-strong);
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .bcn-myl__needed:hover {
+    color: var(--color-content-brand, inherit);
+    text-decoration-style: solid;
+  }
+  .bcn-myl__needed:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
   .bcn-myl__actions {
     display: flex;
     justify-content: flex-end;

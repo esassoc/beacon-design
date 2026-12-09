@@ -31,7 +31,7 @@ export interface Habitat {
   /** Habitat ids that cannot be in a group with this one. Always held on both sides. */
   cantShare: readonly string[];
   /** Impacts the permit caps separately but the plan covers together, by impact id. */
-  parts?: readonly { id: string; permitMaximum: number }[];
+  parts?: readonly { id: string; name?: string; permitMaximum: number }[];
 }
 
 export type Lands = (typeof LANDS)[number];
@@ -161,8 +161,13 @@ export const PERMITS = ['Incidental Take Permit', 'Biological Opinion', 'Environ
 // Whole-acre inputs times 1.1 leave float dust; a hundredth of an acre is plenty.
 export const tidy = (n: number) => Math.round(n * 100) / 100;
 
+// Each component's impact counts at the hundredth it shows, and each part's need is rounded
+// before the parts are summed, so every row of the breakdown adds up by hand.
+const impactOf = (c: ScheduleComponent, id: string): number => tidy(c.impacts[id] ?? 0);
 const impactsOf = (id: string, schedule: ScheduleRevision, year: number): number =>
-  schedule.components.reduce((sum, c) => (c.start && Number(c.start.slice(0, 4)) <= year ? sum + (c.impacts[id] ?? 0) : sum), 0);
+  tidy(schedule.components.reduce((sum, c) => (c.start && Number(c.start.slice(0, 4)) <= year ? sum + impactOf(c, id) : sum), 0));
+const partNeed = (p: { id: string; permitMaximum: number }, schedule: ScheduleRevision, year: number, rate: number): number =>
+  tidy(Math.min(p.permitMaximum, impactsOf(p.id, schedule, year) * rate));
 
 /** Acres of impact from every component started by a year. */
 export function impactsToDate(h: Habitat, schedule: ScheduleRevision, year: number): number {
@@ -171,8 +176,91 @@ export function impactsToDate(h: Habitat, schedule: ScheduleRevision, year: numb
 
 export function neededToDate(h: Habitat, schedule: ScheduleRevision, year: number): number {
   const rate = h.ratio * (h.lands === 'CDFW Lands' ? 1 : STAY_AHEAD);
-  const needed = (h.parts ?? [h]).reduce((sum, p) => sum + Math.min(p.permitMaximum, impactsOf(p.id, schedule, year) * rate), 0);
+  const needed = (h.parts ?? [h]).reduce((sum, p) => sum + partNeed(p, schedule, year, rate), 0);
   return tidy(Math.min(h.permitMaximum, needed));
+}
+
+/** One separately capped part of a habitat, by a year. */
+export interface NeededPart {
+  id: string;
+  name: string;
+  impacts: number;
+  /** Impacts × rate, before the part's own maximum. */
+  uncapped: number;
+  permitMaximum: number;
+  needed: number;
+}
+
+export interface NeededComponent {
+  id: string;
+  name: string;
+  start: string | null;
+  impacts: number;
+  /** For a habitat capped in parts, the part this impact counts toward. */
+  part?: string;
+}
+
+/** Everything behind a habitat's Acres Needed in a year, each figure as the calculation uses it. */
+export interface NeededBreakdown {
+  /** Ratio times 1.1, or the ratio alone on CDFW Lands. */
+  rate: number;
+  stayAhead: boolean;
+  impacts: number;
+  /** Impacts × rate; for a habitat in parts, the parts' needs summed, each within its own maximum. */
+  uncapped: number;
+  /** Acres Needed to Date by the year: uncapped, up to the permit maximum. */
+  toDate: number;
+  /** The year before in the schedule, and Acres Needed to Date by then; null in the first year. */
+  priorYear: number | null;
+  before: number;
+  newNeed: number;
+  priorDeficit: number;
+  needed: number;
+  /** Only for habitats the permit caps in parts. */
+  parts: NeededPart[] | null;
+  started: NeededComponent[];
+  later: NeededComponent[];
+  undated: NeededComponent[];
+}
+
+const startYear = (c: { start: string | null }) => (c.start ? Number(c.start.slice(0, 4)) : null);
+
+export function neededBreakdown(h: Habitat, schedule: ScheduleRevision, plan: MitigationPlan, year: number): NeededBreakdown {
+  const stayAhead = h.lands !== 'CDFW Lands';
+  const rate = h.ratio * (stayAhead ? STAY_AHEAD : 1);
+  const parts = h.parts
+    ? h.parts.map((p, i) => {
+        const impacts = impactsOf(p.id, schedule, year);
+        return { id: p.id, name: p.name ?? `Part ${i + 1}`, impacts, uncapped: tidy(impacts * rate), permitMaximum: p.permitMaximum, needed: partNeed(p, schedule, year, rate) };
+      })
+    : null;
+  const i = YEARS.indexOf(year);
+  const row = habitatYears(h, schedule, plan)[i];
+  const components: NeededComponent[] = schedule.components
+    .flatMap((c) =>
+      h.parts
+        ? h.parts.map((p) => ({ id: `${c.id}:${p.id}`, name: c.name, start: c.start, impacts: impactOf(c, p.id), part: p.id }))
+        : [{ id: c.id, name: c.name, start: c.start, impacts: impactOf(c, h.id) }],
+    )
+    .filter((c) => c.impacts > 0)
+    .sort((a, b) => (a.start ?? '9999').localeCompare(b.start ?? '9999') || b.impacts - a.impacts);
+  const at = (c: NeededComponent) => startYear(c);
+  return {
+    rate,
+    stayAhead,
+    impacts: impactsToDate(h, schedule, year),
+    uncapped: parts ? tidy(parts.reduce((s, p) => s + p.needed, 0)) : tidy(impactsToDate(h, schedule, year) * rate),
+    toDate: neededToDate(h, schedule, year),
+    priorYear: i > 0 ? YEARS[i - 1] : null,
+    before: i > 0 ? neededToDate(h, schedule, YEARS[i - 1]) : 0,
+    newNeed: row.newNeed,
+    priorDeficit: row.priorDeficit,
+    needed: row.needed,
+    parts,
+    started: components.filter((c) => at(c) !== null && at(c)! <= year),
+    later: components.filter((c) => at(c) !== null && at(c)! > year),
+    undated: components.filter((c) => at(c) === null),
+  };
 }
 
 /** What a habitat can count from one group: its own amounts, or all of the acres. Never

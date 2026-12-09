@@ -7,7 +7,7 @@
 // Only the groups the habitat already belongs to; groups are made and joined in the Data
 // tab. A read-only revision opens the same frame with plain amounts and no footer.
 //
-// Opens on document 'bcn:mitigation-open-habitat' { habitat, year }. Mounted once.
+// Opens on document 'bcn:mitigation-open-habitat' { habitat, year, view? }. Mounted once.
 //
 // bcn-lego-checked: the shell is esa-dialog size="lg" at the spoke's XL footprint (the frame
 // BcnImplementationDialog uses), the prompt is a second esa-dialog, fields are esa-text-field,
@@ -19,6 +19,8 @@ import EsaIcon from '@esa/ecology/esa-icon.astro';
 
 const LAYERS = '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>';
 const LANDMARK = '<path d="M10 18v-7"/><path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/><path d="M14 18v-7"/><path d="M18 18v-7"/><path d="M3 22h18"/><path d="M6 18v-7"/>';
+const CALCULATOR = '<rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>';
+const CONE = '<path d="M16.05 10.966a5 2.5 0 0 1-8.1 0"/><path d="m16.923 14.049 4.48 2.04a1 1 0 0 1 .001 1.831l-8.574 3.9a2 2 0 0 1-1.66 0l-8.574-3.9a1 1 0 0 1 0-1.83l4.484-2.04"/><path d="M16.949 14.14a5 2.5 0 1 1-9.9 0L10.063 3.5a2 2 0 0 1 3.874 0z"/><path d="M9.194 6.57a5 2.5 0 0 0 5.61 0"/>';
 const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/>';
 ---
 
@@ -34,14 +36,28 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
         <div class="bcn-mhd__list" data-mhd="list"></div>
       </nav>
       <div class="bcn-mhd__main">
-        <section aria-labelledby="mhd-groups">
-          <h3 class="bcn-mhd__heading" id="mhd-groups"><EsaIcon name="layers" size="sm" paths={LAYERS} />Habitat Groups</h3>
-          <table class="bcn-mhd__table" data-mhd="groups"></table>
-        </section>
-        <section aria-labelledby="mhd-credits">
-          <h3 class="bcn-mhd__heading" id="mhd-credits"><EsaIcon name="landmark" size="sm" paths={LANDMARK} />Credits</h3>
-          <table class="bcn-mhd__table" data-mhd="credits"></table>
-        </section>
+        <esa-button-toggle size="sm" value="available" data-mhd="view" aria-label="Show"></esa-button-toggle>
+        <div class="bcn-mhd__view" data-mhd="needed-view" hidden>
+          <section aria-labelledby="mhd-calc">
+            <h3 class="bcn-mhd__heading" id="mhd-calc"><EsaIcon name="calculator" size="sm" paths={CALCULATOR} /><span data-mhd="calc-title"></span></h3>
+            <div data-mhd="calc"></div>
+          </section>
+          <section aria-labelledby="mhd-components">
+            <h3 class="bcn-mhd__heading" id="mhd-components"><EsaIcon name="traffic-cone" size="sm" paths={CONE} />Components</h3>
+            <table class="bcn-mhd__table" data-mhd="components"></table>
+            <div data-mhd="more"></div>
+          </section>
+        </div>
+        <div class="bcn-mhd__view" data-mhd="available-view">
+          <section aria-labelledby="mhd-groups">
+            <h3 class="bcn-mhd__heading" id="mhd-groups"><EsaIcon name="layers" size="sm" paths={LAYERS} />Habitat Groups</h3>
+            <table class="bcn-mhd__table" data-mhd="groups"></table>
+          </section>
+          <section aria-labelledby="mhd-credits">
+            <h3 class="bcn-mhd__heading" id="mhd-credits"><EsaIcon name="landmark" size="sm" paths={LANDMARK} />Credits</h3>
+            <table class="bcn-mhd__table" data-mhd="credits"></table>
+          </section>
+        </div>
       </div>
       <aside class="bcn-mhd__rail" aria-label="Summary">
         <section>
@@ -79,8 +95,9 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
   import '@esa/ecology/esa-dialog';
   import '@esa/ecology/esa-popover';
   import '@esa/ecology/esa-text-field';
-  import { YEARS, habitatName, habitatYears, shortName } from '../../data/comp-mitigation';
-  import type { Habitat, HabitatYear, MitigationPlan } from '../../data/comp-mitigation';
+  import '@esa/ecology/esa-tooltip';
+  import { YEARS, habitatName, habitatYears, neededBreakdown, shortName } from '../../data/comp-mitigation';
+  import type { Habitat, HabitatYear, MitigationPlan, NeededComponent } from '../../data/comp-mitigation';
   import { assignedByYear, creditUsed, saveAssigned, siteName } from '../../lib/comp-mitigation-edit';
   import { look } from '../../lib/app-look';
   import { toast } from '../../lib/snackbar';
@@ -95,9 +112,11 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
   const dialog = $<Dialog>('dialog');
   const prompt = $<Dialog>('prompt');
   const pivot = $<Toggle>('pivot');
+  const view = $<Toggle>('view');
 
   look(dialog, 'workspace');
   look(pivot, 'toggle');
+  look(view, 'toggle');
 
   let habitat = '';
   let year = 0;
@@ -209,6 +228,92 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     $('groups').parentElement!.parentElement!.querySelectorAll('[data-source]').forEach((f) => look(f, 'amount'));
   }
 
+  // ── Acres Needed: the calculation and the components behind it, to the hundredth so it adds up ──
+  const exact = (n: number) => (n === 0 ? '0 ac' : `${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ac`);
+  const ratioText = (r: number) => `${Number(r.toFixed(2))} : 1`;
+  const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const startText = (s: string | null) => {
+    if (!s) return 'Not Set';
+    const [y, m, d] = s.split('-').map(Number);
+    return m ? `${MONTHS[m - 1]} ${d}, ${y}` : String(y);
+  };
+  const term = (label: string, value: string, tip: string, opts: { caption?: string; result?: boolean } = {}) =>
+    `<esa-tooltip text="${escapeHtml(tip)}" position="above" align="start"><span class="bcn-mhd__term ${opts.result ? 'is-result' : ''}" tabindex="0">
+      <span class="bcn-mhd__term-label">${escapeHtml(label)}</span><span class="bcn-mhd__term-value">${value}</span>${opts.caption ? `<span class="bcn-mhd__term-caption">${escapeHtml(opts.caption)}</span>` : ''}</span></esa-tooltip>`;
+  const op = (sym: string) => `<span class="bcn-mhd__op ${sym.length > 1 ? 'is-word' : ''}" aria-hidden="true">${sym}</span>`;
+  const strip = (...items: string[]) => `<div class="bcn-mhd__strip">${items.join('')}</div>`;
+  const PERMITS = 'Highest of the three permits';
+
+  const componentRow = (c: NeededComponent, quiet = false) =>
+    `<tr class="${quiet ? 'is-quiet' : ''}"><th scope="row" class="bcn-mhd__row">${escapeHtml(c.name)}</th><td>${startText(c.start)}</td>${num(exact(c.impacts))}</tr>`;
+
+  function paintNeeded(): void {
+    const { plan, revision } = current();
+    const h = find(plan)!;
+    const b = neededBreakdown(h, revision, plan, year);
+    const ratio = term('Ratio', ratioText(h.ratio), PERMITS, { caption: h.governingPermit });
+    const stay = b.stayAhead ? term('Stay-Ahead', '1.1', 'Adds 10%') : term('Stay-Ahead', '1', 'No 10% on CDFW Lands', { caption: 'None on CDFW Lands' });
+    const toDate = (result: boolean) => term('Acres Needed to Date', exact(b.toDate), `Components started by ${year}`, { result });
+    const capped = b.toDate < b.uncapped;
+    const nothing = b.toDate === 0 && b.needed === 0;
+
+    let first: string;
+    if (b.parts) {
+      const head = `<thead><tr>${th('Part', false)}${th('Impacts to Date')}${th(`Impacts × ${Number(b.rate.toFixed(4))}`)}${th('Permit Maximum')}${th('Acres Needed to Date')}</tr></thead>`;
+      const rows = b.parts
+        .map((p) => `<tr><th scope="row" class="bcn-mhd__row">${escapeHtml(p.name)}</th>${num(exact(p.impacts))}${num(exact(p.uncapped))}${num(exact(p.permitMaximum))}${num(exact(p.needed), p.needed < p.uncapped ? 'is-capped' : '')}</tr>`)
+        .join('');
+      const cap = capped ? `<tr class="is-total"><th scope="row">Up to Permit Maximum</th><td></td><td></td>${num(exact(h.permitMaximum))}${num(exact(b.toDate))}</tr>` : '';
+      first = `${strip(ratio, op('×'), stay, op('='), term('Rate', String(Number(b.rate.toFixed(4))), 'Acres per acre of impact'))}<table class="bcn-mhd__table bcn-mhd__parts">${head}<tbody>${rows}<tr class="is-total"><th scope="row">Total</th>${num(exact(b.impacts))}<td></td><td></td>${num(exact(b.uncapped))}</tr>${cap}</tbody></table>`;
+    } else {
+      first = strip(
+        term('Impacts to Date', exact(b.impacts), `Components started by ${year}`),
+        op('×'), ratio, op('×'), stay, op('='),
+        term('Impacts × Ratio × Stay-Ahead', exact(b.uncapped), 'Before the permit maximum'),
+        `<span class="bcn-mhd__cap">${op('Up to')}${term('Permit Maximum', exact(h.permitMaximum), 'Most the permit asks for')}${op('=')}${toDate(false)}</span>`,
+      );
+    }
+    const newTip = b.priorYear === null
+      ? 'First year'
+      : `Less Acres Needed by ${b.priorYear}`;
+    const second = strip(
+      term('New Acres Needed', exact(b.newNeed), newTip),
+      op('+'), term('Prior Deficit', exact(b.priorDeficit), 'Carried in from earlier years'),
+      op('='), term('Acres Needed', exact(b.needed), `Acres needed in ${year}`, { result: true }),
+    );
+    $('calc-title').textContent = `${year} Calculation`;
+    $('calc').innerHTML = nothing
+      ? `<p class="bcn-mhd__quiet">No Acres Needed by ${year}</p>`
+      : `<p class="bcn-mhd__step">By ${year}</p>${first}<p class="bcn-mhd__step">In ${year}</p>${second}`;
+
+    // Components: by part when the permit caps the habitat in parts, each part adding to its Impacts to Date.
+    const total = (label: string, n: number) => `<tr class="is-total"><th scope="row">${escapeHtml(label)}</th><td></td>${num(exact(n))}</tr>`;
+    const none = '<tr><td colspan="3" class="bcn-mhd__quiet">None</td></tr>';
+    const body = b.parts
+      ? b.parts
+          .map((p) => {
+            const list = b.started.filter((c) => c.part === p.id);
+            return `<tr class="bcn-mhd__part"><th scope="colgroup" colspan="3">${escapeHtml(p.name)}</th></tr>${list.length ? list.map((c) => componentRow(c)).join('') : none}${total('Impacts to Date', p.impacts)}`;
+          })
+          .join('')
+      : `${b.started.length ? b.started.map((c) => componentRow(c)).join('') : none}${total('Impacts to Date', b.impacts)}`;
+    $('components').innerHTML = `<thead><tr>${th('Component', false)}${th('Construction Start', false)}${th('Impacts')}</tr></thead><tbody>${body}</tbody>`;
+    // Later and undated components don't count yet; one row each per component, impacts across parts added.
+    const merge = (list: NeededComponent[]) =>
+      [...list.reduce((m, c) => m.set(c.name, { ...c, impacts: Math.round(((m.get(c.name)?.impacts ?? 0) + c.impacts) * 100) / 100 }), new Map<string, NeededComponent>()).values()];
+    const more = (label: string, list: NeededComponent[]) =>
+      list.length
+        ? `<details class="bcn-mhd__more"><summary><svg class="bcn-mhd__chevron" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>${label}<span class="bcn-mhd__count">${merge(list).length}</span></summary><table class="bcn-mhd__table is-quiet"><tbody>${merge(list).map((c) => componentRow(c, true)).join('')}</tbody></table></details>`
+        : '';
+    $('more').innerHTML = more('Starting Later', b.later) + more('No Start Date', b.undated);
+  }
+
+  function showView(v: string): void {
+    view.value = v;
+    $('needed-view').hidden = v !== 'needed';
+    $('available-view').hidden = v === 'needed';
+  }
+
   // ── Rail: follows the fields as they are typed ──
   function paintRail(): void {
     const { plan, revision, editable } = current();
@@ -219,7 +324,10 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     const i = YEARS.indexOf(year);
     const r = will[i];
     const fact = (label: string, value: string, cls = '') => `<div class="bcn-mhd__fact"><dt>${label}</dt><dd class="${cls}">${value}</dd></div>`;
-    $('summary').innerHTML = `<dl>${fact('Acres Needed', acresUnit(r.needed))}${fact('Acres Available', acresUnit(r.available))}${fact('Difference', `${signed(r.difference)} ac`, tone(r.difference))}</dl>${meterHtml(r)}`;
+    // Beside the calculation the summary reads to the same hundredth, so one number never shows two ways.
+    const ac = view.value === 'needed' ? exact : acresUnit;
+    const diff = view.value === 'needed' ? (r.difference === 0 ? '0 ac' : `${r.difference < 0 ? '−' : '+'}${exact(Math.abs(r.difference))}`) : `${signed(r.difference)} ac`;
+    $('summary').innerHTML = `<dl>${fact('Acres Needed', ac(r.needed))}${fact('Acres Available', ac(r.available))}${fact('Difference', diff, tone(r.difference))}</dl>${meterHtml(r)}`;
 
     // Years that read the same before and after fold into one row.
     const rows: { from: number; to: number; before: number; after: number }[] = [];
@@ -267,6 +375,7 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     $('footer').hidden = !editable;
     paintSide();
     paintMain();
+    paintNeeded();
     paintRail();
     paintHistory();
   }
@@ -317,13 +426,22 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     else dialog.close();
   };
 
+  // `view` opens on Acres Needed when that's the number someone clicked; otherwise on what can be assigned.
   document.addEventListener('bcn:mitigation-open-habitat', (e) => {
+    const detail = (e as CustomEvent<{ habitat: string; year: number; view?: 'needed' | 'available' }>).detail;
     pivot.value = 'habitats';
-    go((e as CustomEvent<{ habitat: string; year: number }>).detail);
+    showView(detail.view ?? 'available');
+    go(detail);
     dialog.show();
   });
   void customElements.whenDefined('esa-button-toggle').then(() => {
     pivot.options = [{ label: 'Habitats', value: 'habitats' }, { label: 'Years', value: 'years' }];
+    view.options = [{ label: 'Acres Needed', value: 'needed' }, { label: 'Acres Available', value: 'available' }];
+  });
+  view.addEventListener('change', (e) => {
+    showView((e as CustomEvent<{ value: string }>).detail.value);
+    paintRail();
+    root.querySelector('.bcn-mhd__main')!.scrollTop = 0;
   });
   pivot.addEventListener('change', (e) => {
     pivot.value = (e as CustomEvent<{ value: string }>).detail.value;
@@ -419,8 +537,170 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     border-inline-start: 1px solid var(--color-border-default);
     background: var(--bcn-surface, transparent);
   }
-  .bcn-mhd__main > section + section {
+  .bcn-mhd__view > section + section {
     margin-block-start: 28px;
+  }
+  .bcn-mhd__main > esa-button-toggle {
+    display: block;
+    margin-block-end: 20px;
+  }
+
+  /* The calculation reads as a strip of terms; operators are slim terms of their own. */
+  .bcn-mhd__step {
+    margin: 0 0 8px;
+    font-size: 0.75rem;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-mhd__strip + .bcn-mhd__step,
+  .bcn-mhd__parts + .bcn-mhd__step,
+  .bcn-mhd__parts + .bcn-mhd__strip {
+    margin-block-start: 16px;
+  }
+  .bcn-mhd__strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: stretch;
+    gap: 8px 4px;
+  }
+  .bcn-mhd__table tr.bcn-mhd__part > th {
+    padding-block: 18px 6px;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-mhd__table tr.is-total + tr.bcn-mhd__part > th {
+    border-block-start: 0;
+  }
+  .bcn-mhd__strip + .bcn-mhd__parts {
+    margin-block-start: 12px;
+  }
+  /* A cap and its result wrap as one piece, so "Up to" never ends a line. */
+  .bcn-mhd__cap {
+    display: flex;
+    align-items: stretch;
+    gap: 4px;
+  }
+  .bcn-mhd__strip esa-tooltip {
+    display: flex;
+  }
+  .bcn-mhd__term {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 7px 10px 8px;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md, 6px);
+    background: var(--color-background-elevation-raised);
+    cursor: default;
+  }
+  .bcn-mhd__term:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color);
+    outline-offset: 1px;
+  }
+  .bcn-mhd__term.is-result {
+    border-color: var(--color-border-default-strong);
+    background: var(--bcn-surface-selected, var(--color-background-elevation-sunken));
+  }
+  .bcn-mhd__term-label {
+    font-size: 0.75rem;
+    color: var(--color-content-default-secondary);
+    white-space: nowrap;
+  }
+  .bcn-mhd__term-value {
+    font-weight: var(--typography-font-weight-medium);
+    white-space: nowrap;
+  }
+  .bcn-mhd__term.is-result .bcn-mhd__term-value {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-mhd__term-caption {
+    font-size: 0.71875rem;
+    color: var(--color-content-default-tertiary);
+    white-space: nowrap;
+  }
+  .bcn-mhd__op {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 22px;
+    padding-inline: 5px;
+    border: 1px solid var(--color-border-default-subtle);
+    border-radius: var(--radius-sm, 4px);
+    background: var(--color-background-default);
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-mhd__op.is-word {
+    font-size: 0.71875rem;
+    white-space: nowrap;
+  }
+  .bcn-mhd__table tr.is-total > * {
+    border-block-start: 2px solid var(--color-border-default-strong);
+    border-block-end: 0;
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-mhd__table tr.is-total + tr.is-total > * {
+    border-block-start: 0;
+  }
+  .bcn-mhd__parts td.is-capped {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-mhd__table tbody th.bcn-mhd__row {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-mhd__main [data-mhd='components'] thead th:nth-child(2) {
+    inline-size: 150px;
+  }
+  .bcn-mhd__main [data-mhd='components'] thead th:last-child,
+  .bcn-mhd__main .bcn-mhd__parts thead .bcn-mhd__num {
+    inline-size: 130px;
+  }
+  .bcn-mhd__main .bcn-mhd__parts thead .bcn-mhd__num:nth-child(3) {
+    inline-size: 160px;
+  }
+  .bcn-mhd__more .bcn-mhd__table td:nth-child(2) {
+    inline-size: 150px;
+  }
+  .bcn-mhd__more .bcn-mhd__table td:last-child {
+    inline-size: 130px;
+  }
+  .bcn-mhd__more {
+    border-block-end: 1px solid var(--color-border-default-subtle);
+  }
+  .bcn-mhd__more summary {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-block: 10px;
+    font-weight: var(--typography-font-weight-semibold);
+    list-style: none;
+    cursor: pointer;
+  }
+  .bcn-mhd__more summary::-webkit-details-marker {
+    display: none;
+  }
+  .bcn-mhd__more summary .bcn-mhd__count {
+    margin-inline-start: 0;
+  }
+  .bcn-mhd__chevron {
+    flex-shrink: 0;
+    transition: transform 120ms ease;
+  }
+  .bcn-mhd__more[open] .bcn-mhd__chevron {
+    transform: rotate(90deg);
+  }
+  .bcn-mhd__more .bcn-mhd__table {
+    margin-block-end: 6px;
+  }
+  .bcn-mhd__table tr.is-quiet > * {
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-mhd__table tr.is-quiet > th.bcn-mhd__row {
+    font-weight: var(--typography-font-weight-regular, 400);
+  }
+  .bcn-mhd__table.is-quiet tbody tr:last-child > * {
+    border-block-end: 0;
   }
   .bcn-mhd__rail > section:not([hidden]) ~ section:not([hidden]) {
     margin-block-start: 20px;
