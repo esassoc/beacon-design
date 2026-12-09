@@ -579,8 +579,8 @@ _229 repeated elements are collapsed in the markup below; the comments say where
         <!-- …and 5 more like this (<li class="cluster">) -->
       </ul>
       <span class="bcn-fd-tl__count"
-        >Drill holes: 66<span data-fd-tl-shown="" hidden="">Showing: 66</span></span
-      >
+        >Drill holes: 66<span data-fd-tl-shown="" hidden=""></span
+      ></span>
     </div>
   </div>
 </div>

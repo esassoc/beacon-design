@@ -38,14 +38,14 @@ Phone width: https://esassoc.github.io/beacon-design/handoff/prototypes-monitori
           class="bcn-aldo-mark__glyph"
           viewBox="12 12 40 40"
           fill="none"
-          stroke="url(#bcn-aldo-ring-4zs0t2t)"
+          stroke="url(#bcn-aldo-ring-wsshhyy)"
           stroke-width="3.5"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
           <defs>
             <linearGradient
-              id="bcn-aldo-ring-4zs0t2t"
+              id="bcn-aldo-ring-wsshhyy"
               x1="14"
               y1="12"
               x2="52"
@@ -63,7 +63,7 @@ Phone width: https://esassoc.github.io/beacon-design/handoff/prototypes-monitori
             cx="33.2"
             cy="31.1"
             r="2"
-            fill="url(#bcn-aldo-ring-4zs0t2t)"
+            fill="url(#bcn-aldo-ring-wsshhyy)"
             stroke="none"
           ></circle></svg
       ></span></button></esa-tooltip

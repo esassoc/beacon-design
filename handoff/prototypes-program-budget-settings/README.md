@@ -6,5 +6,5 @@ The disciplines, agencies and organizations behind categorization and charts: dr
 
 | Section | What it is | Spec | Screenshots |
 |---|---|---|---|
-| Settings lists | Disciplines, agencies and organizations, each a reorderable list. | [settings-lists.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.md) 6.9 KB, 4 parts | [desktop](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.desktop.png) · [phone](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.phone.png) |
+| Settings lists | Disciplines, agencies and organizations, each a reorderable list. | [settings-lists.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.md) 8.6 KB, 8 parts | [desktop](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.desktop.png) · [phone](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.phone.png) |
 | Add discipline | Add a discipline with its code, programs and the keywords the AI matches on. | [add-discipline.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/add-discipline.md) 17 KB |  |
