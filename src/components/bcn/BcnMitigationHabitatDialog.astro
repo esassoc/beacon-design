@@ -227,7 +227,7 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
             const s = source(plan, g);
             const site = plan.sites.find((x) => x.id === g.site)!;
             const others = g.members.filter((m) => m.habitat !== habitat).map((m) => plan.habitats.find((h) => h.id === m.habitat)!).map((h) => ({ name: shortName(h), short: h.species }));
-            return `<tr><th scope="row"><span class="bcn-mhd__name">${escapeHtml(g.name)}</span>${siteName(site) === g.name ? '' : `<span class="bcn-mhd__sub">${escapeHtml(siteName(site))}</span>`}</th>
+            return `<tr><th scope="row"><button type="button" class="bcn-mhd__link bcn-mhd__name" data-edit="Habitat Group" data-id="${g.id}">${escapeHtml(g.name)}</button>${siteName(site) === g.name ? '' : `<span class="bcn-mhd__sub">${escapeHtml(siteName(site))}</span>`}</th>
               <td class="bcn-mhd__members">${others.length ? namesHtml(`Also in ${g.name}`, others) : '–'}</td>${num(acresUnit(s.acres))}${num(String(g.yearAvailable))}<td class="bcn-mhd__num bcn-mhd__left">${leftHtml(s)}</td>${assignCell(s, g.name)}</tr>`;
           })
           .join('')}</tbody>`
@@ -237,7 +237,7 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
           .map((c) => {
             const s = source(plan, c);
             const used = creditUsed(c);
-            return `<tr><th scope="row"><span class="bcn-mhd__name">${escapeHtml(c.source)}</span><span class="bcn-mhd__sub">${c.status}</span></th>
+            return `<tr><th scope="row"><button type="button" class="bcn-mhd__link bcn-mhd__name" data-edit="Credit" data-id="${c.id}">${escapeHtml(c.source)}</button><span class="bcn-mhd__sub">${c.status}</span></th>
               ${num(c.yearAvailable ? String(c.yearAvailable) : 'Not Set')}${num(acresUnit(c.acres))}<td class="bcn-mhd__num" data-used="${c.id}">${acresUnit(used)}</td><td class="bcn-mhd__num" data-remaining="${c.id}">${acresUnit(c.acres - used)}</td>${assignCell(s, c.source)}</tr>`;
           })
           .join('')}</tbody>`
@@ -493,8 +493,10 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
   });
   // Left to Assign names the years the rest of a group's acres start in; each goes to that year.
   root.querySelector('.bcn-mhd__main')!.addEventListener('click', (e) => {
-    const to = (e.target as HTMLElement).closest<HTMLElement>('.bcn-mhd__link')?.dataset.goYear;
+    const { goYear: to, edit, id } = (e.target as HTMLElement).closest<HTMLElement>('.bcn-mhd__link')?.dataset ?? {};
     if (to) leave({ habitat, year: Number(to) });
+    // A group or credit's name opens its editor over this dialog; from a group, this habitat can leave it.
+    if (edit) document.dispatchEvent(new CustomEvent('bcn:mitigation-edit-record', { detail: { type: edit, id, habitat, year } }));
   });
   $('save').addEventListener('click', () => {
     commit(() => dialog.close());
@@ -917,6 +919,11 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     text-decoration: underline;
     text-underline-offset: 2px;
     cursor: pointer;
+  }
+  /* A group or credit name opens its editor; it stays where the name sat. */
+  .bcn-mhd__link.bcn-mhd__name {
+    margin: 0;
+    text-align: start;
   }
   .bcn-mhd__sub,
   .bcn-mhd__quiet {

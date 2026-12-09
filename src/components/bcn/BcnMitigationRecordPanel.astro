@@ -92,6 +92,8 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     read(plan: MitigationPlan): { errors: Errors; saved(): Saved };
     /** Deletes it, or says why it can't go. */
     remove?: (plan: MitigationPlan) => Saved | string;
+    /** When removing takes one habitat out rather than deleting the record. */
+    removal?: { label: string; heading: string; message: string; toast: string };
     /** A field changed: refresh the ones that depend on it. */
     sync?: (plan: MitigationPlan) => void;
   }
@@ -99,7 +101,8 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   const root = document.querySelector<HTMLElement>('[data-mitigation-record-panel]')!;
   const $ = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-mrp="${name}"]`)!;
   const panel = $<Dialog>('panel');
-  const confirm = $<Dialog>('confirm');
+  const confirm = $<Dialog & { confirmLabel: string }>('confirm');
+  const deleteLabel = $('delete').querySelector('.esa-button__label') ?? $('delete');
   const mode = $<Toggle>('mode');
   const form = $('form');
   look(mode, 'toggle');
@@ -197,6 +200,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     const id = group?.id ?? `group-${Date.now()}`;
     const pinned = plan.habitats.find((h) => h.id === pin);
     const askCovers = !!pinned && !pinned.landCovers.length;
+    const leaving = !!group && group.members.length > 1 && group.members.some((m) => m.habitat === pin);
     const coversOf = (h: Habitat): readonly string[] => (askCovers && h.id === pin ? (has('landCovers') ? list('landCovers') : []) : h.landCovers);
     const siteOptions = plan.sites.map((s) => ({ label: siteName(s), value: s.id })).sort(byName);
     /** The habitats this site's land cover suits; one that can't join those checked is off. */
@@ -253,7 +257,21 @@ import EsaButton from '@esa/ecology/esa-button.astro';
         else if (misfit) errors.members ??= `${shortName(misfit)} isn't eligible for ${cover}`;
         return { errors, saved: () => (covers ? join(covers, saveGroup(base, next)) : saveGroup(base, next)) };
       },
-      remove: group && ((now) => deleteGroup(now, id)),
+      // Opened from a habitat in a group with others, it takes that habitat out and the group stays.
+      ...(leaving && pinned
+        ? {
+            remove: (now: MitigationPlan) => {
+              const g = now.groups.find((x) => x.id === id)!;
+              return saveGroup(now, { ...g, members: g.members.filter((m) => m.habitat !== pin) });
+            },
+            removal: {
+              label: 'Remove from Group',
+              heading: `Remove from ${group!.name}?`,
+              message: `${shortName(pinned)} will leave ${group!.name}. The group stays.`,
+              toast: `${shortName(pinned)} Removed from ${group!.name}`,
+            },
+          }
+        : { remove: group && ((now: MitigationPlan) => deleteGroup(now, id)) }),
     };
   }
 
@@ -458,7 +476,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     form.querySelectorAll<Field>('[data-field]').forEach((f) => (f.errorText = errors[f.dataset.field!] ?? ''));
   }
   /** Save and name what was saved; the first save after Make Current asks first. */
-  function finish(saved: Saved, verb = 'Saved'): void {
+  function finish(saved: Saved, verb = 'Saved', message?: string): void {
     if (!saved.edits.length) {
       panel.close();
       return;
@@ -467,7 +485,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     confirmFirstEdit(current().revision.name, () => {
       panel.close();
       save(saved);
-      toast(`${name} ${verb}`, 'success');
+      toast(message ?? `${name} ${verb}`, 'success');
     });
   }
 
@@ -478,6 +496,8 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     $('title').textContent = open.title;
     $('name').textContent = open.name;
     $('delete-slot').hidden = !open.remove;
+    deleteLabel.textContent = open.removal?.label ?? 'Delete';
+    confirm.confirmLabel = open.removal ? 'Remove' : 'Delete';
     // A habitat from the habitat dialog joins an existing group, or a new one.
     mode.hidden = !(detail.type === 'Habitat Group' && detail.habitat && !detail.id);
     mode.value = joining ? 'join' : 'new';
@@ -541,6 +561,12 @@ import EsaButton from '@esa/ecology/esa-button.astro';
       toast(removed, 'error');
       return;
     }
+    if (open.removal) {
+      confirm.heading = open.removal.heading;
+      confirm.message = open.removal.message;
+      confirm.show();
+      return;
+    }
     const [edit] = removed.edits;
     const credit = current().plan.credits.find((c) => c.id === edit.recordId);
     const n = credit && !creditUsed(credit) ? 0 : edit.habitats.length;
@@ -550,7 +576,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   });
   confirm.addEventListener('confirm', () => {
     const removed = open?.remove?.(current().plan);
-    if (removed && typeof removed !== 'string') finish(removed, 'Deleted');
+    if (removed && typeof removed !== 'string') finish(removed, 'Deleted', open?.removal?.toast);
   });
 </script>
 
