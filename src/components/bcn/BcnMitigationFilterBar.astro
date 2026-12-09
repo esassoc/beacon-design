@@ -2,7 +2,8 @@
 // <BcnMitigationFilterBar> — the Plan tab's filter card: View by year status, Compare
 // With another schedule revision, and a habitat search. Composes BcnFilterBar; writes to
 // comp-mitigation-store. Compare With shows only on the current revision, because it
-// measures the plan as it stands today against another schedule.
+// measures the plan as it stands today against another schedule: an older revision's, or a
+// new one that is not current yet.
 import BcnFilterBar from './BcnFilterBar.astro';
 ---
 
@@ -21,7 +22,7 @@ import BcnFilterBar from './BcnFilterBar.astro';
   import '@esa/ecology/esa-button-toggle';
   import '@esa/ecology/esa-select';
   import '@esa/ecology/esa-text-field';
-  import { CURRENT_REVISION, REVISIONS, STATUS_LABEL } from '../../data/comp-mitigation';
+  import { STATUS_LABEL } from '../../data/comp-mitigation';
   import type { YearStatus } from '../../data/comp-mitigation';
   import { look } from '../../lib/app-look';
   import { current, subscribe, update } from './comp-mitigation-store';
@@ -46,11 +47,6 @@ import BcnFilterBar from './BcnFilterBar.astro';
   };
 
   void Promise.all(['esa-button-toggle', 'esa-select', 'esa-text-field'].map((t) => customElements.whenDefined(t))).then(() => {
-    compare.options = [
-      { label: 'None', value: NONE },
-      ...REVISIONS.filter((r) => r !== CURRENT_REVISION).map((r) => ({ label: r.name, value: r.id })),
-    ];
-    compare.value = current().state.compare || NONE;
     view.value = current().state.view;
 
     view.addEventListener('change', (e) => update({ view: read(e) as View }));
@@ -60,14 +56,16 @@ import BcnFilterBar from './BcnFilterBar.astro';
     });
     search.addEventListener('change', (e) => update({ query: read(e) }));
 
-    subscribe(({ all, state }) => {
-      const count = (s: YearStatus) => all.filter((y) => y.status === s).length;
+    subscribe(({ shown, state, editable, next, revisions }) => {
+      const count = (s: YearStatus) => shown.filter((y) => y.status === s).length;
       view.options = [
-        { label: `All (${all.length})`, value: 'all' },
+        { label: `All (${shown.length})`, value: 'all' },
         ...(Object.keys(STATUS_LABEL) as YearStatus[]).map((s) => ({ label: `${STATUS_LABEL[s]} (${count(s)})`, value: s })),
       ];
-      compareBox.hidden = state.revision !== CURRENT_REVISION.id;
-      if (!state.compare) compare.value = NONE;
+      const others = [...(next ? [next] : []), ...revisions.slice(1)];
+      compare.options = [{ label: 'None', value: NONE }, ...others.map((r) => ({ label: r.name, value: r.id }))];
+      compare.value = state.compare || NONE;
+      compareBox.hidden = !editable || !others.length;
     });
   });
 </script>

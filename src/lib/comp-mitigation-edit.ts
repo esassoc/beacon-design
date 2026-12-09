@@ -4,7 +4,7 @@
 import { habitatName, shortName, supplyOf, tidy } from '../data/comp-mitigation';
 import type { AcresByYear, Credit, Habitat, HabitatGroup, LandCover, MitigationPlan, Site } from '../data/comp-mitigation';
 
-export type RecordType = 'Habitat' | 'Site' | 'Habitat Group' | 'Credit' | 'Eligibility';
+export type RecordType = 'Habitat' | 'Site' | 'Habitat Group' | 'Credit' | 'Eligibility' | 'Schedule' | 'Revision';
 export type Action = 'Added' | 'Changed' | 'Deleted';
 
 export interface Change {

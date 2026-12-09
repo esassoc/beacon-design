@@ -7,7 +7,7 @@ import type { Credit, GroupMember, Habitat, HabitatGroup, MitigationPlan, Schedu
 export { HISTORY } from './comp-mitigation-history';
 
 /** Names the set, so edits saved against one are never read into another. */
-export const DATASET = '1';
+export const DATASET = '2';
 export const YEARS: readonly number[] = [2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038];
 export const LAND_COVERS: readonly string[] = ['Cropland', 'Freshwater Marsh', 'Grassland', 'Open Water', 'Riparian', 'Seasonal Wetland'];
 
@@ -49,6 +49,9 @@ const COMPONENTS: readonly Omit<ScheduleComponent, 'start'>[] = [
   { id: 'south-intake', name: 'South Intake', impacts: { 'hawk-forage': 180, 'hawk-nest': 20, 'crane-forage': 310, 'crane-roost': 40, 'snake-aquatic': 40, 'turtle-aquatic': 30, beetle: 10, cuckoo: 20, lilaeopsis: 5 } },
   { id: 'maintenance-shafts', name: 'Maintenance Shafts', impacts: { 'hawk-forage': 130, 'crane-forage': 90, 'snake-upland': 30, 'turtle-upland': 40, blackbird: 70 } },
   { id: 'discharge', name: 'Discharge Structure', impacts: { owl: 30, frog: 10, 'turtle-aquatic': 10, badger: 10 } },
+  { id: 'alder-ponds', name: 'Alder Ponds Restoration', impacts: {}, builds: ['Alder Ponds'] },
+  { id: 'heron-tract', name: 'Heron Tract Restoration', impacts: {}, builds: ['Heron Tract'] },
+  { id: 'miller-island', name: 'Miller Island Restoration', impacts: {}, builds: ['Miller Island'] },
 ];
 
 const started = (starts: Readonly<Record<string, string>>): ScheduleComponent[] => COMPONENTS.map((c) => ({ ...c, start: starts[c.id] }));
@@ -62,6 +65,7 @@ export const REVISIONS: readonly ScheduleRevision[] = [
       'test-borings': '2029-04-02', 'access-road': '2031-03-10', power: '2032-05-03', 'south-shaft': '2033-02-14',
       'pumping-plant': '2034-01-16', 'north-intake': '2034-09-05', aqueduct: '2035-06-04', 'south-intake': '2036-04-07',
       'maintenance-shafts': '2037-03-02', discharge: '2038-07-12',
+      'alder-ponds': '2030-08-05', 'heron-tract': '2030-04-01', 'miller-island': '2031-05-05',
     }),
   },
   {
@@ -72,6 +76,7 @@ export const REVISIONS: readonly ScheduleRevision[] = [
       'test-borings': '2029-04-02', 'access-road': '2031-03-10', power: '2031-10-06', 'south-shaft': '2032-08-16',
       'pumping-plant': '2034-01-16', 'north-intake': '2033-05-09', aqueduct: '2036-02-04', 'south-intake': '2035-04-02',
       'maintenance-shafts': '2036-09-14', discharge: '2037-07-13',
+      'alder-ponds': '2030-08-05', 'heron-tract': '2030-04-01', 'miller-island': '2031-03-03',
     }),
   },
   {
@@ -82,9 +87,32 @@ export const REVISIONS: readonly ScheduleRevision[] = [
       'test-borings': '2029-01-08', 'access-road': '2030-06-03', power: '2031-04-07', 'south-shaft': '2031-11-03',
       'pumping-plant': '2033-03-07', 'north-intake': '2032-05-10', aqueduct: '2034-08-07', 'south-intake': '2034-03-06',
       'maintenance-shafts': '2035-09-03', discharge: '2037-02-02',
+      'alder-ponds': '2029-09-03', 'heron-tract': '2029-06-04', 'miller-island': '2030-04-01',
     }),
   },
 ];
+
+/** What the next file holds: any file uploaded in Update Schedule loads it. */
+export const INCOMING: ScheduleRevision = {
+  id: 'rev-5',
+  name: 'Rev 5',
+  published: '2026-12-08',
+  components: [
+    { id: 'alder-ponds-restoration', name: 'Alder Ponds Restoration', start: '2030-08-05', impacts: {} },
+    { id: 'aqueduct-pipeline', name: 'Aqueduct Pipeline', start: '2035-10-01', impacts: { owl: 120, 'salamander-upland': 50, 'salamander-aquatic': 10, frog: 30, fox: 50, badger: 60, 'hawk-forage': 120 } },
+    { id: 'discharge-structure', name: 'Discharge Structure', start: '2038-07-12', impacts: { owl: 30, frog: 10, 'turtle-aquatic': 10, badger: 10 } },
+    { id: 'fiber-relocation', name: 'Fiber Relocation', start: '2032-03-01', impacts: { 'hawk-forage': 30, owl: 15, 'snake-upland': 10 } },
+    { id: 'heron-tract-restoration', name: 'Heron Tract Restoration', start: '2031-06-02', impacts: {} },
+    { id: 'levee-access-and-haul-road', name: 'Levee Access and Haul Road', start: '2031-03-10', impacts: { 'hawk-forage': 75, owl: 25, 'snake-upland': 25, badger: 10, fox: 10 } },
+    { id: 'maintenance-shafts', name: 'Maintenance Shafts', start: null, impacts: { 'hawk-forage': 130, 'crane-forage': 90, 'snake-upland': 30, 'turtle-upland': 40, blackbird: 70 } },
+    { id: 'miller-island-restoration', name: 'Miller Island Restoration', start: '2032-09-07', impacts: {} },
+    { id: 'north-intake', name: 'North Intake', start: '2034-09-05', impacts: { 'hawk-forage': 140, 'hawk-nest': 20, 'crane-forage': 260, 'crane-roost': 20, blackbird: 80, 'snake-aquatic': 30, 'turtle-aquatic': 20, beetle: 20, cuckoo: 10 } },
+    { id: 'power-line-relocation', name: 'Power Line Relocation', start: '2032-05-03', impacts: { 'hawk-forage': 90, owl: 45, 'crane-forage': 40, frog: 10, 'salamander-upland': 10 } },
+    { id: 'pumping-plant', name: 'Pumping Plant', start: '2033-08-15', impacts: { owl: 190, 'salamander-upland': 60, 'salamander-aquatic': 10, frog: 40, fox: 80, badger: 90, blackbird: 60 } },
+    { id: 'south-intake', name: 'South Intake', start: '2036-04-07', impacts: { 'hawk-forage': 180, 'hawk-nest': 20, 'crane-forage': 310, 'crane-roost': 40, 'snake-aquatic': 40, 'turtle-aquatic': 30, beetle: 10, cuckoo: 20 } },
+    { id: 'south-launch-shaft', name: 'South Launch Shaft', start: '2032-11-01', impacts: { 'hawk-forage': 410, 'hawk-nest': 10, owl: 160, 'crane-forage': 120, blackbird: 170, 'snake-aquatic': 20, 'snake-upland': 40, 'turtle-upland': 50, beetle: 10 } },
+  ],
+};
 
 // ── The plan as each revision holds it ──────────────────────────────────────
 // `since` is the revision that first held a membership or credit; later ones carry it.

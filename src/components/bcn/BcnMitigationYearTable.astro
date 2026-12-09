@@ -23,7 +23,7 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
   import { STATUS_LABEL } from '../../data/comp-mitigation';
   import type { PlanYear } from '../../data/comp-mitigation';
   import { acresUnit, badges, current, escapeHtml, plain, signed, subscribe, tone } from './comp-mitigation-store';
-  import type { MitigationResult } from './comp-mitigation-store';
+  import type { Comparison, MitigationResult } from './comp-mitigation-store';
 
   const root = document.querySelector<HTMLElement>('[data-mitigation-year-table]')!;
   const table = root.querySelector('table')!;
@@ -52,9 +52,9 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
       <th scope="col" class="bcn-myt__num">Habitats in Deficit</th><th scope="col">Status</th></tr></thead><tbody>${rows.join('')}</tbody>`;
   }
 
-  function compareTable({ years, against, revision, compared }: MitigationResult): string {
+  function compareTable(years: PlanYear[], { older, newer, before }: Comparison): string {
     const rows = years.map((y) => {
-      const other = against!.get(y.year)!;
+      const other = before.get(y.year)!;
       const change = y.difference - other.difference;
       const started = y.needed || other.needed;
       return `<tr>${yearCell(y)}
@@ -63,14 +63,14 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
         ${num(started ? `${signed(change)} ac` : '–', `bcn-myt__change ${tone(change)}`)}
         <td>${badge[y.status]}</td></tr>`;
     });
-    const pair = `<th scope="col" class="bcn-myt__num">${escapeHtml(compared!.name)}</th><th scope="col" class="bcn-myt__num">${escapeHtml(revision.name)}</th>`;
+    const pair = `<th scope="col" class="bcn-myt__num">${escapeHtml(older.name)}</th><th scope="col" class="bcn-myt__num">${escapeHtml(newer.name)}</th>`;
     return `<thead><tr class="bcn-myt__groups"><th scope="col" rowspan="2">Year</th><th scope="colgroup" colspan="2"><span>New Acres Needed</span></th><th scope="colgroup" colspan="2"><span>Difference</span></th>
       <th scope="col" rowspan="2" class="bcn-myt__num">Change</th><th scope="col" rowspan="2">Status</th></tr><tr>${pair}${pair}</tr></thead><tbody>${rows.join('')}</tbody>`;
   }
 
   subscribe((r) => {
-    table.classList.toggle('is-compare', !!r.against);
-    table.innerHTML = r.against ? compareTable(r) : planTable(r);
+    table.classList.toggle('is-compare', !!r.comparison);
+    table.innerHTML = r.comparison ? compareTable(r.years, r.comparison) : planTable(r);
     root.hidden = r.years.length === 0;
   });
 
@@ -79,12 +79,12 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
     if (year) document.dispatchEvent(new CustomEvent('bcn:mitigation-open-year', { detail: { year: Number(year) } }));
   });
 
-  function csv({ years, against, revision, compared }: MitigationResult): string {
-    const head = against
-      ? ['Year', `New Acres Needed (${compared!.name})`, `New Acres Needed (${revision.name})`, `Difference (${compared!.name})`, `Difference (${revision.name})`, 'Change', 'Status']
+  function csv({ years, comparison }: MitigationResult): string {
+    const head = comparison
+      ? ['Year', `New Acres Needed (${comparison.older.name})`, `New Acres Needed (${comparison.newer.name})`, `Difference (${comparison.older.name})`, `Difference (${comparison.newer.name})`, 'Change', 'Status']
       : ['Year', 'New Acres Needed', 'Prior Deficit', 'Acres Covered', 'Difference', 'Habitats in Deficit', 'Status'];
     const body = years.map((y) => {
-      const o = against?.get(y.year);
+      const o = comparison?.before.get(y.year);
       return o
         ? [y.year, o.newNeed, y.newNeed, o.difference, y.difference, y.difference - o.difference, STATUS_LABEL[y.status]]
         : [y.year, y.newNeed, y.priorDeficit, y.covered, y.difference, y.habitatsInDeficit, STATUS_LABEL[y.status]];
@@ -95,7 +95,7 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
     const r = current();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv(r)], { type: 'text/csv;charset=utf-8' }));
-    a.download = `compensatory-mitigation-${r.revision.id}${r.compared ? `-vs-${r.compared.id}` : ''}.csv`;
+    a.download = `compensatory-mitigation-${r.revision.id}${r.state.compare ? `-vs-${r.state.compare}` : ''}.csv`;
     a.click();
     URL.revokeObjectURL(a.href);
   });

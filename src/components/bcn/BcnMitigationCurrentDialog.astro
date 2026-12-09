@@ -1,0 +1,136 @@
+---
+// <BcnMitigationCurrentDialog> — make a published schedule the current mitigation revision.
+// Shows what each revision becomes and, where a mitigation site's construction start moved,
+// the Year Available its habitat groups carry over with. Confirming copies today's plan into
+// the new revision and keeps the last one read-only; comp-mitigation-store does both.
+//
+// Opens on document 'bcn:mitigation-make-current'. Mounted once.
+//
+// bcn-lego-checked: the shell is esa-dialog, badges are esa-badge, the year fields esa-select,
+// +N lists ride esa-popover. esa-confirm-dialog holds a message only, and the dates need a
+// table. Checked Beacon prod: no revision switch dialog to port.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+---
+
+<div data-mitigation-current-dialog>
+  <esa-dialog class="bcn-mcd" size="lg" data-mcd="dialog">
+    <table class="bcn-mcd__table">
+      <thead><tr><th scope="col">Revision</th><th scope="col">Published</th><th scope="col">New Status</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" data-mcd="next-name"></th><td data-mcd="next-date"></td><td><EsaBadge value="Current" variant="success" size="sm" /></td></tr>
+        <tr><th scope="row" data-mcd="last-name"></th><td data-mcd="last-date"></td><td><EsaBadge value="Read-Only" size="sm" /></td></tr>
+      </tbody>
+    </table>
+    <section data-mcd="sites-section">
+      <h3 class="bcn-mcd__heading">Mitigation Sites With New Start Dates</h3>
+      <table class="bcn-mcd__table is-sites" data-mcd="sites"></table>
+    </section>
+    <div slot="footer" class="cluster" data-gap="xs">
+      <EsaButton variant="primary" data-mcd="confirm">Make Current</EsaButton>
+      <EsaButton variant="secondary" appearance="soft" data-mcd="cancel">Cancel</EsaButton>
+    </div>
+  </esa-dialog>
+</div>
+
+<script>
+  import '@esa/ecology/esa-dialog';
+  import '@esa/ecology/esa-popover';
+  import '@esa/ecology/esa-select';
+  import { YEARS } from '../../data/comp-mitigation';
+  import { look } from '../../lib/app-look';
+  import { movedSites } from '../../lib/comp-mitigation-schedule';
+  import type { SiteYear } from '../../lib/comp-mitigation-schedule';
+  import { toast } from '../../lib/snackbar';
+  import { current, escapeHtml, makeCurrent, namesHtml } from './comp-mitigation-store';
+
+  type Dialog = HTMLElement & { heading: string; show(): void; close(): void };
+  type Choice = HTMLElement & { value: string; options: { label: string; value: string }[] };
+
+  const root = document.querySelector<HTMLElement>('[data-mitigation-current-dialog]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-mcd="${name}"]`)!;
+  const dialog = $<Dialog>('dialog');
+  let years: SiteYear[] = [];
+  const selects = () => [...root.querySelectorAll<Choice>('[data-site-year]')];
+
+  document.addEventListener('bcn:mitigation-make-current', () => {
+    const { plan, revision, next } = current();
+    if (!next) return;
+    const moved = movedSites(plan, revision, next);
+    years = moved.flatMap((m) => m.years);
+
+    dialog.heading = `Make ${next.name} Current`;
+    for (const [key, r] of [['next', next], ['last', revision]] as const) {
+      $(`${key}-name`).textContent = r.name;
+      $(`${key}-date`).textContent = r.published ?? '–';
+    }
+    $('sites-section').hidden = !years.length;
+    $('sites').innerHTML = `<thead><tr><th scope="col">Site</th><th scope="col">Habitat Groups</th><th scope="col">Start in ${escapeHtml(revision.name)}</th><th scope="col">Start in ${escapeHtml(next.name)}</th><th scope="col">Year Available</th></tr></thead><tbody>${moved
+      .flatMap((m) =>
+        m.years.map(
+          (y) => `<tr><th scope="row">${escapeHtml(y.site)}</th><td>${namesHtml(`Habitat Groups at ${y.site}`, y.groups)}</td><td>${m.before ?? '–'}</td><td>${m.after ?? '–'}</td>
+            <td><esa-select size="sm" data-site-year="${escapeHtml(y.key)}" aria-label="Year Available for ${escapeHtml(y.site)}, ${y.year}"></esa-select></td></tr>`,
+        ),
+      )
+      .join('')}</tbody>`;
+    selects().forEach((s, i) => {
+      look(s, 'up');
+      s.options = YEARS.map((y) => ({ label: String(y), value: String(y) }));
+      s.value = String(years[i].year);
+    });
+    dialog.show();
+  });
+
+  $('cancel').addEventListener('click', () => dialog.close());
+  $('confirm').addEventListener('click', () => {
+    const { next } = current();
+    makeCurrent(Object.fromEntries(selects().flatMap((s, i) => years[i].groups.map((g) => [g.id, Number(s.value)]))));
+    dialog.close();
+    toast(`${next!.name} Is Current`, 'success');
+  });
+</script>
+
+<style is:global>
+  .bcn-mcd {
+    --dialog-width-lg: min(980px, calc(100vw - 2.5rem));
+    --_dialog-max-height: 90vh;
+  }
+  .bcn-mcd__table {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-content-default);
+  }
+  .bcn-mcd__table :is(th, td) {
+    padding: 8px;
+    text-align: start;
+    vertical-align: middle;
+    font-weight: inherit;
+    border-block-end: 1px solid var(--color-border-default-subtle);
+  }
+  .bcn-mcd__table tr > :first-child {
+    padding-inline-start: 0;
+  }
+  .bcn-mcd__table thead th {
+    font-weight: var(--typography-font-weight-semibold);
+    border-block-end: 2px solid var(--color-border-default-strong);
+  }
+  .bcn-mcd__table.is-sites thead th:nth-child(2) {
+    inline-size: 38%;
+  }
+  .bcn-mcd__table.is-sites thead th:nth-child(n + 3) {
+    inline-size: 132px;
+  }
+  .bcn-mcd__heading {
+    margin: var(--spacing-600) 0 var(--spacing-200);
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+  .bcn-mcd [hidden] {
+    display: none !important;
+  }
+</style>

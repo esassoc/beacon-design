@@ -31,6 +31,8 @@ export const LOOKS = {
   `),
   /** esa-select whose label sits inside it; the host sets --_inset to clear the words. */
   inset: sheet(`.input { padding-inline-start: var(--_inset); font-size: 0.8125rem; }`),
+  /** esa-select low in a dialog: the list opens upward, clear of the body's clipped edge. */
+  up: sheet(`.dropdown { inset-block: auto 100%; margin-block: 0 4px; max-height: 208px; }`),
   /** esa-filter-dropdown: regular weight, a chevron the size of its text. */
   facet: sheet(`
     .esa-filter-dropdown__trigger { font-size: 0.8125rem; gap: 8px; }

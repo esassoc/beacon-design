@@ -46,8 +46,13 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
 
   const num = (value: string, cls = '') => `<td class="bcn-myl__num ${cls}">${value}</td>`;
   // The name is the control; the whole row is its target.
-  const habitatCell = ({ habitat: h }: HabitatYear) =>
-    `<th scope="row"><button type="button" class="bcn-myl__open" data-habitat="${h.id}"><span class="bcn-myl__species">${escapeHtml(h.species)}</span><span class="bcn-myl__type">${escapeHtml(h.habitatType)}</span></button></th>`;
+  // Against a schedule that is not current yet there is nothing to open: the years shown
+  // are not the plan's own.
+  const habitatCell = ({ habitat: h }: HabitatYear) => {
+    const name = `<span class="bcn-myl__species">${escapeHtml(h.species)}</span><span class="bcn-myl__type">${escapeHtml(h.habitatType)}</span>`;
+    const { state, next } = current();
+    return `<th scope="row">${next && state.compare === next.id ? `<span class="bcn-myl__still">${name}</span>` : `<button type="button" class="bcn-myl__open" data-habitat="${h.id}">${name}</button>`}</th>`;
+  };
 
   const sourcesCell = (sources: SourceAcres[], year: number): string =>
     sources.length
@@ -73,7 +78,7 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   }
 
   function body(y: PlanYear, r: MitigationResult): string {
-    const other = r.against?.get(y.year);
+    const other = r.comparison?.before.get(y.year);
     const rows: Row[] = y.habitats
       .map((now) => {
         const before = other?.habitats.find((h) => h.habitat === now.habitat);
@@ -92,7 +97,7 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     const deficit = rows.filter((x) => x.now.difference < 0).sort(order);
     const surplus = rows.filter((x) => x.now.difference >= 0).sort(other ? order : (a, b) => b.now.needed - a.now.needed || b.now.difference - a.now.difference);
     if (!rows.length) return '<div class="bcn-myl__body bcn-myl__none">No Acres Needed</div>';
-    const pair = r.compared ? `<th scope="col" class="bcn-myl__num">${escapeHtml(r.compared.name)}</th><th scope="col" class="bcn-myl__num">${escapeHtml(r.revision.name)}</th>` : '';
+    const pair = r.comparison ? `<th scope="col" class="bcn-myl__num">${escapeHtml(r.comparison.older.name)}</th><th scope="col" class="bcn-myl__num">${escapeHtml(r.comparison.newer.name)}</th>` : '';
     const head = other
       ? `<tr class="bcn-myl__groups"><th scope="col" rowspan="2">Habitat</th><th scope="col" rowspan="2">Sources</th><th scope="colgroup" colspan="2"><span>Acres Needed</span></th><th scope="colgroup" colspan="2"><span>Difference</span></th><th scope="col" rowspan="2" class="bcn-myl__num">Change</th></tr><tr>${pair}${pair}</tr>`
       : '<tr><th scope="col">Habitat</th><th scope="col">Sources</th><th scope="col" class="bcn-myl__bar">Needed vs Available</th><th scope="col" class="bcn-myl__num">Acres Needed</th><th scope="col" class="bcn-myl__num">Acres Available</th><th scope="col" class="bcn-myl__num">Difference</th></tr>';
@@ -101,7 +106,7 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
 
   function card(y: PlanYear, r: MitigationResult): string {
     const fact = (label: string, value: string, cls = '') => `<span class="bcn-myl__fact"><span>${label}</span><strong class="${cls}">${value}</strong></span>`;
-    const other = r.against?.get(y.year);
+    const other = r.comparison?.before.get(y.year);
     const change = other ? y.difference - other.difference : 0;
     const summary = `${CHEVRON}<span class="bcn-myl__year">${y.year}</span>${badge[y.status]}
       <span class="bcn-myl__facts">${fact('Acres Needed', acresUnit(y.needed))}${fact('Acres Covered', acresUnit(y.covered))}

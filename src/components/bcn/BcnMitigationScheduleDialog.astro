@@ -1,0 +1,303 @@
+---
+// <BcnMitigationScheduleDialog> — a new project schedule, from the file to a published
+// revision. The file loads, then one review: each component in it beside the one it continues
+// in the current revision, the ones that are gone, and the habitats the file no longer
+// touches. Publish keeps the schedule and the Plan tab compares against it; it does not
+// become the current revision here (<BcnMitigationCurrentDialog> does that).
+//
+// Matching is src/lib/comp-mitigation-schedule.ts. The prototype does not read the file: any
+// file loads INCOMING from the data module.
+//
+// Opens on document 'bcn:mitigation-update-schedule'. Mounted once.
+//
+// bcn-lego-checked: both shells are esa-dialog (the review at the XL footprint
+// BcnMitigationHabitatDialog uses), the dropzone is esa-file-upload, fields are
+// esa-text-field, esa-date-picker and esa-select. The table holds a select per open row and
+// is settled in one pass, so AG Grid is the wrong frame. Checked Beacon prod: its schedule
+// import has no component matching to port.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+---
+
+<div data-mitigation-schedule-dialog>
+  <template data-badge="new"><EsaBadge value="New" variant="info" size="sm" /></template>
+  <template data-badge="renamed"><EsaBadge value="Renamed" variant="info" size="sm" /></template>
+  <template data-badge="undated"><EsaBadge value="No Start Date" variant="warning" size="sm" /></template>
+  <template data-badge="moved"><EsaBadge value="Date Moved" size="sm" /></template>
+  <template data-badge="dated"><EsaBadge value="Date Added" size="sm" /></template>
+  <template data-badge="same"><EsaBadge value="No Change" size="sm" /></template>
+  <template data-badge="removed"><EsaBadge value="Removed" size="sm" /></template>
+
+  <esa-dialog size="md" heading="Update Schedule" data-msd="file-dialog">
+    <esa-file-upload label="Project Schedule" accept=".xlsx,.xls,.csv" max-size-mb="25" name="schedule" data-msd="file"></esa-file-upload>
+    <div slot="footer" class="cluster" data-gap="xs">
+      <EsaButton variant="secondary" appearance="soft" data-msd="file-cancel">Cancel</EsaButton>
+    </div>
+  </esa-dialog>
+
+  <esa-dialog class="bcn-msd" size="lg" data-msd="dialog">
+    <div slot="header">
+      <h2 class="bcn-mhd__title">Update Schedule</h2>
+      <div class="bcn-mhd__subtitle" data-msd="file-name"></div>
+    </div>
+    <div class="bcn-msd__frame">
+      <div class="bcn-msd__main">
+        <table class="bcn-msd__table" data-msd="table"></table>
+      </div>
+      <aside class="bcn-msd__rail stack" data-gap="md" aria-label="Revision">
+        <esa-text-field size="sm" label="Revision Name" required data-msd="name"></esa-text-field>
+        <esa-date-picker size="sm" label="Published" required data-msd="published"></esa-date-picker>
+        <section data-msd="habitats-section">
+          <h3 class="bcn-msd__heading">Habitats No Longer Impacted<span class="bcn-msd__count" data-msd="habitats-count"></span></h3>
+          <ul class="bcn-msd__habitats" data-msd="habitats"></ul>
+        </section>
+      </aside>
+    </div>
+    <div slot="footer" class="cluster" data-gap="xs">
+      <EsaButton variant="primary" data-msd="publish">Publish</EsaButton>
+      <EsaButton variant="secondary" appearance="soft" data-msd="cancel">Cancel</EsaButton>
+    </div>
+  </esa-dialog>
+</div>
+
+<script>
+  import '@esa/ecology/esa-date-picker';
+  import '@esa/ecology/esa-dialog';
+  import '@esa/ecology/esa-file-upload';
+  import '@esa/ecology/esa-select';
+  import '@esa/ecology/esa-text-field';
+  import { INCOMING, shortName } from '../../data/comp-mitigation';
+  import { look } from '../../lib/app-look';
+  import { review, scheduleEdit, settle, suggestMatches } from '../../lib/comp-mitigation-schedule';
+  import type { Matches, ReviewRow } from '../../lib/comp-mitigation-schedule';
+  import { toast } from '../../lib/snackbar';
+  import { addSchedule, badges, current, escapeHtml } from './comp-mitigation-store';
+
+  type Dialog = HTMLElement & { show(): void; close(): void };
+  type Field = HTMLElement & { value: string; errorText: string };
+  type Choice = Field & { options: { label: string; value: string; disabled?: boolean }[] };
+  /** esa-file-upload has no public clear; BcnInvoiceIntake reaches the same way. */
+  type Upload = HTMLElement & { _files: File[] };
+
+  const root = document.querySelector<HTMLElement>('[data-mitigation-schedule-dialog]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-msd="${name}"]`)!;
+  const fileDialog = $<Dialog>('file-dialog');
+  const dialog = $<Dialog>('dialog');
+  const upload = $<Upload>('file');
+  const name = $<Field>('name');
+  const published = $<Field>('published');
+  const badge = badges(root);
+  look(dialog, 'workspace');
+
+  // An empty value reads as nothing selected.
+  const NEW = 'new-component';
+  let matches: Matches = {};
+  let file = '';
+
+  const now = () => review(INCOMING, current().revision, matches, current().plan.habitats);
+  const date = (d: string | null | undefined) => d ?? '–';
+
+  function row(r: ReviewRow, open: boolean): string {
+    const last = open
+      ? `<esa-select size="sm" data-match="${r.id}" aria-label="Component that ${escapeHtml(r.name)} continues"></esa-select>`
+      : r.status === 'removed' ? escapeHtml(r.name) : `<span class="bcn-msd__quiet">${escapeHtml(r.last!.name)}</span>`;
+    const moved = r.status !== 'removed' && r.last && r.last.start !== r.start;
+    return `<tr><th scope="row">${r.status === 'removed' ? '–' : escapeHtml(r.name)}</th><td>${last}</td>
+      <td>${date(r.last?.start)}</td><td class="${moved ? 'is-moved' : ''}">${date(r.start)}</td><td>${badge[r.status]}</td></tr>`;
+  }
+
+  function paint(): void {
+    const { revision } = current();
+    const r = now();
+    const group = (title: string, rows: ReviewRow[], open = false) =>
+      rows.length
+        ? `<tbody><tr class="bcn-msd__group"><th scope="colgroup" colspan="5">${title}<span class="bcn-msd__count">${rows.length}</span></th></tr>${rows.map((x) => row(x, open)).join('')}</tbody>`
+        : '';
+    const last = escapeHtml(revision.name);
+    $('table').innerHTML = `<thead><tr><th scope="col">Component</th><th scope="col">Component in ${last}</th><th scope="col">Start in ${last}</th><th scope="col">New Start</th><th scope="col">Status</th></tr></thead>
+      ${group('Needs Review', r.open, true)}${group('Not in This File', r.removed)}${group('Matched', r.matched)}`;
+
+    // A component continues in one place only: the ones spoken for can't be picked again.
+    const free = revision.components.filter((c) => !c.unscheduled && !r.matched.some((m) => m.last?.id === c.id));
+    root.querySelectorAll<Choice>('[data-match]').forEach((s) => {
+      const mine = matches[s.dataset.match!];
+      s.options = [
+        { label: 'New Component', value: NEW },
+        ...free.map((c) => ({ label: c.name, value: c.id, disabled: c.id !== mine && Object.values(matches).includes(c.id) })),
+      ];
+      s.value = mine || NEW;
+    });
+
+    $('habitats-section').hidden = !r.habitats.length;
+    $('habitats-count').textContent = String(r.habitats.length);
+    $('habitats').innerHTML = r.habitats.map((h) => `<li>${escapeHtml(shortName(h))}</li>`).join('');
+  }
+
+  function check(): boolean {
+    const { revisions } = current();
+    const typed = name.value.trim();
+    name.errorText = !typed ? 'Required' : revisions.some((r) => r.name.toLowerCase() === typed.toLowerCase()) ? `${typed} already exists` : '';
+    published.errorText = published.value ? '' : 'Required';
+    const bad = [name, published].find((f) => f.errorText);
+    bad?.focus();
+    return !bad;
+  }
+
+  document.addEventListener('bcn:mitigation-update-schedule', () => {
+    upload._files = [];
+    fileDialog.show();
+  });
+  $('file-cancel').addEventListener('click', () => fileDialog.close());
+
+  upload.addEventListener('change', (e) => {
+    const [picked] = (e as CustomEvent<{ files: File[] }>).detail.files;
+    if (!picked) return;
+    file = picked.name;
+    matches = suggestMatches(INCOMING, current().revision);
+    name.value = INCOMING.name;
+    published.value = INCOMING.published ?? '';
+    name.errorText = published.errorText = '';
+    $('file-name').textContent = file;
+    paint();
+    fileDialog.close();
+    dialog.show();
+    root.querySelector('.bcn-msd__main')!.scrollTop = 0;
+  });
+
+  $('table').addEventListener('change', (e) => {
+    const select = (e.target as HTMLElement).closest<Choice>('[data-match]');
+    if (!select) return;
+    const id = select.dataset.match!;
+    matches = { ...matches, [id]: select.value === NEW ? '' : select.value };
+    paint();
+    root.querySelector<HTMLElement>(`[data-match="${id}"]`)?.focus();
+  });
+  [name, published].forEach((f) =>
+    f.addEventListener('change', () => {
+      if (f.errorText) check();
+    }),
+  );
+
+  $('cancel').addEventListener('click', () => dialog.close());
+  $('publish').addEventListener('click', () => {
+    if (!check()) return;
+    const typed = name.value.trim();
+    const id = typed.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const schedule = { ...settle(INCOMING, current().revision, matches), id, name: typed, published: published.value };
+    addSchedule(schedule, scheduleEdit(schedule, now(), file));
+    dialog.close();
+    toast(`${typed} Published`, 'success');
+  });
+</script>
+
+<style is:global>
+  .bcn-msd {
+    --dialog-width-lg: min(1360px, calc(100vw - 2.5rem));
+    --_dialog-max-height: 90vh;
+  }
+  /* One height, whatever it holds; each column scrolls on its own. */
+  .bcn-msd__frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    block-size: calc(88vh - 132px);
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-content-default);
+  }
+  .bcn-msd__main,
+  .bcn-msd__rail {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .bcn-msd__main {
+    padding: 0 24px 24px;
+  }
+  .bcn-msd__rail {
+    padding: 20px;
+    border-inline-start: 1px solid var(--color-border-default);
+  }
+  .bcn-msd__table {
+    inline-size: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+  }
+  .bcn-msd__table :is(th, td) {
+    padding: 8px;
+    text-align: start;
+    vertical-align: middle;
+    font-weight: inherit;
+  }
+  .bcn-msd__table tr > :first-child {
+    padding-inline-start: 0;
+  }
+  .bcn-msd__table thead th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    padding-block: 18px 8px;
+    font-weight: var(--typography-font-weight-semibold);
+    background: var(--color-background-elevation-raised);
+    box-shadow: inset 0 -2px 0 var(--color-border-default-strong);
+  }
+  .bcn-msd__table thead th:nth-child(2) {
+    inline-size: 38%;
+  }
+  .bcn-msd__table thead th:nth-child(n + 3) {
+    inline-size: 124px;
+  }
+  .bcn-msd__table tbody tr > * {
+    border-block-end: 1px solid var(--color-border-default-subtle);
+  }
+  .bcn-msd__table .bcn-msd__group th {
+    padding-block: 20px 8px;
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-msd__table .is-moved {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-msd__quiet {
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-msd__count {
+    margin-inline-start: var(--spacing-200);
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-regular, 400);
+    color: var(--color-content-default-tertiary);
+  }
+  .bcn-msd__heading {
+    margin: var(--spacing-200) 0;
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-msd__habitats {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bcn-msd__habitats li {
+    padding-block: 4px;
+  }
+  .bcn-msd [slot='footer'] .esa-button {
+    --_btn-pad-y: 6px;
+  }
+  .bcn-msd [hidden] {
+    display: none !important;
+  }
+  @media (max-width: 60rem) {
+    .bcn-msd__frame {
+      grid-template-columns: minmax(0, 1fr);
+      overflow-y: auto;
+    }
+    .bcn-msd__main {
+      overflow: visible;
+    }
+    .bcn-msd__rail {
+      order: -1;
+      overflow: visible;
+      border-inline-start: 0;
+      border-block-end: 1px solid var(--color-border-default);
+    }
+  }
+</style>

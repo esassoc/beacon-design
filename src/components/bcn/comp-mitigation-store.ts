@@ -1,11 +1,17 @@
 // Shared state for Compensatory Mitigation. Every component on the page subscribes, so one
 // edit repaints the Plan tab, the grids, the habitat dialog and the history together.
 //
-// Revision and comparison live in the URL so a view can be linked. Edits to the current
-// revision live in this browser (localStorage); ?reset=1 puts the starting data back.
-import { CURRENT_REVISION, DATASET, HISTORY, PLANS, REVISIONS, habitatName, planYears, revisionById } from '../../data/comp-mitigation';
+// A mitigation revision holds one plan under one project schedule. A new schedule is
+// published first, so the current plan can be compared with it, and becomes the current
+// revision only when someone makes it so: the plan carries over and the last one is kept as
+// it stood.
+//
+// Revision and comparison live in the URL so a view can be linked. Edits and schedules live
+// in this browser (localStorage); ?reset=1 puts the starting data back.
+import { DATASET, HISTORY, PLANS, REVISIONS, habitatName, planYears } from '../../data/comp-mitigation';
 import type { HabitatYear, MitigationPlan, PlanYear, ScheduleRevision, YearStatus } from '../../data/comp-mitigation';
-import type { Change, HistoryEntry, Saved } from '../../lib/comp-mitigation-edit';
+import { carryOver } from '../../lib/comp-mitigation-schedule';
+import type { Change, Edit, HistoryEntry, Saved } from '../../lib/comp-mitigation-edit';
 
 export type View = 'all' | YearStatus;
 
@@ -20,18 +26,31 @@ export interface MitigationState {
 export interface MitigationResult {
   state: MitigationState;
   revision: ScheduleRevision;
-  compared: ScheduleRevision | null;
+  /** Newest first; the first is current and the rest are read-only. */
+  revisions: readonly ScheduleRevision[];
+  /** A published schedule that is not the current revision yet. */
+  next: ScheduleRevision | null;
   /** The plan the revision holds, with any edits. */
   plan: MitigationPlan;
   /** Only the current revision can be edited. */
   editable: boolean;
   /** Newest first. */
   history: readonly HistoryEntry[];
-  /** Every year, before the View filter: what the View counts come from. */
+  /** Every year of the plan under its own schedule. */
   all: PlanYear[];
+  /** What the Plan tab shows: the same years, or with a comparison on, the newer schedule's. */
+  shown: PlanYear[];
+  /** Those after the View filter. */
   years: PlanYear[];
-  /** The same plan against the compared schedule, by year. */
-  against: Map<number, PlanYear> | null;
+  comparison: Comparison | null;
+}
+
+/** One plan under two schedules, the older one first whichever is current. */
+export interface Comparison {
+  older: ScheduleRevision;
+  newer: ScheduleRevision;
+  /** Under the older schedule, by year. */
+  before: Map<number, PlanYear>;
 }
 
 /** Who the prototype is signed in as: AppShell's default user. */
@@ -41,49 +60,89 @@ interface Edited {
   plan: MitigationPlan;
   history: readonly HistoryEntry[];
 }
-// Bump when the starting data changes shape, so an old copy is never read into new code.
+interface Kept {
+  /** Schedules published here, newest first. */
+  schedules: readonly ScheduleRevision[];
+  /** Id of the current revision. */
+  current: string;
+  /** Plans and histories that have moved on from the starting data, by revision. */
+  edited: Readonly<Record<string, Edited>>;
+}
+// Bump DATASET when the starting data changes shape, so an old copy is never read into new code.
 const KEY = `bcn-comp-mitigation-${DATASET}`;
-
-const known = (id: string | null) => (id && REVISIONS.some((r) => r.id === id) ? id : '');
 const params = new URLSearchParams(location.search);
 
-let state: MitigationState = { revision: known(params.get('revision')) || CURRENT_REVISION.id, compare: known(params.get('compare')), view: 'all', query: '' };
-if (state.revision !== CURRENT_REVISION.id || state.compare === state.revision) state.compare = '';
-
-function load(): Edited {
-  const start: Edited = { plan: PLANS[CURRENT_REVISION.id], history: HISTORY[CURRENT_REVISION.id] };
+function load(): Kept {
+  const start: Kept = { schedules: [], current: REVISIONS[0].id, edited: {} };
   try {
     if (params.has('reset')) localStorage.removeItem(KEY);
     const kept = localStorage.getItem(KEY);
-    return kept ? (JSON.parse(kept) as Edited) : start;
+    return kept ? (JSON.parse(kept) as Kept) : start;
   } catch {
     return start;
   }
 }
-let edited = load();
+let kept = load();
+
+function keep(next: Kept): void {
+  kept = next;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(kept));
+  } catch {
+    // Private window or storage blocked: the edit still holds until the page closes.
+  }
+}
+
+const schedules = () => [...kept.schedules, ...REVISIONS];
+const scheduleOf = (id: string) => schedules().find((s) => s.id === id)!;
+const known = (id: string | null) => (id && schedules().some((r) => r.id === id) ? id : '');
+const heldBy = (id: string): Edited => kept.edited[id] ?? { plan: PLANS[id], history: HISTORY[id] };
+/** The current revision and every one before it. */
+const revisionsNow = () => schedules().slice(schedules().findIndex((s) => s.id === kept.current));
+const nextNow = () => (schedules()[0].id === kept.current ? null : schedules()[0]);
+
+/** A schedule that is not current yet can be compared with, never opened as a revision. */
+function allowed(s: MitigationState): MitigationState {
+  const revision = revisionsNow().some((r) => r.id === s.revision) ? s.revision : kept.current;
+  return { ...s, revision, compare: revision === kept.current && s.compare !== revision ? s.compare : '' };
+}
+let state = allowed({ revision: known(params.get('revision')), compare: known(params.get('compare')), view: 'all', query: '' });
 
 const listeners = new Set<(r: MitigationResult) => void>();
 
 function compute(): MitigationResult {
-  const editable = state.revision === CURRENT_REVISION.id;
-  const plan = editable ? edited.plan : PLANS[state.revision];
+  const revision = scheduleOf(state.revision);
+  const { plan, history } = heldBy(state.revision);
   const words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
   const habitats = plan.habitats.filter((h) => {
     const name = habitatName(h).toLowerCase();
     return words.every((w) => name.includes(w));
   });
   // No habitat matches the search: no years, rather than ten empty ones.
-  const all = habitats.length ? planYears(plan, state.revision, habitats) : [];
+  const under = (s: ScheduleRevision) => (habitats.length ? planYears(plan, s, habitats) : []);
+  const all = under(revision);
+  const next = nextNow();
+  let shown = all;
+  let comparison: Comparison | null = null;
+  if (state.compare) {
+    const other = scheduleOf(state.compare);
+    const theirs = under(other);
+    const ahead = other === next;
+    shown = ahead ? theirs : all;
+    comparison = { older: ahead ? revision : other, newer: ahead ? other : revision, before: new Map((ahead ? all : theirs).map((y) => [y.year, y])) };
+  }
   return {
     state,
-    revision: revisionById(state.revision),
-    compared: state.compare ? revisionById(state.compare) : null,
+    revision,
+    revisions: revisionsNow(),
+    next,
     plan,
-    editable,
-    history: editable ? edited.history : HISTORY[state.revision],
+    editable: state.revision === kept.current,
+    history,
     all,
-    years: state.view === 'all' ? all : all.filter((y) => y.status === state.view),
-    against: state.compare ? new Map(planYears(plan, state.compare, habitats).map((y) => [y.year, y])) : null,
+    shown,
+    years: state.view === 'all' ? shown : shown.filter((y) => y.status === state.view),
+    comparison,
   };
 }
 
@@ -92,10 +151,9 @@ let result = compute();
 export const current = (): MitigationResult => result;
 
 export function update(patch: Partial<MitigationState>): void {
-  state = { ...state, ...patch };
-  if (state.revision !== CURRENT_REVISION.id || state.compare === state.revision) state.compare = '';
+  state = allowed({ ...state, ...patch });
   const url = new URL(location.href);
-  if (state.revision === CURRENT_REVISION.id) url.searchParams.delete('revision');
+  if (state.revision === kept.current) url.searchParams.delete('revision');
   else url.searchParams.set('revision', state.revision);
   if (state.compare) url.searchParams.set('compare', state.compare);
   else url.searchParams.delete('compare');
@@ -109,19 +167,34 @@ function publish(): void {
   listeners.forEach((fn) => fn(result));
 }
 
+function entries(edits: readonly Edit[]): HistoryEntry[] {
+  const now = new Date();
+  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+  return edits.map((e, i) => ({ ...e, id: `e${now.getTime()}-${i}`, at: local, person: PERSON }));
+}
+
 /** Keep a save: the new plan, and an entry in the history for each thing it changed. */
 export function save({ plan, edits }: Saved): void {
   if (!edits.length || !result.editable) return;
-  const now = new Date();
-  const local = new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
-  const entries = edits.map((e, i): HistoryEntry => ({ ...e, id: `e${now.getTime()}-${i}`, at: local, person: PERSON }));
-  edited = { plan, history: [...entries, ...edited.history] };
-  try {
-    localStorage.setItem(KEY, JSON.stringify(edited));
-  } catch {
-    // Private window or storage blocked: the edit still holds until the page closes.
-  }
+  const history = [...entries(edits), ...heldBy(kept.current).history];
+  keep({ ...kept, edited: { ...kept.edited, [kept.current]: { plan, history } } });
   publish();
+}
+
+/** Keep a new schedule and show the current plan against it. */
+export function addSchedule(schedule: ScheduleRevision, edit: Edit): void {
+  const { plan, history } = heldBy(kept.current);
+  keep({ ...kept, schedules: [schedule, ...kept.schedules], edited: { ...kept.edited, [kept.current]: { plan, history: [...entries([edit]), ...history] } } });
+  update({ revision: kept.current, compare: schedule.id, view: 'all' });
+}
+
+/** Make the new schedule the current revision, starting from today's plan. */
+export function makeCurrent(years: Readonly<Record<string, number>>): void {
+  const next = nextNow();
+  if (!next) return;
+  const { plan, edits } = carryOver(heldBy(kept.current).plan, scheduleOf(kept.current), next, years);
+  keep({ ...kept, current: next.id, edited: { ...kept.edited, [next.id]: { plan, history: entries(edits) } } });
+  update({ revision: next.id, compare: '', view: 'all' });
 }
 
 /** Runs now and after every change. */

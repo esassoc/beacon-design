@@ -4,7 +4,8 @@
 // is the current one or read-only.
 //
 //   OUT 'bcn:revision-change' { revision } on document, on every user selection.
-//   IN  `data-value` is set by the host when the revision changes elsewhere.
+//   IN  `data-value` is set by the host when the revision changes elsewhere, and
+//       `data-revisions` (the same list as JSON) when a revision is added.
 //
 // bcn-lego-checked: esa-dropdown-menu items are label and icon only, so it cannot carry
 // the date line and the badge; esa-select renders as a form field, the wrong chrome beside
@@ -29,9 +30,10 @@ interface Props {
 }
 const { revisions, mark } = Astro.props;
 const [current] = revisions;
+const list = JSON.stringify(revisions.map(({ id, name, published }) => ({ id, name, published })));
 ---
 
-<span class="bcn-revision-picker" data-revision-picker data-value={current.id}>
+<span class="bcn-revision-picker" data-revision-picker data-value={current.id} data-revisions={list}>
   <esa-popover class="bcn-revision-picker__pop" position="bottom" has-arrow="false" label="Revisions">
     <button type="button" class="bcn-revision-picker__trigger" aria-haspopup="listbox" aria-label="Switch revision">
       <BcnEntityLogo mark={mark} size="sm" variant="seal" />
@@ -41,16 +43,17 @@ const [current] = revisions;
     </button>
     <div slot="content" class="bcn-revision-picker__panel">
       <span class="bcn-revision-picker__heading">Revisions</span>
+      <template data-revision-option>
+        <button type="button" role="option" class="bcn-revision-picker__option">
+          <span class="bcn-revision-picker__text">
+            <span class="bcn-revision-picker__name"></span>
+            <span class="bcn-revision-picker__date"></span>
+          </span>
+          <span data-is="current"><EsaBadge value="Current" variant="success" size="xs" /></span>
+          <span data-is="past"><EsaBadge value="Read-Only" size="xs" /></span>
+        </button>
+      </template>
       <div role="listbox" aria-label="Revisions">
-        {revisions.map((r, i) => (
-          <button type="button" role="option" class="bcn-revision-picker__option" data-revision={r.id} data-name={r.name} aria-selected={i === 0 ? 'true' : 'false'}>
-            <span class="bcn-revision-picker__text">
-              <span class="bcn-revision-picker__name">{r.name}</span>
-              {r.published && <span class="bcn-revision-picker__date">Published {r.published}</span>}
-            </span>
-            {i === 0 ? <EsaBadge value="Current" variant="success" size="xs" /> : <EsaBadge value="Read-Only" size="xs" />}
-          </button>
-        ))}
       </div>
     </div>
   </esa-popover>
@@ -64,10 +67,25 @@ const [current] = revisions;
   document.querySelectorAll<HTMLElement>('[data-revision-picker]').forEach((root) => {
     const pop = root.querySelector('esa-popover') as Popover;
     const trigger = root.querySelector<HTMLElement>('.bcn-revision-picker__trigger')!;
-    const options = [...root.querySelectorAll<HTMLElement>('[data-revision]')];
+    const box = root.querySelector<HTMLElement>('[role="listbox"]')!;
+    const option = root.querySelector<HTMLTemplateElement>('[data-revision-option]')!;
+    const options = () => [...box.querySelectorAll<HTMLElement>('[data-revision]')];
 
+    const fill = () => {
+      const list = JSON.parse(root.dataset.revisions!) as { id: string; name: string; published?: string }[];
+      box.replaceChildren(
+        ...list.map((r, i) => {
+          const o = (option.content.cloneNode(true) as DocumentFragment).querySelector<HTMLElement>('button')!;
+          Object.assign(o.dataset, { revision: r.id, name: r.name });
+          o.querySelector('.bcn-revision-picker__name')!.textContent = r.name;
+          o.querySelector('.bcn-revision-picker__date')!.textContent = r.published ? `Published ${r.published}` : '';
+          o.querySelector(i === 0 ? '[data-is="past"]' : '[data-is="current"]')!.remove();
+          return o;
+        }),
+      );
+    };
     const paint = () => {
-      options.forEach((o, i) => {
+      options().forEach((o, i) => {
         const on = o.dataset.revision === root.dataset.value;
         o.setAttribute('aria-selected', String(on));
         if (!on) return;
@@ -75,24 +93,31 @@ const [current] = revisions;
         root.querySelector<HTMLElement>('[data-revision-readonly]')!.hidden = i === 0;
       });
     };
-    new MutationObserver(paint).observe(root, { attributes: true, attributeFilter: ['data-value'] });
+    new MutationObserver((changes) => {
+      if (changes.some((c) => c.attributeName === 'data-revisions')) fill();
+      paint();
+    }).observe(root, { attributes: true, attributeFilter: ['data-value', 'data-revisions'] });
+    fill();
     paint();
 
     // The panel sits inside esa-popover's click anchor; a click here must not reopen it.
     root.querySelector('.bcn-revision-picker__panel')!.addEventListener('click', (e) => e.stopPropagation());
-    options.forEach((o, i) => {
-      o.addEventListener('click', () => {
-        root.dataset.value = o.dataset.revision;
-        pop.open = false;
-        trigger.focus();
-        document.dispatchEvent(new CustomEvent('bcn:revision-change', { detail: { revision: o.dataset.revision } }));
-      });
-      o.addEventListener('keydown', (e) => {
-        const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
-        if (!step) return;
-        e.preventDefault();
-        options[(i + step + options.length) % options.length].focus();
-      });
+    const optionOf = (e: Event) => (e.target as HTMLElement).closest<HTMLElement>('[data-revision]');
+    box.addEventListener('click', (e) => {
+      const o = optionOf(e);
+      if (!o) return;
+      root.dataset.value = o.dataset.revision;
+      pop.open = false;
+      trigger.focus();
+      document.dispatchEvent(new CustomEvent('bcn:revision-change', { detail: { revision: o.dataset.revision } }));
+    });
+    box.addEventListener('keydown', (e) => {
+      const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+      const o = optionOf(e);
+      if (!step || !o) return;
+      e.preventDefault();
+      const all = options();
+      all[(all.indexOf(o) + step + all.length) % all.length].focus();
     });
 
     // esa-popover's `bottom` is centred only; BcnComponentPicker carries the same shim.
@@ -102,7 +127,7 @@ const [current] = revisions;
       requestAnimationFrame(() => {
         const panel = pop.shadowRoot?.querySelector<HTMLElement>('.esa-popover');
         if (panel) Object.assign(panel.style, { left: '0', right: 'auto', transform: 'none' });
-        if (fromKeyboard) options.find((o) => o.getAttribute('aria-selected') === 'true')?.focus();
+        if (fromKeyboard) options().find((o) => o.getAttribute('aria-selected') === 'true')?.focus();
       });
     }).observe(pop, { attributes: true, attributeFilter: ['open'] });
   });

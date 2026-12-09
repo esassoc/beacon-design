@@ -8,12 +8,13 @@
 // acres left over after a year stay available for the next one.
 //
 // Two halves. The SCHEDULE (components, start dates, impacts) is another plan's record and
-// is fixed. The MITIGATION PLAN (habitats, sites, habitat groups, credits) is what the
-// page edits: one per revision, the newest editable. src/lib/comp-mitigation-edit.ts holds
-// the edits and their rules; everything below is pure over whichever plan it is given.
+// arrives as a file; src/lib/comp-mitigation-schedule.ts matches a new one to the last. The
+// MITIGATION PLAN (habitats, sites, habitat groups, credits) is what the page edits: one per
+// revision, the current one editable. src/lib/comp-mitigation-edit.ts holds the edits and
+// their rules; everything below is pure over whichever plan it is given.
 
-import { REVISIONS, YEARS } from './comp-mitigation-sample';
-export { DATASET, HISTORY, LAND_COVERS, PLANS, REVISIONS, YEARS } from './comp-mitigation-sample';
+import { YEARS } from './comp-mitigation-sample';
+export { DATASET, HISTORY, INCOMING, LAND_COVERS, PLANS, REVISIONS, YEARS } from './comp-mitigation-sample';
 
 export interface Habitat {
   id: string;
@@ -89,6 +90,10 @@ export interface ScheduleComponent {
   start: string | null;
   /** Acres of surface impact by habitat id. */
   impacts: Readonly<Record<string, number>>;
+  /** Names of the mitigation sites this component builds. Set here, never in the file. */
+  builds?: readonly string[];
+  /** Impacts no component in the file accounts for. */
+  unscheduled?: boolean;
 }
 
 export interface ScheduleRevision {
@@ -152,11 +157,6 @@ export const STATUS_LABEL: Record<YearStatus, string> = {
 
 export const LANDS = ['Other Lands', 'CDFW Lands'] as const;
 export const PERMITS = ['Incidental Take Permit', 'Biological Opinion', 'Environmental Impact Report'] as const;
-
-/** Revisions run newest first. The first one is current; the rest are read-only. */
-export const CURRENT_REVISION = REVISIONS[0];
-
-export const revisionById = (id: string): ScheduleRevision => REVISIONS.find((r) => r.id === id) ?? CURRENT_REVISION;
 
 // Whole-acre inputs times 1.1 leave float dust; a hundredth of an acre is plenty.
 export const tidy = (n: number) => Math.round(n * 100) / 100;
@@ -234,8 +234,8 @@ export function habitatYears(h: Habitat, schedule: ScheduleRevision, plan: Mitig
 }
 
 /** A plan measured against a schedule: its own revision's, or any other. */
-export function planYears(plan: MitigationPlan, schedule: string, habitats: readonly Habitat[] = plan.habitats): PlanYear[] {
-  const byHabitat = habitats.map((h) => habitatYears(h, revisionById(schedule), plan));
+export function planYears(plan: MitigationPlan, schedule: ScheduleRevision, habitats: readonly Habitat[] = plan.habitats): PlanYear[] {
+  const byHabitat = habitats.map((h) => habitatYears(h, schedule, plan));
   let started = false;
   return YEARS.map((year, i) => {
     const rows = byHabitat.map((h) => h[i]);

@@ -563,7 +563,7 @@ export const prototypeGroups: PrototypeGroup[] = [
         slug: 'comp-mitigation',
         title: 'Compensatory Mitigation Plan',
         description:
-          'Acres needed, prior deficit and acres covered per year, with the habitats behind each one. Switch schedule revisions, or compare the plan against another schedule.',
+          'Acres needed, prior deficit and acres covered per year, with the habitats behind each one. Upload a new schedule, compare the plan against it, then make it the current revision.',
         route: '/prototypes/comp-mitigation',
         createdAt: '2026-12-09',
         status: 'in-progress',
