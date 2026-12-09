@@ -38,14 +38,14 @@ Phone width: https://esassoc.github.io/beacon-design/handoff/prototypes-fish-nod
           class="bcn-aldo-mark__glyph"
           viewBox="12 12 40 40"
           fill="none"
-          stroke="url(#bcn-aldo-ring-9xv2qcv)"
+          stroke="url(#bcn-aldo-ring-sqjb77w)"
           stroke-width="3.5"
           stroke-linecap="round"
           stroke-linejoin="round"
         >
           <defs>
             <linearGradient
-              id="bcn-aldo-ring-9xv2qcv"
+              id="bcn-aldo-ring-sqjb77w"
               x1="14"
               y1="12"
               x2="52"
@@ -63,7 +63,7 @@ Phone width: https://esassoc.github.io/beacon-design/handoff/prototypes-fish-nod
             cx="33.2"
             cy="31.1"
             r="2"
-            fill="url(#bcn-aldo-ring-9xv2qcv)"
+            fill="url(#bcn-aldo-ring-sqjb77w)"
             stroke="none"
           ></circle></svg
       ></span></button></esa-tooltip

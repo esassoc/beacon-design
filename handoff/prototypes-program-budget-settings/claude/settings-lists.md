@@ -21,7 +21,6 @@ Disciplines, agencies and organizations, each a reorderable list.
 
 - `bcn-bsl` (spoke) · `src/components/bcn/BcnBudgetSettingsList.astro`
 - `esa-alert-box` (hub) · `packages/ecology/src/components/esa-alert-box.astro`
-- `esa-badge` (hub) · `packages/ecology/src/components/esa-badge.astro` → use `ui-badge` in the Beacon app
 - `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
 - `esa-card` (hub) · `packages/ecology/src/components/esa-card.astro`
 - `esa-dropdown-menu` (hub) · `packages/ecology/src/components/esa-dropdown-menu.ts`
@@ -32,25 +31,18 @@ Disciplines, agencies and organizations, each a reorderable list.
 
 ## Markup and styles
 
-_85 repeated elements are collapsed in the markup below; the comments say where._
+_19 repeated elements are collapsed in the markup below; the comments say where._
 
 - [settings-lists.markup-1.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.markup-1.md) (47 KB)
 - [settings-lists.markup-2.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.markup-2.md) (46 KB)
-- [settings-lists.markup-3.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.markup-3.md) (47 KB)
-- [settings-lists.markup-4.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.markup-4.md) (47 KB)
-- [settings-lists.markup-5.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.markup-5.md) (47 KB)
-- [settings-lists.markup-6.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.markup-6.md) (47 KB)
-- [settings-lists.markup-7.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.markup-7.md) (4.3 KB)
-- [settings-lists.styles.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.styles.md) (16 KB)
+- [settings-lists.markup-3.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.markup-3.md) (31 KB)
+- [settings-lists.styles.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.styles.md) (14 KB)
 
 ## Tokens
 
 | Token | Value | Tier |
 |---|---|---|
 | `--alert-box-text-color` | `#525252` | component |
-| `--badge-bg` | `#fcfcfc` | component |
-| `--badge-border-color` | `#dcdcdc` | component |
-| `--badge-text-color` | `#525252` | component |
 | `--border-width-default` | `1px` | semantic |
 | `--button-chrome-bg-hover` | `color-mix(in srgb, currentColor 14%, transparent)` | component |
 | `--button-radius-md` | `.25rem` | component |
@@ -63,20 +55,16 @@ _85 repeated elements are collapsed in the markup below; the comments say where.
 | `--color-background-elevation-raised` | `#fcfcfc` | semantic |
 | `--color-background-elevation-sunken` | `#efefef` | semantic |
 | `--color-background-utility-info-subtle` | `#fbfdff` | semantic |
-| `--color-background-utility-success-hover` | `#193b2d` | semantic |
-| `--color-background-utility-success-muted` | `#e6f6eb` | semantic |
 | `--color-border-default` | `#dcdcdc` | semantic |
 | `--color-border-default-strong` | `#bdbdbd` | semantic |
 | `--color-border-default-subtle` | `#efefef` | semantic |
 | `--color-border-utility-info` | `#acd8fc` | semantic |
-| `--color-border-utility-success` | `#adddc0` | semantic |
 | `--color-content-brand` | `#005862` | semantic |
 | `--color-content-default` | `#3d3d3d` | semantic |
 | `--color-content-default-knockout` | `#fcfcfc` | semantic |
 | `--color-content-default-secondary` | `#525252` | semantic |
 | `--color-content-default-tertiary` | `#656565` | semantic |
 | `--color-content-utility-info` | `#0d74ce` | semantic |
-| `--color-content-utility-success` | `#218358` | semantic |
 | `--focus-ring-color` | `#3e9b4f` | component |
 | `--focus-ring-offset` | `2px` | component |
 | `--focus-ring-width` | `2px` | component |
@@ -84,12 +72,8 @@ _85 repeated elements are collapsed in the markup below; the comments say where.
 | `--icon-size-md` | `20px` | primitive |
 | `--icon-size-sm` | `16px` | primitive |
 | `--radius-050` | `.125rem` | primitive |
-| `--radius-chip` | `.25rem` | semantic |
 | `--radius-md` | `.25rem` | semantic |
-| `--radius-sm` | `.25rem` | semantic |
 | `--spacing-050` | `.125rem` | primitive |
-| `--spacing-100` | `.25rem` | primitive |
-| `--spacing-150` | `.375rem` | primitive |
 | `--spacing-200` | `.5rem` | primitive |
 | `--spacing-250` | `.625rem` | primitive |
 | `--spacing-300` | `.75rem` | primitive |
@@ -129,11 +113,6 @@ _85 repeated elements are collapsed in the markup below; the comments say where.
 | `--typography-microcopy-xs-font-weight` | `500` | semantic |
 | `--typography-microcopy-xs-letter-spacing` | `.01em` | semantic |
 | `--typography-microcopy-xs-line-height` | `1` | semantic |
-| `--typography-microcopy-xs-strong-font-family` | `"DM Sans", sans-serif` | semantic |
-| `--typography-microcopy-xs-strong-font-size` | `clamp(.625rem, .56rem + .32vw, .75rem)` | semantic |
-| `--typography-microcopy-xs-strong-font-weight` | `550` | semantic |
-| `--typography-microcopy-xs-strong-letter-spacing` | `.01em` | semantic |
-| `--typography-microcopy-xs-strong-line-height` | `1` | semantic |
 | `--typography-title-strong-font-family` | `"DM Sans", sans-serif` | semantic |
 | `--typography-title-strong-font-size` | `clamp(1rem, .88rem + .6vw, 1.25rem)` | semantic |
 | `--typography-title-strong-font-weight` | `550` | semantic |

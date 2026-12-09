@@ -9,7 +9,7 @@ Phone width: https://esassoc.github.io/beacon-design/handoff/prototypes-monitori
 ## Components
 
 - `bcn-filterbar` (spoke) · `src/components/bcn/BcnEvidenceTargets.astro`
-- `bcn-grid-name` (spoke) · `src/components/bcn/BcnWorkAreaBoard.astro`
+- `bcn-grid-name` (spoke) · `src/components/bcn/BcnGhgDataGrids.astro`
 - `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
 - `esa-button-toggle` (hub) · `packages/ecology/src/components/esa-button-toggle.ts`
 - `esa-filter-clear-button` (hub) · `packages/ecology/src/components/esa-filter-clear-button.astro`

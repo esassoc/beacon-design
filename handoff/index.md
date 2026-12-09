@@ -2,6 +2,18 @@
 
 Links are relative to https://esassoc.github.io/beacon-design/handoff/
 
+## GHG Emissions
+
+[README](prototypes-ghg-emissions/README.md) · [prototype](https://esassoc.github.io/beacon-design/prototypes/ghg-emissions/) · 6 sections, no authored guidance
+
+Header · GHG Emissions · Help & utilities · Beacon · Gd article · Htf
+
+## Daily Report DR-0115
+
+[README](prototypes-ghg-emissions-reports-dr-0115/README.md) · [prototype](https://esassoc.github.io/beacon-design/prototypes/ghg-emissions/reports/dr-0115/) · 6 sections, no authored guidance
+
+Header · Daily Report DR-0115 · Help & utilities · Beacon · Gd article · Htf
+
 ## Spend overview
 
 [README](prototypes-program-budget/README.md) · [prototype](https://esassoc.github.io/beacon-design/prototypes/program-budget/) · 4 sections

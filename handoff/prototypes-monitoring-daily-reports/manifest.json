@@ -405,7 +405,7 @@
         {
           "name": "bcn-grid-name",
           "origin": "spoke",
-          "source": "src/components/bcn/BcnWorkAreaBoard.astro",
+          "source": "src/components/bcn/BcnGhgDataGrids.astro",
           "target": null
         }
       ],
@@ -421,8 +421,8 @@
         "desktop": "claude/reports-grid-footer.desktop.png",
         "phone": "claude/reports-grid-footer.phone.png"
       },
-      "bytes": 114176,
-      "specBytes": 3961,
+      "bytes": 114175,
+      "specBytes": 3960,
       "files": 5,
       "collapsed": 30
     },

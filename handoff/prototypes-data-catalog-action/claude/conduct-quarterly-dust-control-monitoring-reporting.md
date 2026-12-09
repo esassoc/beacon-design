@@ -8,7 +8,7 @@ Phone width: https://esassoc.github.io/beacon-design/handoff/prototypes-data-cat
 
 ## Components
 
-- `bcn-grid-name` (spoke) · `src/components/bcn/BcnWorkAreaBoard.astro`
+- `bcn-grid-name` (spoke) · `src/components/bcn/BcnGhgDataGrids.astro`
 - `bcn-key-value` (spoke) · `src/components/bcn/BcnImplementationDialog.astro`
 - `bcn-note` (spoke) · `src/components/bcn/BcnResponseEditor.astro`
 - `esa-badge` (hub) · `packages/ecology/src/components/esa-badge.astro` → use `ui-badge` in the Beacon app

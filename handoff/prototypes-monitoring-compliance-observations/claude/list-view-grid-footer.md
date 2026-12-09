@@ -27,7 +27,7 @@ The default view: the observation set in the shared AG Grid kit already used by 
 
 ## Components
 
-- `bcn-grid-name` (spoke) · `src/components/bcn/BcnWorkAreaBoard.astro`
+- `bcn-grid-name` (spoke) · `src/components/bcn/BcnGhgDataGrids.astro`
 - `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
 - `esa-icon` (hub) · `packages/ecology/src/components/esa-icon.astro`
 

@@ -29,7 +29,7 @@ The AG Grid itself — the real grid (ag-grid-community), not a styled table. Co
 
 ## Components
 
-- `bcn-grid-name` (spoke) · `src/components/bcn/BcnWorkAreaBoard.astro`
+- `bcn-grid-name` (spoke) · `src/components/bcn/BcnGhgDataGrids.astro`
 
 ## Markup and styles
 

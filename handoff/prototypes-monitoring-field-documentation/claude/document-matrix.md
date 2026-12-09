@@ -728,8 +728,9 @@ _119 repeated elements are collapsed in the markup below; the comments say where
         <!-- …and 2 more like this (<li class="cluster">) -->
       </ul>
       <span class="bcn-fd-matrix__count"
-        >Drill holes: <span data-fd-total="">66</span><span data-fd-shown="" hidden=""></span
-      ></span>
+        >Drill holes: <span data-fd-total="">66</span
+        ><span data-fd-shown="" hidden="">Showing: 66</span></span
+      >
     </div>
   </div>
 </div>

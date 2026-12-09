@@ -9,7 +9,7 @@ Phone width: https://esassoc.github.io/beacon-design/handoff/prototypes-fish-stu
 ## Components
 
 - `bcn-filterbar` (spoke) · `src/components/bcn/BcnEvidenceTargets.astro`
-- `bcn-grid-name` (spoke) · `src/components/bcn/BcnWorkAreaBoard.astro`
+- `bcn-grid-name` (spoke) · `src/components/bcn/BcnGhgDataGrids.astro`
 - `bcn-roles` (spoke) · `src/components/bcn/BcnRolesMatrix.astro`
 - `bcn-status-select` (spoke) · `src/components/bcn/BcnPlanReader.astro`
 - `bcn-timeline` (spoke) · `src/components/bcn/BcnScheduleTimeline.astro`

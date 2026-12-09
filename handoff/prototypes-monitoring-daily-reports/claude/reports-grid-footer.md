@@ -28,7 +28,7 @@ One row per site visit — the shared AG Grid kit (beacon-grid.ts) already used 
 
 ## Components
 
-- `bcn-grid-name` (spoke) · `src/components/bcn/BcnWorkAreaBoard.astro`
+- `bcn-grid-name` (spoke) · `src/components/bcn/BcnGhgDataGrids.astro`
 
 ## Markup and styles
 

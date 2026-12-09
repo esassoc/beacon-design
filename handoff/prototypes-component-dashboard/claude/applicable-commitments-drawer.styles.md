@@ -985,6 +985,10 @@ summary.esa-button--variant-chrome:focus-visible {
   align-items: center;
   display: inline-flex;
 }
+.bcn-filterbar--compact .bcn-filterbar__clear .esa-filter-clear-button {
+  --typography-microcopy-sm-font-size: 12px;
+  --_clear-icon-size: 14px;
+}
 .bcn-filterbar__clear {
   margin-left: auto;
 }

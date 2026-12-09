@@ -1,4 +1,4 @@
-# Settings lists: markup, part 1 of 7
+# Settings lists: markup, part 1 of 3
 
 ```html
 <esa-tab-layout

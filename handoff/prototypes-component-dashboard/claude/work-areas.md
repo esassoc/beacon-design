@@ -32,7 +32,7 @@ The work-areas grid, moved onto the dashboard from the tab this effort retires, 
 - `bcn-count` (spoke) · `src/components/bcn/BcnCount.astro`
 - `bcn-gchrome` (spoke) · `src/components/bcn/BcnGridChrome.astro`
 - `bcn-gfoot` (spoke) · `src/components/bcn/BcnGridFooter.astro`
-- `bcn-grid-name` (spoke) · `src/components/bcn/BcnWorkAreaBoard.astro`
+- `bcn-grid-name` (spoke) · `src/components/bcn/BcnGhgDataGrids.astro`
 - `bcn-wa` (spoke) · `src/components/bcn/BcnWorkAreaBoard.astro`
 - `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
 - `esa-card` (hub) · `packages/ecology/src/components/esa-card.astro`

@@ -515,6 +515,10 @@ summary.esa-button--variant-chrome:focus-visible {
   --_field-padding-y: calc((32px - 1lh) / 2 - var(--form-border-width, 1px));
   width: 9rem;
 }
+.bcn-filterbar--compact .bcn-filterbar__clear .esa-filter-clear-button {
+  --typography-microcopy-sm-font-size: 12px;
+  --_clear-icon-size: 14px;
+}
 .bcn-filterbar__clear {
   margin-left: auto;
 }
