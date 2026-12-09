@@ -9,7 +9,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "predeploy": "handoff check --changed",
-    "deploy": "astro build && gh-pages -d dist --dotfiles",
+    "deploy": "astro build && gh-pages -d dist --dotfiles --remove \"{*,!(preview)/**}\"",
     "handoff:check": "handoff check",
     "handoff:all": "handoff all",
     "handoff:changed": "handoff all --changed"
