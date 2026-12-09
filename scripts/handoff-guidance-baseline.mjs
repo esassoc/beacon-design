@@ -72,4 +72,14 @@ export default [
   'setup-wizard-obligations-chain',
   'setup-wizard-ci-run',
   'setup-wizard-ci-index',
+  // Added 2026-12-09 when the ESA Permits design pass (a fork of the Permit Tracker,
+  // built 2026-10-30) landed on main. It is a branding exploration, not dev handoff;
+  // the Permit Tracker's own specs (src/data/handoff/permit-tracker-*.mjs) remain the
+  // curated guidance for these screens. Remove each slug once a permits-*.mjs exists.
+  'permits-projects',
+  'permits-project',
+  'permits-share',
+  'permits-permits',
+  'permits-permit',
+  'permits-permit-types',
 ];
