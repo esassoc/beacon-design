@@ -1,0 +1,1110 @@
+{
+  "name": "permits-permit",
+  "title": "Permit",
+  "description": "One permit: its status and days in review in the header, then the agency timeline, what the application needs, the file, and how long it usually takes here.",
+  "dir": "prototypes-permits-permits-cc1-cao",
+  "url": "https://esassoc.github.io/beacon-design/prototypes/permits/permits/cc1-cao/",
+  "baseUrl": "https://esassoc.github.io/beacon-design/handoff/prototypes-permits-permits-cc1-cao/",
+  "theme": "beacon",
+  "generatedFrom": "derived",
+  "sections": [
+    {
+      "label": "Critical Areas Land Use Permit",
+      "tag": "div",
+      "selector": "body > div:nth-child(1) > div:nth-child(2) > main:nth-child(2) > div:nth-child(1) > div:nth-child(1)",
+      "html": "<div class=\"stack\" data-gap=\"xl\">\n  <header class=\"esa-page-header\">\n    <div class=\"esa-page-header__breadcrumbs typography-body-md\">\n      <nav class=\"esa-breadcrumbs esa-breadcrumbs--md\" aria-label=\"Breadcrumb\">\n        <ol class=\"esa-breadcrumbs__list\">\n          <li class=\"esa-breadcrumbs__item\">\n            <a\n              href=\"/beacon-design/prototypes/permits\"\n              class=\"esa-breadcrumbs__link typography-body-md\"\n              >Projects</a\n            ><svg\n              class=\"esa-breadcrumbs__separator\"\n              width=\"16\"\n              height=\"16\"\n              viewBox=\"0 0 24 24\"\n              fill=\"none\"\n              stroke=\"currentColor\"\n              stroke-width=\"2\"\n              stroke-linecap=\"round\"\n              stroke-linejoin=\"round\"\n              aria-hidden=\"true\"\n            >\n              <path d=\"m9 18 6-6-6-6\"></path>\n            </svg>\n          </li>\n          <li class=\"esa-breadcrumbs__item\">\n            <a\n              href=\"/beacon-design/prototypes/permits/projects/coal-creek-fish-passage\"\n              class=\"esa-breadcrumbs__link typography-body-md\"\n              >Coal Creek Fish Passage</a\n            ><svg\n              class=\"esa-breadcrumbs__separator\"\n              width=\"16\"\n              height=\"16\"\n              viewBox=\"0 0 24 24\"\n              fill=\"none\"\n              stroke=\"currentColor\"\n              stroke-width=\"2\"\n              stroke-linecap=\"round\"\n              stroke-linejoin=\"round\"\n              aria-hidden=\"true\"\n            >\n              <path d=\"m9 18 6-6-6-6\"></path>\n            </svg>\n          </li>\n          <li class=\"esa-breadcrumbs__item\" aria-current=\"page\">\n            <span class=\"esa-breadcrumbs__current typography-label-md\">Permits</span>\n          </li>\n        </ol>\n      </nav>\n    </div>\n    <div class=\"esa-page-header__bar\">\n      <div class=\"esa-page-header__titles\">\n        <h1 class=\"esa-page-header__title typography-heading-lg\">Critical Areas Land Use Permit</h1>\n      </div>\n    </div>\n    <dl class=\"esa-page-header__meta\">\n      <div class=\"esa-page-header__meta-pair\">\n        <dt>Applies To</dt>\n        <dd>SE 60th St culvert</dd>\n      </div>\n      <div class=\"esa-page-header__meta-pair\">\n        <dt>Agency</dt>\n        <dd>City of Bellevue</dd>\n      </div>\n      <div class=\"esa-page-header__meta-pair\">\n        <dt>Reference No.</dt>\n        <dd>26-102215-LO</dd>\n      </div>\n    </dl>\n  </header>\n  <div class=\"sidebar\" data-side=\"end\" data-gap=\"xl\">\n    <div class=\"stack\" data-gap=\"lg\">\n      <div class=\"esa-card esa-card--padding-compact\">\n        <div class=\"esa-card__header\">\n          <div class=\"esa-card__header-content\">\n            <div class=\"esa-card__titles\">\n              <h3 class=\"esa-card__title typography-title-sm-strong\">Details</h3>\n            </div>\n          </div>\n          <div class=\"esa-card__actions typography-label-md\">\n            <span\n              class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n              slot=\"actions\"\n              ><button\n                class=\"esa-button__native typography-microcopy-xs\"\n                type=\"button\"\n                data-permit-edit=\"details\"\n              >\n                <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                  ><svg\n                    width=\"16\"\n                    height=\"16\"\n                    viewBox=\"0 0 24 24\"\n                    fill=\"none\"\n                    stroke=\"currentColor\"\n                    stroke-width=\"2\"\n                    stroke-linecap=\"round\"\n                    stroke-linejoin=\"round\"\n                    focusable=\"false\"\n                  >\n                    <path\n                      d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"\n                    ></path>\n                    <path d=\"m15 5 4 4\"></path></svg></span\n                ><span class=\"esa-button__label\">Edit</span>\n              </button></span\n            >\n          </div>\n        </div>\n        <div class=\"esa-card__body typography-body-md\">\n          <dl class=\"bcn-pdet stack\" data-gap=\"md\" data-pdet=\"\" data-permit-id=\"cc1-cao\">\n            <div class=\"stack\" data-gap=\"3xs\">\n              <dt class=\"bcn-pdet__term typography-label-sm\">Trigger</dt>\n              <dd class=\"bcn-pdet__value typography-label-md-strong\" data-pdet-term=\"Trigger\">\n                Work within the Coal Creek stream buffer (Type F) and a Category III wetland buffer\n              </dd>\n            </div>\n            <div class=\"stack\" data-gap=\"3xs\">\n              <dt class=\"bcn-pdet__term typography-label-sm\">Applies to</dt>\n              <dd class=\"bcn-pdet__value typography-label-md-strong\" data-pdet-term=\"Applies to\">\n                SE 60th St culvert\n              </dd>\n            </div>\n            <!-- …and 5 more like this (<div class=\"stack\">) -->\n          </dl>\n        </div>\n      </div>\n      <!-- script type=\"module\" removed (0 bytes) -->\n      <div class=\"esa-card\">\n        <div class=\"esa-card__header\">\n          <div class=\"esa-card__header-content\">\n            <div class=\"esa-card__titles\">\n              <h3 class=\"esa-card__title typography-title-sm-strong\">\n                How long this usually takes\n              </h3>\n            </div>\n          </div>\n        </div>\n        <div class=\"esa-card__body typography-body-md\">\n          <div class=\"stack bcn-pbench\" data-gap=\"md\">\n            <div class=\"esa-stat\">\n              <div class=\"esa-stat__value typography-display-sm\">129</div>\n              <div class=\"esa-stat__label typography-label-md\">Typical days to issue</div>\n            </div>\n            <span\n              class=\"bcn-duration-range\"\n              aria-hidden=\"true\"\n              style=\"--_from: 45.19%; --_to: 62.22%; --_mid: 47.78%; --_now: 94.81%\"\n              ><span class=\"bcn-duration-range__span\"></span\n              ><span class=\"bcn-duration-range__median\"></span\n              ><span class=\"bcn-duration-range__now\"></span\n            ></span>\n            <div class=\"stack\" data-gap=\"xs\">\n              <div class=\"bcn-key-value\" data-size=\"md\" data-layout=\"row\">\n                <span class=\"bcn-key-value__key\">Range</span\n                ><span class=\"bcn-key-value__val\">122–168 days</span>\n              </div>\n              <div class=\"bcn-key-value\" data-size=\"md\" data-layout=\"row\">\n                <span class=\"bcn-key-value__key\">Past permits</span\n                ><span class=\"bcn-key-value__val\">3</span>\n              </div>\n              <!-- …and 3 more like this (<div class=\"bcn-key-value\">) -->\n            </div>\n            <div class=\"stack\" data-gap=\"xs\">\n              <h4 class=\"typography-label-md-strong bcn-pbench__heading\">Recent past permits</h4>\n              <ul class=\"bcn-pbench__recent\" role=\"list\">\n                <li class=\"typography-body-sm bcn-pbench__row\">\n                  <a\n                    class=\"bcn-pbench__link\"\n                    href=\"/beacon-design/prototypes/permits/permits/kelsey-creek-bank-stabilization-s1-critical-areas\"\n                    >Kelsey Creek Bank Stabilization</a\n                  ><span class=\"bcn-pbench__days\">168 days</span>\n                </li>\n                <li class=\"typography-body-sm bcn-pbench__row\">\n                  <a\n                    class=\"bcn-pbench__link\"\n                    href=\"/beacon-design/prototypes/permits/permits/kelsey-creek-bank-stabilization-s2-critical-areas\"\n                    >Kelsey Creek Bank Stabilization</a\n                  ><span class=\"bcn-pbench__days\">122 days</span>\n                </li>\n                <li class=\"typography-body-sm bcn-pbench__row\">\n                  <a\n                    class=\"bcn-pbench__link\"\n                    href=\"/beacon-design/prototypes/permits/permits/bel-red-stormwater-s1-critical-areas\"\n                    >Bel-Red Regional Stormwater Facility</a\n                  ><span class=\"bcn-pbench__days\">129 days</span>\n                </li>\n              </ul>\n            </div>\n            <a\n              class=\"typography-body-sm bcn-pbench__link\"\n              href=\"/beacon-design/prototypes/permits/permit-types/critical-areas/bellevue\"\n              >City of Bellevue rules and past permits</a\n            >\n          </div>\n        </div>\n      </div>\n    </div>\n    <div class=\"stack\" data-gap=\"lg\">\n      <section class=\"bcn-ptl-root\" data-ptl-root=\"\" aria-label=\"Timeline\">\n        <div class=\"esa-card\">\n          <div class=\"esa-card__header\">\n            <div class=\"esa-card__header-content\">\n              <div class=\"esa-card__titles\">\n                <h3 class=\"esa-card__title typography-title-sm-strong\">Agency Timeline</h3>\n              </div>\n            </div>\n            <div class=\"esa-card__actions typography-label-md\">\n              <div>\n                <span\n                  class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                  ><button\n                    class=\"esa-button__native typography-microcopy-xs\"\n                    type=\"button\"\n                    data-permit-edit=\"status\"\n                  >\n                    <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                      ><svg\n                        width=\"16\"\n                        height=\"16\"\n                        viewBox=\"0 0 24 24\"\n                        fill=\"none\"\n                        stroke=\"currentColor\"\n                        stroke-width=\"2\"\n                        stroke-linecap=\"round\"\n                        stroke-linejoin=\"round\"\n                        focusable=\"false\"\n                      >\n                        <path\n                          d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"\n                        ></path>\n                        <path d=\"m15 5 4 4\"></path></svg></span\n                    ><span class=\"esa-button__label\">Change Status</span>\n                  </button></span\n                >\n              </div>\n            </div>\n          </div>\n          <div class=\"esa-card__body typography-body-md\">\n            <div class=\"bcn-ptl__status cluster\" data-gap=\"sm\">\n              <span\n                data-permit-status=\"\"\n                data-project-id=\"coal-creek-fish-passage\"\n                data-permit-id=\"cc1-cao\"\n                data-type-id=\"critical-areas\"\n                data-status-id=\"land-use-corrections-requested\"\n                data-category=\"InProgress\"\n                ><span\n                  class=\"bcn-status-chip\"\n                  data-status=\"permit\"\n                  style=\"--_chip: var(--bcn-status-in-progress)\"\n                  ><span class=\"bcn-status-chip__dot\"></span\n                  ><span class=\"bcn-status-chip__label\">Corrections Requested</span></span\n                ><!-- is:global: a host that re-renders this chip at runtime (permitting-dashboard.astro's\n     client script rebuilds its By Status list after applying saved overrides) hand-builds\n     the SAME markup via innerHTML rather than re-invoking this component — Astro's scoped\n     CSS only matches elements IT rendered (via a build-hashed data-astro-cid-* attribute),\n     so a client-injected chip carries the classes but not that attribute and would render\n     unstyled. Global selectors are scoped enough on their own (.bcn-status-chip* is\n     specific to this one component) that this trades a hairline collision risk for the\n     chip working wherever a host reconstructs it — the same reasoning BcnRollupSummary's\n     style block already documents. --></span\n              ><span class=\"bcn-ptl__summary typography-body-md\" data-ptl-summary=\"\"\n                >Day 256 in agency review</span\n              ><span data-ptl-pace-badge=\"\"\n                ><span\n                  class=\"esa-badge esa-badge--danger esa-badge--md typography-microcopy-sm-strong\"\n                  ><span class=\"esa-badge__text\">Taking longer than typical</span></span\n                ></span\n              >\n            </div>\n            <p class=\"bcn-ptl__pace typography-body-md\" data-ptl-pace=\"\" data-level=\"over\">\n              Day 256; City of Bellevue typically issues in 129 days.\n            </p>\n            <ol class=\"bcn-ptl\" data-ptl=\"cc1-cao\" data-project-id=\"coal-creek-fish-passage\">\n              <li class=\"bcn-ptl__step\" data-state=\"done\">\n                <span class=\"bcn-ptl__mark\" aria-hidden=\"true\"></span>\n                <div class=\"bcn-ptl__body repel\" data-gap=\"sm\">\n                  <div class=\"stack\" data-gap=\"3xs\">\n                    <span class=\"bcn-ptl__label typography-label-md-strong\"\n                      >Application submitted</span\n                    ><span class=\"bcn-ptl__detail typography-body-md\">Feb 9, 2026</span>\n                  </div>\n                  <div class=\"cluster\" data-gap=\"xs\"></div>\n                </div>\n              </li>\n              <li class=\"bcn-ptl__step\" data-state=\"done\">\n                <span class=\"bcn-ptl__mark\" aria-hidden=\"true\"></span>\n                <div class=\"bcn-ptl__body repel\" data-gap=\"sm\">\n                  <div class=\"stack\" data-gap=\"3xs\">\n                    <span class=\"bcn-ptl__label typography-label-md-strong\">1st review</span\n                    ><span class=\"bcn-ptl__detail typography-body-md\">Apr 2, 2026</span>\n                  </div>\n                  <div class=\"cluster\" data-gap=\"xs\">\n                    <span class=\"bcn-ptl__delta typography-label-sm\">+52 days</span>\n                  </div>\n                </div>\n              </li>\n              <!-- …and 5 more like this (<li class=\"bcn-ptl__step\">) -->\n            </ol>\n            <template data-ptl-badge-tpl=\"\"\n              ><span\n                class=\"esa-badge esa-badge--warning esa-badge--sm typography-microcopy-xs-strong\"\n                data-astro-cid-yahmuvtj=\"\"\n                ><span class=\"esa-badge__text\" data-astro-cid-yahmuvtj=\"\">__BADGE__</span></span\n              ></template\n            ><template data-ptl-pace-tpl=\"over\"\n              ><span\n                class=\"esa-badge esa-badge--danger esa-badge--md typography-microcopy-sm-strong\"\n                data-astro-cid-yahmuvtj=\"\"\n                ><span class=\"esa-badge__text\" data-astro-cid-yahmuvtj=\"\">__BADGE__</span></span\n              ></template\n            ><!-- …and 2 more like this (<template>) -->\n          </div>\n        </div>\n      </section>\n      <!-- script type=\"module\" removed (0 bytes) -->\n      <div class=\"esa-card\">\n        <div class=\"esa-card__header\">\n          <div class=\"esa-card__header-content\">\n            <div class=\"esa-card__titles\">\n              <h3 class=\"esa-card__title typography-title-sm-strong\">Before you can apply</h3>\n            </div>\n          </div>\n        </div>\n        <div class=\"esa-card__body typography-body-md\">\n          <div\n            class=\"bcn-pprq stack\"\n            data-gap=\"lg\"\n            data-bcn-permit-prereqs=\"\"\n            data-permit-id=\"cc1-cao\"\n            data-editable=\"\"\n          >\n            <section class=\"stack\" data-gap=\"xs\">\n              <div class=\"repel\" data-gap=\"sm\">\n                <div class=\"cluster\" data-gap=\"sm\">\n                  <h4 class=\"bcn-pprq__heading typography-label-lg-strong\">\n                    Application requirements\n                  </h4>\n                  <span class=\"bcn-pprq__muted typography-body-md\" data-req-count=\"\"\n                    >4 of 4 done</span\n                  >\n                </div>\n                <span\n                  class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                  ><button\n                    class=\"esa-button__native typography-microcopy-xs\"\n                    type=\"button\"\n                    data-permit-edit=\"requirement\"\n                  >\n                    <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                      ><svg\n                        width=\"16\"\n                        height=\"16\"\n                        viewBox=\"0 0 24 24\"\n                        fill=\"none\"\n                        stroke=\"currentColor\"\n                        stroke-width=\"2\"\n                        stroke-linecap=\"round\"\n                        stroke-linejoin=\"round\"\n                        focusable=\"false\"\n                      >\n                        <path d=\"M5 12h14\"></path>\n                        <path d=\"M12 5v14\"></path></svg></span\n                    ><span class=\"esa-button__label\">Add requirement</span>\n                  </button></span\n                >\n              </div>\n              <p\n                class=\"bcn-pprq__muted bcn-pprq__none typography-body-md\"\n                data-req-empty=\"\"\n                hidden=\"\"\n              >\n                None\n              </p>\n              <ul class=\"bcn-pprq__list stack\" data-gap=\"sm\" data-req-list=\"\">\n                <li class=\"bcn-pprq__req\" data-done=\"\">\n                  <esa-checkbox\n                    size=\"md\"\n                    data-req-check=\"true\"\n                    data-req-id=\"cc1-cao-r1\"\n                    checked=\"\"\n                  ></esa-checkbox\n                  ><span class=\"bcn-pprq__edit\" data-req-edit=\"\"\n                    ><span\n                      class=\"esa-button esa-button--variant-ghost esa-button--appearance-fill esa-button--sm esa-button--icon-only\"\n                      ><button\n                        class=\"esa-button__native typography-microcopy-xs\"\n                        type=\"button\"\n                        aria-label=\"Edit Critical areas report (wetland and stream delineation)\"\n                        title=\"Edit requirement\"\n                        data-permit-edit=\"requirement\"\n                        data-req-id=\"cc1-cao-r1\"\n                      >\n                        <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                          ><svg\n                            width=\"16\"\n                            height=\"16\"\n                            viewBox=\"0 0 24 24\"\n                            fill=\"none\"\n                            stroke=\"currentColor\"\n                            stroke-width=\"2\"\n                            stroke-linecap=\"round\"\n                            stroke-linejoin=\"round\"\n                            focusable=\"false\"\n                          >\n                            <path\n                              d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"\n                            ></path>\n                            <path d=\"m15 5 4 4\"></path></svg\n                        ></span></button></span\n                  ></span>\n                  <div class=\"bcn-pprq__meta stack\" data-gap=\"3xs\">\n                    <span class=\"typography-body-sm bcn-pprq__muted\" data-req-meta=\"\"\n                      >Done Dec 15, 2025 by Grace Huang · Critical-areas-report.pdf</span\n                    ><span\n                      class=\"typography-body-sm bcn-pprq__muted\"\n                      data-req-note=\"\"\n                      hidden=\"\"\n                    ></span>\n                  </div>\n                </li>\n                <li class=\"bcn-pprq__req\" data-done=\"\">\n                  <esa-checkbox\n                    size=\"md\"\n                    data-req-check=\"true\"\n                    data-req-id=\"cc1-cao-r2\"\n                    checked=\"\"\n                  ></esa-checkbox\n                  ><span class=\"bcn-pprq__edit\" data-req-edit=\"\"\n                    ><span\n                      class=\"esa-button esa-button--variant-ghost esa-button--appearance-fill esa-button--sm esa-button--icon-only\"\n                      ><button\n                        class=\"esa-button__native typography-microcopy-xs\"\n                        type=\"button\"\n                        aria-label=\"Edit Mitigation plan\"\n                        title=\"Edit requirement\"\n                        data-permit-edit=\"requirement\"\n                        data-req-id=\"cc1-cao-r2\"\n                      >\n                        <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                          ><svg\n                            width=\"16\"\n                            height=\"16\"\n                            viewBox=\"0 0 24 24\"\n                            fill=\"none\"\n                            stroke=\"currentColor\"\n                            stroke-width=\"2\"\n                            stroke-linecap=\"round\"\n                            stroke-linejoin=\"round\"\n                            focusable=\"false\"\n                          >\n                            <path\n                              d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"\n                            ></path>\n                            <path d=\"m15 5 4 4\"></path></svg\n                        ></span></button></span\n                  ></span>\n                  <div class=\"bcn-pprq__meta stack\" data-gap=\"3xs\">\n                    <span class=\"typography-body-sm bcn-pprq__muted\" data-req-meta=\"\"\n                      >Done Dec 29, 2025 by Grace Huang · Mitigation-plan.pdf</span\n                    ><span\n                      class=\"typography-body-sm bcn-pprq__muted\"\n                      data-req-note=\"\"\n                      hidden=\"\"\n                    ></span>\n                  </div>\n                </li>\n                <!-- …and 2 more like this (<li class=\"bcn-pprq__req\">) -->\n              </ul>\n              <template data-req-tpl=\"\"\n                ><li class=\"bcn-pprq__req\" data-astro-cid-mrb4as4m=\"\">\n                  <esa-checkbox\n                    size=\"md\"\n                    data-req-check=\"true\"\n                    data-astro-cid-mrb4as4m=\"true\"\n                  ></esa-checkbox\n                  ><span class=\"bcn-pprq__edit\" data-req-edit=\"\" data-astro-cid-mrb4as4m=\"\"\n                    ><span\n                      class=\"esa-button esa-button--variant-ghost esa-button--appearance-fill esa-button--sm esa-button--icon-only\"\n                      data-astro-cid-5nhxdd72=\"\"\n                      ><button\n                        class=\"esa-button__native typography-microcopy-xs\"\n                        type=\"button\"\n                        aria-label=\"Edit requirement\"\n                        title=\"Edit requirement\"\n                        data-permit-edit=\"requirement\"\n                        data-astro-cid-mrb4as4m=\"true\"\n                        data-astro-cid-5nhxdd72=\"\"\n                      >\n                        <span\n                          class=\"esa-icon esa-icon--sm\"\n                          aria-hidden=\"true\"\n                          data-astro-cid-wcwfib5m=\"\"\n                          ><svg\n                            width=\"16\"\n                            height=\"16\"\n                            viewBox=\"0 0 24 24\"\n                            fill=\"none\"\n                            stroke=\"currentColor\"\n                            stroke-width=\"2\"\n                            stroke-linecap=\"round\"\n                            stroke-linejoin=\"round\"\n                            focusable=\"false\"\n                            data-astro-cid-wcwfib5m=\"\"\n                          >\n                            <path\n                              d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"\n                            ></path>\n                            <path d=\"m15 5 4 4\"></path></svg\n                        ></span></button></span\n                  ></span>\n                  <div class=\"bcn-pprq__meta stack\" data-gap=\"3xs\" data-astro-cid-mrb4as4m=\"\">\n                    <span\n                      class=\"typography-body-sm bcn-pprq__muted\"\n                      data-req-meta=\"\"\n                      data-astro-cid-mrb4as4m=\"\"\n                    ></span\n                    ><span\n                      class=\"typography-body-sm bcn-pprq__muted\"\n                      data-req-note=\"\"\n                      hidden=\"\"\n                      data-astro-cid-mrb4as4m=\"\"\n                    ></span>\n                  </div></li\n              ></template>\n            </section>\n            <section class=\"stack\" data-gap=\"xs\" data-pprq-group=\"waits\">\n              <div class=\"repel\" data-gap=\"sm\">\n                <h4 class=\"bcn-pprq__heading typography-label-lg-strong\">Waits on</h4>\n                <span\n                  class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                  ><button\n                    class=\"esa-button__native typography-microcopy-xs\"\n                    type=\"button\"\n                    data-permit-edit=\"dependencies\"\n                  >\n                    <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                      ><svg\n                        width=\"16\"\n                        height=\"16\"\n                        viewBox=\"0 0 24 24\"\n                        fill=\"none\"\n                        stroke=\"currentColor\"\n                        stroke-width=\"2\"\n                        stroke-linecap=\"round\"\n                        stroke-linejoin=\"round\"\n                        focusable=\"false\"\n                      >\n                        <path\n                          d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"\n                        ></path>\n                        <path d=\"m15 5 4 4\"></path></svg></span\n                    ><span class=\"esa-button__label\">Edit</span>\n                  </button></span\n                >\n              </div>\n              <p class=\"bcn-pprq__blocked typography-body-md\" data-pprq-note=\"\" hidden=\"\"></p>\n              <p\n                class=\"bcn-pprq__muted bcn-pprq__none typography-body-md\"\n                data-pprq-none=\"\"\n                hidden=\"\"\n              >\n                None\n              </p>\n              <ul class=\"bcn-pprq__list stack\" data-gap=\"sm\" data-pprq-rows=\"\">\n                <li class=\"repel\" data-gap=\"sm\">\n                  <div class=\"stack\" data-gap=\"3xs\">\n                    <a\n                      class=\"bcn-pprq__link typography-label-md-strong\"\n                      data-wait-name=\"\"\n                      href=\"/beacon-design/prototypes/permits/permits/cc-sepa\"\n                      >SEPA Threshold Determination</a\n                    ><span class=\"bcn-pprq__muted typography-body-sm\" data-wait-scope=\"\"\n                      >Project-wide</span\n                    >\n                  </div>\n                  <span\n                    data-permit-status=\"\"\n                    data-wait-status=\"\"\n                    data-project-id=\"coal-creek-fish-passage\"\n                    data-permit-id=\"cc-sepa\"\n                    data-type-id=\"sepa\"\n                    data-status-id=\"land-use-issued\"\n                    data-category=\"Completed\"\n                    ><span\n                      class=\"bcn-status-chip\"\n                      data-status=\"NotStarted\"\n                      style=\"--_chip: var(--bcn-status-completed)\"\n                      ><span class=\"bcn-status-chip__dot\"></span\n                      ><span class=\"bcn-status-chip__label\">Issued</span></span\n                    ><!-- is:global: a host that re-renders this chip at runtime (permitting-dashboard.astro's\n     client script rebuilds its By Status list after applying saved overrides) hand-builds\n     the SAME markup via innerHTML rather than re-invoking this component — Astro's scoped\n     CSS only matches elements IT rendered (via a build-hashed data-astro-cid-* attribute),\n     so a client-injected chip carries the classes but not that attribute and would render\n     unstyled. Global selectors are scoped enough on their own (.bcn-status-chip* is\n     specific to this one component) that this trades a hairline collision risk for the\n     chip working wherever a host reconstructs it — the same reasoning BcnRollupSummary's\n     style block already documents. --></span\n                  >\n                </li>\n              </ul>\n            </section>\n            <section class=\"stack\" data-gap=\"xs\" data-pprq-group=\"needed\">\n              <div class=\"repel\" data-gap=\"sm\">\n                <h4 class=\"bcn-pprq__heading typography-label-lg-strong\">Needed by</h4>\n              </div>\n              <p class=\"bcn-pprq__blocked typography-body-md\" data-pprq-note=\"\" hidden=\"\"></p>\n              <p\n                class=\"bcn-pprq__muted bcn-pprq__none typography-body-md\"\n                data-pprq-none=\"\"\n                hidden=\"\"\n              >\n                None\n              </p>\n              <ul class=\"bcn-pprq__list stack\" data-gap=\"sm\" data-pprq-rows=\"\">\n                <li class=\"repel\" data-gap=\"sm\">\n                  <div class=\"stack\" data-gap=\"3xs\">\n                    <a\n                      class=\"bcn-pprq__link typography-label-md-strong\"\n                      href=\"/beacon-design/prototypes/permits/permits/cc1-grading\"\n                      >Clearing and Grading Permit</a\n                    ><span class=\"bcn-pprq__muted typography-body-sm\">SE 60th St culvert</span>\n                  </div>\n                  <span\n                    data-permit-status=\"\"\n                    data-project-id=\"coal-creek-fish-passage\"\n                    data-permit-id=\"cc1-grading\"\n                    data-type-id=\"grading\"\n                    data-status-id=\"land-use-preparing-application\"\n                    data-category=\"InProgress\"\n                    ><span\n                      class=\"bcn-status-chip\"\n                      data-status=\"InProgress\"\n                      style=\"--_chip: var(--bcn-status-in-progress)\"\n                      ><span class=\"bcn-status-chip__dot\"></span\n                      ><span class=\"bcn-status-chip__label\">Preparing Application</span></span\n                    ><!-- is:global: a host that re-renders this chip at runtime (permitting-dashboard.astro's\n     client script rebuilds its By Status list after applying saved overrides) hand-builds\n     the SAME markup via innerHTML rather than re-invoking this component — Astro's scoped\n     CSS only matches elements IT rendered (via a build-hashed data-astro-cid-* attribute),\n     so a client-injected chip carries the classes but not that attribute and would render\n     unstyled. Global selectors are scoped enough on their own (.bcn-status-chip* is\n     specific to this one component) that this trades a hairline collision risk for the\n     chip working wherever a host reconstructs it — the same reasoning BcnRollupSummary's\n     style block already documents. --></span\n                  >\n                </li>\n              </ul>\n            </section>\n            <!-- One Waits on row, cloned when saved edits change the list (keeps scoped styles). --><template\n              data-pprq-wait-tpl=\"\"\n              ><li class=\"repel\" data-gap=\"sm\" data-astro-cid-mrb4as4m=\"\">\n                <div class=\"stack\" data-gap=\"3xs\" data-astro-cid-mrb4as4m=\"\">\n                  <a\n                    class=\"bcn-pprq__link typography-label-md-strong\"\n                    data-wait-name=\"\"\n                    data-astro-cid-mrb4as4m=\"\"\n                  ></a\n                  ><span\n                    class=\"bcn-pprq__muted typography-body-sm\"\n                    data-wait-scope=\"\"\n                    data-astro-cid-mrb4as4m=\"\"\n                  ></span>\n                </div>\n                <span data-permit-status=\"\" data-wait-status=\"\" data-astro-cid-mrb4as4m=\"\"\n                  ><span\n                    class=\"bcn-status-chip\"\n                    data-status=\"NotStarted\"\n                    style=\"--_chip: var(--st-NotStarted, var(--bcn-status-not-started))\"\n                    ><span class=\"bcn-status-chip__dot\"></span\n                    ><span class=\"bcn-status-chip__label\"></span></span\n                  ><!-- is:global: a host that re-renders this chip at runtime (permitting-dashboard.astro's\n     client script rebuilds its By Status list after applying saved overrides) hand-builds\n     the SAME markup via innerHTML rather than re-invoking this component — Astro's scoped\n     CSS only matches elements IT rendered (via a build-hashed data-astro-cid-* attribute),\n     so a client-injected chip carries the classes but not that attribute and would render\n     unstyled. Global selectors are scoped enough on their own (.bcn-status-chip* is\n     specific to this one component) that this trades a hairline collision risk for the\n     chip working wherever a host reconstructs it — the same reasoning BcnRollupSummary's\n     style block already documents. --></span\n                >\n              </li></template\n            >\n          </div>\n        </div>\n      </div>\n      <!-- script type=\"module\" removed (0 bytes) -->\n      <div data-pfc=\"\" data-permit-id=\"cc1-cao\">\n        <div class=\"esa-card esa-card--padding-compact\">\n          <div class=\"esa-card__header\">\n            <div class=\"esa-card__header-content\">\n              <div class=\"esa-card__titles\">\n                <h3 class=\"esa-card__title typography-title-sm-strong\">Permit file</h3>\n              </div>\n            </div>\n            <div class=\"esa-card__actions typography-label-md\">\n              <span\n                class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                slot=\"actions\"\n                ><button\n                  class=\"esa-button__native typography-microcopy-xs\"\n                  type=\"button\"\n                  data-permit-edit=\"file\"\n                >\n                  <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                    ><svg\n                      width=\"16\"\n                      height=\"16\"\n                      viewBox=\"0 0 24 24\"\n                      fill=\"none\"\n                      stroke=\"currentColor\"\n                      stroke-width=\"2\"\n                      stroke-linecap=\"round\"\n                      stroke-linejoin=\"round\"\n                      focusable=\"false\"\n                    >\n                      <path\n                        d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"\n                      ></path>\n                      <path d=\"m15 5 4 4\"></path></svg></span\n                  ><span class=\"esa-button__label\">Edit</span>\n                </button></span\n              >\n            </div>\n          </div>\n          <div class=\"esa-card__body typography-body-md\">\n            <div data-pfc-row=\"\" hidden=\"\">\n              <div class=\"bcn-file-row\">\n                <span class=\"bcn-file-row__icon\"\n                  ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                    ><svg\n                      width=\"16\"\n                      height=\"16\"\n                      viewBox=\"0 0 24 24\"\n                      fill=\"none\"\n                      stroke=\"currentColor\"\n                      stroke-width=\"2\"\n                      stroke-linecap=\"round\"\n                      stroke-linejoin=\"round\"\n                      focusable=\"false\"\n                    >\n                      <path d=\"M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z\"></path>\n                      <path d=\"M14 2v4a2 2 0 0 0 2 2h4\"></path>\n                      <!-- …and 3 more like this (<path>) -->\n                    </svg></span\n                  ></span\n                ><span class=\"bcn-file-row__name\" title=\"\"></span\n                ><span class=\"bcn-file-row__actions\"\n                  ><span class=\"bcn-file-row__act\"\n                    ><span\n                      class=\"esa-button esa-button--variant-chrome esa-button--appearance-fill esa-button--sm esa-button--icon-only\"\n                      ><button\n                        class=\"esa-button__native typography-microcopy-xs\"\n                        type=\"button\"\n                        aria-label=\"Download \"\n                        title=\"Download \"\n                      >\n                        <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                          ><svg\n                            width=\"16\"\n                            height=\"16\"\n                            viewBox=\"0 0 24 24\"\n                            fill=\"none\"\n                            stroke=\"currentColor\"\n                            stroke-width=\"2\"\n                            stroke-linecap=\"round\"\n                            stroke-linejoin=\"round\"\n                            focusable=\"false\"\n                          >\n                            <path d=\"M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4\"></path>\n                            <polyline points=\"7 10 12 15 17 10\"></polyline>\n                            <line x1=\"12\" x2=\"12\" y1=\"15\" y2=\"3\"></line></svg\n                        ></span></button></span></span\n                ></span>\n              </div>\n            </div>\n            <div data-pfc-empty=\"\">\n              <div class=\"esa-empty-state esa-empty-state--xs\">\n                <h3 class=\"esa-empty-state__title typography-label-xs-strong\">\n                  No permit file yet\n                </h3>\n                <div class=\"esa-empty-state__actions typography-label-md\"></div>\n              </div>\n            </div>\n          </div>\n        </div>\n      </div>\n      <!-- script type=\"module\" removed (0 bytes) -->\n      <details class=\"esa-collapsible\">\n        <summary class=\"esa-collapsible__summary typography-label-sm-strong\">\n          <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n            ><svg\n              width=\"16\"\n              height=\"16\"\n              viewBox=\"0 0 24 24\"\n              fill=\"none\"\n              stroke=\"currentColor\"\n              stroke-width=\"2\"\n              stroke-linecap=\"round\"\n              stroke-linejoin=\"round\"\n              focusable=\"false\"\n            >\n              <path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\"></path>\n              <path d=\"M3 3v5h5\"></path>\n              <path d=\"M12 7v5l4 2\"></path></svg></span\n          ><span class=\"esa-collapsible__title\">Status history (7 changes)</span>\n        </summary>\n        <div class=\"esa-collapsible__body typography-body-md\">\n          <p class=\"typography-body-md\" data-phist-empty=\"\" hidden=\"\">No status changes yet</p>\n          <div data-phist=\"cc1-cao\">\n            <ol class=\"bcn-change-log\">\n              <li class=\"bcn-change-log__day\">\n                <p class=\"bcn-change-log__date\"><time datetime=\"2026-08-27\">Aug 27, 2026</time></p>\n                <ul class=\"bcn-change-log__events\">\n                  <li class=\"bcn-change-log__event\">\n                    <span class=\"bcn-change-log__text\"\n                      >Status set to <strong>Corrections Requested</strong>\n                      <span class=\"bcn-change-log__context\">· Agency comments received</span></span\n                    ><span class=\"bcn-change-log__by\">Grace Huang</span>\n                  </li>\n                </ul>\n              </li>\n              <li class=\"bcn-change-log__day\">\n                <p class=\"bcn-change-log__date\"><time datetime=\"2026-07-09\">Jul 9, 2026</time></p>\n                <ul class=\"bcn-change-log__events\">\n                  <li class=\"bcn-change-log__event\">\n                    <span class=\"bcn-change-log__text\"\n                      >Status set to <strong>In Review</strong>\n                      <span class=\"bcn-change-log__context\"\n                        >· Revised application resubmitted</span\n                      ></span\n                    ><span class=\"bcn-change-log__by\">Grace Huang</span>\n                  </li>\n                </ul>\n              </li>\n              <!-- …and 5 more like this (<li class=\"bcn-change-log__day\">) -->\n            </ol>\n          </div>\n        </div>\n      </details>\n      <!-- script type=\"module\" removed (0 bytes) -->\n      <div\n        class=\"bcn-pti stack\"\n        data-gap=\"lg\"\n        data-pti=\"\"\n        data-type-id=\"critical-areas\"\n        data-jurisdiction-id=\"bellevue\"\n        data-permit-id=\"cc1-cao\"\n      >\n        <div class=\"esa-card\">\n          <div class=\"esa-card__header\">\n            <div class=\"esa-card__header-content\">\n              <div class=\"esa-card__titles\">\n                <h3 class=\"esa-card__title typography-title-sm-strong\">Critical Areas Review</h3>\n              </div>\n            </div>\n          </div>\n          <div class=\"esa-card__body typography-body-md\">\n            <div class=\"stack\" data-gap=\"md\" data-pti-general=\"\">\n              <dl class=\"bcn-pti__facts\">\n                <div class=\"bcn-pti__fact\">\n                  <dt class=\"typography-label-md-strong\">Level</dt>\n                  <dd class=\"typography-body-md\">Local</dd>\n                </div>\n                <div class=\"bcn-pti__fact\">\n                  <dt class=\"typography-label-md-strong\">Valid for</dt>\n                  <dd class=\"typography-body-md\">3 years</dd>\n                </div>\n                <div class=\"bcn-pti__fact\">\n                  <dt class=\"typography-label-md-strong\">Typical days, all agencies</dt>\n                  <dd class=\"typography-body-md\">135</dd>\n                </div>\n              </dl>\n              <div class=\"stack\" data-gap=\"xs\">\n                <h4 class=\"bcn-pti__subhead typography-label-md-strong\">Governing law</h4>\n                <ul class=\"bcn-gl\" role=\"list\">\n                  <li class=\"bcn-gl__item stack\" data-gap=\"3xs\">\n                    <a\n                      class=\"bcn-gl__cite typography-body-md\"\n                      href=\"https://app.leg.wa.gov/rcw/default.aspx?cite=36.70A.060\"\n                      target=\"_blank\"\n                      rel=\"noopener\"\n                      >RCW 36.70A.060, .172<span class=\"visually-hidden\">\n                        (opens in a new tab)</span\n                      ></a\n                    ><span class=\"bcn-gl__title typography-body-sm\"\n                      >Growth Management Act: protect critical areas using best available\n                      science</span\n                    >\n                  </li>\n                  <li class=\"bcn-gl__item stack\" data-gap=\"3xs\">\n                    <a\n                      class=\"bcn-gl__cite typography-body-md\"\n                      href=\"https://app.leg.wa.gov/wac/default.aspx?cite=365-190\"\n                      target=\"_blank\"\n                      rel=\"noopener\"\n                      >Ch. 365-190 WAC<span class=\"visually-hidden\"> (opens in a new tab)</span></a\n                    ><span class=\"bcn-gl__title typography-body-sm\"\n                      >Minimum guidelines to classify critical areas</span\n                    >\n                  </li>\n                </ul>\n              </div>\n              <a\n                class=\"bcn-pti__link typography-body-md\"\n                href=\"/beacon-design/prototypes/permits/permit-types/critical-areas\"\n                >All about Critical Areas Review</a\n              >\n            </div>\n          </div>\n        </div>\n        <div class=\"esa-card\">\n          <div class=\"esa-card__header\">\n            <div class=\"esa-card__header-content\">\n              <div class=\"esa-card__titles\">\n                <h3 class=\"esa-card__title typography-title-sm-strong\">\n                  Critical Areas Land Use Permit at City of Bellevue\n                </h3>\n              </div>\n            </div>\n          </div>\n          <div class=\"esa-card__body typography-body-md\">\n            <div class=\"stack\" data-gap=\"md\" data-pti-agency=\"\">\n              <dl class=\"bcn-pti__facts\">\n                <div class=\"bcn-pti__fact\">\n                  <dt class=\"typography-label-md-strong\">Typical days here</dt>\n                  <dd class=\"typography-body-md\">129 (122–168, 3 past)</dd>\n                </div>\n                <div class=\"bcn-pti__fact\">\n                  <dt class=\"typography-label-md-strong\">Ordinance</dt>\n                  <dd class=\"typography-body-md\">\n                    <a\n                      class=\"bcn-pti__link\"\n                      href=\"https://bellevue.municipal.codes/LUC/20.25H\"\n                      target=\"_blank\"\n                      rel=\"noopener\"\n                      >LUC Part 20.25H Critical Areas Overlay District<span class=\"visually-hidden\">\n                        (opens in a new tab)</span\n                      ></a\n                    >\n                  </dd>\n                </div>\n                <div class=\"bcn-pti__fact\">\n                  <dt class=\"typography-label-md-strong\">Last amended</dt>\n                  <dd class=\"typography-body-md\">Jul 28, 2026</dd>\n                </div>\n              </dl>\n              <div class=\"cluster\" data-gap=\"xs\" data-pti-badges=\"\">\n                <span\n                  class=\"esa-badge esa-badge--success esa-badge--md typography-microcopy-sm-strong\"\n                  ><span class=\"esa-badge__text\">Validated</span></span\n                ><span\n                  class=\"esa-badge esa-badge--secondary esa-badge--md typography-microcopy-sm-strong\"\n                  ><span class=\"esa-badge__text\">Example data</span></span\n                ><span\n                  class=\"esa-badge esa-badge--danger esa-badge--md typography-microcopy-sm-strong\"\n                  ><span class=\"esa-badge__text\">Ordinance changed</span></span\n                >\n              </div>\n              <dl class=\"bcn-pti__facts\">\n                <div class=\"bcn-pti__fact\">\n                  <dt class=\"typography-label-md-strong\">Process</dt>\n                  <dd class=\"typography-body-md\">\n                    City of Bellevue reviews critical areas with the underlying land use or\n                    development permit. Work that needs no other permit is reviewed on its own as an\n                    administrative decision.\n                  </dd>\n                </div>\n                <div class=\"bcn-pti__fact\">\n                  <dt class=\"typography-label-md-strong\">When review applies</dt>\n                  <dd class=\"typography-body-md\">\n                    Applies to development within or near a wetland, stream, geologically hazardous\n                    area or their buffers. A critical areas report by a qualified professional is\n                    required when one is present or likely.\n                  </dd>\n                </div>\n                <!-- …and 2 more like this (<div class=\"bcn-pti__fact\">) -->\n              </dl>\n              <a\n                class=\"bcn-pti__link typography-body-md\"\n                href=\"/beacon-design/prototypes/permits/permit-types/critical-areas/bellevue\"\n                >Full rules and buffer tables for City of Bellevue</a\n              >\n            </div>\n          </div>\n        </div>\n        <template data-pti-badge=\"suggested\"\n          ><span\n            class=\"esa-badge esa-badge--info esa-badge--md typography-microcopy-sm-strong\"\n            data-astro-cid-yahmuvtj=\"\"\n            ><span class=\"esa-badge__text\" data-astro-cid-yahmuvtj=\"\">AI suggested</span></span\n          ></template\n        ><template data-pti-badge=\"edited\"\n          ><span\n            class=\"esa-badge esa-badge--warning esa-badge--md typography-microcopy-sm-strong\"\n            data-astro-cid-yahmuvtj=\"\"\n            ><span class=\"esa-badge__text\" data-astro-cid-yahmuvtj=\"\"\n              >Edited, not validated</span\n            ></span\n          ></template\n        ><!-- …and 3 more like this (<template>) -->\n      </div>\n      <!-- script type=\"module\" removed (0 bytes) -->\n    </div>\n  </div>\n</div>",
+      "css": ".typography-display-sm {\n  font-family: var(--typography-display-sm-font-family);\n  font-size: var(--typography-display-sm-font-size);\n  font-weight: var(--typography-display-sm-font-weight);\n  line-height: var(--typography-display-sm-line-height);\n  letter-spacing: var(--typography-display-sm-letter-spacing);\n}\n.typography-heading-lg {\n  font-family: var(--typography-heading-lg-font-family);\n  font-size: var(--typography-heading-lg-font-size);\n  font-weight: var(--typography-heading-lg-font-weight);\n  line-height: var(--typography-heading-lg-line-height);\n  letter-spacing: var(--typography-heading-lg-letter-spacing);\n}\n.typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-sm {\n  font-family: var(--typography-label-sm-font-family);\n  font-size: var(--typography-label-sm-font-size);\n  font-weight: var(--typography-label-sm-font-weight);\n  line-height: var(--typography-label-sm-line-height);\n  letter-spacing: var(--typography-label-sm-letter-spacing);\n}\n.typography-label-md {\n  font-family: var(--typography-label-md-font-family);\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-label-md-font-weight);\n  line-height: var(--typography-label-md-line-height);\n  letter-spacing: var(--typography-label-md-letter-spacing);\n}\n.typography-label-xs-strong {\n  font-family: var(--typography-label-xs-strong-font-family);\n  font-size: var(--typography-label-xs-strong-font-size);\n  font-weight: var(--typography-label-xs-strong-font-weight);\n  line-height: var(--typography-label-xs-strong-line-height);\n  letter-spacing: var(--typography-label-xs-strong-letter-spacing);\n}\n.typography-label-sm-strong {\n  font-family: var(--typography-label-sm-strong-font-family);\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n  line-height: var(--typography-label-sm-strong-line-height);\n  letter-spacing: var(--typography-label-sm-strong-letter-spacing);\n}\n.typography-label-md-strong {\n  font-family: var(--typography-label-md-strong-font-family);\n  font-size: var(--typography-label-md-strong-font-size);\n  font-weight: var(--typography-label-md-strong-font-weight);\n  line-height: var(--typography-label-md-strong-line-height);\n  letter-spacing: var(--typography-label-md-strong-letter-spacing);\n}\n.typography-label-lg-strong {\n  font-family: var(--typography-label-lg-strong-font-family);\n  font-size: var(--typography-label-lg-strong-font-size);\n  font-weight: var(--typography-label-lg-strong-font-weight);\n  line-height: var(--typography-label-lg-strong-line-height);\n  letter-spacing: var(--typography-label-lg-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-microcopy-sm-strong {\n  font-family: var(--typography-microcopy-sm-strong-font-family);\n  font-size: var(--typography-microcopy-sm-strong-font-size);\n  font-weight: var(--typography-microcopy-sm-strong-font-weight);\n  line-height: var(--typography-microcopy-sm-strong-line-height);\n  letter-spacing: var(--typography-microcopy-sm-strong-letter-spacing);\n}\n.typography-title-sm-strong {\n  font-family: var(--typography-title-sm-strong-font-family);\n  font-size: var(--typography-title-sm-strong-font-size);\n  font-weight: var(--typography-title-sm-strong-font-weight);\n  line-height: var(--typography-title-sm-strong-line-height);\n  letter-spacing: var(--typography-title-sm-strong-letter-spacing);\n}\n.visually-hidden {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: -1px;\n  padding: 0;\n  border: 0;\n  overflow: hidden;\n  white-space: nowrap;\n  clip: rect(0 0 0 0);\n  clip-path: inset(50%);\n}\n.bcn-pdet,\n.bcn-pdet dd {\n  margin: 0;\n}\n.bcn-pdet__term {\n  color: var(--color-content-default-secondary);\n}\n.bcn-pdet__value {\n  color: var(--color-content-default);\n}\n.bcn-ptl__status {\n  border-block-end: 1px solid var(--color-border-default-subtle, #e8e8e8);\n  margin-block-end: var(--spacing-300, 0.75rem);\n  padding-block-end: var(--spacing-300, 0.75rem);\n}\n.bcn-ptl__pace {\n  margin: 0 0 var(--spacing-400);\n  color: var(--color-content-default);\n}\n.bcn-ptl__pace[hidden] {\n  display: none;\n}\n.bcn-ptl {\n  --_rail: var(--color-border-default, #cecece);\n  --_done: var(--color-background-brand, #0d7377);\n  --_mark: 0.75rem;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n.bcn-ptl__step {\n  grid-template-columns: var(--_mark) 1fr;\n  column-gap: var(--spacing-300, 0.75rem);\n  padding-block-end: var(--spacing-400, 1rem);\n  display: grid;\n  position: relative;\n}\n.bcn-ptl__step:last-child {\n  padding-block-end: 0;\n}\n.bcn-ptl__step:not(:last-child):before {\n  content: \"\";\n  inset-block: calc(0.375rem + var(--_mark)) 0;\n  background: var(--_rail);\n  width: 2px;\n  position: absolute;\n  inset-inline-start: calc(var(--_mark) / 2 - 1px);\n}\n.bcn-ptl__mark {\n  width: var(--_mark);\n  height: var(--_mark);\n  border-radius: var(--radius-full, 9999px);\n  background: var(--_done);\n  border: 2px solid var(--_done);\n  box-sizing: border-box;\n  margin-block-start: 0.375rem;\n}\n.bcn-ptl__step[data-state=\"pending\"] .bcn-ptl__mark {\n  background: var(--color-background-elevation-raised, #fcfcfc);\n  border-color: var(--_rail);\n}\n.bcn-ptl__step[data-state=\"today\"] .bcn-ptl__mark {\n  background: var(--color-background-elevation-raised, #fcfcfc);\n  border-color: var(--_done);\n  box-shadow: 0 0 0 3px color-mix(in srgb, var(--_done) 20%, transparent);\n}\n.bcn-ptl__body {\n  align-items: flex-start;\n}\n.bcn-ptl__label {\n  color: var(--color-content-default);\n}\n.bcn-ptl__detail,\n.bcn-ptl__step[data-state=\"pending\"] .bcn-ptl__label {\n  color: var(--color-content-default-secondary);\n}\n.bcn-ptl__note {\n  color: var(--color-content-utility-warning);\n}\n.bcn-ptl__delta {\n  color: var(--color-content-default-tertiary);\n  white-space: nowrap;\n}\n.bcn-ptl__summary {\n  color: var(--color-content-default);\n  white-space: nowrap;\n}\n.bcn-ptl__summary[hidden] {\n  display: none;\n}\n.bcn-pprq__heading,\n.bcn-pprq__none,\n.bcn-pprq__blocked {\n  margin: 0;\n}\n.bcn-pprq__heading {\n  color: var(--color-content-default);\n}\n.bcn-pprq__list {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n.bcn-pprq__req {\n  column-gap: var(--spacing-200);\n  grid-template-columns: minmax(0, 1fr) auto;\n  align-items: start;\n  display: grid;\n}\n.bcn-pprq__meta {\n  grid-column: 1;\n  padding-inline-start: 1.75rem;\n}\n.bcn-pprq__edit {\n  margin-block-start: calc(-1 * var(--spacing-100));\n}\n.bcn-pprq__meta [data-overdue] {\n  color: var(--color-content-utility-warning);\n}\n.bcn-pprq [hidden] {\n  display: none;\n}\n.bcn-pprq__muted {\n  color: var(--color-content-default-secondary);\n}\n.bcn-pprq__blocked {\n  color: var(--color-content-default);\n}\n.bcn-pprq__link {\n  color: var(--color-content-link, var(--color-background-brand));\n  text-decoration: none;\n}\n.bcn-pprq__link:hover {\n  text-decoration: underline;\n}\n.bcn-pbench__heading {\n  margin: 0;\n}\n.bcn-pbench__recent {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n.bcn-pbench__row {\n  align-items: baseline;\n  column-gap: var(--spacing-300);\n  padding-block: var(--spacing-150);\n  border-block-end: 1px solid var(--color-border-default-subtle, var(--color-border-default));\n  grid-template-columns: minmax(0, 1fr) auto;\n  display: grid;\n}\n.bcn-pbench__row:last-child {\n  border-block-end: 0;\n}\n.bcn-pbench__link {\n  color: var(--color-content-link);\n  text-decoration: underline;\n}\n.bcn-pbench__link:hover {\n  color: var(--color-content-link-hover, var(--color-content-link));\n}\n.bcn-pbench__days {\n  font-variant-numeric: tabular-nums;\n  color: var(--color-content-default-secondary);\n  white-space: nowrap;\n}\n.esa-button {\n  --_btn-pad-y: var(--spacing-300, 0.75rem);\n  --_btn-padding-x: var(--spacing-300, 0.75rem);\n  --_btn-radius: var(--button-radius-md, 0.5rem);\n  --_accent: var(--color-background-brand, #46a758);\n  --_accent-hover: var(--color-background-brand-hover, #3e9b4f);\n  --_on: var(--color-content-default-knockout, #fcfcfc);\n  --_accent-text: var(--_accent);\n  --_btn-tint-hover: color-mix(in srgb, var(--_accent) 8%, transparent);\n  --_btn-tint-active: color-mix(in srgb, var(--_accent) 14%, transparent);\n  display: inline-block;\n}\n.esa-button--sm {\n  --_btn-pad-y: var(--spacing-250, 0.625rem);\n  --_btn-padding-x: var(--spacing-250, 0.625rem);\n  --_btn-radius: var(--button-radius-sm, 4px);\n}\n.esa-button--appearance-fill .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent-border, transparent);\n}\n.esa-button--appearance-fill .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-fill.esa-button--active .esa-button__native {\n  background: var(--_accent-hover);\n}\n.esa-button--appearance-outline .esa-button__native,\n.esa-button--appearance-dashed .esa-button__native {\n  color: var(--_accent-text);\n  border-color: var(--_accent);\n  background: 0 0;\n}\n.esa-button--appearance-dashed .esa-button__native {\n  border-style: dashed;\n}\n.esa-button--appearance-outline .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-dashed .esa-button__native:hover:not(:disabled) {\n  background: var(--_btn-tint-hover);\n}\n.esa-button--appearance-outline.esa-button--active .esa-button__native,\n.esa-button--appearance-dashed.esa-button--active .esa-button__native {\n  background: var(--_btn-tint-active);\n}\n.esa-button--appearance-soft .esa-button__native {\n  background: color-mix(\n    in srgb,\n    var(--color-background-elevation-sunken, #f0f0f0) 45%,\n    var(--color-background-elevation-raised, #fcfcfc)\n  );\n  color: var(--_accent-text);\n  border-color: var(--color-border-default-strong, #bbb);\n}\n.esa-button--appearance-soft .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-soft.esa-button--active .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent);\n}\n.esa-button--variant-ghost .esa-button__native {\n  color: var(--color-content-default, #202020);\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-ghost.esa-button--appearance-outline .esa-button__native,\n.esa-button--variant-ghost.esa-button--appearance-dashed .esa-button__native {\n  border-color: var(--color-border-default, #cecece);\n}\n.esa-button--variant-ghost .esa-button__native:hover:not(:disabled),\n.esa-button--variant-ghost.esa-button--active .esa-button__native {\n  background: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-button--variant-chrome .esa-button__native {\n  color: inherit;\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-chrome .esa-button__native:hover:not(:disabled),\n.esa-button--variant-chrome.esa-button--active .esa-button__native,\n.esa-button--variant-chrome.esa-button--current .esa-button__native {\n  background: var(--button-chrome-bg-hover, color-mix(in srgb, currentColor 14%, transparent));\n}\n.esa-button--variant-chrome .esa-button__native:focus-visible {\n  outline-color: currentColor;\n}\n.esa-button__native {\n  justify-content: center;\n  align-items: center;\n  gap: var(--spacing-200, 8px);\n  width: 100%;\n  padding-block: var(--_btn-pad-y);\n  padding-inline: var(--_btn-padding-x);\n  border: var(--border-width-default, 1px) solid transparent;\n  border-radius: var(--_btn-radius);\n  cursor: pointer;\n  transition:\n    background var(--transition-fast, 0.15s ease),\n    border-color var(--transition-fast, 0.15s ease);\n  -webkit-appearance: none;\n  appearance: none;\n  text-decoration: none;\n  display: inline-flex;\n}\n.esa-button__native:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n}\n.esa-button--icon-only .esa-button__native {\n  padding-inline: var(--_btn-pad-y);\n  aspect-ratio: 1;\n}\nsummary.esa-button {\n  cursor: pointer;\n  list-style: none;\n}\nsummary.esa-button::-webkit-details-marker {\n  display: none;\n}\nsummary.esa-button:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n  border-radius: var(--_btn-radius);\n}\nsummary.esa-button--variant-chrome:focus-visible {\n  outline-color: currentColor;\n}\n.esa-button__label {\n  white-space: nowrap;\n}\n.typography-display-sm {\n  font-family: var(--typography-display-sm-font-family);\n  font-size: var(--typography-display-sm-font-size);\n  font-weight: var(--typography-display-sm-font-weight);\n  line-height: var(--typography-display-sm-line-height);\n  letter-spacing: var(--typography-display-sm-letter-spacing);\n}\n.typography-heading-lg {\n  font-family: var(--typography-heading-lg-font-family);\n  font-size: var(--typography-heading-lg-font-size);\n  font-weight: var(--typography-heading-lg-font-weight);\n  line-height: var(--typography-heading-lg-line-height);\n  letter-spacing: var(--typography-heading-lg-letter-spacing);\n}\n.typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-sm {\n  font-family: var(--typography-label-sm-font-family);\n  font-size: var(--typography-label-sm-font-size);\n  font-weight: var(--typography-label-sm-font-weight);\n  line-height: var(--typography-label-sm-line-height);\n  letter-spacing: var(--typography-label-sm-letter-spacing);\n}\n.typography-label-md {\n  font-family: var(--typography-label-md-font-family);\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-label-md-font-weight);\n  line-height: var(--typography-label-md-line-height);\n  letter-spacing: var(--typography-label-md-letter-spacing);\n}\n.typography-label-xs-strong {\n  font-family: var(--typography-label-xs-strong-font-family);\n  font-size: var(--typography-label-xs-strong-font-size);\n  font-weight: var(--typography-label-xs-strong-font-weight);\n  line-height: var(--typography-label-xs-strong-line-height);\n  letter-spacing: var(--typography-label-xs-strong-letter-spacing);\n}\n.typography-label-sm-strong {\n  font-family: var(--typography-label-sm-strong-font-family);\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n  line-height: var(--typography-label-sm-strong-line-height);\n  letter-spacing: var(--typography-label-sm-strong-letter-spacing);\n}\n.typography-label-md-strong {\n  font-family: var(--typography-label-md-strong-font-family);\n  font-size: var(--typography-label-md-strong-font-size);\n  font-weight: var(--typography-label-md-strong-font-weight);\n  line-height: var(--typography-label-md-strong-line-height);\n  letter-spacing: var(--typography-label-md-strong-letter-spacing);\n}\n.typography-label-lg-strong {\n  font-family: var(--typography-label-lg-strong-font-family);\n  font-size: var(--typography-label-lg-strong-font-size);\n  font-weight: var(--typography-label-lg-strong-font-weight);\n  line-height: var(--typography-label-lg-strong-line-height);\n  letter-spacing: var(--typography-label-lg-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-microcopy-sm-strong {\n  font-family: var(--typography-microcopy-sm-strong-font-family);\n  font-size: var(--typography-microcopy-sm-strong-font-size);\n  font-weight: var(--typography-microcopy-sm-strong-font-weight);\n  line-height: var(--typography-microcopy-sm-strong-line-height);\n  letter-spacing: var(--typography-microcopy-sm-strong-letter-spacing);\n}\n.typography-title-sm-strong {\n  font-family: var(--typography-title-sm-strong-font-family);\n  font-size: var(--typography-title-sm-strong-font-size);\n  font-weight: var(--typography-title-sm-strong-font-weight);\n  line-height: var(--typography-title-sm-strong-line-height);\n  letter-spacing: var(--typography-title-sm-strong-letter-spacing);\n}\n.bcn-duration-range {\n  block-size: 0.75rem;\n  inline-size: 100%;\n  min-inline-size: 8rem;\n  display: block;\n  position: relative;\n}\n.bcn-duration-range:before {\n  content: \"\";\n  background: var(--color-border-default);\n  block-size: 1px;\n  position: absolute;\n  inset-block-start: 50%;\n  inset-inline: 0;\n}\n.bcn-duration-range__span {\n  inline-size: max(0.25rem, calc(var(--_to) - var(--_from)));\n  border-radius: var(--radius-sm);\n  background: var(--color-background-brand-muted, var(--color-border-default));\n  position: absolute;\n  inset-block: 0.1875rem;\n  inset-inline-start: var(--_from);\n}\n.bcn-duration-range__median {\n  background: var(--color-background-brand);\n  border-radius: 1px;\n  inline-size: 0.1875rem;\n  margin-inline-start: -0.09375rem;\n  position: absolute;\n  inset-block: 0;\n  inset-inline-start: var(--_mid);\n}\n.bcn-duration-range__now {\n  background: var(--color-background-default);\n  border: 2px solid var(--color-content-default);\n  border-radius: 50%;\n  block-size: 0.625rem;\n  inline-size: 0.625rem;\n  margin: -0.3125rem 0 0 -0.3125rem;\n  position: absolute;\n  inset-block-start: 50%;\n  inset-inline-start: var(--_now);\n}\n.bcn-key-value {\n  flex-direction: column;\n  gap: 2px;\n  display: flex;\n}\n.bcn-key-value[data-layout=\"row\"] {\n  align-items: baseline;\n  column-gap: var(--spacing-300);\n  grid-template-columns: 6.5rem minmax(0, 1fr);\n  display: grid;\n}\n.bcn-key-value__key {\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-font-weight-medium);\n  color: var(--form-label-color);\n}\n.bcn-key-value__val {\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-font-weight-semibold);\n  color: var(--color-content-default);\n}\n.bcn-key-value__hint {\n  color: var(--color-content-default-tertiary);\n  font-size: 0.75rem;\n}\n.bcn-key-value__key {\n  align-items: center;\n  gap: var(--spacing-100);\n  display: inline-flex;\n}\n.bcn-key-value__key .esa-icon {\n  color: var(--color-content-default-tertiary);\n}\n.bcn-key-value[data-size=\"sm\"] .bcn-key-value__key {\n  font-size: var(--typography-label-sm-font-size);\n  font-weight: var(--typography-label-sm-font-weight);\n  color: var(--color-content-secondary);\n}\n.bcn-key-value[data-size=\"sm\"] .bcn-key-value__val {\n  font-size: var(--typography-label-sm-strong-font-size);\n  font-weight: var(--typography-label-sm-strong-font-weight);\n}\n.stack {\n  --gap: var(--spacing-400, 1rem);\n  gap: var(--gap);\n  flex-direction: column;\n  display: flex;\n}\n.stack[data-split] > [data-split] {\n  margin-block-end: auto;\n}\n.cluster {\n  --gap: var(--spacing-300, 0.75rem);\n  --align: center;\n  --justify: flex-start;\n  gap: var(--gap);\n  align-items: var(--align);\n  justify-content: var(--justify);\n  flex-wrap: wrap;\n  display: flex;\n}\n.repel {\n  --gap: var(--spacing-400, 1rem);\n  --align: center;\n  gap: var(--gap);\n  align-items: var(--align);\n  flex-wrap: wrap;\n  justify-content: space-between;\n  display: flex;\n}\n.sidebar {\n  --gap: var(--spacing-500, 1.5rem);\n  --sidebar-width: 18rem;\n  --sidebar-content-min: 60%;\n  gap: var(--gap);\n  flex-wrap: wrap;\n  display: flex;\n}\n.sidebar > :first-child {\n  flex-basis: var(--sidebar-width);\n  flex-grow: 1;\n}\n.sidebar > :last-child {\n  min-inline-size: var(--sidebar-content-min);\n  flex-grow: 999;\n  flex-basis: 0;\n}\n.sidebar[data-side=\"end\"] > :first-child {\n  order: 2;\n}\n.esa-badge {\n  --_badge-bg: var(--badge-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_badge-text: var(--badge-text-color, var(--color-content-default-secondary, #646464));\n  --_badge-border: var(--badge-border-color, var(--color-border-default, #cecece));\n  --_badge-padding-y: var(--spacing-150, 0.375rem);\n  --_badge-padding-x: var(--spacing-200, 0.5rem);\n  min-width: calc(1lh + 2 * var(--_badge-padding-y));\n  padding-block: var(--_badge-padding-y);\n  padding-inline: var(--_badge-padding-x);\n  border-radius: var(--radius-chip, var(--radius-sm, 0.25rem));\n  background: var(--_badge-bg);\n  color: var(--_badge-text);\n  white-space: nowrap;\n  box-sizing: border-box;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-badge--secondary {\n  --_badge-bg: var(--color-background-brand-muted, #e9f6e9);\n  --_badge-text: var(--color-content-on-brand-muted, #203c25);\n}\n.esa-badge--success {\n  --_badge-bg: var(--color-background-utility-success-muted, #e6f6eb);\n  --_badge-text: var(--color-content-utility-success, #218358);\n  --_badge-border: var(--color-border-utility-success, #adddc0);\n}\n.esa-badge--danger {\n  --_badge-bg: var(--color-background-utility-danger-muted, #feebec);\n  --_badge-text: var(--color-content-utility-danger, #ce2c31);\n  --_badge-border: var(--color-border-utility-danger, #fdbdbe);\n}\n.esa-badge--neutral:not(.esa-badge--dot),\n.esa-badge--success:not(.esa-badge--dot),\n.esa-badge--warning:not(.esa-badge--dot),\n.esa-badge--danger:not(.esa-badge--dot),\n.esa-badge--info:not(.esa-badge--dot) {\n  border: 1px solid var(--_badge-border, transparent);\n}\n.esa-badge--dot.esa-badge--secondary {\n  --_badge-bg: var(--color-background-brand, #46a758);\n}\n.esa-badge--dot.esa-badge--success {\n  --_badge-bg: var(--color-background-utility-success-hover, #2b9a66);\n}\n.esa-badge--dot.esa-badge--danger {\n  --_badge-bg: var(--color-background-utility-danger-hover, #dc3e42);\n}\n@media (forced-colors: active) {\n  .esa-badge {\n    border: 1px solid canvastext;\n  }\n}\n.bcn-pti .bcn-pti__facts {\n  margin: 0;\n}\n.bcn-pti .bcn-pti__fact {\n  column-gap: var(--spacing-400);\n  padding-block: var(--spacing-200);\n  border-block-start: 1px solid var(--color-border-default-subtle, var(--color-border-default));\n  grid-template-columns: minmax(9rem, 12rem) minmax(0, 1fr);\n  display: grid;\n}\n.bcn-pti .bcn-pti__fact:first-child {\n  border-block-start: 0;\n  padding-block-start: 0;\n}\n@media (width<=40rem) {\n  .bcn-pti .bcn-pti__fact {\n    grid-template-columns: 1fr;\n  }\n}\n.bcn-pti .bcn-pti__fact dd,\n.bcn-pti .bcn-pti__subhead,\n.bcn-pti .bcn-pti__none {\n  margin: 0;\n}\n.bcn-pti .bcn-pti__link {\n  color: var(--color-content-link);\n  inline-size: fit-content;\n  text-decoration: underline;\n}\n.bcn-pti .bcn-pti__link:hover {\n  color: var(--color-content-link-hover, var(--color-content-link));\n}\n.bcn-pti .bcn-gl {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n.bcn-pti .bcn-gl__item {\n  padding-block: var(--spacing-150);\n}\n.bcn-pti .bcn-gl__cite {\n  color: var(--color-content-link);\n  inline-size: fit-content;\n  text-decoration: underline;\n}\n.bcn-pti .bcn-gl__title {\n  color: var(--color-content-default-secondary);\n}\n.bcn-change-log {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n.bcn-change-log__day {\n  padding: 0 0 var(--spacing-400) var(--spacing-500);\n  border-left: 2px solid var(--color-border-default);\n  margin-left: 5px;\n  position: relative;\n}\n.bcn-change-log__day:last-child {\n  border-left-color: #0000;\n  padding-bottom: 0;\n}\n.bcn-change-log__day:before {\n  content: \"\";\n  background: var(--color-background-elevation-raised);\n  border: 2px solid var(--color-background-brand-muted);\n  border-radius: 50%;\n  width: 10px;\n  height: 10px;\n  position: absolute;\n  top: 3px;\n  left: -6px;\n}\n.bcn-change-log__date {\n  margin: 0 0 var(--spacing-200);\n  font-size: 0.8125rem;\n  font-weight: var(--typography-font-weight-semibold);\n  color: var(--color-content-default);\n}\n.bcn-change-log__events {\n  gap: var(--spacing-300);\n  flex-direction: column;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  display: flex;\n}\n.bcn-change-log__event {\n  flex-direction: column;\n  gap: 1px;\n  display: flex;\n}\n.bcn-change-log__text {\n  color: var(--color-content-default);\n  font-size: 0.875rem;\n  line-height: 1.4;\n}\n.bcn-change-log__by {\n  color: var(--color-content-default-tertiary);\n  font-size: 0.75rem;\n}\n.bcn-change-log__context {\n  color: var(--color-content-default-secondary);\n}\n.bcn-change-log__meta .bcn-change-log__by {\n  color: var(--color-content-default-secondary);\n  font-size: 0.8125rem;\n}\n.bcn-status-chip {\n  align-items: center;\n  gap: var(--spacing-150);\n  padding: 2px var(--spacing-250);\n  border-radius: var(--radius-full);\n  font-size: var(--font-size-100);\n  font-weight: var(--typography-font-weight-semibold);\n  white-space: nowrap;\n  background: color-mix(in srgb, var(--_chip) 16%, transparent);\n  color: color-mix(in srgb, var(--_chip) 72%, #1a1a1a);\n  display: inline-flex;\n}\n.bcn-status-chip__dot {\n  border-radius: var(--radius-full);\n  background: var(--_chip);\n  flex-shrink: 0;\n  width: 8px;\n  height: 8px;\n}\n.esa-card {\n  --_card-bg: var(--card-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_card-border: var(--card-border-color, var(--color-border-default, #cecece));\n  --_card-radius: var(--radius-md, 0.5rem);\n  --_card-padding: var(--spacing-500, 1.5rem);\n  --_card-header-bg: var(--card-header-bg, transparent);\n  --_card-header-color: var(--color-content-default, #202020);\n  --_card-header-border: var(--color-border-default-subtle, #d9d9d9);\n  --_card-meta-label-color: var(--color-content-default-secondary, #646464);\n  --_card-meta-label-size: var(--typography-label-sm-font-size, 0.875rem);\n  --_card-meta-value-size: var(--typography-label-md-font-size, 0.9375rem);\n  background: var(--_card-bg);\n  border: var(--border-width-default, 1px) solid var(--_card-border);\n  border-radius: var(--_card-radius);\n  display: block;\n  overflow: hidden;\n}\n.esa-card--header-primary .esa-card__header {\n  --_card-header-bg: var(--color-background-brand, #46a758);\n  --_card-header-color: var(--color-content-default-knockout, #fcfcfc);\n}\n.esa-card--header-muted .esa-card__header {\n  --_card-header-bg: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-card--padding-compact {\n  --_card-padding: var(--spacing-300, 0.75rem);\n}\n.esa-card__header {\n  padding: var(--spacing-400, 1rem) var(--_card-padding);\n  background: var(--_card-header-bg);\n  color: var(--_card-header-color);\n  border-bottom: var(--border-width-default, 1px) solid var(--_card-header-border);\n  justify-content: space-between;\n  align-items: center;\n  min-height: 56px;\n  display: flex;\n}\n.esa-card__header-content {\n  align-items: center;\n  gap: var(--spacing-300, 0.75rem);\n  display: flex;\n}\n.esa-card__titles {\n  gap: var(--spacing-050, 0.125rem);\n  flex-direction: column;\n  display: flex;\n}\n.esa-card__title {\n  color: inherit;\n  margin: 0;\n}\n.esa-card__actions {\n  align-items: center;\n  gap: var(--spacing-200, 0.5rem);\n  display: flex;\n}\n.esa-card__body {\n  padding: var(--_card-padding);\n}\n.esa-icon {\n  --_icon-size: var(--icon-size-md, 20px);\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  color: inherit;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-icon--sm {\n  --_icon-size: var(--icon-size-sm, 16px);\n}\n.esa-icon svg {\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  display: block;\n}\n.bcn-file-row {\n  align-items: center;\n  gap: var(--spacing-200);\n  padding: var(--spacing-100) var(--spacing-300);\n  border: var(--form-border-width, 1px) solid var(--color-border-default);\n  border-radius: var(--radius-100);\n  background: var(--color-background-elevation-raised);\n  grid-template-columns: auto 1fr auto auto;\n  font-size: 0.875rem;\n  display: grid;\n}\n.bcn-file-row__icon {\n  color: var(--color-content-default-secondary);\n  display: inline-flex;\n}\n.bcn-file-row__name {\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-width: 0;\n  color: var(--color-content-default);\n  overflow: hidden;\n}\n.bcn-file-row__actions {\n  align-items: center;\n  gap: var(--spacing-050);\n  display: inline-flex;\n}\n.bcn-file-row__act {\n  display: inline-flex;\n}\n.esa-stat {\n  --_stat-value-color: var(--stat-value-color, var(--color-content-default, #202020));\n  --_stat-value-font: var(\n    --typography-font-family-display,\n    var(\n      --typography-display-sm-font-family,\n      var(--typography-font-family-display, \"DM Sans\", sans-serif)\n    )\n  );\n  --_stat-value-size: var(\n    --stat-value-size,\n    var(--typography-display-sm-font-size, var(--font-size-700, 2.25rem))\n  );\n  --_stat-value-weight: var(\n    --typography-font-weight-bold,\n    var(--typography-display-sm-font-weight, var(--typography-font-weight-bold, 650))\n  );\n  --_stat-label-color: var(--color-content-default-secondary, #646464);\n  --_stat-label-size: var(\n    --font-size-200,\n    var(--typography-label-md-font-size, var(--font-size-200, 0.9375rem))\n  );\n  --_stat-label-weight: var(\n    --typography-font-weight-medium,\n    var(--typography-label-md-font-weight, var(--typography-font-weight-medium, 500))\n  );\n  --_stat-sub-color: var(--color-content-default-secondary, #646464);\n  --_stat-sub-size: var(\n    --font-size-150,\n    var(--typography-body-sm-font-size, var(--font-size-150, 0.875rem))\n  );\n  --_stat-accent-color: var(--stat-accent-color, var(--color-content-brand, #2a7e3b));\n  --_stat-gap: var(--spacing-050, 0.125rem);\n  gap: var(--_stat-gap);\n  background: 0 0;\n  flex-direction: column;\n  display: flex;\n}\n.esa-stat__value {\n  font-family: var(--_stat-value-font);\n  font-size: var(--_stat-value-size);\n  font-weight: var(--_stat-value-weight);\n  color: var(--_stat-value-color);\n}\n.esa-stat--accent .esa-stat__value {\n  color: var(--_stat-accent-color);\n}\n.esa-stat__label {\n  font-size: var(--_stat-label-size);\n  font-weight: var(--_stat-label-weight);\n  color: var(--_stat-label-color);\n}\n.visually-hidden {\n  white-space: nowrap;\n  clip: rect(0 0 0 0);\n  clip-path: inset(50%);\n  border: 0;\n  width: 1px;\n  height: 1px;\n  margin: -1px;\n  padding: 0;\n  position: absolute;\n  overflow: hidden;\n}\n.esa-collapsible {\n  border: var(--border-width-default, 1px) solid var(--color-border-default, #cecece);\n  border-radius: var(--radius-md, 0.5rem);\n  background: var(--color-background-elevation-raised, #fcfcfc);\n}\n.esa-collapsible--flush > .esa-collapsible__summary,\n.esa-collapsible--flush > .esa-collapsible__body {\n  padding-inline: 0;\n}\n.esa-collapsible__summary {\n  align-items: center;\n  gap: var(--spacing-200, 0.5rem);\n  padding: var(--spacing-300, 0.75rem) var(--spacing-400, 1rem);\n  color: var(--color-content-default, #202020);\n  cursor: pointer;\n  list-style: none;\n  display: flex;\n}\n.esa-collapsible__summary::-webkit-details-marker {\n  display: none;\n}\n.esa-collapsible__summary:after {\n  content: \"\";\n  border-right: 2px solid var(--color-content-default-secondary, #646464);\n  border-bottom: 2px solid var(--color-content-default-secondary, #646464);\n  width: 8px;\n  height: 8px;\n  margin-left: auto;\n  transition: transform 0.15s;\n  transform: rotate(-45deg);\n}\n.esa-collapsible[open] > .esa-collapsible__summary:after {\n  transform: rotate(45deg);\n}\n.esa-collapsible__summary .esa-icon {\n  color: var(--color-content-default-secondary, #646464);\n  flex-shrink: 0;\n}\n.esa-collapsible__body {\n  gap: var(--spacing-400, 1rem);\n  padding: 0 var(--spacing-400, 1rem) var(--spacing-400, 1rem);\n  flex-direction: column;\n  display: flex;\n}\n.esa-empty-state {\n  --_empty-icon-size: var(--empty-state-icon-size-md, 48px);\n  --_empty-gap: var(--spacing-200, 0.5rem);\n  text-align: center;\n  padding: var(--spacing-600, 2rem) var(--spacing-400, 1rem);\n  justify-content: center;\n  align-items: center;\n  gap: var(--_empty-gap);\n  flex-direction: column;\n  display: flex;\n}\n.esa-empty-state--xs {\n  --_empty-icon-size: var(--empty-state-icon-size-xs, 24px);\n  padding: var(--spacing-300, 0.75rem) var(--spacing-200, 0.5rem);\n}\n.esa-empty-state__title {\n  color: var(--color-content-default, #202020);\n  margin: 0;\n}\n.esa-empty-state__actions {\n  margin-top: var(--spacing-200, 0.5rem);\n}\n.esa-empty-state__actions:empty {\n  display: none;\n}\n.esa-breadcrumbs {\n  --_crumb-link-color: var(--breadcrumbs-link-color, #646464);\n  --_crumb-link-hover: var(--breadcrumbs-link-hover, #202020);\n  --_crumb-current-color: var(--color-content-default, #202020);\n  --_crumb-separator-color: var(--color-border-default-strong, #bbb);\n  --_crumb-gap: var(--spacing-200, 8px);\n  background: var(--breadcrumbs-bg, transparent);\n  display: block;\n}\n.esa-breadcrumbs__list {\n  align-items: center;\n  gap: var(--_crumb-gap);\n  flex-wrap: wrap;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  display: flex;\n}\n.esa-breadcrumbs__item {\n  align-items: center;\n  gap: var(--_crumb-gap);\n  display: flex;\n}\n.esa-breadcrumbs__link {\n  align-items: center;\n  gap: var(--spacing-100, 4px);\n  color: var(--_crumb-link-color);\n  text-decoration-color: #0000;\n  display: inline-flex;\n}\n.esa-breadcrumbs__link:hover {\n  color: var(--_crumb-link-hover);\n  text-decoration: underline;\n}\n.esa-breadcrumbs__current {\n  align-items: center;\n  gap: var(--spacing-100, 4px);\n  color: var(--_crumb-current-color);\n  display: inline-flex;\n}\n.esa-breadcrumbs__separator {\n  color: var(--_crumb-separator-color);\n  flex-shrink: 0;\n}\n.esa-page-header {\n  --_ph-title-color: var(--color-content-default, #202020);\n  --_ph-title-font: var(\n    --typography-heading-lg-font-family,\n    var(--typography-font-family-display, \"DM Sans\", sans-serif)\n  );\n  --_ph-title-size: var(--typography-heading-lg-font-size, var(--font-size-600, 1.875rem));\n  --_ph-title-weight: var(\n    --typography-heading-lg-font-weight,\n    var(--typography-font-weight-semibold, 550)\n  );\n  --_ph-eyebrow-color: var(--color-content-default-secondary, #646464);\n  --_ph-eyebrow-size: var(--typography-label-md-font-size, var(--font-size-200, 0.9375rem));\n  --_ph-gap: var(--spacing-200, 0.5rem);\n  --_ph-bar-gap: var(--spacing-500, 1.5rem);\n  --_ph-crumb-gap: var(--spacing-300, 0.75rem);\n  --_ph-meta-label-color: var(--color-content-default-secondary, #646464);\n  --_ph-meta-label-size: var(--typography-label-sm-font-size, 0.875rem);\n  --_ph-meta-value-color: var(--color-content-default, #202020);\n  --_ph-meta-value-size: var(--typography-label-md-font-size, 0.9375rem);\n  --_ph-meta-gap: var(--spacing-500, 1.5rem);\n  --_ph-meta-top-gap: var(--spacing-300, 0.75rem);\n  background: 0 0;\n  display: block;\n}\n.esa-page-header__breadcrumbs {\n  margin-bottom: var(--_ph-crumb-gap);\n}\n.esa-page-header__bar {\n  justify-content: space-between;\n  align-items: flex-start;\n  gap: var(--_ph-bar-gap);\n  flex-wrap: wrap;\n  display: flex;\n}\n.esa-page-header__titles {\n  gap: var(--_ph-gap);\n  flex-direction: column;\n  min-width: 0;\n  display: flex;\n}\n.esa-page-header__title {\n  font-family: var(--_ph-title-font);\n  font-size: var(--_ph-title-size);\n  font-weight: var(--_ph-title-weight);\n  color: var(--_ph-title-color);\n  margin: 0;\n}\n.esa-page-header__meta {\n  gap: var(--spacing-300, 0.75rem) var(--_ph-meta-gap);\n  margin: var(--_ph-meta-top-gap) 0 0;\n  flex-wrap: wrap;\n  display: flex;\n}\n.esa-page-header__meta-pair {\n  gap: var(--spacing-050, 0.125rem);\n  flex-direction: column;\n  min-width: 0;\n  display: flex;\n}\n.esa-page-header__meta dt {\n  font-size: var(--_ph-meta-label-size);\n  font-weight: var(--font-weight-medium, 500);\n  line-height: var(--line-height-normal, 1.5);\n  color: var(--_ph-meta-label-color);\n}\n.esa-page-header__meta dd {\n  font-size: var(--_ph-meta-value-size);\n  line-height: var(--line-height-normal, 1.5);\n  color: var(--_ph-meta-value-color);\n  margin: 0;\n}\n@media (width<=40rem) {\n  .esa-page-header__meta {\n    gap: var(--spacing-200, 0.5rem);\n    flex-direction: column;\n  }\n}",
+      "tokens": [
+        {
+          "name": "--badge-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-text-color",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--border-width-default",
+          "value": "1px",
+          "tier": "semantic"
+        },
+        {
+          "name": "--breadcrumbs-bg",
+          "value": "transparent",
+          "tier": "component"
+        },
+        {
+          "name": "--breadcrumbs-link-color",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--breadcrumbs-link-hover",
+          "value": "#3d3d3d",
+          "tier": "component"
+        },
+        {
+          "name": "--button-chrome-bg-hover",
+          "value": "color-mix(in srgb, currentColor 14%, transparent)",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-md",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-sm",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--card-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-header-bg",
+          "value": "transparent",
+          "tier": "component"
+        },
+        {
+          "name": "--color-background-brand",
+          "value": "#265956",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand-hover",
+          "value": "#1d4441",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand-muted",
+          "value": "#ebeded",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-default",
+          "value": "#fafafa",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-raised",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-sunken",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-danger-hover",
+          "value": "#641723",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-danger-muted",
+          "value": "#feebec",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-success-hover",
+          "value": "#193b2d",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-success-muted",
+          "value": "#e6f6eb",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default",
+          "value": "#dcdcdc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-strong",
+          "value": "#bdbdbd",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-subtle",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-utility-danger",
+          "value": "#fdbdbe",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-utility-success",
+          "value": "#adddc0",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-brand",
+          "value": "#265956",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default",
+          "value": "#3d3d3d",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-knockout",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-secondary",
+          "value": "#525252",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-tertiary",
+          "value": "#656565",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-link",
+          "value": "#265956",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-link-hover",
+          "value": "#153230",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-on-brand-muted",
+          "value": "#203c25",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-secondary",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--color-content-utility-danger",
+          "value": "#ce2c31",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-utility-success",
+          "value": "#218358",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-utility-warning",
+          "value": "#ab6400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--empty-state-icon-size-md",
+          "value": "48px",
+          "tier": "component"
+        },
+        {
+          "name": "--empty-state-icon-size-xs",
+          "value": "24px",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-color",
+          "value": "#3e9b4f",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-offset",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-width",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--font-size-100",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "primitive"
+        },
+        {
+          "name": "--font-size-150",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "primitive"
+        },
+        {
+          "name": "--font-size-200",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "primitive"
+        },
+        {
+          "name": "--font-size-600",
+          "value": "clamp(1.375rem, 1.2rem + .88vw, 1.875rem)",
+          "tier": "primitive"
+        },
+        {
+          "name": "--font-size-700",
+          "value": "clamp(1.625rem, 1.41rem + 1.08vw, 2.25rem)",
+          "tier": "primitive"
+        },
+        {
+          "name": "--font-weight-medium",
+          "value": "500",
+          "tier": "component"
+        },
+        {
+          "name": "--form-border-width",
+          "value": "1px",
+          "tier": "component"
+        },
+        {
+          "name": "--form-label-color",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--gap",
+          "value": "2rem",
+          "tier": "component"
+        },
+        {
+          "name": "--icon-size-md",
+          "value": "20px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--icon-size-sm",
+          "value": "16px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--line-height-normal",
+          "value": "1.6",
+          "tier": "primitive"
+        },
+        {
+          "name": "--radius-100",
+          "value": ".25rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--radius-chip",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-full",
+          "value": "9999px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--radius-md",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-sm",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--spacing-050",
+          "value": ".125rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-100",
+          "value": ".25rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-150",
+          "value": ".375rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-200",
+          "value": ".5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-250",
+          "value": ".625rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-300",
+          "value": ".75rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-400",
+          "value": "1rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-500",
+          "value": "1.5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-600",
+          "value": "2rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--stat-accent-color",
+          "value": "#265956",
+          "tier": "component"
+        },
+        {
+          "name": "--stat-value-color",
+          "value": "#3d3d3d",
+          "tier": "component"
+        },
+        {
+          "name": "--stat-value-size",
+          "value": "clamp(1.625rem, 1.41rem + 1.08vw, 2.25rem)",
+          "tier": "component"
+        },
+        {
+          "name": "--transition-fast",
+          "value": ".15s ease",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-display-sm-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-display-sm-font-size",
+          "value": "clamp(1.625rem, 1.41rem + 1.08vw, 2.25rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-display-sm-font-weight",
+          "value": "650",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-display-sm-letter-spacing",
+          "value": "-.01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-display-sm-line-height",
+          "value": "1.3",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-family-display",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-weight-bold",
+          "value": "650",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-weight-medium",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-weight-semibold",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-font-size",
+          "value": "2rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-font-weight",
+          "value": "700",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-letter-spacing",
+          "value": "-.015em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-line-height",
+          "value": "1.15",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-lg-strong-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-lg-strong-font-size",
+          "value": "clamp(.875rem, .77rem + .52vw, 1.125rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-lg-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-lg-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-lg-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-xs-strong-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-xs-strong-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-xs-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-xs-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-xs-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-sm-strong-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-sm-strong-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-sm-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-sm-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-sm-strong-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-size",
+          "value": "clamp(.8125rem, .71rem + .5vw, 1.0625rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-sm-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        }
+      ],
+      "components": [
+        {
+          "name": "bcn-change-log",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnChangeLog.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-duration-range",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnDurationRange.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-file-row",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnFileRow.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-gl",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnGoverningLaw.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-key-value",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnImplementationDialog.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-pbench",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnPermitBenchmark.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-pdet",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnPermitDetails.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-pprq",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnPermitPrerequisites.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-pti",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnPermitTypeInfo.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-ptl",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnPermitTable.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-status-chip",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnActionTable.astro",
+          "target": null
+        },
+        {
+          "name": "esa-badge",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-badge.astro",
+          "target": "ui-badge"
+        },
+        {
+          "name": "esa-breadcrumbs",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-breadcrumbs.astro",
+          "target": null
+        },
+        {
+          "name": "esa-button",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-button.astro",
+          "target": "ui-button"
+        },
+        {
+          "name": "esa-card",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-card.astro",
+          "target": null
+        },
+        {
+          "name": "esa-checkbox",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-checkbox.ts",
+          "target": null
+        },
+        {
+          "name": "esa-collapsible",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-collapsible.astro",
+          "target": "ui-collapsible"
+        },
+        {
+          "name": "esa-empty-state",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-empty-state.astro",
+          "target": null
+        },
+        {
+          "name": "esa-icon",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-icon.astro",
+          "target": null
+        },
+        {
+          "name": "esa-page-header",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-page-header.astro",
+          "target": null
+        },
+        {
+          "name": "esa-stat",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-stat.astro",
+          "target": null
+        }
+      ],
+      "claudePath": "claude/critical-areas-land-use-permit.md",
+      "repoPath": "public/handoff/prototypes-permits-permits-cc1-cao/claude/critical-areas-land-use-permit.md",
+      "parts": [
+        "claude/critical-areas-land-use-permit.markup-1.md",
+        "claude/critical-areas-land-use-permit.markup-2.md",
+        "claude/critical-areas-land-use-permit.styles.md"
+      ],
+      "shots": {
+        "desktop": "claude/critical-areas-land-use-permit.desktop.png",
+        "phone": "claude/critical-areas-land-use-permit.phone.png"
+      },
+      "bytes": 96610,
+      "specBytes": 12215,
+      "files": 4,
+      "collapsed": 30
+    },
+    {
+      "label": "Pe",
+      "tag": "div",
+      "selector": "#bcn-pe-cc1-cao",
+      "html": "<div\n  class=\"bcn-pe\"\n  id=\"bcn-pe-cc1-cao\"\n  data-config='{\"projectId\":\"coal-creek-fish-passage\",\"permitId\":\"cc1-cao\",\"name\":\"Critical Areas Land Use Permit\",\"typeId\":\"critical-a… [476 characters]'\n>\n  <esa-side-dialog\n    class=\"bcn-pe__dialog\"\n    data-pe-drawer=\"status\"\n    heading=\"Change status\"\n    size=\"lg\"\n    position=\"right\"\n    ><div class=\"stack\" data-gap=\"lg\">\n      <div data-pe=\"status\"></div>\n      <esa-date-picker\n        data-pe=\"status-date\"\n        label=\"Date of change\"\n        size=\"md\"\n        required=\"true\"\n      ></esa-date-picker>\n      <div data-pe=\"expires-field\" hidden=\"\">\n        <esa-date-picker data-pe=\"expires\" label=\"Expires\" size=\"md\"></esa-date-picker>\n      </div>\n      <esa-textarea\n        data-pe=\"status-note\"\n        label=\"Note\"\n        rows=\"3\"\n        auto-resize=\"\"\n        max-rows=\"6\"\n        size=\"md\"\n      ></esa-textarea>\n    </div>\n    <div slot=\"footer\" class=\"cluster\" data-gap=\"sm\" data-justify=\"end\">\n      <span\n        class=\"esa-button esa-button--variant-primary esa-button--appearance-fill esa-button--md\"\n        ><button\n          class=\"esa-button__native typography-microcopy-md\"\n          type=\"button\"\n          data-pe-save=\"status\"\n        >\n          <span class=\"esa-button__label\">Save</span>\n        </button></span\n      ><span\n        class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--md\"\n        ><button\n          class=\"esa-button__native typography-microcopy-md\"\n          type=\"button\"\n          data-pe-cancel=\"status\"\n        >\n          <span class=\"esa-button__label\">Cancel</span>\n        </button></span\n      >\n    </div></esa-side-dialog\n  ><esa-side-dialog\n    class=\"bcn-pe__dialog\"\n    data-pe-drawer=\"details\"\n    heading=\"Edit details\"\n    size=\"lg\"\n    position=\"right\"\n    ><div class=\"stack\" data-gap=\"lg\">\n      <esa-text-field\n        data-pe=\"name\"\n        label=\"Permit name\"\n        size=\"md\"\n        required=\"\"\n        autocomplete=\"off\"\n      ></esa-text-field\n      ><esa-select\n        data-pe=\"agency\"\n        label=\"Agency\"\n        size=\"md\"\n        options='[{\"value\":\"usace-nws\",\"label\":\"USACE Seattle District\"},{\"value\":\"wdfw\",\"label\":\"WDFW\"},{\"value\":\"ecology\",\"label\":\"Dept… [801 characters]'\n      ></esa-select\n      ><esa-text-field\n        data-pe=\"agency-ref\"\n        label=\"Agency reference no.\"\n        size=\"md\"\n        autocomplete=\"off\"\n      ></esa-text-field\n      ><esa-select\n        data-pe=\"applies-to\"\n        label=\"Applies to\"\n        size=\"md\"\n        options='[{\"value\":\"\",\"label\":\"Project-wide\"},{\"value\":\"cc-se60\",\"label\":\"SE 60th St culvert\"},{\"value\":\"cc-newport\",\"label\":\"Newport Way crossing\"}]'\n      ></esa-select\n      ><esa-select\n        data-pe=\"assignee\"\n        label=\"Assigned to\"\n        size=\"md\"\n        options='[{\"value\":\"Maya Okafor\",\"label\":\"Maya Okafor\"},{\"value\":\"Daniel Reyes\",\"label\":\"Daniel Reyes\"},{\"value\":\"Priya Natarajan\",\"label\":\"Priya Natarajan\"},{\"value\":\"Tom Lindqvist\",\"label\":\"Tom Lindqvist\"},{\"value\":\"Grace Huang\",\"label\":\"Grace Huang\"},{\"value\":\"Sam Whitford\",\"label\":\"Sam Whitford\"}]'\n      ></esa-select\n      ><esa-textarea\n        data-pe=\"trigger\"\n        label=\"Trigger\"\n        rows=\"3\"\n        auto-resize=\"\"\n        max-rows=\"6\"\n        size=\"md\"\n      ></esa-textarea\n      ><esa-radio-group\n        data-pe=\"conditions\"\n        label=\"Has conditions\"\n        size=\"md\"\n        orientation=\"horizontal\"\n        options='[{\"value\":\"yes\",\"label\":\"Yes\"},{\"value\":\"no\",\"label\":\"No\"},{\"value\":\"unknown\",\"label\":\"Not yet known\"}]'\n      ></esa-radio-group>\n    </div>\n    <div slot=\"footer\" class=\"cluster\" data-gap=\"sm\" data-justify=\"end\">\n      <span\n        class=\"esa-button esa-button--variant-primary esa-button--appearance-fill esa-button--md\"\n        ><button\n          class=\"esa-button__native typography-microcopy-md\"\n          type=\"button\"\n          data-pe-save=\"details\"\n        >\n          <span class=\"esa-button__label\">Save</span>\n        </button></span\n      ><span\n        class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--md\"\n        ><button\n          class=\"esa-button__native typography-microcopy-md\"\n          type=\"button\"\n          data-pe-cancel=\"details\"\n        >\n          <span class=\"esa-button__label\">Cancel</span>\n        </button></span\n      >\n    </div></esa-side-dialog\n  ><!-- …and 3 more like this (<esa-side-dialog class=\"bcn-pe__dialog\">) --><!-- Runtime parts, cloned by the controller (clones keep this component's scoped CSS). --><template\n    data-pe-tpl=\"status\"\n    ><div class=\"bcn-status-select\" data-value=\"–\" data-astro-cid-wqef4jws=\"\">\n      <span class=\"bcn-status-select__label\" data-astro-cid-wqef4jws=\"\">Status</span>\n      <div class=\"bcn-status-select__dd\" data-astro-cid-wqef4jws=\"\">\n        <button\n          type=\"button\"\n          class=\"bcn-status-select__trigger\"\n          aria-haspopup=\"listbox\"\n          aria-expanded=\"false\"\n          data-astro-cid-wqef4jws=\"\"\n        >\n          <span\n            class=\"bcn-status-select__dot bcn-status-select__dot--trigger\"\n            style=\"background: transparent\"\n            data-astro-cid-wqef4jws=\"\"\n          ></span\n          ><span class=\"bcn-status-select__value\" data-astro-cid-wqef4jws=\"\">–</span\n          ><svg\n            class=\"bcn-status-select__chev\"\n            width=\"16\"\n            height=\"16\"\n            viewBox=\"0 0 24 24\"\n            fill=\"none\"\n            stroke=\"currentColor\"\n            stroke-width=\"2\"\n            stroke-linecap=\"round\"\n            stroke-linejoin=\"round\"\n            data-astro-cid-wqef4jws=\"\"\n          >\n            <path d=\"m6 9 6 6 6-6\" data-astro-cid-wqef4jws=\"\"></path>\n          </svg>\n        </button>\n        <ul class=\"bcn-status-select__menu\" role=\"listbox\" hidden=\"\" data-astro-cid-wqef4jws=\"\">\n          <li\n            class=\"bcn-status-select__opt\"\n            role=\"option\"\n            data-value=\"–\"\n            data-label=\"–\"\n            data-color=\"transparent\"\n            aria-selected=\"true\"\n            data-astro-cid-wqef4jws=\"\"\n          >\n            <span\n              class=\"bcn-status-select__dot\"\n              style=\"background: transparent\"\n              data-astro-cid-wqef4jws=\"\"\n            ></span\n            >–\n          </li>\n        </ul>\n      </div>\n    </div></template\n  ><template data-pe-tpl=\"status-group\"\n    ><li class=\"bcn-pe__opt-group\" role=\"group\" data-astro-cid-sw77g7ow=\"\">\n      <span\n        class=\"bcn-pe__opt-group-label typography-label-sm\"\n        data-pe-group-label=\"\"\n        data-astro-cid-sw77g7ow=\"\"\n      ></span>\n      <ul\n        class=\"bcn-pe__opt-group-list\"\n        role=\"none\"\n        data-pe-group-list=\"\"\n        data-astro-cid-sw77g7ow=\"\"\n      ></ul></li\n  ></template>\n</div>",
+      "css": ".typography-microcopy-md {\n  font-family: var(--typography-microcopy-md-font-family);\n  font-size: var(--typography-microcopy-md-font-size);\n  font-weight: var(--typography-microcopy-md-font-weight);\n  line-height: var(--typography-microcopy-md-line-height);\n  letter-spacing: var(--typography-microcopy-md-letter-spacing);\n}\n.bcn-pe [hidden] {\n  display: none;\n}\n.bcn-pe__dialog {\n  --side-dialog-width-lg: 32rem;\n}\n.esa-button {\n  --_btn-pad-y: var(--spacing-300, 0.75rem);\n  --_btn-padding-x: var(--spacing-300, 0.75rem);\n  --_btn-radius: var(--button-radius-md, 0.5rem);\n  --_accent: var(--color-background-brand, #46a758);\n  --_accent-hover: var(--color-background-brand-hover, #3e9b4f);\n  --_on: var(--color-content-default-knockout, #fcfcfc);\n  --_accent-text: var(--_accent);\n  --_btn-tint-hover: color-mix(in srgb, var(--_accent) 8%, transparent);\n  --_btn-tint-active: color-mix(in srgb, var(--_accent) 14%, transparent);\n  display: inline-block;\n}\n.esa-button--variant-primary {\n  --_accent-text: var(--color-content-brand);\n}\n.esa-button--appearance-fill .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent-border, transparent);\n}\n.esa-button--appearance-fill .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-fill.esa-button--active .esa-button__native {\n  background: var(--_accent-hover);\n}\n.esa-button--appearance-outline .esa-button__native,\n.esa-button--appearance-dashed .esa-button__native {\n  color: var(--_accent-text);\n  border-color: var(--_accent);\n  background: 0 0;\n}\n.esa-button--appearance-dashed .esa-button__native {\n  border-style: dashed;\n}\n.esa-button--appearance-outline .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-dashed .esa-button__native:hover:not(:disabled) {\n  background: var(--_btn-tint-hover);\n}\n.esa-button--appearance-outline.esa-button--active .esa-button__native,\n.esa-button--appearance-dashed.esa-button--active .esa-button__native {\n  background: var(--_btn-tint-active);\n}\n.esa-button--appearance-soft .esa-button__native {\n  background: color-mix(\n    in srgb,\n    var(--color-background-elevation-sunken, #f0f0f0) 45%,\n    var(--color-background-elevation-raised, #fcfcfc)\n  );\n  color: var(--_accent-text);\n  border-color: var(--color-border-default-strong, #bbb);\n}\n.esa-button--appearance-soft .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-soft.esa-button--active .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent);\n}\n.esa-button--variant-ghost .esa-button__native {\n  color: var(--color-content-default, #202020);\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-ghost.esa-button--appearance-outline .esa-button__native,\n.esa-button--variant-ghost.esa-button--appearance-dashed .esa-button__native {\n  border-color: var(--color-border-default, #cecece);\n}\n.esa-button--variant-ghost .esa-button__native:hover:not(:disabled),\n.esa-button--variant-ghost.esa-button--active .esa-button__native {\n  background: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-button--variant-chrome .esa-button__native {\n  color: inherit;\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-chrome .esa-button__native:hover:not(:disabled),\n.esa-button--variant-chrome.esa-button--active .esa-button__native,\n.esa-button--variant-chrome.esa-button--current .esa-button__native {\n  background: var(--button-chrome-bg-hover, color-mix(in srgb, currentColor 14%, transparent));\n}\n.esa-button--variant-chrome .esa-button__native:focus-visible {\n  outline-color: currentColor;\n}\n.esa-button__native {\n  justify-content: center;\n  align-items: center;\n  gap: var(--spacing-200, 8px);\n  width: 100%;\n  padding-block: var(--_btn-pad-y);\n  padding-inline: var(--_btn-padding-x);\n  border: var(--border-width-default, 1px) solid transparent;\n  border-radius: var(--_btn-radius);\n  cursor: pointer;\n  transition:\n    background var(--transition-fast, 0.15s ease),\n    border-color var(--transition-fast, 0.15s ease);\n  -webkit-appearance: none;\n  appearance: none;\n  text-decoration: none;\n  display: inline-flex;\n}\n.esa-button__native:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n}\n.esa-button--icon-only .esa-button__native {\n  padding-inline: var(--_btn-pad-y);\n  aspect-ratio: 1;\n}\nsummary.esa-button {\n  cursor: pointer;\n  list-style: none;\n}\nsummary.esa-button::-webkit-details-marker {\n  display: none;\n}\nsummary.esa-button:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n  border-radius: var(--_btn-radius);\n}\n.esa-button__label {\n  white-space: nowrap;\n}\n.typography-microcopy-md {\n  font-family: var(--typography-microcopy-md-font-family);\n  font-size: var(--typography-microcopy-md-font-size);\n  font-weight: var(--typography-microcopy-md-font-weight);\n  line-height: var(--typography-microcopy-md-line-height);\n  letter-spacing: var(--typography-microcopy-md-letter-spacing);\n}\n.bcn-key-value__key .esa-icon {\n  color: var(--color-content-default-tertiary);\n}\n.stack {\n  --gap: var(--spacing-400, 1rem);\n  gap: var(--gap);\n  flex-direction: column;\n  display: flex;\n}\n.stack[data-split] > [data-split] {\n  margin-block-end: auto;\n}\n.cluster {\n  --gap: var(--spacing-300, 0.75rem);\n  --align: center;\n  --justify: flex-start;\n  gap: var(--gap);\n  align-items: var(--align);\n  justify-content: var(--justify);\n  flex-wrap: wrap;\n  display: flex;\n}\n.repel {\n  --gap: var(--spacing-400, 1rem);\n  --align: center;\n  gap: var(--gap);\n  align-items: var(--align);\n  flex-wrap: wrap;\n  justify-content: space-between;\n  display: flex;\n}\n.esa-icon {\n  --_icon-size: var(--icon-size-md, 20px);\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  color: inherit;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-icon--md {\n  --_icon-size: var(--icon-size-md, 20px);\n}\n.esa-icon svg {\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  display: block;\n}\n.esa-collapsible__summary .esa-icon {\n  color: var(--color-content-default-secondary, #646464);\n  flex-shrink: 0;\n}",
+      "tokens": [
+        {
+          "name": "--border-width-default",
+          "value": "1px",
+          "tier": "semantic"
+        },
+        {
+          "name": "--button-chrome-bg-hover",
+          "value": "color-mix(in srgb, currentColor 14%, transparent)",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-md",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--color-background-brand",
+          "value": "#265956",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand-hover",
+          "value": "#1d4441",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-raised",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-sunken",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default",
+          "value": "#dcdcdc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-strong",
+          "value": "#bdbdbd",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-brand",
+          "value": "#265956",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default",
+          "value": "#3d3d3d",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-knockout",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-secondary",
+          "value": "#525252",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-tertiary",
+          "value": "#656565",
+          "tier": "semantic"
+        },
+        {
+          "name": "--focus-ring-color",
+          "value": "#3e9b4f",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-offset",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-width",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--icon-size-md",
+          "value": "20px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-200",
+          "value": ".5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-300",
+          "value": ".75rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-400",
+          "value": "1rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--transition-fast",
+          "value": ".15s ease",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-line-height",
+          "value": "1",
+          "tier": "semantic"
+        }
+      ],
+      "components": [
+        {
+          "name": "bcn-pe",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnPermitEditor.astro",
+          "target": null
+        },
+        {
+          "name": "esa-button",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-button.astro",
+          "target": "ui-button"
+        },
+        {
+          "name": "esa-checkbox",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-checkbox.ts",
+          "target": null
+        },
+        {
+          "name": "esa-date-picker",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-date-picker.ts",
+          "target": null
+        },
+        {
+          "name": "esa-file-list",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-file-list.ts",
+          "target": null
+        },
+        {
+          "name": "esa-file-upload",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-file-upload.ts",
+          "target": null
+        },
+        {
+          "name": "esa-icon",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-icon.astro",
+          "target": null
+        },
+        {
+          "name": "esa-radio-group",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-radio-group.ts",
+          "target": null
+        },
+        {
+          "name": "esa-select",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-select.ts",
+          "target": null
+        },
+        {
+          "name": "esa-side-dialog",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-side-dialog.ts",
+          "target": null
+        },
+        {
+          "name": "esa-text-field",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-text-field.ts",
+          "target": null
+        },
+        {
+          "name": "esa-textarea",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-textarea.ts",
+          "target": null
+        }
+      ],
+      "claudePath": "claude/pe.md",
+      "repoPath": "public/handoff/prototypes-permits-permits-cc1-cao/claude/pe.md",
+      "parts": [],
+      "shots": {},
+      "bytes": 15888,
+      "specBytes": 15888,
+      "files": 1,
+      "collapsed": 3
+    }
+  ]
+}

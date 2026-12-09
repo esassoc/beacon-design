@@ -19,12 +19,12 @@ The permit's history with the agency (submittal, each review round, issuance, ex
 
 ## Components
 
-- `bcn-ptl` (spoke) · `src\components\bcn\BcnPermitTable.astro`
-- `bcn-status-chip` (spoke) · `src\components\bcn\BcnActionTable.astro`
-- `esa-badge` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-badge` in the Beacon app
-- `esa-button` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-button` in the Beacon app
-- `esa-card` (hub) · `packages\ecology\src\components\esa-card.astro`
-- `esa-icon` (hub) · `packages\ecology\src\components\esa-collapsible.astro`
+- `bcn-ptl` (spoke) · `src/components/bcn/BcnPermitTable.astro`
+- `bcn-status-chip` (spoke) · `src/components/bcn/BcnActionTable.astro`
+- `esa-badge` (hub) · `packages/ecology/src/components/esa-badge.astro` → use `ui-badge` in the Beacon app
+- `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
+- `esa-card` (hub) · `packages/ecology/src/components/esa-card.astro`
+- `esa-icon` (hub) · `packages/ecology/src/components/esa-icon.astro`
 
 ## Markup
 
@@ -130,14 +130,14 @@ _7 repeated elements are collapsed in the markup below; the comments say where._
       <template data-ptl-badge-tpl=""
         ><span
           class="esa-badge esa-badge--warning esa-badge--sm typography-microcopy-xs-strong"
-          data-astro-cid-v3fnotwi=""
-          ><span class="esa-badge__text" data-astro-cid-v3fnotwi="">__BADGE__</span></span
+          data-astro-cid-yahmuvtj=""
+          ><span class="esa-badge__text" data-astro-cid-yahmuvtj="">__BADGE__</span></span
         ></template
       ><template data-ptl-pace-tpl="over"
         ><span
           class="esa-badge esa-badge--danger esa-badge--md typography-microcopy-sm-strong"
-          data-astro-cid-v3fnotwi=""
-          ><span class="esa-badge__text" data-astro-cid-v3fnotwi="">__BADGE__</span></span
+          data-astro-cid-yahmuvtj=""
+          ><span class="esa-badge__text" data-astro-cid-yahmuvtj="">__BADGE__</span></span
         ></template
       ><!-- …and 2 more like this (<template>) -->
     </div>
@@ -278,44 +278,6 @@ _7 repeated elements are collapsed in the markup below; the comments say where._
 }
 .bcn-ptl__summary[hidden] {
   display: none;
-}
-.esa-badge {
-  --_badge-bg: var(--badge-bg, var(--color-background-elevation-raised, #fcfcfc));
-  --_badge-text: var(--badge-text-color, var(--color-content-default-secondary, #646464));
-  --_badge-border: var(--badge-border-color, var(--color-border-default, #cecece));
-  --_badge-padding-y: var(--spacing-150, 0.375rem);
-  --_badge-padding-x: var(--spacing-200, 0.5rem);
-  min-width: calc(1lh + 2 * var(--_badge-padding-y));
-  padding-block: var(--_badge-padding-y);
-  padding-inline: var(--_badge-padding-x);
-  border-radius: var(--radius-chip, var(--radius-sm, 0.25rem));
-  background: var(--_badge-bg);
-  color: var(--_badge-text);
-  white-space: nowrap;
-  box-sizing: border-box;
-  justify-content: center;
-  align-items: center;
-  display: inline-flex;
-}
-.esa-badge--danger {
-  --_badge-bg: var(--color-background-utility-danger-muted, #feebec);
-  --_badge-text: var(--color-content-utility-danger, #ce2c31);
-  --_badge-border: var(--color-border-utility-danger, #fdbdbe);
-}
-.esa-badge--neutral:not(.esa-badge--dot),
-.esa-badge--success:not(.esa-badge--dot),
-.esa-badge--warning:not(.esa-badge--dot),
-.esa-badge--danger:not(.esa-badge--dot),
-.esa-badge--info:not(.esa-badge--dot) {
-  border: 1px solid var(--_badge-border, transparent);
-}
-.esa-badge--dot.esa-badge--danger {
-  --_badge-bg: var(--color-background-utility-danger-hover, #dc3e42);
-}
-@media (forced-colors: active) {
-  .esa-badge {
-    border: 1px solid canvastext;
-  }
 }
 .esa-button {
   --_btn-pad-y: var(--spacing-300, 0.75rem);
@@ -528,6 +490,44 @@ summary.esa-button:focus-visible {
   flex-wrap: wrap;
   justify-content: space-between;
   display: flex;
+}
+.esa-badge {
+  --_badge-bg: var(--badge-bg, var(--color-background-elevation-raised, #fcfcfc));
+  --_badge-text: var(--badge-text-color, var(--color-content-default-secondary, #646464));
+  --_badge-border: var(--badge-border-color, var(--color-border-default, #cecece));
+  --_badge-padding-y: var(--spacing-150, 0.375rem);
+  --_badge-padding-x: var(--spacing-200, 0.5rem);
+  min-width: calc(1lh + 2 * var(--_badge-padding-y));
+  padding-block: var(--_badge-padding-y);
+  padding-inline: var(--_badge-padding-x);
+  border-radius: var(--radius-chip, var(--radius-sm, 0.25rem));
+  background: var(--_badge-bg);
+  color: var(--_badge-text);
+  white-space: nowrap;
+  box-sizing: border-box;
+  justify-content: center;
+  align-items: center;
+  display: inline-flex;
+}
+.esa-badge--danger {
+  --_badge-bg: var(--color-background-utility-danger-muted, #feebec);
+  --_badge-text: var(--color-content-utility-danger, #ce2c31);
+  --_badge-border: var(--color-border-utility-danger, #fdbdbe);
+}
+.esa-badge--neutral:not(.esa-badge--dot),
+.esa-badge--success:not(.esa-badge--dot),
+.esa-badge--warning:not(.esa-badge--dot),
+.esa-badge--danger:not(.esa-badge--dot),
+.esa-badge--info:not(.esa-badge--dot) {
+  border: 1px solid var(--_badge-border, transparent);
+}
+.esa-badge--dot.esa-badge--danger {
+  --_badge-bg: var(--color-background-utility-danger-hover, #dc3e42);
+}
+@media (forced-colors: active) {
+  .esa-badge {
+    border: 1px solid canvastext;
+  }
 }
 .bcn-status-chip {
   align-items: center;

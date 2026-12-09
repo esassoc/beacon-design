@@ -1,0 +1,884 @@
+{
+  "name": "permits-project",
+  "title": "Project",
+  "description": "One project in a project-scoped rail (Overview, Permits, Schedule): the Overview answers whether every permit will be issued by construction start, site by site. Share opens a client-facing status link.",
+  "dir": "prototypes-permits-projects-coal-creek-fish-passage",
+  "url": "https://esassoc.github.io/beacon-design/prototypes/permits/projects/coal-creek-fish-passage/",
+  "baseUrl": "https://esassoc.github.io/beacon-design/handoff/prototypes-permits-projects-coal-creek-fish-passage/",
+  "theme": "beacon",
+  "generatedFrom": "derived",
+  "sections": [
+    {
+      "label": "Coal Creek Fish Passage",
+      "tag": "div",
+      "selector": "body > div:nth-child(1) > div:nth-child(2) > main:nth-child(2) > div:nth-child(1)",
+      "html": "<div class=\"pm-page\">\n  <div class=\"stack\" data-gap=\"xl\">\n    <div class=\"bcn-ph\">\n      <!-- script type=\"module\" removed (0 bytes) -->\n      <header class=\"esa-page-header\">\n        <div class=\"esa-page-header__breadcrumbs typography-body-md\">\n          <nav class=\"esa-breadcrumbs esa-breadcrumbs--md\" aria-label=\"Breadcrumb\">\n            <ol class=\"esa-breadcrumbs__list\">\n              <li class=\"esa-breadcrumbs__item\">\n                <a\n                  href=\"/beacon-design/prototypes/permits\"\n                  class=\"esa-breadcrumbs__link typography-body-md\"\n                  >Projects</a\n                ><svg\n                  class=\"esa-breadcrumbs__separator\"\n                  width=\"16\"\n                  height=\"16\"\n                  viewBox=\"0 0 24 24\"\n                  fill=\"none\"\n                  stroke=\"currentColor\"\n                  stroke-width=\"2\"\n                  stroke-linecap=\"round\"\n                  stroke-linejoin=\"round\"\n                  aria-hidden=\"true\"\n                >\n                  <path d=\"m9 18 6-6-6-6\"></path>\n                </svg>\n              </li>\n              <li class=\"esa-breadcrumbs__item\" aria-current=\"page\">\n                <span class=\"esa-breadcrumbs__current typography-label-md\"\n                  >Coal Creek Fish Passage</span\n                >\n              </li>\n            </ol>\n          </nav>\n        </div>\n        <div class=\"esa-page-header__bar\">\n          <div class=\"esa-page-header__titles\">\n            <h1 class=\"esa-page-header__title typography-heading-lg\">Coal Creek Fish Passage</h1>\n          </div>\n          <div class=\"esa-page-header__actions typography-label-md\">\n            <div class=\"cluster\" data-gap=\"sm\">\n              <button\n                type=\"button\"\n                class=\"bcn-team-btn\"\n                data-project-team=\"\"\n                data-bcn-team-btn=\"\"\n                data-project-id=\"coal-creek-fish-passage\"\n                data-max=\"4\"\n                aria-label=\"Project team, 3 people\"\n              >\n                <span class=\"bcn-team-btn__faces\" aria-hidden=\"true\"\n                  ><span class=\"bcn-team-btn__face\" data-person=\"Maya Okafor\" style=\"order: 0\"\n                    ><span\n                      class=\"esa-avatar esa-avatar--xs esa-avatar--circle typography-label-2xs-strong\"\n                      style=\"--_avatar-hue: 48\"\n                      ><span class=\"esa-avatar__initials\">MO</span></span\n                    ></span\n                  ><span class=\"bcn-team-btn__face\" data-person=\"Sam Whitford\" style=\"order: 1\"\n                    ><span\n                      class=\"esa-avatar esa-avatar--xs esa-avatar--circle typography-label-2xs-strong\"\n                      style=\"--_avatar-hue: 192\"\n                      ><span class=\"esa-avatar__initials\">SW</span></span\n                    ></span\n                  ><!-- …and 6 more like this (<span class=\"bcn-team-btn__face\">) --><span\n                    class=\"bcn-team-btn__more typography-label-xs-strong\"\n                    data-team-more=\"\"\n                    hidden=\"\"\n                    >+-1</span\n                  ></span\n                ><span class=\"bcn-team-btn__label typography-microcopy-xs\">Team</span></button\n              ><span\n                class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                ><button\n                  class=\"esa-button__native typography-microcopy-xs\"\n                  type=\"button\"\n                  data-project-edit=\"true\"\n                >\n                  <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                    ><svg\n                      width=\"16\"\n                      height=\"16\"\n                      viewBox=\"0 0 24 24\"\n                      fill=\"none\"\n                      stroke=\"currentColor\"\n                      stroke-width=\"2\"\n                      stroke-linecap=\"round\"\n                      stroke-linejoin=\"round\"\n                      focusable=\"false\"\n                    >\n                      <path\n                        d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"\n                      ></path>\n                      <path d=\"m15 5 4 4\"></path></svg></span\n                  ><span class=\"esa-button__label\">Edit</span>\n                </button></span\n              ><span\n                class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                ><button\n                  class=\"esa-button__native typography-microcopy-xs\"\n                  type=\"button\"\n                  data-project-share=\"true\"\n                >\n                  <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                    ><svg\n                      width=\"16\"\n                      height=\"16\"\n                      viewBox=\"0 0 24 24\"\n                      fill=\"none\"\n                      stroke=\"currentColor\"\n                      stroke-width=\"2\"\n                      stroke-linecap=\"round\"\n                      stroke-linejoin=\"round\"\n                      focusable=\"false\"\n                    >\n                      <path d=\"M15 3h6v6\"></path>\n                      <path d=\"M10 14 21 3\"></path>\n                      <path\n                        d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"\n                      ></path></svg></span\n                  ><span class=\"esa-button__label\">Share</span>\n                </button></span\n              ><span\n                class=\"esa-button esa-button--variant-primary esa-button--appearance-fill esa-button--sm\"\n                ><button\n                  class=\"esa-button__native typography-microcopy-xs\"\n                  type=\"button\"\n                  data-add-permit=\"true\"\n                >\n                  <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                    ><svg\n                      width=\"16\"\n                      height=\"16\"\n                      viewBox=\"0 0 24 24\"\n                      fill=\"none\"\n                      stroke=\"currentColor\"\n                      stroke-width=\"2\"\n                      stroke-linecap=\"round\"\n                      stroke-linejoin=\"round\"\n                      focusable=\"false\"\n                    >\n                      <path d=\"M5 12h14\"></path>\n                      <path d=\"M12 5v14\"></path></svg></span\n                  ><span class=\"esa-button__label\">Add Permit</span>\n                </button></span\n              >\n            </div>\n          </div>\n        </div>\n        <dl class=\"esa-page-header__meta\">\n          <div class=\"esa-page-header__meta-pair\">\n            <dt>Client</dt>\n            <dd>Eastside Surface Water Utility</dd>\n          </div>\n          <div class=\"esa-page-header__meta-pair\">\n            <dt>Project No.</dt>\n            <dd>2025-0417</dd>\n          </div>\n          <!-- …and 2 more like this (<div class=\"esa-page-header__meta-pair\">) -->\n        </dl>\n      </header>\n      <div class=\"bcn-team\" data-bcn-team=\"\" data-project-id=\"coal-creek-fish-passage\">\n        <esa-side-dialog\n          class=\"bcn-team__dialog\"\n          data-team-drawer=\"true\"\n          heading=\"Project team\"\n          size=\"lg\"\n          position=\"right\"\n          ><div class=\"stack\" data-gap=\"xl\">\n            <ul class=\"bcn-team__list\" data-team-list=\"\">\n              <li class=\"bcn-team__row repel\" data-gap=\"sm\">\n                <span class=\"cluster\" data-gap=\"sm\"\n                  ><span class=\"typography-body-md\" data-team-name=\"\">Maya Okafor (you)</span\n                  ><span data-team-pm=\"\"\n                    ><span\n                      class=\"esa-badge esa-badge--neutral esa-badge--md typography-microcopy-sm-strong\"\n                      ><span class=\"esa-badge__text\">Project manager</span></span\n                    ></span\n                  ></span\n                >\n              </li>\n              <li class=\"bcn-team__row repel\" data-gap=\"sm\">\n                <span class=\"cluster\" data-gap=\"sm\"\n                  ><span class=\"typography-body-md\" data-team-name=\"\">Sam Whitford</span\n                  ><span data-team-pm=\"\" hidden=\"\"\n                    ><span\n                      class=\"esa-badge esa-badge--neutral esa-badge--md typography-microcopy-sm-strong\"\n                      ><span class=\"esa-badge__text\">Project manager</span></span\n                    ></span\n                  ></span\n                ><span data-team-remove-wrap=\"\"\n                  ><span\n                    class=\"esa-button esa-button--variant-ghost esa-button--appearance-fill esa-button--sm\"\n                    ><button\n                      class=\"esa-button__native typography-microcopy-xs\"\n                      type=\"button\"\n                      data-team-remove=\"true\"\n                      data-person=\"Sam Whitford\"\n                      aria-label=\"Remove Sam Whitford\"\n                    >\n                      <span class=\"esa-button__label\">Remove</span>\n                    </button></span\n                  ></span\n                >\n              </li>\n              <li class=\"bcn-team__row repel\" data-gap=\"sm\">\n                <span class=\"cluster\" data-gap=\"sm\"\n                  ><span class=\"typography-body-md\" data-team-name=\"\">Grace Huang</span\n                  ><span data-team-pm=\"\" hidden=\"\"\n                    ><span\n                      class=\"esa-badge esa-badge--neutral esa-badge--md typography-microcopy-sm-strong\"\n                      ><span class=\"esa-badge__text\">Project manager</span></span\n                    ></span\n                  ></span\n                ><span data-team-remove-wrap=\"\"\n                  ><span\n                    class=\"esa-button esa-button--variant-ghost esa-button--appearance-fill esa-button--sm\"\n                    ><button\n                      class=\"esa-button__native typography-microcopy-xs\"\n                      type=\"button\"\n                      data-team-remove=\"true\"\n                      data-person=\"Grace Huang\"\n                      aria-label=\"Remove Grace Huang\"\n                    >\n                      <span class=\"esa-button__label\">Remove</span>\n                    </button></span\n                  ></span\n                >\n              </li>\n            </ul>\n            <div class=\"bcn-team__add cluster\" data-gap=\"sm\">\n              <esa-select\n                data-team-pick=\"true\"\n                label=\"Add a person\"\n                size=\"md\"\n                placeholder=\"Choose a person\"\n              ></esa-select\n              ><span\n                class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--md\"\n                ><button\n                  class=\"esa-button__native typography-microcopy-md\"\n                  type=\"button\"\n                  data-team-add=\"true\"\n                >\n                  <span class=\"esa-icon esa-icon--md\" aria-hidden=\"true\"\n                    ><svg\n                      width=\"20\"\n                      height=\"20\"\n                      viewBox=\"0 0 24 24\"\n                      fill=\"none\"\n                      stroke=\"currentColor\"\n                      stroke-width=\"2\"\n                      stroke-linecap=\"round\"\n                      stroke-linejoin=\"round\"\n                      focusable=\"false\"\n                    >\n                      <path d=\"M5 12h14\"></path>\n                      <path d=\"M12 5v14\"></path></svg></span\n                  ><span class=\"esa-button__label\">Add</span>\n                </button></span\n              >\n            </div>\n          </div>\n          <div slot=\"footer\" class=\"cluster\" data-gap=\"sm\" data-justify=\"end\">\n            <span\n              class=\"esa-button esa-button--variant-primary esa-button--appearance-fill esa-button--md\"\n              ><button\n                class=\"esa-button__native typography-microcopy-md\"\n                type=\"button\"\n                data-team-done=\"true\"\n              >\n                <span class=\"esa-button__label\">Done</span>\n              </button></span\n            >\n          </div></esa-side-dialog\n        ><template data-team-row=\"\"\n          ><li class=\"bcn-team__row repel\" data-gap=\"sm\" data-astro-cid-yaqhbysa=\"\">\n            <span class=\"cluster\" data-gap=\"sm\" data-astro-cid-yaqhbysa=\"\"\n              ><span class=\"typography-body-md\" data-team-name=\"\" data-astro-cid-yaqhbysa=\"\"></span\n              ><span data-team-pm=\"\" hidden=\"\" data-astro-cid-yaqhbysa=\"\"\n                ><span\n                  class=\"esa-badge esa-badge--neutral esa-badge--md typography-microcopy-sm-strong\"\n                  data-astro-cid-yahmuvtj=\"\"\n                  ><span class=\"esa-badge__text\" data-astro-cid-yahmuvtj=\"\"\n                    >Project manager</span\n                  ></span\n                ></span\n              ></span\n            ><span data-team-remove-wrap=\"\" data-astro-cid-yaqhbysa=\"\"\n              ><span\n                class=\"esa-button esa-button--variant-ghost esa-button--appearance-fill esa-button--sm\"\n                data-astro-cid-5nhxdd72=\"\"\n                ><button\n                  class=\"esa-button__native typography-microcopy-xs\"\n                  type=\"button\"\n                  data-team-remove=\"true\"\n                  data-astro-cid-yaqhbysa=\"true\"\n                  data-astro-cid-5nhxdd72=\"\"\n                >\n                  <span class=\"esa-button__label\" data-astro-cid-5nhxdd72=\"\">Remove</span>\n                </button></span\n              ></span\n            >\n          </li></template\n        >\n      </div>\n      <!-- script type=\"module\" removed (0 bytes) -->\n      <div class=\"bcn-pje\" data-bcn-pje=\"\" data-project-id=\"coal-creek-fish-passage\">\n        <esa-side-dialog\n          class=\"bcn-pje__dialog\"\n          data-pje-drawer=\"true\"\n          heading=\"Edit project\"\n          size=\"lg\"\n          position=\"right\"\n          ><div class=\"stack\" data-gap=\"lg\">\n            <esa-text-field\n              data-pje=\"client\"\n              label=\"Client\"\n              size=\"md\"\n              required=\"\"\n              autocomplete=\"off\"\n            ></esa-text-field\n            ><esa-text-field\n              data-pje=\"number\"\n              label=\"Project no.\"\n              size=\"md\"\n              required=\"\"\n              autocomplete=\"off\"\n            ></esa-text-field\n            ><esa-select\n              data-pje=\"manager\"\n              label=\"Project manager\"\n              size=\"md\"\n              options='[{\"value\":\"Daniel Reyes\",\"label\":\"Daniel Reyes\"},{\"value\":\"Elena Vasquez\",\"label\":\"Elena Vasquez\"},{\"value\":\"Grace Huang\",\"label\":\"Grace Huang\"},{\"value\":\"Jordan Pike\",\"label\":\"Jordan Pike\"},{\"value\":\"Maya Okafor\",\"label\":\"Maya Okafor\"},{\"value\":\"Priya Natarajan\",\"label\":\"Priya Natarajan\"},{\"value\":\"Sam Whitford\",\"label\":\"Sam Whitford\"},{\"value\":\"Tom Lindqvist\",\"label\":\"Tom Lindqvist\"}]'\n            ></esa-select\n            ><esa-date-picker\n              data-pje=\"start\"\n              label=\"Construction start\"\n              size=\"md\"\n              required=\"true\"\n            ></esa-date-picker>\n          </div>\n          <div slot=\"footer\" class=\"cluster\" data-gap=\"sm\" data-justify=\"end\">\n            <span\n              class=\"esa-button esa-button--variant-primary esa-button--appearance-fill esa-button--md\"\n              ><button\n                class=\"esa-button__native typography-microcopy-md\"\n                type=\"button\"\n                data-pje-save=\"true\"\n              >\n                <span class=\"esa-button__label\">Save</span>\n              </button></span\n            ><span\n              class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--md\"\n              ><button\n                class=\"esa-button__native typography-microcopy-md\"\n                type=\"button\"\n                data-pje-cancel=\"true\"\n              >\n                <span class=\"esa-button__label\">Cancel</span>\n              </button></span\n            >\n          </div></esa-side-dialog\n        >\n      </div>\n      <!-- script type=\"module\" removed (0 bytes) --><esa-dialog\n        class=\"bcn-share\"\n        heading=\"Share Project Status\"\n        size=\"lg\"\n        data-bcn-share=\"true\"\n        data-project-id=\"coal-creek-fish-passage\"\n        data-path=\"/beacon-design/prototypes/permits/shared/coal-creek-fish-passage\"\n        ><div class=\"stack\" data-gap=\"lg\">\n          <p class=\"bcn-share__lead typography-body-md\">\n            A read-only page for Eastside Surface Water Utility and anyone else outside ESA who\n            needs to know whether permits will be in place by construction start. It shows the\n            readiness verdict, the schedule and each permit's status. It updates as the project\n            does.\n          </p>\n          <div class=\"stack\" data-gap=\"xs\">\n            <span class=\"typography-label-md-strong\">Link</span>\n            <div class=\"bcn-share__link\">\n              <code class=\"bcn-share__url typography-code-sm\" data-share-url=\"\"\n                >http://127.0.0.1:4399/beacon-design/prototypes/permits/shared/coal-creek-fish-passage</code\n              ><span\n                class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                ><button\n                  class=\"esa-button__native typography-microcopy-xs\"\n                  type=\"button\"\n                  data-share-copy=\"true\"\n                >\n                  <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                    ><svg\n                      width=\"16\"\n                      height=\"16\"\n                      viewBox=\"0 0 24 24\"\n                      fill=\"none\"\n                      stroke=\"currentColor\"\n                      stroke-width=\"2\"\n                      stroke-linecap=\"round\"\n                      stroke-linejoin=\"round\"\n                      focusable=\"false\"\n                    >\n                      <rect width=\"14\" height=\"14\" x=\"8\" y=\"8\" rx=\"2\" ry=\"2\"></rect>\n                      <path\n                        d=\"M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2\"\n                      ></path></svg></span\n                  ><span class=\"esa-button__label\">Copy Link</span>\n                </button></span\n              >\n            </div>\n          </div>\n          <esa-radio-group\n            label=\"Who Can Open It\"\n            name=\"share-audience\"\n            value=\"link\"\n            data-share=\"audience\"\n            data-options='[{\"value\":\"link\",\"label\":\"Anyone with the link\"},{\"value\":\"invited\",\"label\":\"Only people I invite by email\"}]'\n            size=\"md\"\n            orientation=\"vertical\"\n          ></esa-radio-group>\n          <div class=\"stack\" data-gap=\"xs\">\n            <span class=\"typography-label-md-strong\">Include</span\n            ><esa-checkbox\n              label=\"Agency reference numbers\"\n              checked=\"\"\n              data-share=\"refs\"\n              size=\"md\"\n            ></esa-checkbox\n            ><esa-checkbox\n              label=\"Forecast dates for permits not yet submitted\"\n              checked=\"\"\n              data-share=\"forecast\"\n              size=\"md\"\n            ></esa-checkbox>\n          </div>\n          <esa-select\n            label=\"Link Stops Working\"\n            size=\"md\"\n            value=\"close\"\n            data-share=\"expiry\"\n            data-options='[{\"value\":\"30\",\"label\":\"In 30 days\"},{\"value\":\"90\",\"label\":\"In 90 days\"},{\"value\":\"close\",\"label\":\"When the project closes\"}]'\n          ></esa-select>\n          <div class=\"bcn-share__never typography-body-sm\">\n            <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n              ><svg\n                width=\"16\"\n                height=\"16\"\n                viewBox=\"0 0 24 24\"\n                fill=\"none\"\n                stroke=\"currentColor\"\n                stroke-width=\"2\"\n                stroke-linecap=\"round\"\n                stroke-linejoin=\"round\"\n                focusable=\"false\"\n              >\n                <path\n                  d=\"M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0\"\n                ></path>\n                <circle cx=\"12\" cy=\"12\" r=\"3\"></circle></svg></span\n            ><span\n              >Never shared: who at ESA owns each permit, application checklists, internal notes and\n              permit files.</span\n            >\n          </div>\n        </div>\n        <div slot=\"footer\" class=\"repel\" data-gap=\"md\">\n          <a\n            class=\"bcn-share__preview typography-label-md\"\n            href=\"/beacon-design/prototypes/permits/shared/coal-creek-fish-passage\"\n            target=\"_blank\"\n            rel=\"noopener\"\n            data-share-preview=\"\"\n            >Preview What They See\n            <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n              ><svg\n                width=\"16\"\n                height=\"16\"\n                viewBox=\"0 0 24 24\"\n                fill=\"none\"\n                stroke=\"currentColor\"\n                stroke-width=\"2\"\n                stroke-linecap=\"round\"\n                stroke-linejoin=\"round\"\n                focusable=\"false\"\n              >\n                <path d=\"M15 3h6v6\"></path>\n                <path d=\"M10 14 21 3\"></path>\n                <path\n                  d=\"M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6\"\n                ></path></svg></span></a\n          ><span\n            class=\"esa-button esa-button--variant-primary esa-button--appearance-fill esa-button--md\"\n            ><button\n              class=\"esa-button__native typography-microcopy-md\"\n              type=\"button\"\n              data-share-done=\"true\"\n            >\n              <span class=\"esa-button__label\">Done</span>\n            </button></span\n          >\n        </div></esa-dialog\n      ><!-- script type=\"module\" removed (0 bytes) -->\n      <div\n        class=\"bcn-ap\"\n        data-bcn-ap=\"\"\n        data-project-id=\"coal-creek-fish-passage\"\n        data-lead=\"bellevue\"\n        data-me=\"Maya Okafor\"\n        data-offices='{\"usace-404\":\"USACE Seattle District\",\"ecy-401\":\"Dept. of Ecology\",\"wdfw-hpa\":\"WDFW\",\"ecy-cswgp\":\"Dept. of Ecology\"}'\n        data-site-agency='{\"cc-se60\":\"bellevue\",\"cc-newport\":\"king-county\"}'\n      >\n        <esa-side-dialog\n          class=\"bcn-ap__dialog\"\n          data-ap-drawer=\"true\"\n          heading=\"Add permit\"\n          size=\"lg\"\n          position=\"right\"\n          ><div class=\"stack\" data-gap=\"lg\">\n            <esa-select\n              data-ap=\"type\"\n              label=\"Permit type\"\n              size=\"md\"\n              required=\"true\"\n              placeholder=\"Choose a permit type\"\n              data-options='[{\"value\":\"usace-404\",\"label\":\"Section 404 Permit (Nationwide) (Federal)\"},{\"value\":\"ecy-401\",\"label\":\"Section 401 Water… [571 characters]'\n            ></esa-select\n            ><esa-select data-ap=\"scope\" label=\"Applies to\" size=\"md\"></esa-select\n            ><!-- …and 2 more like this (<esa-select>) --><esa-textarea\n              data-ap=\"trigger\"\n              label=\"Why it applies\"\n              size=\"md\"\n              rows=\"3\"\n              placeholder=\"e.g. Work within a regulated stream buffer\"\n            ></esa-textarea\n            ><esa-select\n              data-ap=\"depends\"\n              label=\"Waits on\"\n              size=\"md\"\n              multiple=\"true\"\n              chip-mode=\"true\"\n              placeholder=\"No other permits\"\n            ></esa-select>\n          </div>\n          <div slot=\"footer\" class=\"cluster bcn-ap__footer\" data-gap=\"sm\">\n            <span\n              class=\"esa-button esa-button--variant-primary esa-button--appearance-fill esa-button--md\"\n              ><button\n                class=\"esa-button__native typography-microcopy-md\"\n                type=\"button\"\n                data-ap-save=\"true\"\n              >\n                <span class=\"esa-button__label\">Add permit</span>\n              </button></span\n            ><span\n              class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--md\"\n              ><button\n                class=\"esa-button__native typography-microcopy-md\"\n                type=\"button\"\n                data-ap-cancel=\"true\"\n              >\n                <span class=\"esa-button__label\">Cancel</span>\n              </button></span\n            >\n          </div></esa-side-dialog\n        >\n      </div>\n      <!-- script type=\"module\" removed (0 bytes) -->\n    </div>\n    <div class=\"esa-card\">\n      <div class=\"esa-card__body typography-body-md\">\n        <div\n          class=\"bcn-pr stack\"\n          data-gap=\"lg\"\n          data-bcn-pr=\"\"\n          data-project-id=\"coal-creek-fish-passage\"\n        >\n          <div class=\"bcn-pr__verdict\" data-pr-tone=\"on-track\">\n            <div class=\"bcn-pr__ask cluster\" data-gap=\"sm\">\n              <h2 class=\"bcn-pr__title typography-label-md-strong\">Ready to Break Ground?</h2>\n              <span data-pr-state=\"\"\n                ><span\n                  class=\"esa-badge esa-badge--success esa-badge--md typography-microcopy-sm-strong\"\n                  ><span class=\"esa-badge__text\">On track</span></span\n                ></span\n              >\n            </div>\n            <p class=\"bcn-pr__sentence typography-title\" data-pr-verdict=\"\">\n              Every permit is expected by Mar 14, 2027, 109 days before construction starts on Jul\n              1, 2027.\n            </p>\n          </div>\n          <div class=\"bcn-pr__figures\">\n            <div class=\"bcn-pr__figure\" data-pr-issued=\"\">\n              <div class=\"esa-stat\">\n                <div class=\"esa-stat__value typography-display-sm\">4 of 10</div>\n                <div class=\"esa-stat__label typography-label-md\">Permits Issued</div>\n              </div>\n              <div class=\"bcn-mix\" data-bcn-mix=\"\">\n                <div\n                  class=\"bcn-mix__bar\"\n                  role=\"img\"\n                  aria-label=\"4 issued, 3 in agency review, 3 preparing\"\n                  data-mix-bar=\"\"\n                >\n                  <span class=\"bcn-mix__seg\" data-stage=\"issued\" style=\"flex-grow: 4\"></span\n                  ><span class=\"bcn-mix__seg\" data-stage=\"review\" style=\"flex-grow: 3\"></span\n                  ><!-- …and 2 more like this (<span class=\"bcn-mix__seg\">) -->\n                </div>\n                <ul class=\"bcn-mix__legend typography-body-sm\" aria-hidden=\"true\">\n                  <li data-stage=\"issued\">\n                    <span class=\"bcn-mix__dot\"></span\n                    ><span class=\"bcn-mix__n\" data-mix-count=\"\">4</span>Issued\n                  </li>\n                  <li data-stage=\"review\">\n                    <span class=\"bcn-mix__dot\"></span\n                    ><span class=\"bcn-mix__n\" data-mix-count=\"\">3</span>In Agency Review\n                  </li>\n                  <!-- …and 2 more like this (<li>) -->\n                </ul>\n              </div>\n            </div>\n            <div class=\"bcn-pr__figure stack\" data-gap=\"2xs\" data-pr-expected=\"\">\n              <div class=\"esa-stat\">\n                <div class=\"esa-stat__value typography-display-sm\">Mar 14, 2027</div>\n                <div class=\"esa-stat__label typography-label-md\">Expected All Issued</div>\n              </div>\n              <span class=\"bcn-pr__vs typography-body-sm\" data-pr-vs=\"\" data-tone=\"early\"\n                ><span class=\"bcn-pr__vs-icon\" data-icon=\"late\"\n                  ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                    ><svg\n                      width=\"16\"\n                      height=\"16\"\n                      viewBox=\"0 0 24 24\"\n                      fill=\"none\"\n                      stroke=\"currentColor\"\n                      stroke-width=\"2\"\n                      stroke-linecap=\"round\"\n                      stroke-linejoin=\"round\"\n                      focusable=\"false\"\n                    >\n                      <path\n                        d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"\n                      ></path>\n                      <path d=\"M12 9v4\"></path>\n                      <path d=\"M12 17h.01\"></path></svg></span></span\n                ><span class=\"bcn-pr__vs-icon\" data-icon=\"early\"\n                  ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                    ><svg\n                      width=\"16\"\n                      height=\"16\"\n                      viewBox=\"0 0 24 24\"\n                      fill=\"none\"\n                      stroke=\"currentColor\"\n                      stroke-width=\"2\"\n                      stroke-linecap=\"round\"\n                      stroke-linejoin=\"round\"\n                      focusable=\"false\"\n                    >\n                      <circle cx=\"12\" cy=\"12\" r=\"10\"></circle>\n                      <path d=\"m9 12 2 2 4-4\"></path></svg></span></span\n                ><span data-pr-vs-text=\"\">109 days before construction start</span></span\n              >\n            </div>\n            <div class=\"bcn-pr__figure\" data-pr-start=\"\">\n              <div class=\"esa-stat\">\n                <div class=\"esa-stat__value typography-display-sm\">Jul 1, 2027</div>\n                <div class=\"esa-stat__label typography-label-md\">Construction Start</div>\n                <div class=\"esa-stat__sub typography-body-sm\">In 251 days</div>\n              </div>\n            </div>\n          </div>\n          <section\n            class=\"bcn-pr__sites-block stack\"\n            data-gap=\"xs\"\n            aria-labelledby=\"bcn-pr-sites-coal-creek-fish-passage\"\n          >\n            <div class=\"repel\" data-gap=\"sm\">\n              <h3\n                id=\"bcn-pr-sites-coal-creek-fish-passage\"\n                class=\"bcn-pr__subhead typography-label-lg-strong\"\n              >\n                Sites\n              </h3>\n              <span\n                class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--sm\"\n                ><button\n                  class=\"esa-button__native typography-microcopy-xs\"\n                  type=\"button\"\n                  data-site-edit=\"true\"\n                >\n                  <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                    ><svg\n                      width=\"16\"\n                      height=\"16\"\n                      viewBox=\"0 0 24 24\"\n                      fill=\"none\"\n                      stroke=\"currentColor\"\n                      stroke-width=\"2\"\n                      stroke-linecap=\"round\"\n                      stroke-linejoin=\"round\"\n                      focusable=\"false\"\n                    >\n                      <path d=\"M5 12h14\"></path>\n                      <path d=\"M12 5v14\"></path></svg></span\n                  ><span class=\"esa-button__label\">Add Site</span>\n                </button></span\n              >\n            </div>\n            <table\n              class=\"bcn-pr__sites typography-body-sm\"\n              aria-labelledby=\"bcn-pr-sites-coal-creek-fish-passage\"\n            >\n              <thead>\n                <tr>\n                  <th scope=\"col\">Site</th>\n                  <th scope=\"col\">Issued</th>\n                  <!-- …and 2 more like this (<th>) -->\n                </tr>\n              </thead>\n              <tbody data-pr-site-rows=\"\">\n                <tr>\n                  <th scope=\"row\">\n                    <span class=\"stack\" data-gap=\"3xs\"\n                      ><span data-cell=\"name\">Project-wide</span\n                      ><span class=\"bcn-pr__meta typography-body-sm\" data-cell=\"location\"\n                        >Covers every site</span\n                      ></span\n                    >\n                  </th>\n                  <td class=\"bcn-pr__num\" data-cell=\"issued\">2 of 4</td>\n                  <td>\n                    <span class=\"stack\" data-gap=\"3xs\"\n                      ><span data-cell=\"expected\">Jan 2, 2027</span\n                      ><span class=\"bcn-pr__vs typography-body-sm\" data-cell=\"vs\" data-tone=\"early\"\n                        ><span class=\"bcn-pr__vs-icon\" data-icon=\"late\"\n                          ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                            ><svg\n                              width=\"16\"\n                              height=\"16\"\n                              viewBox=\"0 0 24 24\"\n                              fill=\"none\"\n                              stroke=\"currentColor\"\n                              stroke-width=\"2\"\n                              stroke-linecap=\"round\"\n                              stroke-linejoin=\"round\"\n                              focusable=\"false\"\n                            >\n                              <path\n                                d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"\n                              ></path>\n                              <path d=\"M12 9v4\"></path>\n                              <path d=\"M12 17h.01\"></path></svg></span></span\n                        ><span class=\"bcn-pr__vs-icon\" data-icon=\"early\"\n                          ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                            ><svg\n                              width=\"16\"\n                              height=\"16\"\n                              viewBox=\"0 0 24 24\"\n                              fill=\"none\"\n                              stroke=\"currentColor\"\n                              stroke-width=\"2\"\n                              stroke-linecap=\"round\"\n                              stroke-linejoin=\"round\"\n                              focusable=\"false\"\n                            >\n                              <circle cx=\"12\" cy=\"12\" r=\"10\"></circle>\n                              <path d=\"m9 12 2 2 4-4\"></path></svg></span></span\n                        ><span data-cell=\"vs-text\">180 days before start</span></span\n                      ></span\n                    >\n                  </td>\n                  <td class=\"bcn-pr__state\">\n                    <span class=\"bcn-pr__state-cell cluster\" data-gap=\"xs\"\n                      ><span data-cell=\"state\"\n                        ><span\n                          class=\"esa-badge esa-badge--success esa-badge--md typography-microcopy-sm-strong\"\n                          ><span class=\"esa-badge__text\">On track</span></span\n                        ></span\n                      ><span class=\"bcn-pr__edit\" data-cell=\"edit\" data-empty=\"\"\n                        ><span\n                          class=\"esa-button esa-button--variant-ghost esa-button--appearance-fill esa-button--sm esa-button--icon-only\"\n                          ><button\n                            class=\"esa-button__native typography-microcopy-xs\"\n                            type=\"button\"\n                            aria-label=\"Edit Project-wide\"\n                            title=\"Edit site\"\n                            data-site-edit=\"true\"\n                            data-site-id=\"\"\n                          >\n                            <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                              ><svg\n                                width=\"16\"\n                                height=\"16\"\n                                viewBox=\"0 0 24 24\"\n                                fill=\"none\"\n                                stroke=\"currentColor\"\n                                stroke-width=\"2\"\n                                stroke-linecap=\"round\"\n                                stroke-linejoin=\"round\"\n                                focusable=\"false\"\n                              >\n                                <path\n                                  d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"\n                                ></path>\n                                <path d=\"m15 5 4 4\"></path></svg\n                            ></span></button></span></span\n                    ></span>\n                  </td>\n                </tr>\n                <tr>\n                  <th scope=\"row\">\n                    <span class=\"stack\" data-gap=\"3xs\"\n                      ><span data-cell=\"name\">SE 60th St culvert</span\n                      ><span class=\"bcn-pr__meta typography-body-sm\" data-cell=\"location\"\n                        >Coal Creek, RM 1.4</span\n                      ></span\n                    >\n                  </th>\n                  <td class=\"bcn-pr__num\" data-cell=\"issued\">3 of 7</td>\n                  <td>\n                    <span class=\"stack\" data-gap=\"3xs\"\n                      ><span data-cell=\"expected\">Feb 26, 2027</span\n                      ><span class=\"bcn-pr__vs typography-body-sm\" data-cell=\"vs\" data-tone=\"early\"\n                        ><span class=\"bcn-pr__vs-icon\" data-icon=\"late\"\n                          ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                            ><svg\n                              width=\"16\"\n                              height=\"16\"\n                              viewBox=\"0 0 24 24\"\n                              fill=\"none\"\n                              stroke=\"currentColor\"\n                              stroke-width=\"2\"\n                              stroke-linecap=\"round\"\n                              stroke-linejoin=\"round\"\n                              focusable=\"false\"\n                            >\n                              <path\n                                d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"\n                              ></path>\n                              <path d=\"M12 9v4\"></path>\n                              <path d=\"M12 17h.01\"></path></svg></span></span\n                        ><span class=\"bcn-pr__vs-icon\" data-icon=\"early\"\n                          ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                            ><svg\n                              width=\"16\"\n                              height=\"16\"\n                              viewBox=\"0 0 24 24\"\n                              fill=\"none\"\n                              stroke=\"currentColor\"\n                              stroke-width=\"2\"\n                              stroke-linecap=\"round\"\n                              stroke-linejoin=\"round\"\n                              focusable=\"false\"\n                            >\n                              <circle cx=\"12\" cy=\"12\" r=\"10\"></circle>\n                              <path d=\"m9 12 2 2 4-4\"></path></svg></span></span\n                        ><span data-cell=\"vs-text\">125 days before start</span></span\n                      ></span\n                    >\n                  </td>\n                  <td class=\"bcn-pr__state\">\n                    <span class=\"bcn-pr__state-cell cluster\" data-gap=\"xs\"\n                      ><span data-cell=\"state\"\n                        ><span\n                          class=\"esa-badge esa-badge--success esa-badge--md typography-microcopy-sm-strong\"\n                          ><span class=\"esa-badge__text\">On track</span></span\n                        ></span\n                      ><span class=\"bcn-pr__edit\" data-cell=\"edit\"\n                        ><span\n                          class=\"esa-button esa-button--variant-ghost esa-button--appearance-fill esa-button--sm esa-button--icon-only\"\n                          ><button\n                            class=\"esa-button__native typography-microcopy-xs\"\n                            type=\"button\"\n                            aria-label=\"Edit SE 60th St culvert\"\n                            title=\"Edit site\"\n                            data-site-edit=\"true\"\n                            data-site-id=\"cc-se60\"\n                          >\n                            <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                              ><svg\n                                width=\"16\"\n                                height=\"16\"\n                                viewBox=\"0 0 24 24\"\n                                fill=\"none\"\n                                stroke=\"currentColor\"\n                                stroke-width=\"2\"\n                                stroke-linecap=\"round\"\n                                stroke-linejoin=\"round\"\n                                focusable=\"false\"\n                              >\n                                <path\n                                  d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"\n                                ></path>\n                                <path d=\"m15 5 4 4\"></path></svg\n                            ></span></button></span></span\n                    ></span>\n                  </td>\n                </tr>\n                <tr>\n                  <th scope=\"row\">\n                    <span class=\"stack\" data-gap=\"3xs\"\n                      ><span data-cell=\"name\">Newport Way crossing</span\n                      ><span class=\"bcn-pr__meta typography-body-sm\" data-cell=\"location\"\n                        >Coal Creek, RM 2.9</span\n                      ></span\n                    >\n                  </th>\n                  <td class=\"bcn-pr__num\" data-cell=\"issued\">3 of 7</td>\n                  <td>\n                    <span class=\"stack\" data-gap=\"3xs\"\n                      ><span data-cell=\"expected\">Mar 14, 2027</span\n                      ><span class=\"bcn-pr__vs typography-body-sm\" data-cell=\"vs\" data-tone=\"early\"\n                        ><span class=\"bcn-pr__vs-icon\" data-icon=\"late\"\n                          ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                            ><svg\n                              width=\"16\"\n                              height=\"16\"\n                              viewBox=\"0 0 24 24\"\n                              fill=\"none\"\n                              stroke=\"currentColor\"\n                              stroke-width=\"2\"\n                              stroke-linecap=\"round\"\n                              stroke-linejoin=\"round\"\n                              focusable=\"false\"\n                            >\n                              <path\n                                d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\"\n                              ></path>\n                              <path d=\"M12 9v4\"></path>\n                              <path d=\"M12 17h.01\"></path></svg></span></span\n                        ><span class=\"bcn-pr__vs-icon\" data-icon=\"early\"\n                          ><span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                            ><svg\n                              width=\"16\"\n                              height=\"16\"\n                              viewBox=\"0 0 24 24\"\n                              fill=\"none\"\n                              stroke=\"currentColor\"\n                              stroke-width=\"2\"\n                              stroke-linecap=\"round\"\n                              stroke-linejoin=\"round\"\n                              focusable=\"false\"\n                            >\n                              <circle cx=\"12\" cy=\"12\" r=\"10\"></circle>\n                              <path d=\"m9 12 2 2 4-4\"></path></svg></span></span\n                        ><span data-cell=\"vs-text\">109 days before start</span></span\n                      ></span\n                    >\n                  </td>\n                  <td class=\"bcn-pr__state\">\n                    <span class=\"bcn-pr__state-cell cluster\" data-gap=\"xs\"\n                      ><span data-cell=\"state\"\n                        ><span\n                          class=\"esa-badge esa-badge--success esa-badge--md typography-microcopy-sm-strong\"\n                          ><span class=\"esa-badge__text\">On track</span></span\n                        ></span\n                      ><span class=\"bcn-pr__edit\" data-cell=\"edit\"\n                        ><span\n                          class=\"esa-button esa-button--variant-ghost esa-button--appearance-fill esa-button--sm esa-button--icon-only\"\n                          ><button\n                            class=\"esa-button__native typography-microcopy-xs\"\n                            type=\"button\"\n                            aria-label=\"Edit Newport Way crossing\"\n                            title=\"Edit site\"\n                            data-site-edit=\"true\"\n                            data-site-id=\"cc-newport\"\n                          >\n                            <span class=\"esa-icon esa-icon--sm\" aria-hidden=\"true\"\n                              ><svg\n                                width=\"16\"\n                                height=\"16\"\n                                viewBox=\"0 0 24 24\"\n                                fill=\"none\"\n                                stroke=\"currentColor\"\n                                stroke-width=\"2\"\n                                stroke-linecap=\"round\"\n                                stroke-linejoin=\"round\"\n                                focusable=\"false\"\n                              >\n                                <path\n                                  d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\"\n                                ></path>\n                                <path d=\"m15 5 4 4\"></path></svg\n                            ></span></button></span></span\n                    ></span>\n                  </td>\n                </tr>\n              </tbody>\n            </table>\n          </section>\n          <section\n            class=\"bcn-pr__watch stack\"\n            data-gap=\"xs\"\n            data-pr-risks=\"\"\n            aria-labelledby=\"bcn-pr-watch-coal-creek-fish-passage\"\n          >\n            <h3\n              id=\"bcn-pr-watch-coal-creek-fish-passage\"\n              class=\"bcn-pr__subhead typography-label-lg-strong\"\n            >\n              Keep an Eye On\n            </h3>\n            <ul class=\"bcn-pr__watch-list typography-body-sm\">\n              <li data-tone=\"late\">3 permits past their typical review time</li>\n              <li data-tone=\"info\">\n                2 permits waiting on another permit before they can be submitted\n              </li>\n              <!-- …and 4 more like this (<li>) -->\n            </ul>\n          </section>\n        </div>\n        <template data-pr-badge=\"all-issued\"\n          ><span\n            class=\"esa-badge esa-badge--success esa-badge--md typography-microcopy-sm-strong\"\n            data-astro-cid-yahmuvtj=\"\"\n            ><span class=\"esa-badge__text\" data-astro-cid-yahmuvtj=\"\">All issued</span></span\n          ></template\n        ><template data-pr-badge=\"on-track\"\n          ><span\n            class=\"esa-badge esa-badge--success esa-badge--md typography-microcopy-sm-strong\"\n            data-astro-cid-yahmuvtj=\"\"\n            ><span class=\"esa-badge__text\" data-astro-cid-yahmuvtj=\"\">On track</span></span\n          ></template\n        ><!-- …and 7 more like this (<template>) -->\n        <div\n          class=\"bcn-sed\"\n          data-bcn-sed=\"\"\n          data-project-id=\"coal-creek-fish-passage\"\n          data-permit-counts='{\"cc-se60\":3,\"cc-newport\":3}'\n        >\n          <esa-side-dialog\n            class=\"bcn-sed__dialog\"\n            data-sed-drawer=\"true\"\n            heading=\"Site\"\n            size=\"lg\"\n            position=\"right\"\n            ><div class=\"stack\" data-gap=\"lg\">\n              <esa-text-field\n                data-sed=\"name\"\n                label=\"Site name\"\n                size=\"md\"\n                required=\"\"\n                autocomplete=\"off\"\n              ></esa-text-field\n              ><esa-text-field\n                data-sed=\"location\"\n                label=\"Location\"\n                size=\"md\"\n                autocomplete=\"off\"\n              ></esa-text-field>\n              <p class=\"bcn-sed__note typography-body-sm\" data-sed=\"permits\" hidden=\"\"></p>\n            </div>\n            <div slot=\"footer\" class=\"bcn-sed__footer repel\" data-gap=\"sm\">\n              <span\n                ><span data-sed=\"remove-wrap\" hidden=\"\"\n                  ><span\n                    class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--md\"\n                    ><button\n                      class=\"esa-button__native typography-microcopy-md\"\n                      type=\"button\"\n                      data-sed-remove=\"true\"\n                    >\n                      <span class=\"esa-button__label\">Remove site</span>\n                    </button></span\n                  ></span\n                ></span\n              >\n              <div class=\"cluster\" data-gap=\"sm\">\n                <span\n                  class=\"esa-button esa-button--variant-primary esa-button--appearance-fill esa-button--md\"\n                  ><button\n                    class=\"esa-button__native typography-microcopy-md\"\n                    type=\"button\"\n                    data-sed-save=\"true\"\n                  >\n                    <span class=\"esa-button__label\">Save</span>\n                  </button></span\n                ><span\n                  class=\"esa-button esa-button--variant-ghost esa-button--appearance-outline esa-button--md\"\n                  ><button\n                    class=\"esa-button__native typography-microcopy-md\"\n                    type=\"button\"\n                    data-sed-cancel=\"true\"\n                  >\n                    <span class=\"esa-button__label\">Cancel</span>\n                  </button></span\n                >\n              </div>\n            </div></esa-side-dialog\n          >\n        </div>\n        <!-- script type=\"module\" removed (0 bytes) -->\n      </div>\n    </div>\n    <!-- script type=\"module\" removed (0 bytes) -->\n  </div>\n</div>",
+      "css": ".typography-display-sm {\n  font-family: var(--typography-display-sm-font-family);\n  font-size: var(--typography-display-sm-font-size);\n  font-weight: var(--typography-display-sm-font-weight);\n  line-height: var(--typography-display-sm-line-height);\n  letter-spacing: var(--typography-display-sm-letter-spacing);\n}\n.typography-heading-lg {\n  font-family: var(--typography-heading-lg-font-family);\n  font-size: var(--typography-heading-lg-font-size);\n  font-weight: var(--typography-heading-lg-font-weight);\n  line-height: var(--typography-heading-lg-line-height);\n  letter-spacing: var(--typography-heading-lg-letter-spacing);\n}\n.typography-title {\n  font-family: var(--typography-title-font-family);\n  font-size: var(--typography-title-font-size);\n  font-weight: var(--typography-title-font-weight);\n  line-height: var(--typography-title-line-height);\n  letter-spacing: var(--typography-title-letter-spacing);\n}\n.typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-md {\n  font-family: var(--typography-label-md-font-family);\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-label-md-font-weight);\n  line-height: var(--typography-label-md-line-height);\n  letter-spacing: var(--typography-label-md-letter-spacing);\n}\n.typography-label-2xs-strong {\n  font-family: var(--typography-label-2xs-strong-font-family);\n  font-size: var(--typography-label-2xs-strong-font-size);\n  font-weight: var(--typography-label-2xs-strong-font-weight);\n  line-height: var(--typography-label-2xs-strong-line-height);\n  letter-spacing: var(--typography-label-2xs-strong-letter-spacing);\n}\n.typography-label-xs-strong {\n  font-family: var(--typography-label-xs-strong-font-family);\n  font-size: var(--typography-label-xs-strong-font-size);\n  font-weight: var(--typography-label-xs-strong-font-weight);\n  line-height: var(--typography-label-xs-strong-line-height);\n  letter-spacing: var(--typography-label-xs-strong-letter-spacing);\n}\n.typography-label-md-strong {\n  font-family: var(--typography-label-md-strong-font-family);\n  font-size: var(--typography-label-md-strong-font-size);\n  font-weight: var(--typography-label-md-strong-font-weight);\n  line-height: var(--typography-label-md-strong-line-height);\n  letter-spacing: var(--typography-label-md-strong-letter-spacing);\n}\n.typography-label-lg-strong {\n  font-family: var(--typography-label-lg-strong-font-family);\n  font-size: var(--typography-label-lg-strong-font-size);\n  font-weight: var(--typography-label-lg-strong-font-weight);\n  line-height: var(--typography-label-lg-strong-line-height);\n  letter-spacing: var(--typography-label-lg-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-microcopy-md {\n  font-family: var(--typography-microcopy-md-font-family);\n  font-size: var(--typography-microcopy-md-font-size);\n  font-weight: var(--typography-microcopy-md-font-weight);\n  line-height: var(--typography-microcopy-md-line-height);\n  letter-spacing: var(--typography-microcopy-md-letter-spacing);\n}\n.typography-microcopy-sm-strong {\n  font-family: var(--typography-microcopy-sm-strong-font-family);\n  font-size: var(--typography-microcopy-sm-strong-font-size);\n  font-weight: var(--typography-microcopy-sm-strong-font-weight);\n  line-height: var(--typography-microcopy-sm-strong-line-height);\n  letter-spacing: var(--typography-microcopy-sm-strong-letter-spacing);\n}\n.typography-code-sm {\n  font-family: var(--typography-code-sm-font-family);\n  font-size: var(--typography-code-sm-font-size);\n  font-weight: var(--typography-code-sm-font-weight);\n  line-height: var(--typography-code-sm-line-height);\n  letter-spacing: var(--typography-code-sm-letter-spacing);\n}\n.visually-hidden {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: -1px;\n  padding: 0;\n  border: 0;\n  overflow: hidden;\n  white-space: nowrap;\n  clip: rect(0 0 0 0);\n  clip-path: inset(50%);\n}\n.bcn-sed__dialog {\n  --side-dialog-width-lg: 32rem;\n}\n.bcn-sed__footer {\n  inline-size: 100%;\n}\n.bcn-sed__note {\n  color: var(--color-content-default-secondary);\n  margin: 0;\n}\n.bcn-sed [hidden] {\n  display: none;\n}\n.bcn-pr__verdict {\n  gap: var(--spacing-150, 0.375rem);\n  padding: var(--spacing-400, 1rem) var(--spacing-500, 1.25rem);\n  border-radius: var(--radius-sm, 0.25rem);\n  background: var(--color-background-default);\n  flex-direction: column;\n  display: flex;\n}\n.bcn-pr__title {\n  color: var(--color-content-default-secondary);\n  margin: 0;\n}\n.bcn-pr__sentence {\n  max-inline-size: 68ch;\n  color: var(--color-content-default);\n  text-wrap: balance;\n  margin: 0;\n}\n.bcn-pr__figures {\n  gap: var(--spacing-600, 1.5rem);\n  grid-template-columns: minmax(18rem, 1.6fr) repeat(2, minmax(11rem, 1fr));\n  align-items: start;\n  display: grid;\n}\n@media (width<=64rem) {\n  .bcn-pr__figures {\n    grid-template-columns: 1fr 1fr;\n  }\n}\n@media (width<=64rem) {\n  .bcn-pr__figure[data-pr-issued] {\n    grid-column: 1/-1;\n  }\n}\n.bcn-pr__figure[data-pr-issued] {\n  gap: var(--spacing-200, 0.5rem);\n  flex-direction: column;\n  display: flex;\n}\n.bcn-pr__sites {\n  border-collapse: collapse;\n  inline-size: 100%;\n  color: var(--color-content-default);\n}\n.bcn-pr__sites-block {\n  padding-top: var(--spacing-400, 1rem);\n  border-top: 1px solid var(--color-border-default-subtle, #e8e8e8);\n}\n.bcn-pr__state-cell {\n  flex-wrap: nowrap;\n  justify-content: end;\n}\n.bcn-pr__edit[data-empty] {\n  visibility: hidden;\n}\n.bcn-pr__sites th,\n.bcn-pr__sites td {\n  text-align: start;\n  padding: var(--spacing-200, 0.5rem) var(--spacing-300, 0.75rem) var(--spacing-200, 0.5rem) 0;\n  border-bottom: 1px solid var(--color-border-default-subtle, #e8e8e8);\n  vertical-align: middle;\n}\n.bcn-pr__sites tbody tr:last-child > {\n  border-bottom: 0;\n}\n.bcn-pr__sites thead th {\n  font-weight: var(--typography-font-weight-regular, 400);\n  color: var(--color-content-default-secondary, #646464);\n}\n.bcn-pr__sites tbody th {\n  font-weight: var(--typography-font-weight-semibold, 600);\n}\n.bcn-pr__num {\n  font-variant-numeric: tabular-nums;\n  white-space: nowrap;\n}\n.bcn-pr__state {\n  text-align: end;\n  padding-inline-end: 0;\n}\n.bcn-pr__vs {\n  align-items: center;\n  gap: var(--spacing-100);\n  color: var(--color-content-default-secondary);\n  display: inline-flex;\n}\n.bcn-pr__vs[data-tone=\"late\"] {\n  color: var(--color-content-default);\n}\n.bcn-pr__vs[data-tone=\"late\"] .bcn-pr__vs-icon {\n  color: var(--color-content-utility-danger);\n}\n.bcn-pr__vs[data-tone=\"early\"] .bcn-pr__vs-icon {\n  color: var(--color-content-utility-success);\n}\n.bcn-pr__vs-icon {\n  display: none;\n}\n.bcn-pr__vs[data-tone=\"late\"] [data-icon=\"late\"],\n.bcn-pr__vs[data-tone=\"early\"] [data-icon=\"early\"] {\n  display: inline-flex;\n}\n.bcn-pr [hidden] {\n  display: none;\n}\n.bcn-pr__watch {\n  padding-top: var(--spacing-400, 1rem);\n  border-top: 1px solid var(--color-border-default-subtle, #e8e8e8);\n}\n.bcn-pr__subhead {\n  color: var(--color-content-default, #202020);\n  margin: 0;\n}\n.bcn-pr__watch-list {\n  gap: var(--spacing-150, 0.375rem) var(--spacing-600, 1.5rem);\n  color: var(--color-content-default, #202020);\n  grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));\n  margin: 0;\n  padding: 0;\n  list-style: outside;\n  display: grid;\n}\n.bcn-pr__watch-list li {\n  margin-inline-start: 1.1em;\n  display: list-item;\n}\n.bcn-pr__watch-list li::marker {\n  color: var(--color-content-default-secondary);\n}\n.bcn-pr__watch-list a {\n  color: var(--color-content-link);\n  text-underline-offset: 2px;\n  text-decoration: underline;\n}\n.bcn-pr__meta {\n  color: var(--color-content-default-secondary, #646464);\n}\n.esa-button {\n  --_btn-pad-y: var(--spacing-300, 0.75rem);\n  --_btn-padding-x: var(--spacing-300, 0.75rem);\n  --_btn-radius: var(--button-radius-md, 0.5rem);\n  --_accent: var(--color-background-brand, #46a758);\n  --_accent-hover: var(--color-background-brand-hover, #3e9b4f);\n  --_on: var(--color-content-default-knockout, #fcfcfc);\n  --_accent-text: var(--_accent);\n  --_btn-tint-hover: color-mix(in srgb, var(--_accent) 8%, transparent);\n  --_btn-tint-active: color-mix(in srgb, var(--_accent) 14%, transparent);\n  display: inline-block;\n}\n.esa-button--sm {\n  --_btn-pad-y: var(--spacing-250, 0.625rem);\n  --_btn-padding-x: var(--spacing-250, 0.625rem);\n  --_btn-radius: var(--button-radius-sm, 4px);\n}\n.esa-button--variant-primary {\n  --_accent-text: var(--color-content-brand);\n}\n.esa-button--appearance-fill .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent-border, transparent);\n}\n.esa-button--appearance-fill .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-fill.esa-button--active .esa-button__native {\n  background: var(--_accent-hover);\n}\n.esa-button--appearance-outline .esa-button__native,\n.esa-button--appearance-dashed .esa-button__native {\n  color: var(--_accent-text);\n  border-color: var(--_accent);\n  background: 0 0;\n}\n.esa-button--appearance-dashed .esa-button__native {\n  border-style: dashed;\n}\n.esa-button--appearance-outline .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-dashed .esa-button__native:hover:not(:disabled) {\n  background: var(--_btn-tint-hover);\n}\n.esa-button--appearance-outline.esa-button--active .esa-button__native,\n.esa-button--appearance-dashed.esa-button--active .esa-button__native {\n  background: var(--_btn-tint-active);\n}\n.esa-button--appearance-soft .esa-button__native {\n  background: color-mix(\n    in srgb,\n    var(--color-background-elevation-sunken, #f0f0f0) 45%,\n    var(--color-background-elevation-raised, #fcfcfc)\n  );\n  color: var(--_accent-text);\n  border-color: var(--color-border-default-strong, #bbb);\n}\n.esa-button--appearance-soft .esa-button__native:hover:not(:disabled),\n.esa-button--appearance-soft.esa-button--active .esa-button__native {\n  background: var(--_accent);\n  color: var(--_on);\n  border-color: var(--_accent);\n}\n.esa-button--variant-ghost .esa-button__native {\n  color: var(--color-content-default, #202020);\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-ghost.esa-button--appearance-outline .esa-button__native,\n.esa-button--variant-ghost.esa-button--appearance-dashed .esa-button__native {\n  border-color: var(--color-border-default, #cecece);\n}\n.esa-button--variant-ghost .esa-button__native:hover:not(:disabled),\n.esa-button--variant-ghost.esa-button--active .esa-button__native {\n  background: var(--color-background-elevation-sunken, #f0f0f0);\n}\n.esa-button--variant-chrome .esa-button__native {\n  color: inherit;\n  background: 0 0;\n  border-color: #0000;\n}\n.esa-button--variant-chrome .esa-button__native:hover:not(:disabled),\n.esa-button--variant-chrome.esa-button--active .esa-button__native,\n.esa-button--variant-chrome.esa-button--current .esa-button__native {\n  background: var(--button-chrome-bg-hover, color-mix(in srgb, currentColor 14%, transparent));\n}\n.esa-button--variant-chrome .esa-button__native:focus-visible {\n  outline-color: currentColor;\n}\n.esa-button__native {\n  justify-content: center;\n  align-items: center;\n  gap: var(--spacing-200, 8px);\n  width: 100%;\n  padding-block: var(--_btn-pad-y);\n  padding-inline: var(--_btn-padding-x);\n  border: var(--border-width-default, 1px) solid transparent;\n  border-radius: var(--_btn-radius);\n  cursor: pointer;\n  transition:\n    background var(--transition-fast, 0.15s ease),\n    border-color var(--transition-fast, 0.15s ease);\n  -webkit-appearance: none;\n  appearance: none;\n  text-decoration: none;\n  display: inline-flex;\n}\n.esa-button__native:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n}\n.esa-button--icon-only .esa-button__native {\n  padding-inline: var(--_btn-pad-y);\n  aspect-ratio: 1;\n}\nsummary.esa-button {\n  cursor: pointer;\n  list-style: none;\n}\nsummary.esa-button::-webkit-details-marker {\n  display: none;\n}\nsummary.esa-button:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #3e9b4f);\n  outline-offset: var(--focus-ring-offset, 2px);\n  border-radius: var(--_btn-radius);\n}\n.esa-button__label {\n  white-space: nowrap;\n}\n.pm-page {\n  max-inline-size: 88rem;\n  padding-block: var(--spacing-200, 0.5rem) var(--spacing-1000, 4rem);\n  margin-inline: auto;\n}\n.typography-display-sm {\n  font-family: var(--typography-display-sm-font-family);\n  font-size: var(--typography-display-sm-font-size);\n  font-weight: var(--typography-display-sm-font-weight);\n  line-height: var(--typography-display-sm-line-height);\n  letter-spacing: var(--typography-display-sm-letter-spacing);\n}\n.typography-heading-lg {\n  font-family: var(--typography-heading-lg-font-family);\n  font-size: var(--typography-heading-lg-font-size);\n  font-weight: var(--typography-heading-lg-font-weight);\n  line-height: var(--typography-heading-lg-line-height);\n  letter-spacing: var(--typography-heading-lg-letter-spacing);\n}\n.typography-title {\n  font-family: var(--typography-title-font-family);\n  font-size: var(--typography-title-font-size);\n  font-weight: var(--typography-title-font-weight);\n  line-height: var(--typography-title-line-height);\n  letter-spacing: var(--typography-title-letter-spacing);\n}\n.typography-body-md {\n  font-family: var(--typography-body-md-font-family);\n  font-size: var(--typography-body-md-font-size);\n  font-weight: var(--typography-body-md-font-weight);\n  line-height: var(--typography-body-md-line-height);\n  letter-spacing: var(--typography-body-md-letter-spacing);\n}\n.typography-body-sm {\n  font-family: var(--typography-body-sm-font-family);\n  font-size: var(--typography-body-sm-font-size);\n  font-weight: var(--typography-body-sm-font-weight);\n  line-height: var(--typography-body-sm-line-height);\n  letter-spacing: var(--typography-body-sm-letter-spacing);\n}\n.typography-label-md {\n  font-family: var(--typography-label-md-font-family);\n  font-size: var(--typography-label-md-font-size);\n  font-weight: var(--typography-label-md-font-weight);\n  line-height: var(--typography-label-md-line-height);\n  letter-spacing: var(--typography-label-md-letter-spacing);\n}\n.typography-label-2xs-strong {\n  font-family: var(--typography-label-2xs-strong-font-family);\n  font-size: var(--typography-label-2xs-strong-font-size);\n  font-weight: var(--typography-label-2xs-strong-font-weight);\n  line-height: var(--typography-label-2xs-strong-line-height);\n  letter-spacing: var(--typography-label-2xs-strong-letter-spacing);\n}\n.typography-label-xs-strong {\n  font-family: var(--typography-label-xs-strong-font-family);\n  font-size: var(--typography-label-xs-strong-font-size);\n  font-weight: var(--typography-label-xs-strong-font-weight);\n  line-height: var(--typography-label-xs-strong-line-height);\n  letter-spacing: var(--typography-label-xs-strong-letter-spacing);\n}\n.typography-label-md-strong {\n  font-family: var(--typography-label-md-strong-font-family);\n  font-size: var(--typography-label-md-strong-font-size);\n  font-weight: var(--typography-label-md-strong-font-weight);\n  line-height: var(--typography-label-md-strong-line-height);\n  letter-spacing: var(--typography-label-md-strong-letter-spacing);\n}\n.typography-label-lg-strong {\n  font-family: var(--typography-label-lg-strong-font-family);\n  font-size: var(--typography-label-lg-strong-font-size);\n  font-weight: var(--typography-label-lg-strong-font-weight);\n  line-height: var(--typography-label-lg-strong-line-height);\n  letter-spacing: var(--typography-label-lg-strong-letter-spacing);\n}\n.typography-microcopy-xs {\n  font-family: var(--typography-microcopy-xs-font-family);\n  font-size: var(--typography-microcopy-xs-font-size);\n  font-weight: var(--typography-microcopy-xs-font-weight);\n  line-height: var(--typography-microcopy-xs-line-height);\n  letter-spacing: var(--typography-microcopy-xs-letter-spacing);\n}\n.typography-microcopy-md {\n  font-family: var(--typography-microcopy-md-font-family);\n  font-size: var(--typography-microcopy-md-font-size);\n  font-weight: var(--typography-microcopy-md-font-weight);\n  line-height: var(--typography-microcopy-md-line-height);\n  letter-spacing: var(--typography-microcopy-md-letter-spacing);\n}\n.typography-microcopy-sm-strong {\n  font-family: var(--typography-microcopy-sm-strong-font-family);\n  font-size: var(--typography-microcopy-sm-strong-font-size);\n  font-weight: var(--typography-microcopy-sm-strong-font-weight);\n  line-height: var(--typography-microcopy-sm-strong-line-height);\n  letter-spacing: var(--typography-microcopy-sm-strong-letter-spacing);\n}\n.typography-code-sm {\n  font-family: var(--typography-code-sm-font-family);\n  font-size: var(--typography-code-sm-font-size);\n  font-weight: var(--typography-code-sm-font-weight);\n  line-height: var(--typography-code-sm-line-height);\n  letter-spacing: var(--typography-code-sm-letter-spacing);\n}\n.esa-stat {\n  --_stat-value-color: var(--stat-value-color, var(--color-content-default, #202020));\n  --_stat-value-font: var(\n    --typography-font-family-display,\n    var(\n      --typography-display-sm-font-family,\n      var(--typography-font-family-display, \"DM Sans\", sans-serif)\n    )\n  );\n  --_stat-value-size: var(\n    --stat-value-size,\n    var(--typography-display-sm-font-size, var(--font-size-700, 2.25rem))\n  );\n  --_stat-value-weight: var(\n    --typography-font-weight-bold,\n    var(--typography-display-sm-font-weight, var(--typography-font-weight-bold, 650))\n  );\n  --_stat-label-color: var(--color-content-default-secondary, #646464);\n  --_stat-label-size: var(\n    --font-size-200,\n    var(--typography-label-md-font-size, var(--font-size-200, 0.9375rem))\n  );\n  --_stat-label-weight: var(\n    --typography-font-weight-medium,\n    var(--typography-label-md-font-weight, var(--typography-font-weight-medium, 500))\n  );\n  --_stat-sub-color: var(--color-content-default-secondary, #646464);\n  --_stat-sub-size: var(\n    --font-size-150,\n    var(--typography-body-sm-font-size, var(--font-size-150, 0.875rem))\n  );\n  --_stat-accent-color: var(--stat-accent-color, var(--color-content-brand, #2a7e3b));\n  --_stat-gap: var(--spacing-050, 0.125rem);\n  gap: var(--_stat-gap);\n  background: 0 0;\n  flex-direction: column;\n  display: flex;\n}\n.esa-stat__value {\n  font-family: var(--_stat-value-font);\n  font-size: var(--_stat-value-size);\n  font-weight: var(--_stat-value-weight);\n  color: var(--_stat-value-color);\n}\n.esa-stat--accent .esa-stat__value {\n  color: var(--_stat-accent-color);\n}\n.esa-stat__label {\n  font-size: var(--_stat-label-size);\n  font-weight: var(--_stat-label-weight);\n  color: var(--_stat-label-color);\n}\n.esa-stat__sub {\n  font-size: var(--_stat-sub-size);\n  color: var(--_stat-sub-color);\n}\n.esa-avatar {\n  --_avatar-size: var(--avatar-size-md, 40px);\n  --_avatar-font-size: var(\n    --avatar-font-size-md,\n    var(--typography-label-md-strong-font-size, var(--font-size-200, 0.9375rem))\n  );\n  --_avatar-radius: var(--radius-pill, 9999px);\n  --_avatar-bg: var(--avatar-bg, hsl(var(--_avatar-hue, 200) 45% 65%));\n  --_avatar-text: var(--color-content-default-knockout, #fcfcfc);\n  width: var(--_avatar-size);\n  height: var(--_avatar-size);\n  border-radius: var(--_avatar-radius);\n  background: var(--_avatar-bg);\n  color: var(--_avatar-text);\n  font-size: var(--_avatar-font-size);\n  user-select: none;\n  box-sizing: border-box;\n  flex-shrink: 0;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n  overflow: hidden;\n}\n.esa-avatar--xs {\n  --_avatar-size: var(--avatar-size-xs, 20px);\n  --_avatar-font-size: var(\n    --avatar-font-size-xs,\n    var(--typography-label-2xs-strong-font-size, var(--font-size-050, 0.625rem))\n  );\n}\n.bcn-team-btn {\n  align-items: center;\n  gap: var(--spacing-200, 0.5rem);\n  block-size: calc(2 * var(--spacing-250, 0.625rem) + 1rem + 2px);\n  padding: 0 var(--spacing-300, 0.75rem) 0 var(--spacing-150, 0.375rem);\n  border: 1px solid var(--color-border-default, #dcdcdc);\n  border-radius: var(--radius-full, 9999px);\n  background: var(--color-background-elevation-raised, #fff);\n  color: var(--color-content-default);\n  transition:\n    border-color 0.15s,\n    background 0.15s;\n  display: inline-flex;\n}\n.bcn-team-btn:hover {\n  border-color: var(--color-border-default-strong);\n  background: var(--color-background-brand-subtle);\n}\n.bcn-team-btn:focus-visible {\n  outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color, #00756e);\n  outline-offset: var(--focus-ring-offset, 2px);\n}\n.bcn-team-btn__faces {\n  align-items: center;\n  padding-inline-start: 4px;\n  display: inline-flex;\n}\n.bcn-team-btn__face,\n.bcn-team-btn__more {\n  border-radius: var(--radius-full, 9999px);\n  box-shadow: 0 0 0 2px var(--color-background-elevation-raised, #fff);\n  margin-inline-start: -4px;\n  display: inline-flex;\n}\n.bcn-team-btn__more {\n  background: var(--color-background-elevation-sunken);\n  block-size: 24px;\n  min-inline-size: 24px;\n  color: var(--color-content-default-secondary);\n  order: 100;\n  justify-content: center;\n  align-items: center;\n  padding-inline: 4px;\n}\n.bcn-team-btn [hidden] {\n  display: none;\n}\n.bcn-team__dialog {\n  --side-dialog-width-lg: 32rem;\n}\n.bcn-team__list {\n  margin: 0;\n  padding: 0;\n  list-style: none;\n}\n.bcn-team__row {\n  padding-block: var(--spacing-200);\n  border-block-end: 1px solid var(--color-border-default-subtle);\n  align-items: center;\n}\n.bcn-team__add {\n  align-items: end;\n}\n.bcn-team__add > esa-select {\n  flex: 1;\n}\n.bcn-team [hidden] {\n  display: none;\n}\n.bcn-pje__dialog {\n  --side-dialog-width-lg: 32rem;\n}\n.bcn-share__lead {\n  color: var(--color-content-default-secondary);\n  margin: 0;\n}\n.bcn-share__link {\n  align-items: center;\n  gap: var(--spacing-200, 0.5rem);\n  padding: var(--spacing-150, 0.375rem) var(--spacing-150, 0.375rem) var(--spacing-150, 0.375rem)\n    var(--spacing-300, 0.75rem);\n  border: 1px solid var(--color-border-default);\n  border-radius: var(--radius-sm, 0.25rem);\n  background: var(--color-background-default);\n  display: flex;\n}\n.bcn-share__url {\n  text-overflow: ellipsis;\n  white-space: nowrap;\n  min-inline-size: 0;\n  color: var(--color-content-default);\n  flex: 1;\n  overflow: hidden;\n}\n.bcn-share__never {\n  gap: var(--spacing-200, 0.5rem);\n  padding: var(--spacing-300, 0.75rem);\n  border-radius: var(--radius-sm, 0.25rem);\n  background: var(--color-background-elevation-sunken);\n  color: var(--color-content-default-secondary);\n  align-items: start;\n  display: flex;\n}\n.bcn-share__preview {\n  align-items: center;\n  gap: var(--spacing-100, 0.25rem);\n  color: var(--color-content-link);\n  display: inline-flex;\n}\n.bcn-ap__dialog {\n  --side-dialog-width-lg: 32rem;\n}\n.bcn-ap__footer {\n  justify-content: end;\n  inline-size: 100%;\n}\n.esa-badge {\n  --_badge-bg: var(--badge-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_badge-text: var(--badge-text-color, var(--color-content-default-secondary, #646464));\n  --_badge-border: var(--badge-border-color, var(--color-border-default, #cecece));\n  --_badge-padding-y: var(--spacing-150, 0.375rem);\n  --_badge-padding-x: var(--spacing-200, 0.5rem);\n  min-width: calc(1lh + 2 * var(--_badge-padding-y));\n  padding-block: var(--_badge-padding-y);\n  padding-inline: var(--_badge-padding-x);\n  border-radius: var(--radius-chip, var(--radius-sm, 0.25rem));\n  background: var(--_badge-bg);\n  color: var(--_badge-text);\n  white-space: nowrap;\n  box-sizing: border-box;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-badge--success {\n  --_badge-bg: var(--color-background-utility-success-muted, #e6f6eb);\n  --_badge-text: var(--color-content-utility-success, #218358);\n  --_badge-border: var(--color-border-utility-success, #adddc0);\n}\n.esa-badge--neutral:not(.esa-badge--dot),\n.esa-badge--success:not(.esa-badge--dot),\n.esa-badge--warning:not(.esa-badge--dot),\n.esa-badge--danger:not(.esa-badge--dot),\n.esa-badge--info:not(.esa-badge--dot) {\n  border: 1px solid var(--_badge-border, transparent);\n}\n.esa-badge--dot.esa-badge--neutral {\n  --_badge-bg: var(--color-content-default-secondary, #646464);\n}\n.esa-badge--dot.esa-badge--success {\n  --_badge-bg: var(--color-background-utility-success-hover, #2b9a66);\n}\n@media (forced-colors: active) {\n  .esa-badge {\n    border: 1px solid canvastext;\n  }\n}\n.esa-icon {\n  --_icon-size: var(--icon-size-md, 20px);\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  color: inherit;\n  justify-content: center;\n  align-items: center;\n  display: inline-flex;\n}\n.esa-icon--sm {\n  --_icon-size: var(--icon-size-sm, 16px);\n}\n.esa-icon--md {\n  --_icon-size: var(--icon-size-md, 20px);\n}\n.esa-icon svg {\n  width: var(--_icon-size);\n  height: var(--_icon-size);\n  display: block;\n}\n.bcn-mix {\n  gap: var(--spacing-150, 0.375rem);\n  flex-direction: column;\n  display: flex;\n}\n.bcn-mix__bar {\n  border-radius: var(--radius-full, 9999px);\n  background: var(--color-background-elevation-sunken);\n  gap: 2px;\n  block-size: 8px;\n  display: flex;\n  overflow: hidden;\n}\n.bcn-mix__seg {\n  flex-basis: 0;\n  min-inline-size: 4px;\n}\n.bcn-mix [hidden] {\n  display: none;\n}\n.bcn-mix__seg {\n  background: var(--_c);\n}\n.bcn-mix__legend {\n  gap: var(--spacing-100, 0.25rem) var(--spacing-400, 1rem);\n  color: var(--color-content-default-secondary);\n  flex-wrap: wrap;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  display: flex;\n}\n.bcn-mix__legend li {\n  align-items: center;\n  gap: var(--spacing-150, 0.375rem);\n  display: inline-flex;\n}\n.bcn-mix__dot {\n  border-radius: var(--radius-full, 9999px);\n  background: var(--_c);\n  flex: none;\n  block-size: 8px;\n  inline-size: 8px;\n}\n.bcn-mix__n {\n  font-weight: var(--typography-font-weight-semibold, 600);\n  color: var(--color-content-default);\n  font-variant-numeric: tabular-nums;\n}\n.visually-hidden {\n  white-space: nowrap;\n  clip: rect(0 0 0 0);\n  clip-path: inset(50%);\n  border: 0;\n  width: 1px;\n  height: 1px;\n  margin: -1px;\n  padding: 0;\n  position: absolute;\n  overflow: hidden;\n}\n.stack {\n  --gap: var(--spacing-400, 1rem);\n  gap: var(--gap);\n  flex-direction: column;\n  display: flex;\n}\n.stack[data-split] > [data-split] {\n  margin-block-end: auto;\n}\n.cluster {\n  --gap: var(--spacing-300, 0.75rem);\n  --align: center;\n  --justify: flex-start;\n  gap: var(--gap);\n  align-items: var(--align);\n  justify-content: var(--justify);\n  flex-wrap: wrap;\n  display: flex;\n}\n.repel {\n  --gap: var(--spacing-400, 1rem);\n  --align: center;\n  gap: var(--gap);\n  align-items: var(--align);\n  flex-wrap: wrap;\n  justify-content: space-between;\n  display: flex;\n}\n.esa-breadcrumbs {\n  --_crumb-link-color: var(--breadcrumbs-link-color, #646464);\n  --_crumb-link-hover: var(--breadcrumbs-link-hover, #202020);\n  --_crumb-current-color: var(--color-content-default, #202020);\n  --_crumb-separator-color: var(--color-border-default-strong, #bbb);\n  --_crumb-gap: var(--spacing-200, 8px);\n  background: var(--breadcrumbs-bg, transparent);\n  display: block;\n}\n.esa-breadcrumbs__list {\n  align-items: center;\n  gap: var(--_crumb-gap);\n  flex-wrap: wrap;\n  margin: 0;\n  padding: 0;\n  list-style: none;\n  display: flex;\n}\n.esa-breadcrumbs__item {\n  align-items: center;\n  gap: var(--_crumb-gap);\n  display: flex;\n}\n.esa-breadcrumbs__link {\n  align-items: center;\n  gap: var(--spacing-100, 4px);\n  color: var(--_crumb-link-color);\n  text-decoration-color: #0000;\n  display: inline-flex;\n}\n.esa-breadcrumbs__link:hover {\n  color: var(--_crumb-link-hover);\n  text-decoration: underline;\n}\n.esa-breadcrumbs__current {\n  align-items: center;\n  gap: var(--spacing-100, 4px);\n  color: var(--_crumb-current-color);\n  display: inline-flex;\n}\n.esa-breadcrumbs__separator {\n  color: var(--_crumb-separator-color);\n  flex-shrink: 0;\n}\n.esa-card {\n  --_card-bg: var(--card-bg, var(--color-background-elevation-raised, #fcfcfc));\n  --_card-border: var(--card-border-color, var(--color-border-default, #cecece));\n  --_card-radius: var(--radius-md, 0.5rem);\n  --_card-padding: var(--spacing-500, 1.5rem);\n  --_card-header-bg: var(--card-header-bg, transparent);\n  --_card-header-color: var(--color-content-default, #202020);\n  --_card-header-border: var(--color-border-default-subtle, #d9d9d9);\n  --_card-meta-label-color: var(--color-content-default-secondary, #646464);\n  --_card-meta-label-size: var(--typography-label-sm-font-size, 0.875rem);\n  --_card-meta-value-size: var(--typography-label-md-font-size, 0.9375rem);\n  background: var(--_card-bg);\n  border: var(--border-width-default, 1px) solid var(--_card-border);\n  border-radius: var(--_card-radius);\n  display: block;\n  overflow: hidden;\n}\n.esa-card__body {\n  padding: var(--_card-padding);\n}\n.esa-page-header {\n  --_ph-title-color: var(--color-content-default, #202020);\n  --_ph-title-font: var(\n    --typography-heading-lg-font-family,\n    var(--typography-font-family-display, \"DM Sans\", sans-serif)\n  );\n  --_ph-title-size: var(--typography-heading-lg-font-size, var(--font-size-600, 1.875rem));\n  --_ph-title-weight: var(\n    --typography-heading-lg-font-weight,\n    var(--typography-font-weight-semibold, 550)\n  );\n  --_ph-eyebrow-color: var(--color-content-default-secondary, #646464);\n  --_ph-eyebrow-size: var(--typography-label-md-font-size, var(--font-size-200, 0.9375rem));\n  --_ph-gap: var(--spacing-200, 0.5rem);\n  --_ph-bar-gap: var(--spacing-500, 1.5rem);\n  --_ph-crumb-gap: var(--spacing-300, 0.75rem);\n  --_ph-meta-label-color: var(--color-content-default-secondary, #646464);\n  --_ph-meta-label-size: var(--typography-label-sm-font-size, 0.875rem);\n  --_ph-meta-value-color: var(--color-content-default, #202020);\n  --_ph-meta-value-size: var(--typography-label-md-font-size, 0.9375rem);\n  --_ph-meta-gap: var(--spacing-500, 1.5rem);\n  --_ph-meta-top-gap: var(--spacing-300, 0.75rem);\n  background: 0 0;\n  display: block;\n}\n.esa-page-header__breadcrumbs {\n  margin-bottom: var(--_ph-crumb-gap);\n}\n.esa-page-header__bar {\n  justify-content: space-between;\n  align-items: flex-start;\n  gap: var(--_ph-bar-gap);\n  flex-wrap: wrap;\n  display: flex;\n}\n.esa-page-header__titles {\n  gap: var(--_ph-gap);\n  flex-direction: column;\n  min-width: 0;\n  display: flex;\n}\n.esa-page-header__title {\n  font-family: var(--_ph-title-font);\n  font-size: var(--_ph-title-size);\n  font-weight: var(--_ph-title-weight);\n  color: var(--_ph-title-color);\n  margin: 0;\n}\n.esa-page-header__actions {\n  align-items: center;\n  gap: var(--spacing-200, 0.5rem);\n  flex-shrink: 0;\n  display: flex;\n}\n.esa-page-header__meta {\n  gap: var(--spacing-300, 0.75rem) var(--_ph-meta-gap);\n  margin: var(--_ph-meta-top-gap) 0 0;\n  flex-wrap: wrap;\n  display: flex;\n}\n.esa-page-header__meta-pair {\n  gap: var(--spacing-050, 0.125rem);\n  flex-direction: column;\n  min-width: 0;\n  display: flex;\n}\n.esa-page-header__meta dt {\n  font-size: var(--_ph-meta-label-size);\n  font-weight: var(--font-weight-medium, 500);\n  line-height: var(--line-height-normal, 1.5);\n  color: var(--_ph-meta-label-color);\n}\n.esa-page-header__meta dd {\n  font-size: var(--_ph-meta-value-size);\n  line-height: var(--line-height-normal, 1.5);\n  color: var(--_ph-meta-value-color);\n  margin: 0;\n}\n@media (width<=40rem) {\n  .esa-page-header__meta {\n    gap: var(--spacing-200, 0.5rem);\n    flex-direction: column;\n  }\n}",
+      "tokens": [
+        {
+          "name": "--avatar-bg",
+          "value": "hsl(200 45% 65%)",
+          "tier": "component"
+        },
+        {
+          "name": "--avatar-font-size-md",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "component"
+        },
+        {
+          "name": "--avatar-font-size-xs",
+          "value": "clamp(.5rem, .44rem + .3vw, .625rem)",
+          "tier": "component"
+        },
+        {
+          "name": "--avatar-size-md",
+          "value": "40px",
+          "tier": "component"
+        },
+        {
+          "name": "--avatar-size-xs",
+          "value": "20px",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--badge-text-color",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--border-width-default",
+          "value": "1px",
+          "tier": "semantic"
+        },
+        {
+          "name": "--breadcrumbs-bg",
+          "value": "transparent",
+          "tier": "component"
+        },
+        {
+          "name": "--breadcrumbs-link-color",
+          "value": "#525252",
+          "tier": "component"
+        },
+        {
+          "name": "--breadcrumbs-link-hover",
+          "value": "#3d3d3d",
+          "tier": "component"
+        },
+        {
+          "name": "--button-chrome-bg-hover",
+          "value": "color-mix(in srgb, currentColor 14%, transparent)",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-md",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--button-radius-sm",
+          "value": ".25rem",
+          "tier": "component"
+        },
+        {
+          "name": "--card-bg",
+          "value": "#fcfcfc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-border-color",
+          "value": "#dcdcdc",
+          "tier": "component"
+        },
+        {
+          "name": "--card-header-bg",
+          "value": "transparent",
+          "tier": "component"
+        },
+        {
+          "name": "--color-background-brand",
+          "value": "#265956",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand-hover",
+          "value": "#1d4441",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-brand-subtle",
+          "value": "#f6f7f7",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-default",
+          "value": "#fafafa",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-raised",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-elevation-sunken",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-success-hover",
+          "value": "#193b2d",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-background-utility-success-muted",
+          "value": "#e6f6eb",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default",
+          "value": "#dcdcdc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-strong",
+          "value": "#bdbdbd",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-default-subtle",
+          "value": "#efefef",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-border-utility-success",
+          "value": "#adddc0",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-brand",
+          "value": "#265956",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default",
+          "value": "#3d3d3d",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-knockout",
+          "value": "#fcfcfc",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-default-secondary",
+          "value": "#525252",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-link",
+          "value": "#265956",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-utility-danger",
+          "value": "#ce2c31",
+          "tier": "semantic"
+        },
+        {
+          "name": "--color-content-utility-success",
+          "value": "#218358",
+          "tier": "semantic"
+        },
+        {
+          "name": "--focus-ring-color",
+          "value": "#3e9b4f",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-offset",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--focus-ring-width",
+          "value": "2px",
+          "tier": "component"
+        },
+        {
+          "name": "--font-size-050",
+          "value": "clamp(.5rem, .44rem + .3vw, .625rem)",
+          "tier": "primitive"
+        },
+        {
+          "name": "--font-size-150",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "primitive"
+        },
+        {
+          "name": "--font-size-200",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "primitive"
+        },
+        {
+          "name": "--font-size-600",
+          "value": "clamp(1.375rem, 1.2rem + .88vw, 1.875rem)",
+          "tier": "primitive"
+        },
+        {
+          "name": "--font-size-700",
+          "value": "clamp(1.625rem, 1.41rem + 1.08vw, 2.25rem)",
+          "tier": "primitive"
+        },
+        {
+          "name": "--font-weight-medium",
+          "value": "500",
+          "tier": "component"
+        },
+        {
+          "name": "--icon-size-md",
+          "value": "20px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--icon-size-sm",
+          "value": "16px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--line-height-normal",
+          "value": "1.6",
+          "tier": "primitive"
+        },
+        {
+          "name": "--radius-chip",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-full",
+          "value": "9999px",
+          "tier": "primitive"
+        },
+        {
+          "name": "--radius-md",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-pill",
+          "value": "9999px",
+          "tier": "semantic"
+        },
+        {
+          "name": "--radius-sm",
+          "value": ".25rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--spacing-050",
+          "value": ".125rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-100",
+          "value": ".25rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-1000",
+          "value": "15rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-150",
+          "value": ".375rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-200",
+          "value": ".5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-250",
+          "value": ".625rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-300",
+          "value": ".75rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-400",
+          "value": "1rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-500",
+          "value": "1.5rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--spacing-600",
+          "value": "2rem",
+          "tier": "primitive"
+        },
+        {
+          "name": "--stat-accent-color",
+          "value": "#265956",
+          "tier": "component"
+        },
+        {
+          "name": "--stat-value-color",
+          "value": "#3d3d3d",
+          "tier": "component"
+        },
+        {
+          "name": "--stat-value-size",
+          "value": "clamp(1.625rem, 1.41rem + 1.08vw, 2.25rem)",
+          "tier": "component"
+        },
+        {
+          "name": "--transition-fast",
+          "value": ".15s ease",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-md-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-body-sm-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-code-sm-font-family",
+          "value": "\"Roboto Mono\", ui-monospace, monospace",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-code-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-code-sm-font-weight",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-code-sm-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-code-sm-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-display-sm-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-display-sm-font-size",
+          "value": "clamp(1.625rem, 1.41rem + 1.08vw, 2.25rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-display-sm-font-weight",
+          "value": "650",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-display-sm-letter-spacing",
+          "value": "-.01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-display-sm-line-height",
+          "value": "1.3",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-family-display",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-weight-bold",
+          "value": "650",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-weight-medium",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-weight-regular",
+          "value": "400",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-font-weight-semibold",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-font-size",
+          "value": "2rem",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-font-weight",
+          "value": "700",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-letter-spacing",
+          "value": "-.015em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-heading-lg-line-height",
+          "value": "1.15",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-2xs-strong-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-2xs-strong-font-size",
+          "value": "clamp(.5rem, .44rem + .3vw, .625rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-2xs-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-2xs-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-2xs-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-lg-strong-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-lg-strong-font-size",
+          "value": "clamp(.875rem, .77rem + .52vw, 1.125rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-lg-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-lg-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-lg-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-md-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-sm-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-xs-strong-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-xs-strong-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-xs-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-xs-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-label-xs-strong-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-size",
+          "value": "clamp(.75rem, .66rem + .44vw, .9375rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-md-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-sm-strong-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-sm-strong-font-size",
+          "value": "clamp(.6875rem, .61rem + .38vw, .875rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-sm-strong-font-weight",
+          "value": "550",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-sm-strong-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-sm-strong-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-size",
+          "value": "clamp(.625rem, .56rem + .32vw, .75rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-microcopy-xs-line-height",
+          "value": "1",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-font-family",
+          "value": "\"Public Sans\", system-ui, sans-serif",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-font-size",
+          "value": "clamp(1rem, .88rem + .6vw, 1.25rem)",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-font-weight",
+          "value": "500",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-letter-spacing",
+          "value": ".01em",
+          "tier": "semantic"
+        },
+        {
+          "name": "--typography-title-line-height",
+          "value": "1.6",
+          "tier": "semantic"
+        }
+      ],
+      "components": [
+        {
+          "name": "bcn-ap",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnAddPermit.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-pje",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnProjectEditor.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-pr",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnPermitReadiness.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-sed",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnSiteEditor.astro",
+          "target": null
+        },
+        {
+          "name": "bcn-team",
+          "origin": "spoke",
+          "source": "src/components/bcn/BcnProjectTeam.astro",
+          "target": null
+        },
+        {
+          "name": "esa-avatar",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-avatar.astro",
+          "target": null
+        },
+        {
+          "name": "esa-badge",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-badge.astro",
+          "target": "ui-badge"
+        },
+        {
+          "name": "esa-breadcrumbs",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-breadcrumbs.astro",
+          "target": null
+        },
+        {
+          "name": "esa-button",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-button.astro",
+          "target": "ui-button"
+        },
+        {
+          "name": "esa-card",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-card.astro",
+          "target": null
+        },
+        {
+          "name": "esa-checkbox",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-checkbox.ts",
+          "target": null
+        },
+        {
+          "name": "esa-date-picker",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-date-picker.ts",
+          "target": null
+        },
+        {
+          "name": "esa-dialog",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-dialog.ts",
+          "target": null
+        },
+        {
+          "name": "esa-icon",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-icon.astro",
+          "target": null
+        },
+        {
+          "name": "esa-page-header",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-page-header.astro",
+          "target": null
+        },
+        {
+          "name": "esa-radio-group",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-radio-group.ts",
+          "target": null
+        },
+        {
+          "name": "esa-select",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-select.ts",
+          "target": null
+        },
+        {
+          "name": "esa-side-dialog",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-side-dialog.ts",
+          "target": null
+        },
+        {
+          "name": "esa-stat",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-stat.astro",
+          "target": null
+        },
+        {
+          "name": "esa-text-field",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-text-field.ts",
+          "target": null
+        },
+        {
+          "name": "esa-textarea",
+          "origin": "hub",
+          "source": "packages/ecology/src/components/esa-textarea.ts",
+          "target": null
+        }
+      ],
+      "claudePath": "claude/coal-creek-fish-passage.md",
+      "repoPath": "public/handoff/prototypes-permits-projects-coal-creek-fish-passage/claude/coal-creek-fish-passage.md",
+      "parts": [
+        "claude/coal-creek-fish-passage.markup-1.md",
+        "claude/coal-creek-fish-passage.markup-2.md",
+        "claude/coal-creek-fish-passage.styles.md"
+      ],
+      "shots": {
+        "desktop": "claude/coal-creek-fish-passage.desktop.png",
+        "phone": "claude/coal-creek-fish-passage.phone.png"
+      },
+      "bytes": 94006,
+      "specBytes": 12302,
+      "files": 4,
+      "collapsed": 27
+    }
+  ]
+}

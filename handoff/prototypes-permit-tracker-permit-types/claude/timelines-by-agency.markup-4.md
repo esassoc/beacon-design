@@ -134,8 +134,8 @@
     data-ptd-badge="suggested"
     ><span
       class="esa-badge esa-badge--info esa-badge--md typography-microcopy-sm-strong"
-      data-astro-cid-v3fnotwi=""
-      ><span class="esa-badge__text" data-astro-cid-v3fnotwi="">AI suggested</span></span
+      data-astro-cid-yahmuvtj=""
+      ><span class="esa-badge__text" data-astro-cid-yahmuvtj="">AI suggested</span></span
     ></template
   ><!-- …and 3 more like this (<template>) -->
 </div>

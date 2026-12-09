@@ -19,8 +19,11 @@ A side drawer that adds a permit: permit type (required), applies to (project-wi
 
 ## Components
 
-- `bcn-ap` (spoke) · `src\components\bcn\BcnAddPermit.astro`
-- `esa-button` (hub) · `packages\ecology\src\components\esa-badge.astro` → use `ui-button` in the Beacon app
+- `bcn-ap` (spoke) · `src/components/bcn/BcnAddPermit.astro`
+- `esa-button` (hub) · `packages/ecology/src/components/esa-button.astro` → use `ui-button` in the Beacon app
+- `esa-select` (hub) · `packages/ecology/src/components/esa-select.ts`
+- `esa-side-dialog` (hub) · `packages/ecology/src/components/esa-side-dialog.ts`
+- `esa-textarea` (hub) · `packages/ecology/src/components/esa-textarea.ts`
 
 ## Markup
 

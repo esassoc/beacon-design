@@ -18,7 +18,7 @@ The permit's facts: trigger, applies to, level, agency, reference no., assigned 
 
 ## Components
 
-- `bcn-pdet` (spoke) · `src\components\bcn\BcnPermitDetails.astro`
+- `bcn-pdet` (spoke) · `src/components/bcn/BcnPermitDetails.astro`
 
 ## Markup
 
