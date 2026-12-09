@@ -1,0 +1,41 @@
+---
+// <BcnGhgReportLayout> — the daily report page's split. The main column carries the
+// work: the estimate, then the source document beneath it (Andy, 2026-12-01: "Move
+// whole pdf viewer into main column underneath"). The right column is the report's
+// Details card, a publish box that stays in view while you work down the page.
+// Composes the `.sidebar` layout primitive from @esa/tokens/layouts.css with the aside
+// on the end side. Its content-min is the estimate table's width (50rem), so on a
+// narrower screen the Details card drops below instead of squeezing the strips.
+//
+// Slots: default — the estimate (BcnGhgEstimate); document — the source document
+// (BcnGhgSourceReport), under the estimate; details — the Details card, on the right.
+interface Props {
+  /** Aside width. */
+  asideWidth?: string;
+}
+const { asideWidth = '20rem' } = Astro.props;
+---
+
+<div class="sidebar bcn-ghg-split" data-side="end" style={`--sidebar-width: ${asideWidth}; --sidebar-content-min: 50rem; --gap: var(--spacing-500);`}>
+  <div class="bcn-ghg-split__aside"><slot name="details" /></div>
+  <div class="bcn-ghg-split__main stack" data-gap="lg">
+    <slot />
+    <div class="bcn-ghg-split__doc"><slot name="document" /></div>
+  </div>
+</div>
+
+<style>
+  /* bcn-lego-checked: composition glue only. The split IS the .sidebar primitive and the
+     main column IS .stack; this pins both columns to the top, keeps the Details card in
+     view, and gives the document a reading height (it scrolls inside). */
+  .bcn-ghg-split {
+    align-items: flex-start;
+  }
+  .bcn-ghg-split__aside {
+    position: sticky;
+    inset-block-start: var(--spacing-400);
+  }
+  .bcn-ghg-split__doc {
+    block-size: min(48rem, calc(100vh - 6rem));
+  }
+</style>

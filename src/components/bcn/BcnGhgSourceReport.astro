@@ -1,0 +1,170 @@
+---
+// <BcnGhgSourceReport> — the contractor daily report as Beacon read it, beside the
+// estimate on a report's detail page. A file header, then the page itself: a white sheet
+// on a sunken ground, set in the serif the spoke uses for document text. Each equipment
+// line Beacon turned into a strip is highlighted and carries its unit's ID badge, so a
+// reader can match a row in the estimate to the words it came from.
+//
+// The host sets the width (about 360px); the component fills its container's height and
+// the page scrolls inside it.
+//
+// Hooks: data-ghg-source-unit="<unitId>" on each highlighted equipment line, so a host can
+// scroll to or emphasize the line a row was read from.
+//
+// bcn-lego-checked: esa-card was the candidate shell, but its fixed header band and body
+// padding do not fit a file header over a full-bleed scrolling page, and it cannot fill its
+// container's height. BcnFilePreview / BcnReportPreview render file tiles and generated
+// reports, not a read source with unit highlights. Checked Beacon (no source-document
+// pane in prod). The badge IS BcnCommitmentBadge; the icon IS esa-icon.
+// bcn-ghg-source-report is the reusable home.
+import EsaIcon from '@esa/ecology/esa-icon.astro';
+import BcnCommitmentBadge from './BcnCommitmentBadge.astro';
+import type { DR_0115_DOCUMENT } from '../../data/ghg-emissions';
+
+interface Props {
+  doc: typeof DR_0115_DOCUMENT;
+}
+const { doc } = Astro.props;
+---
+
+<section class="bcn-ghgsrc" aria-label={doc.file}>
+  <header class="bcn-ghgsrc__head">
+    <span class="bcn-ghgsrc__file">
+      <EsaIcon name="file-text" size="xs" />
+      <span class="bcn-ghgsrc__name">{doc.file}</span>
+    </span>
+    <span class="bcn-ghgsrc__pages">p. 1 of {doc.pages}</span>
+  </header>
+  <div class="bcn-ghgsrc__ground">
+    <article class="bcn-ghgsrc__page">
+      <p class="bcn-ghgsrc__letterhead">{doc.letterhead}</p>
+      <p class="bcn-ghgsrc__doctitle">{doc.title}</p>
+      <p>{doc.header}</p>
+      {doc.work && (
+        <>
+          <p class="bcn-ghgsrc__h">Work Performed</p>
+          <p>{doc.work}</p>
+        </>
+      )}
+      <p class="bcn-ghgsrc__h">{doc.work ? 'Equipment' : 'Entries'}</p>
+      {
+        doc.equipment.map((e) => (
+          <div class="bcn-ghgsrc__line" data-ghg-source-unit={e.unitId}>
+            <span class="bcn-ghgsrc__ids">
+              <BcnCommitmentBadge code={e.unitId} size="sm" tone="record" />
+              {e.isNew && <BcnCommitmentBadge code="New" size="sm" tone="neutral" />}
+            </span>
+            <span class="bcn-ghgsrc__mark">{e.text}</span>
+          </div>
+        ))
+      }
+      {doc.personnel && (
+        <>
+          <p class="bcn-ghgsrc__h">Personnel</p>
+          <p>{doc.personnel}</p>
+        </>
+      )}
+      <p class="bcn-ghgsrc__signoff">{doc.signoff}</p>
+    </article>
+  </div>
+</section>
+
+<style>
+  .bcn-ghgsrc {
+    display: flex;
+    flex-direction: column;
+    block-size: 100%;
+    min-block-size: 0;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-200);
+    background: var(--color-background-elevation-raised);
+    overflow: hidden;
+  }
+  .bcn-ghgsrc__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-200);
+    min-block-size: 40px;
+    padding: 0 var(--spacing-300);
+    border-block-end: 1px solid var(--color-border-default-subtle);
+  }
+  .bcn-ghgsrc__file {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-150);
+    min-inline-size: 0;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ghgsrc__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.78125rem;
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--color-content-default);
+  }
+  .bcn-ghgsrc__pages {
+    flex-shrink: 0;
+    font-size: 0.75rem;
+    color: var(--color-content-default-secondary);
+  }
+
+  .bcn-ghgsrc__ground {
+    flex: 1;
+    min-block-size: 0;
+    overflow: auto;
+    padding: var(--spacing-300);
+    background: var(--color-background-elevation-sunken);
+  }
+  .bcn-ghgsrc__page {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-200);
+    padding: 28px 26px;
+    border: 1px solid var(--color-border-default-subtle);
+    background: var(--color-background-elevation-raised);
+    font-family: var(--font-decorative, var(--typography-font-family-sans));
+    font-size: 0.65625rem;
+    line-height: 1.5;
+    color: var(--color-content-default);
+  }
+  .bcn-ghgsrc__page p {
+    margin: 0;
+  }
+  .bcn-ghgsrc__letterhead,
+  .bcn-ghgsrc__h {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-ghgsrc__page .bcn-ghgsrc__h {
+    margin-block-start: var(--spacing-100);
+  }
+  .bcn-ghgsrc__doctitle,
+  .bcn-ghgsrc__signoff {
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ghgsrc__page .bcn-ghgsrc__signoff {
+    margin-block-start: var(--spacing-200);
+  }
+
+  .bcn-ghgsrc__line {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-100);
+  }
+  .bcn-ghgsrc__ids {
+    display: inline-flex;
+    gap: var(--spacing-100);
+    font-family: var(--typography-font-family-sans);
+  }
+  .bcn-ghgsrc__mark {
+    padding: 2px var(--spacing-100);
+    border-radius: var(--radius-100);
+    /* The unit badge's teal, lighter: the line reads as belonging to that unit (the
+       commitment purple is reserved for commitments). */
+    background: color-mix(in srgb, var(--color-content-brand) 7%, white);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+</style>

@@ -258,6 +258,14 @@ const hasActions = Astro.slots.has('actions');
     align-items: center;
   }
 
+  /* The clear-all is a quiet escape, not a control: at the lego's 14px label and 18px
+     icon it out-weighed the 32px facets beside it (Andy, 2026-12-01: "too big"). The
+     icon size is the lego's private hook. */
+  .bcn-filterbar--compact .bcn-filterbar__clear :global(.esa-filter-clear-button) {
+    --typography-microcopy-sm-font-size: 12px;
+    --_clear-icon-size: 14px;
+  }
+
   .bcn-filterbar__clear {
     margin-left: auto;
   }

@@ -1,0 +1,87 @@
+---
+// <BcnGhgReportDetails> — the daily report's Details card at the top of the right
+// column, shaped like a publish box (Andy, 2026-12-01: "Like a WordPress publish card.
+// Give all of the details of the report. Move that meta off of the h1."): the report's
+// facts as labelled rows and the one action (Finalize Report) in the footer. The status
+// badge sits beside the H1 (BcnGhgReportStatus); this script drives it.
+//
+// The status is live: BcnGhgEstimate fires ghg:day-ready as gaps are filled, and a
+// Needs Review report flips to Ready to Finalize (and back) with the button enabled to
+// match. A finalized report shows who signed it off instead of the button.
+//
+// bcn-lego-checked: composed entirely from legos. The card IS esa-card, the status IS
+// esa-badge, the rows ARE BcnKeyValue (row layout), the action IS esa-button. The only
+// CSS is the row stack and the footer's full-width button.
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnKeyValue from './BcnKeyValue.astro';
+import { reportDetails } from '../../data/ghg-emissions';
+import type { DailyReport } from '../../data/ghg-emissions';
+
+interface Props {
+  report: DailyReport;
+}
+const { report } = Astro.props;
+const d = reportDetails(report);
+const locked = report.status === 'locked';
+---
+
+<EsaCard title="Details" padding="compact" class="bcn-ghg-details">
+  <div class="bcn-ghg-details__rows">
+    <BcnKeyValue layout="row" size="sm" label="Report" value={report.id} />
+    <BcnKeyValue layout="row" size="sm" label="Contractor" value={d.contractor} />
+    <BcnKeyValue layout="row" size="sm" label="Work Area" value={d.workArea} />
+    <BcnKeyValue layout="row" size="sm" label="Document Type" value={report.docType ?? 'Daily Report'} />
+    {report.period ? (
+      <BcnKeyValue layout="row" size="sm" label="Period" value={report.period} />
+    ) : (
+      <>
+        <BcnKeyValue layout="row" size="sm" label="Report Date" value={d.date} />
+        <BcnKeyValue layout="row" size="sm" label="Shift" value={d.shift} />
+      </>
+    )}
+    <BcnKeyValue layout="row" size="sm" label="Submitted By" value={d.submittedBy} />
+    <BcnKeyValue layout="row" size="sm" label="Received" value={d.received} />
+    {locked && <BcnKeyValue layout="row" size="sm" label="Finalized" value={`${d.finalizedOn}, ${d.finalizedBy}`} />}
+  </div>
+
+  {!locked && (
+    <div slot="footer" class="bcn-ghg-details__action" data-ghg-lock>
+      <EsaButton variant="primary" size="sm" disabled={report.status !== 'ready'}>Finalize Report</EsaButton>
+    </div>
+  )}
+</EsaCard>
+
+<script>
+  // Finalize Report and the status badge follow BcnGhgEstimate's readiness. EsaButton
+  // renders a .esa-button wrapper (which carries the disabled look) around a native
+  // <button>; both change together.
+  const wrap = document.querySelector('[data-ghg-lock]');
+  const shell = wrap?.querySelector<HTMLElement>('.esa-button');
+  const native = wrap?.querySelector<HTMLButtonElement>('button');
+  const badges = [...document.querySelectorAll<HTMLElement>('[data-ghg-status-when]')];
+
+  const setReady = (ready: boolean) => {
+    if (shell && native) {
+      shell.classList.toggle('esa-button--disabled', !ready);
+      native.disabled = !ready;
+    }
+    for (const b of badges) b.hidden = b.dataset.ghgStatusWhen !== (ready ? 'ready' : 'needs-look');
+  };
+  document.addEventListener('ghg:day-ready', (e) => setReady(Boolean((e as CustomEvent).detail?.ready)));
+  // Module scripts can run after the estimate's first event; read the state it left.
+  const initial = document.querySelector<HTMLElement>('[data-ghg-ready]')?.dataset.ghgReady;
+  if (initial && wrap) setReady(initial === 'true');
+</script>
+
+<style>
+  .bcn-ghg-details__rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-200);
+  }
+  .bcn-ghg-details__action :global(.esa-button),
+  .bcn-ghg-details__action :global(.esa-button__native) {
+    inline-size: 100%;
+  }
+</style>

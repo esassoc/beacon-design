@@ -1,0 +1,399 @@
+---
+// <BcnGhgAssumptionPanel> — a standing assumption (a rule that fills a missing term) in a
+// right slide-in side panel (GHG Emissions). Two shapes:
+//   EXISTING rule: edit Rule / Applies When / Why, its Method strip, Apply Changes To, and
+//                  the Used On list.
+//   NEW rule (draft 'full-shift', drafted from a report line): Name + Fills, Applies When,
+//                  a Method builder (strip + Inputs palette), Scope, Why, and Applies To.
+//                  No approval step: a new assumption takes effect on save.
+// Mounted ONCE per page; opens from anywhere through document-level delegation:
+//   click  [data-ghg-open-assumption="<assumptionId>"]
+//   click  [data-ghg-open-assumption="new:full-shift"]  (+ data-ghg-report, data-ghg-unit)
+//   event  document 'ghg:open-assumption'  { assumptionId } | { draft: 'full-shift', report?, unit? }
+// Save dispatches document 'ghg:assumption-saved' { assumptionId } and closes.
+// Every variant is SSR'd and toggled, so the strips and badges stay real components.
+//
+// bcn-lego-checked: the shell IS esa-side-dialog; fields ARE esa-text-field / esa-select /
+// esa-radio-group; badges ARE esa-badge; buttons ARE esa-button; the method IS
+// BcnEquationStrip; unit ids ARE BcnCommitmentBadge. The Inputs palette pieces are
+// equation-strip pieces made pickable: esa-chip-group / esa-button-toggle render their own
+// chip/segment, not a value-over-label strip piece, so each piece sits in a bare
+// <button aria-pressed> with no visual of its own. The Used On / Applies To rows have no
+// esa- list-row lego; checked Beacon (no GHG UI in prod). CSS below is layout glue.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnEquationStrip from './BcnEquationStrip.astro';
+import BcnCommitmentBadge from './BcnCommitmentBadge.astro';
+import { withBase } from '../../lib/base';
+import {
+  ASSUMPTIONS,
+  FULL_SHIFT_DRAFT,
+  FULL_SHIFT_MATCHES,
+  METHOD_INPUTS,
+  USED_ON,
+  reportLink,
+  type Term,
+} from '../../data/ghg-emissions';
+
+interface Props {
+  /** Assumption ids to render; defaults to every standing rule. */
+  assumptionIds?: string[];
+}
+const { assumptionIds } = Astro.props;
+const rules = assumptionIds ? ASSUMPTIONS.filter((a) => assumptionIds.includes(a.id)) : ASSUMPTIONS;
+
+const SEP = '  ·  ';
+const json = (v: unknown) => JSON.stringify(v);
+const SMALL = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'to', 'in', 'on', 'at', 'by', 'for']);
+const titleCase = (s: string) =>
+  s
+    .split(' ')
+    .map((w, i) => (i > 0 && SMALL.has(w) ? w : w.charAt(0).toUpperCase() + w.slice(1)))
+    .join(' ');
+const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+const ruleOptions = ASSUMPTIONS.map((a) => ({ value: a.rule, label: a.rule }));
+const applyOptions = (report: string) => [
+  { value: 'forward', label: 'This day and the days that follow' },
+  { value: 'report', label: `${report} only` },
+];
+const fillsOptions = [{ value: 'Hours', label: 'Hours' }];
+const scopeOptions = [
+  { value: 'all', label: 'All contractors, all equipment' },
+  { value: 'ng', label: 'Northgate Constructors, all equipment' },
+  { value: 'gr', label: 'Granite-Ruiz JV, all equipment' },
+  { value: 'generators', label: 'All contractors, generators only' },
+];
+const pieceOf = (i: (typeof METHOD_INPUTS)[number]): Term[] => [{ value: i.value, label: i.label, kind: 'known' }];
+const draft = FULL_SHIFT_DRAFT;
+---
+
+<div class="bcn-ghg-as" data-bcn-ghg-assumption>
+  <!-- Header variants wait here; the open one moves into the header slot, so the
+       dialog's accessible name reads only the open rule. -->
+  <div data-asp="heads" hidden>
+      {
+        rules.map((a) => (
+          <div class="bcn-ghg-as__head" data-as-head={a.id}>
+            <div class="cluster" data-gap="xs">
+              <h2 class="bcn-ghg-as__title typography-title">{titleCase(a.name)}</h2>
+              <EsaBadge value="Standing Rule" variant="neutral" size="sm" />
+            </div>
+            <p class="bcn-ghg-as__sub typography-body-sm">
+              {[`Set by ${a.setBy}`, `effective ${a.effective}`, `used on ${plural(a.daysApplied, 'day')}`].join(SEP)}
+            </p>
+          </div>
+        ))
+      }
+      <div class="bcn-ghg-as__head" data-as-head="draft">
+        <div class="cluster" data-gap="xs">
+          <h2 class="bcn-ghg-as__title typography-title">New Assumption</h2>
+          <EsaBadge value="New" variant="info" size="sm" />
+        </div>
+        <p class="bcn-ghg-as__sub typography-body-sm">
+          From <span data-asp="draft-report">DR-0115</span>{SEP}<span data-asp="draft-unit">GN-01</span>{SEP}“ran full shift”
+        </p>
+      </div>
+  </div>
+
+  <esa-side-dialog class="bcn-ghg-as__dialog" size="md">
+    <div slot="header" class="bcn-ghg-as__headwrap" data-asp="headslot"></div>
+
+    {/* ── Existing rules ── */}
+    {
+      rules.map((a) => {
+        const used = USED_ON[a.id] ?? [];
+        const report = used[0]?.report ?? 'DR-0115';
+        return (
+          <form class="stack" data-gap="lg" data-as-variant={a.id} data-as-form novalidate hidden>
+            <esa-select label="Rule" size="sm" options={json(ruleOptions)} data-value={a.rule}></esa-select>
+            <esa-text-field label="Applies When" size="sm" value={a.appliesWhen}></esa-text-field>
+            <esa-text-field label="Why" size="sm" value={a.why}></esa-text-field>
+            <div class="stack" data-gap="2xs">
+              <span class="bcn-ghg-as__label">Method</span>
+              <div>
+                <BcnEquationStrip parts={a.method} />
+              </div>
+            </div>
+            <esa-radio-group
+              label="Apply Changes To"
+              size="sm"
+              name={`ghg-apply-${a.id}`}
+              value="forward"
+              options={json(applyOptions(report))}
+            ></esa-radio-group>
+            {used.length > 0 && (
+              <section class="stack" data-gap="xs">
+                <h3 class="bcn-ghg-as__heading typography-label-md-strong">Recent Use</h3>
+                <ul class="bcn-ghg-as__list">
+                  {used.slice(0, 5).map((r) => (
+                    <li class="bcn-ghg-as__row">
+                      <span class="bcn-ghg-as__date">{r.date}</span>
+                      <BcnCommitmentBadge code={r.unitId} size="sm" tone="record" />
+                      <a class="bcn-ghg-as__link" href={reportLink(r.report)}>{r.report}</a>
+                      <span class="bcn-ghg-as__value">{r.value}</span>
+                    </li>
+                  ))}
+                </ul>
+                {/* The full record lives in Daily Reports, filtered to this assumption. */}
+                <span class="bcn-ghg-as__all">
+                  <EsaButton variant="ghost" size="xs" iconRight="arrow-right" href={`${withBase('/prototypes/ghg-emissions')}?assumption=${encodeURIComponent(a.name)}#reports`}>
+                    View All in Daily Reports
+                  </EsaButton>
+                </span>
+              </section>
+            )}
+            {a.replaced && (
+              <p class="bcn-ghg-as__note">
+                Replaced “{a.replaced.name}” on {a.replaced.on}{SEP}{a.replaced.by}
+              </p>
+            )}
+          </form>
+        );
+      })
+    }
+
+    {/* ── New rule, drafted from a report line ── */}
+    <form class="stack" data-gap="lg" data-as-variant="draft" data-as-form novalidate hidden>
+      <div class="bcn-ghg-as__pair">
+        <esa-text-field label="Name" size="sm" value={draft.name}></esa-text-field>
+        <esa-select label="Fills" size="sm" options={json(fillsOptions)} data-value={draft.fills}></esa-select>
+      </div>
+      <esa-text-field label="Applies When" size="sm" value={draft.appliesWhen}></esa-text-field>
+      <div class="stack" data-gap="2xs">
+        <span class="bcn-ghg-as__label">Method</span>
+        <div class="bcn-ghg-as__builder stack" data-gap="sm">
+          <div>
+            <BcnEquationStrip parts={draft.method} />
+          </div>
+          <div class="stack" data-gap="2xs">
+            <span class="bcn-ghg-as__inputs-label">Inputs</span>
+            <div class="cluster" data-gap="xs" role="group" aria-label="Inputs" data-asp="palette">
+              {
+                METHOD_INPUTS.map((i) => (
+                  <button type="button" class="bcn-ghg-as__piece" aria-pressed={i.id === 'shift' ? 'true' : 'false'} data-input={i.id}>
+                    <BcnEquationStrip parts={pieceOf(i)} definitions={false} selected={i.id === 'shift'} />
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+        </div>
+      </div>
+      <esa-select label="Scope" size="sm" options={json(scopeOptions)} data-value="all"></esa-select>
+      <esa-text-field label="Why" size="sm" value={draft.why}></esa-text-field>
+      <section class="stack" data-gap="xs">
+        <h3 class="bcn-ghg-as__heading typography-label-md-strong">Applies To</h3>
+        <ul class="bcn-ghg-as__list">
+          {
+            FULL_SHIFT_MATCHES.map((r) => (
+              <li class="bcn-ghg-as__row">
+                <span class="bcn-ghg-as__date">{r.date}</span>
+                <BcnCommitmentBadge code={r.unitId} size="sm" tone="record" />
+                <a class="bcn-ghg-as__link" href={reportLink(r.report)}>{r.report}</a>
+                <span class="bcn-ghg-as__value">{r.effect}</span>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </form>
+
+    <div slot="footer" class="cluster" data-gap="xs" data-justify="end">
+      <EsaButton variant="primary" data-asp="save">Save</EsaButton>
+      <EsaButton variant="secondary" appearance="outline" data-asp="cancel">Cancel</EsaButton>
+    </div>
+  </esa-side-dialog>
+</div>
+
+<script>
+  import '@esa/ecology/esa-side-dialog';
+  import '@esa/ecology/esa-text-field';
+  import '@esa/ecology/esa-select';
+  import '@esa/ecology/esa-radio-group';
+
+  type Dialog = HTMLElement & { open: boolean; show(): void; close(): void; requestUpdate(): void };
+  interface OpenDetail {
+    assumptionId?: string;
+    draft?: 'full-shift';
+    report?: string;
+    unit?: string;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-bcn-ghg-assumption]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const dialog = root.querySelector('esa-side-dialog') as Dialog;
+    const $ = (key: string) => root.querySelector<HTMLElement>(`[data-asp="${key}"]`)!;
+    let currentId: string | null = null;
+
+    // esa-select takes its value as a property, not an attribute.
+    customElements.whenDefined('esa-select').then(() => {
+      root.querySelectorAll<HTMLElement & { value: string }>('esa-select[data-value]').forEach((s) => {
+        s.value = s.dataset.value ?? '';
+      });
+    });
+
+    function open(d: OpenDetail) {
+      const isDraft = d.draft === 'full-shift';
+      const variant = isDraft ? 'draft' : (d.assumptionId ?? '');
+      const head = root.querySelector<HTMLElement>(`[data-as-head="${variant}"]`);
+      if (!head) return;
+      $('heads').append(...$('headslot').children);
+      $('headslot').append(head);
+      root.querySelectorAll<HTMLElement>('[data-as-variant]').forEach((v) => (v.hidden = v.dataset.asVariant !== variant));
+      if (isDraft) {
+        $('draft-report').textContent = d.report || 'DR-0115';
+        $('draft-unit').textContent = d.unit || 'GN-01';
+      }
+      currentId = isDraft ? 'full-shift' : variant;
+      dialog.requestUpdate();
+      if (!dialog.open) dialog.show();
+    }
+
+    document.addEventListener('click', (e) => {
+      const trigger = e.composedPath().find(
+        (n): n is HTMLElement => n instanceof HTMLElement && n.hasAttribute('data-ghg-open-assumption'),
+      );
+      const value = trigger?.getAttribute('data-ghg-open-assumption');
+      if (!trigger || !value) return;
+      e.preventDefault();
+      if (value.startsWith('new:')) {
+        open({ draft: value.slice(4) as 'full-shift', report: trigger.dataset.ghgReport, unit: trigger.dataset.ghgUnit });
+      } else {
+        open({ assumptionId: value });
+      }
+    });
+    document.addEventListener('ghg:open-assumption', (e) => {
+      const d = (e as CustomEvent<OpenDetail>).detail;
+      if (d) open(d);
+    });
+
+    // Inputs palette: one piece selected at a time (visual only).
+    $('palette').addEventListener('click', (e) => {
+      const piece = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-input]');
+      if (!piece) return;
+      $('palette').querySelectorAll<HTMLButtonElement>('button[data-input]').forEach((b) => {
+        const on = b === piece;
+        b.setAttribute('aria-pressed', String(on));
+        b.querySelector('.bcn-eq')?.classList.toggle('bcn-eq--selected', on);
+      });
+    });
+
+    function save() {
+      if (!currentId) return;
+      document.dispatchEvent(new CustomEvent('ghg:assumption-saved', { detail: { assumptionId: currentId } }));
+      dialog.close();
+    }
+    $('save').addEventListener('click', save);
+    root.querySelectorAll('[data-as-form]').forEach((f) =>
+      f.addEventListener('submit', (e) => {
+        e.preventDefault();
+        save();
+      }),
+    );
+    $('cancel').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', (e) => {
+      if (e.target === dialog) currentId = null;
+    });
+  }
+</script>
+
+<style>
+  /* The legos set their own display; inside this panel `hidden` must always win. */
+  .bcn-ghg-as :global([hidden]) { display: none !important; }
+
+  .bcn-ghg-as__dialog { --side-dialog-width: 600px; }
+
+  /* ── Header: title + badge over a one-line subtitle ── */
+  .bcn-ghg-as__headwrap { flex: 1; min-width: 0; }
+  .bcn-ghg-as__head {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-050);
+    min-width: 0;
+  }
+  .bcn-ghg-as__title { margin: 0; color: var(--color-content-default); }
+  .bcn-ghg-as__sub { margin: 0; color: var(--color-content-default-secondary); }
+
+  .bcn-ghg-as__heading { margin: 0; color: var(--color-content-default); }
+  /* A field-style label over a non-field (the Method strip): mirrors the lego labels. */
+  .bcn-ghg-as__label {
+    font-size: var(--typography-label-md-font-size);
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--form-label-color);
+  }
+  .bcn-ghg-as__inputs-label {
+    font-size: 0.75rem;
+    font-weight: var(--typography-font-weight-medium);
+    color: var(--color-content-default-secondary);
+  }
+
+  /* Name + Fills side by side. */
+  .bcn-ghg-as__pair {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--spacing-400);
+    align-items: start;
+  }
+
+  /* The method builder: a sunken well holding the strip and its Inputs palette. */
+  .bcn-ghg-as__builder {
+    padding: var(--spacing-300);
+    border: 1px solid var(--color-border-default-subtle);
+    border-radius: var(--radius-md);
+    background: var(--color-background-elevation-sunken);
+  }
+  /* A palette piece: the strip IS the visual; the button only makes it pickable. */
+  .bcn-ghg-as__piece {
+    display: inline-flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    cursor: pointer;
+    border-radius: var(--radius-200);
+  }
+  .bcn-ghg-as__piece:focus-visible {
+    outline: 2px solid var(--color-border-default-focus);
+    outline-offset: 2px;
+  }
+
+  /* ── Used On / Applies To rows: date, unit, report link, value right ── */
+  .bcn-ghg-as__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .bcn-ghg-as__row {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-200);
+    padding-block: var(--spacing-200);
+    border-block-end: 1px solid var(--color-border-default-subtle);
+    font-size: 0.875rem;
+  }
+  .bcn-ghg-as__row:last-child { border-block-end: 0; }
+  .bcn-ghg-as__date {
+    flex: 0 0 100px;
+    font-size: 0.8125rem;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-ghg-as__link {
+    color: var(--color-content-brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  .bcn-ghg-as__value {
+    margin-inline-start: auto;
+    color: var(--color-content-default);
+    white-space: nowrap;
+  }
+
+  .bcn-ghg-as__note {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--color-content-default-tertiary);
+  }
+</style>

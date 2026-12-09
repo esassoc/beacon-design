@@ -1,0 +1,312 @@
+---
+// <BcnEquationStrip> — one calculation written as a strip of pieces snapped edge to
+// edge: each TERM is a piece (value over a short label), × and = are slim pieces between
+// them, and the result is the last piece. Andy, 2026-11-25: "the equation is like putting
+// puzzle pieces together in a strip. And the multiplication and = signs are slim pieces
+// too." Then: "should feel compact", "smaller type sizes, meta can be much smaller", and
+// "operators need a little more inline padding".
+//
+// A piece's background says where its value came from, so a reader sees the primitives
+// and how they combine without reading a sentence:
+//   known   — from a record or the report        (raised, white)
+//   assumed — filled by a standing assumption    (info tint)
+//   missing — needed before the term can count   (warning tint)
+//   result  — the computed value                 (sunken)
+//   adjusted — entered or changed by the reviewer (teal tint)
+//   input   — filled by each daily report, in a source's standing equation (dashed)
+//
+// Hovering a term opens its definition (what it is, its value, where it came from) in an
+// esa-popover. A MISSING term can carry a click popover instead: pass content in the
+// `gap` slot and the missing piece becomes its trigger — the daily-report triage uses it
+// for "use an assumption / enter for this day / create an assumption".
+//
+// The same strip writes an assumption's own method (10 planned h/day × 0.9 utilization =
+// 9.0 hours), so a reader can follow the assumed piece in a unit's row back to the rule
+// that produced it.
+//
+// bcn-lego-checked: no esa-* lego renders a joined segment strip of labelled values —
+// esa-chip-group/esa-pillbox are gapped token sets, esa-button-group is a row of
+// buttons with no value/label stack. Checked Beacon (no calculation UI in prod). The
+// popovers ARE esa-popover. bcn-equation-strip is the reusable home.
+import type { StripPart, Term } from '../../data/ghg-emissions';
+
+interface Props {
+  parts: StripPart[];
+  /** Hover definitions on terms. Off for the builder palette, where pieces are choices. */
+  definitions?: boolean;
+  /** Accessible summary of the whole equation, e.g. "354 hp × 0.43 × 7.5 h × 530 = 0.61 t". */
+  label?: string;
+  /** Emphasize the strip (builder: the selected input). */
+  selected?: boolean;
+  /** data-* hook on the root for hosts that update a strip at runtime. */
+  hook?: string;
+  /** Index of the missing piece that opens the `gap` popover. Other missing pieces keep
+   *  their hover definition (a missing horsepower is fixed in the equipment panel). */
+  gapIndex?: number;
+  /** Missing pieces render as buttons (data-eq-missing) for the host to act on: the
+   *  daily report opens Edit Calculation on that element. */
+  missingAction?: boolean;
+}
+const { parts, definitions = true, label, selected = false, hook, gapIndex, missingAction = false } = Astro.props;
+const hasGap = Astro.slots.has('gap');
+const isTerm = (p: StripPart): p is Term => typeof p !== 'string';
+const summary =
+  label ?? parts.map((p) => (isTerm(p) ? `${p.value} ${p.label}` : p)).join(' ');
+---
+
+<span
+  class:list={['bcn-eq', selected && 'bcn-eq--selected']}
+  role="group"
+  aria-label={summary}
+  data-eq={hook}
+>
+  {
+    parts.map((p, i) =>
+      !isTerm(p) ? (
+        <span class="bcn-eq__op" aria-hidden="true">{p}</span>
+      ) : p.kind === 'missing' && missingAction ? (
+        <button type="button" class="bcn-eq__piece bcn-eq__piece--missing bcn-eq__piece--gap bcn-eq__piece--action" data-eq-term={i} data-eq-missing={i} aria-label={`${p.term ?? p.label}: fill it in`}>
+          <span class="bcn-eq__value">{p.value}</span>
+          <span class="bcn-eq__label">{p.label}</span>
+        </button>
+      ) : p.kind === 'missing' && hasGap && (gapIndex === undefined || gapIndex === i) ? (
+        <esa-popover class="bcn-eq__pop bcn-eq__pop--missing" trigger="click" position="bottom" label={`${p.term ?? p.label}: choose how to fill it`}>
+          <button type="button" class="bcn-eq__piece bcn-eq__piece--missing bcn-eq__piece--gap" data-eq-term={i}>
+            <span class="bcn-eq__value">{p.value}</span>
+            <span class="bcn-eq__label">{p.label}</span>
+          </button>
+          <div slot="content" class="bcn-eq__gap">
+            <slot name="gap" />
+          </div>
+        </esa-popover>
+      ) : definitions && p.term ? (
+        <esa-popover class={`bcn-eq__pop bcn-eq__pop--${p.kind}`} trigger="hover" position="bottom">
+          <span class={`bcn-eq__piece bcn-eq__piece--${p.kind}`} tabindex="0" data-eq-term={i}>
+            <span class="bcn-eq__value">{p.value}</span>
+            <span class="bcn-eq__label">{p.label}</span>
+          </span>
+          <div slot="content" class="bcn-eq__def">
+            <strong class="bcn-eq__def-title">{p.term}</strong>
+            {p.definition && <p class="bcn-eq__def-text">{p.definition}</p>}
+            <dl class="bcn-eq__def-facts">
+              <div><dt>Value</dt><dd>{p.kind === 'assumed' ? `${p.value} ${p.label}, assumed` : `${p.value} ${p.label}`}</dd></div>
+              {p.source && <div><dt>From</dt><dd>{p.source}</dd></div>}
+            </dl>
+          </div>
+        </esa-popover>
+      ) : (
+        <span class={`bcn-eq__piece bcn-eq__piece--${p.kind}`} data-eq-term={i}>
+          <span class="bcn-eq__value">{p.value}</span>
+          <span class="bcn-eq__label">{p.label}</span>
+        </span>
+      ),
+    )
+  }
+</span>
+
+<script>
+  import '@esa/ecology/esa-popover';
+</script>
+
+<style>
+  /* The strip: one border around every piece, hairline seams between them. */
+  .bcn-eq {
+    --_term-min: 4rem;
+    --_strip-h: 32px;
+    display: inline-flex;
+    align-items: stretch;
+    block-size: var(--_strip-h);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-200);
+    background: var(--color-background-elevation-raised);
+    /* No overflow clip: the strip hosts popovers. The end pieces round themselves. */
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .bcn-eq > :first-child,
+  .bcn-eq > :first-child .bcn-eq__piece {
+    border-start-start-radius: calc(var(--radius-200) - 1px);
+    border-end-start-radius: calc(var(--radius-200) - 1px);
+  }
+  .bcn-eq > :last-child,
+  .bcn-eq > :last-child .bcn-eq__piece {
+    border-start-end-radius: calc(var(--radius-200) - 1px);
+    border-end-end-radius: calc(var(--radius-200) - 1px);
+  }
+  .bcn-eq--selected {
+    border-color: var(--color-background-brand);
+    box-shadow: 0 0 0 1px var(--color-background-brand);
+  }
+
+  /* esa-popover wraps a piece; it must not break the strip's seams or height. Its shadow
+     anchor does not stretch, so a wrapped piece renders only as tall as its text: the
+     HOST carries the piece's fill and centers the anchor, and the piece inside goes
+     transparent. */
+  .bcn-eq__pop {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--_term-min);
+    background: var(--color-background-elevation-raised);
+  }
+  /* The anchor is a block with a 24px line box; an inline piece would sit on its
+     baseline. A block piece the strip's inner height fills it instead. */
+  .bcn-eq__pop > .bcn-eq__piece {
+    display: flex;
+    block-size: calc(var(--_strip-h) - 2px);
+    background: transparent;
+    min-inline-size: var(--_term-min);
+  }
+  .bcn-eq__pop--assumed { background: var(--color-background-utility-info-subtle); }
+  .bcn-eq__pop--missing { background: var(--color-background-utility-warning-subtle); }
+  .bcn-eq__pop--result { background: var(--color-background-elevation-sunken); }
+  .bcn-eq__pop--adjusted { background: color-mix(in srgb, var(--color-content-brand) 10%, white); }
+  .bcn-eq > * + * {
+    border-inline-start: 1px solid var(--color-border-default-subtle);
+  }
+
+  .bcn-eq__piece {
+    display: inline-flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    /* One minimum width for every term, so the × pieces line up from row to row. */
+    min-inline-size: var(--_term-min);
+    padding: 0 var(--spacing-150);
+    margin: 0;
+    border: 0;
+    background: var(--color-background-elevation-raised);
+    color: var(--color-content-default);
+    font: inherit;
+    line-height: 1;
+    white-space: nowrap;
+  }
+  .bcn-eq__value {
+    font-size: 0.75rem;
+    font-weight: var(--typography-font-weight-medium);
+    line-height: 13px;
+  }
+  .bcn-eq__label {
+    font-size: 0.5rem;
+    line-height: 9px;
+    color: var(--color-content-default-secondary);
+  }
+
+  .bcn-eq__piece--assumed {
+    background: var(--color-background-utility-info-subtle);
+    color: var(--color-content-utility-info);
+  }
+  .bcn-eq__piece--assumed .bcn-eq__label {
+    color: var(--color-content-utility-info);
+  }
+  .bcn-eq__piece--missing {
+    background: var(--color-background-utility-warning-subtle);
+    color: var(--color-content-utility-warning);
+  }
+  .bcn-eq__piece--missing .bcn-eq__label {
+    color: var(--color-content-utility-warning);
+  }
+  .bcn-eq__piece--result {
+    background: var(--color-background-elevation-sunken);
+  }
+  /* A value the reviewer entered or changed by hand (Edit Line, Add Unit): the teal the
+     unit badges wear, so it reads as the reviewer's own entry. */
+  .bcn-eq__piece--adjusted {
+    background: color-mix(in srgb, var(--color-content-brand) 10%, white);
+    color: var(--color-content-brand);
+  }
+  .bcn-eq__piece--adjusted .bcn-eq__label {
+    color: var(--color-content-brand);
+  }
+  /* A reduction against the diesel baseline (mitigation measure GHG-1): the success
+     tint, since it is the measure working. */
+  .bcn-eq__piece--reduced {
+    background: var(--color-background-utility-success-subtle, color-mix(in srgb, var(--color-content-brand) 10%, white));
+    color: var(--color-content-utility-success, var(--color-content-brand));
+  }
+  .bcn-eq__piece--reduced .bcn-eq__value {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-eq__piece--reduced .bcn-eq__label {
+    color: var(--color-content-utility-success, var(--color-content-brand));
+  }
+  /* A slot each daily report fills (a source's standing equation): no value of its own,
+     a dashed outline where the day's hours or miles go. */
+  .bcn-eq__piece--input {
+    outline: 1px dashed var(--color-border-default);
+    outline-offset: -4px;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-eq__piece--result .bcn-eq__value {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+
+  /* A missing piece that opens the triage choices reads as clickable. */
+  .bcn-eq__piece--gap {
+    cursor: pointer;
+    align-self: stretch;
+  }
+  .bcn-eq__pop:has(.bcn-eq__piece--gap),
+  .bcn-eq__piece--action {
+    box-shadow: inset 0 0 0 1.5px var(--color-border-warning);
+  }
+  .bcn-eq__piece--action:hover {
+    background: color-mix(in srgb, var(--color-background-utility-warning-subtle) 70%, var(--color-border-warning));
+  }
+  .bcn-eq__piece:focus-visible {
+    outline: 2px solid var(--color-border-default-focus);
+    outline-offset: -2px;
+  }
+
+  /* The slim operator piece. */
+  .bcn-eq__op {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 18px;
+    background: var(--color-background-default);
+    color: var(--color-content-default-tertiary);
+    font-size: 0.6875rem;
+  }
+
+  /* Term definition popover. */
+  .bcn-eq__def {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-150);
+    inline-size: 17rem;
+  }
+  .bcn-eq__def-title {
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-eq__def-text {
+    margin: 0;
+    font-size: 0.8125rem;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-eq__def-facts {
+    display: grid;
+    gap: var(--spacing-100);
+    margin: 0;
+    padding-block-start: var(--spacing-150);
+    border-block-start: 1px solid var(--color-border-default-subtle);
+    font-size: 0.8125rem;
+  }
+  .bcn-eq__def-facts > div {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--spacing-300);
+  }
+  .bcn-eq__def-facts dt {
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-eq__def-facts dd {
+    margin: 0;
+    font-weight: var(--typography-font-weight-medium);
+    text-align: end;
+  }
+  .bcn-eq__gap {
+    inline-size: 22rem;
+  }
+</style>

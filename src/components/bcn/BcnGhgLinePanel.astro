@@ -1,0 +1,87 @@
+---
+// <BcnGhgLinePanel> — take a line off a daily report, with a reason, in a right slide-in
+// side panel (GHG Emissions). The report is the contractor's record, so the line stays
+// visible, faded and out of the total, and Restore Line puts it back. Editing a line's
+// calculation and adding an emission source live in BcnGhgCalcPanel.
+// Mounted ONCE per report page; opens on document 'ghg:open-line'
+//   { mode: 'remove', unitId, unitLabel }
+// and saves with document 'ghg:line-saved' { mode: 'remove', unitId, reason }.
+//
+// bcn-lego-checked: the shell IS esa-side-dialog; the reason IS esa-textarea; the
+// buttons ARE esa-button. The CSS is only the head.
+import EsaButton from '@esa/ecology/esa-button.astro';
+---
+
+<div class="bcn-ghg-line" data-bcn-ghg-line>
+  <esa-side-dialog size="sm">
+    <div slot="header" class="bcn-ghg-line__head">
+      <h2 class="typography-title">Remove Line</h2>
+      <p class="bcn-ghg-line__sub typography-body-sm" data-lp="sub"></p>
+    </div>
+
+    <form class="stack" data-gap="md" data-lp="form" novalidate>
+      <esa-textarea data-lp="reason" label="Reason" size="sm" rows="3" required></esa-textarea>
+    </form>
+
+    <div slot="footer" class="cluster" data-gap="xs" data-justify="end">
+      <EsaButton variant="primary" data-lp="save">Remove Line</EsaButton>
+      <EsaButton variant="secondary" appearance="outline" data-lp="cancel">Cancel</EsaButton>
+    </div>
+  </esa-side-dialog>
+</div>
+
+<script>
+  import '@esa/ecology/esa-side-dialog';
+  import '@esa/ecology/esa-textarea';
+
+  type Field = HTMLElement & { value: string; errorText: string; focus(): void };
+  type Dialog = HTMLElement & { open: boolean; show(): void; close(): void; requestUpdate(): void };
+
+  const root = document.querySelector<HTMLElement>('[data-bcn-ghg-line]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const dialog = root.querySelector('esa-side-dialog') as Dialog;
+    const $ = <T extends HTMLElement = HTMLElement>(k: string) => root.querySelector(`[data-lp="${k}"]`) as T;
+    const reasonF = $<Field>('reason');
+    let unitId = '';
+
+    document.addEventListener('ghg:open-line', (e) => {
+      const d = (e as CustomEvent<{ mode: string; unitId: string; unitLabel?: string }>).detail;
+      if (d?.mode !== 'remove') return;
+      unitId = d.unitId;
+      $('sub').textContent = `${d.unitId}, ${d.unitLabel ?? ''}`;
+      reasonF.value = '';
+      reasonF.errorText = '';
+      if (!dialog.open) dialog.show();
+      dialog.requestUpdate();
+      setTimeout(() => reasonF.focus(), 260);
+    });
+
+    const save = () => {
+      const reason = String(reasonF.value ?? '').trim();
+      if (!reason) {
+        reasonF.errorText = 'Say why the line comes off the report';
+        return;
+      }
+      document.dispatchEvent(new CustomEvent('ghg:line-saved', { detail: { mode: 'remove', unitId, reason } }));
+      dialog.close();
+    };
+    $('save').addEventListener('click', save);
+    $('cancel').addEventListener('click', () => dialog.close());
+    $('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      save();
+    });
+  }
+</script>
+
+<style>
+  .bcn-ghg-line__head h2 {
+    margin: 0;
+  }
+  .bcn-ghg-line__sub {
+    margin: var(--spacing-050) 0 0;
+    color: var(--color-content-default-secondary);
+  }
+</style>

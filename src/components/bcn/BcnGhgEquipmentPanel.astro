@@ -1,0 +1,776 @@
+---
+// <BcnGhgEquipmentPanel> — one emission source in a right slide-in side panel (GHG
+// Emissions). The source's standing equation is the point of the panel: every daily
+// line of this source starts from it. Andy, 2026-12-01/03: the sources, their
+// attributes, the assumptions and factors, "and the equations for the emission source
+// need to be composable"; "how do you remove or add things to the equation?"
+//
+//   VIEW — the source's facts, its equation (the day's hours, miles or gallons as a
+//          dashed slot each report fills, its modifiers as pieces), and where each
+//          piece comes from. The factor set opens its own panel.
+//   EDIT — compose the equation. Method decides its shape (engine hours, miles, fuel
+//          used, from the method library). Every piece of the large strip is a control:
+//          selecting one opens its chooser below, at a fixed height. A slim "+" adds a
+//          modifier the method allows (unitless, so the result stays t CO2e); a
+//          modifier can be removed; core pieces change only with the method. Saving
+//          recomputes the source's lines on the report (ghg:source-saved).
+//
+// Mounted ONCE per page; opens from anywhere:
+//   click  [data-ghg-open-equipment="<unitId>"]  (+ data-ghg-mode="edit")
+//   event  document 'ghg:open-equipment'  { unitId, mode?: 'view' | 'edit' }
+// Save dispatches 'ghg:equipment-saved' { unitId, horsepower } and
+// 'ghg:source-saved' { unitId, standing: Composition, setName }.
+//
+// bcn-lego-checked: the shell IS esa-side-dialog; fields ARE esa-text-field /
+// esa-select / esa-radio-group; the status IS esa-badge; buttons ARE esa-button; facts
+// ARE BcnKeyValue; every piece IS BcnEquationStrip (cloned from a template by
+// lib/ghg-compose). The CSS is the stage scale, the chooser's fixed frame and its
+// candidate cards, and the provenance rows.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnKeyValue from './BcnKeyValue.astro';
+import BcnEquationStrip from './BcnEquationStrip.astro';
+import { ASSUMPTIONS, CONTRACTORS, EQUIPMENT, METHODS } from '../../data/ghg-emissions';
+import type { Term } from '../../data/ghg-emissions';
+
+interface Props {
+  /** Unit ids the panel can open; defaults to the whole inventory. */
+  unitIds?: string[];
+}
+const { unitIds } = Astro.props;
+
+const units = unitIds ? EQUIPMENT.filter((u) => unitIds.includes(u.id)) : EQUIPMENT;
+const payload = {
+  units,
+  contractors: CONTRACTORS,
+  assumptions: ASSUMPTIONS.filter((a) => a.id !== 'fuel-split').map((a) => ({ id: a.id, name: a.name })),
+};
+const json = (v: unknown) => JSON.stringify(v);
+const contractorOptions = CONTRACTORS.map((c) => ({ value: c.id, label: c.name }));
+const fuelOptions = ['Diesel', 'Renewable Diesel', 'Hybrid', 'Electric'].map((f) => ({ value: f, label: f }));
+const tierOptions = [...new Set(['Tier 3', 'Tier 4 Interim', 'Tier 4 Final', ...EQUIPMENT.map((u) => u.tier).filter(Boolean)])].map((t) => ({ value: t, label: t }));
+const methodOptions = METHODS.map((m) => ({ value: m.id, label: m.name }));
+const proto: Term = { value: '—', label: '', kind: 'known' };
+---
+
+<div class="bcn-ghg-eq" data-bcn-ghg-equipment>
+  <script type="application/json" data-ghg-eq-data set:html={json(payload)}></script>
+  <template data-eq-proto><BcnEquationStrip parts={[proto, '×']} definitions={false} /></template>
+  <!-- Cloned by the script for a selected modifier. -->
+  <span hidden data-eqp="remove-proto">
+    <EsaButton variant="secondary" appearance="outline" size="xs" icon="x">Remove from Equation</EsaButton>
+  </span>
+
+  <esa-side-dialog class="bcn-ghg-eq__dialog" size="md">
+    <div slot="header" class="bcn-ghg-eq__head">
+      <div class="cluster" data-gap="xs">
+        <h2 class="bcn-ghg-eq__title typography-title" data-eqp="title"></h2>
+        <span data-eqp="badge" hidden><EsaBadge value="Incomplete" variant="warning" size="sm" /></span>
+      </div>
+    </div>
+
+    <!-- ══ VIEW ══ -->
+    <div class="stack" data-gap="lg" data-eqp="view">
+      <div class="bcn-ghg-eq__facts">
+        <BcnKeyValue size="sm" label="Equipment Type"><span class="bcn-ghg-eq__val" data-eqp="v-type"></span></BcnKeyValue>
+        <BcnKeyValue size="sm" label="Contractor"><span class="bcn-ghg-eq__val" data-eqp="v-contractor"></span></BcnKeyValue>
+        <BcnKeyValue size="sm" label="Fuel"><span class="bcn-ghg-eq__val" data-eqp="v-fuel"></span></BcnKeyValue>
+        <BcnKeyValue size="sm" label="Engine Tier or Model Year"><span class="bcn-ghg-eq__val" data-eqp="v-tier"></span></BcnKeyValue>
+        <BcnKeyValue size="sm" label="On Site From"><span class="bcn-ghg-eq__val" data-eqp="v-onsite"></span></BcnKeyValue>
+      </div>
+      <section class="stack" data-gap="sm" aria-labelledby="ghg-eq-calc-heading">
+        <h3 class="bcn-ghg-eq__heading typography-label-md-strong" id="ghg-eq-calc-heading">Emission Calculation</h3>
+        <div class="bcn-ghg-eq__band" data-eqp="v-strip"></div>
+        <p class="bcn-ghg-eq__none" data-eqp="v-none" hidden></p>
+        <dl class="bcn-ghg-eq__rows" data-eqp="v-rows"></dl>
+        <div><EsaButton variant="ghost" size="xs" iconRight="arrow-right" data-eqp="v-set" data-ghg-open-factor="">Factor set</EsaButton></div>
+      </section>
+    </div>
+
+    <!-- ══ EDIT: compose the equation ══ -->
+    <form class="stack" data-gap="md" data-eqp="form" novalidate hidden>
+      <esa-radio-group data-eqp="f-method" label="Method" size="sm" orientation="horizontal" options={json(methodOptions)}></esa-radio-group>
+      <div class="bcn-ghg-eq__stage" data-eqp="e-strip"></div>
+      <section class="bcn-ghg-eq__chooser" data-eqp="chooser" aria-live="polite">
+        <h3 class="bcn-ghg-eq__chooser-name" data-eqp="chooser-name"></h3>
+        <div class="bcn-ghg-eq__chooser-body" data-eqp="chooser-body"></div>
+      </section>
+      <details class="bcn-ghg-eq__details">
+        <summary>Source Details</summary>
+        <div class="bcn-ghg-eq__grid">
+          <esa-text-field data-eqp="f-type" label="Equipment Type" size="sm"></esa-text-field>
+          <esa-select data-eqp="f-contractor" label="Contractor" size="sm" options={json(contractorOptions)}></esa-select>
+          <esa-select data-eqp="f-fuel" label="Fuel" size="sm" options={json(fuelOptions)}></esa-select>
+          <esa-select data-eqp="f-tier" label="Engine Tier or Model Year" placeholder="Select" size="sm" options={json(tierOptions)}></esa-select>
+          <esa-text-field data-eqp="f-onsite" label="On Site From" size="sm"></esa-text-field>
+        </div>
+      </details>
+    </form>
+
+    <div slot="footer" class="bcn-ghg-eq__foot">
+      <div class="cluster" data-gap="xs" data-justify="end" data-eqp="foot-view">
+        <EsaButton variant="secondary" appearance="outline" data-eqp="edit">Edit Details</EsaButton>
+      </div>
+      <div class="cluster" data-gap="xs" data-justify="end" data-eqp="foot-edit" hidden>
+        <EsaButton variant="primary" data-eqp="save">Save</EsaButton>
+        <EsaButton variant="secondary" appearance="outline" data-eqp="cancel">Cancel</EsaButton>
+      </div>
+    </div>
+  </esa-side-dialog>
+</div>
+
+<script>
+  import '@esa/ecology/esa-side-dialog';
+  import '@esa/ecology/esa-text-field';
+  import '@esa/ecology/esa-select';
+  import '@esa/ecology/esa-radio-group';
+  import { FACTOR_SETS, METHODS, methodForUnit, type MethodId } from '../../data/ghg-emissions';
+  import {
+    addableModifiers,
+    buildStrip,
+    digitsFor,
+    factorSetOf,
+    fmt,
+    itemsFor,
+    methodOf,
+    modifierOf,
+    type Composition,
+    type SlotKey,
+  } from '../../lib/ghg-compose';
+
+  interface Unit {
+    id: string;
+    isNew?: boolean;
+    type: string;
+    contractorId: string;
+    fuel: string;
+    horsepower: number | null;
+    tier: string;
+    factorSetId: string | null;
+    onSiteFrom: string;
+    hpSource?: string;
+    lfOverride?: number;
+    co2Override?: number;
+    whenMissing?: string;
+    modifiers?: { id: string; value: number }[];
+    fuelSetId?: string;
+    method?: MethodId;
+    distance?: number;
+    distanceSource?: string;
+  }
+  interface Payload {
+    units: Unit[];
+    contractors: { id: string; name: string }[];
+    assumptions: { id: string; name: string }[];
+  }
+  type Mode = 'view' | 'edit';
+  type Field = HTMLElement & { value: string; errorText: string; label: string; suffix: string; options: unknown[]; focus(): void };
+  type Dialog = HTMLElement & { open: boolean; show(): void; close(): void; requestUpdate(): void };
+
+  const root = document.querySelector<HTMLElement>('[data-bcn-ghg-equipment]');
+  if (root) init(root);
+
+  function init(root: HTMLElement) {
+    const data = JSON.parse(root.querySelector('[data-ghg-eq-data]')?.textContent ?? '{}') as Payload;
+    const dialog = root.querySelector('esa-side-dialog') as Dialog;
+    const tpl = root.querySelector<HTMLTemplateElement>('template[data-eq-proto]')!;
+    const $ = <T extends HTMLElement = Field>(key: string) => root.querySelector(`[data-eqp="${key}"]`) as unknown as T;
+    const contractorName = (id: string) => data.contractors.find((c) => c.id === id)?.name ?? id;
+    const ruleName = (id: string) => data.assumptions.find((a) => a.id === id)?.name ?? '';
+    const n = (v: unknown) => {
+      const s = String(v ?? '').trim();
+      const x = Number(s);
+      return s !== '' && Number.isFinite(x) ? x : null;
+    };
+
+    let current: Unit | null = null;
+    let c: Composition | null = null; // the standing equation while it is composed
+    let hpSource = '';
+    let whenMissing = '';
+    let slot: string | null = null;
+    let openedInEdit = false;
+
+    /** A source's standing equation as a composition. */
+    const standingOf = (u: Unit): Composition => {
+      const set = factorSetOf(u.factorSetId);
+      const fuel = factorSetOf(u.fuelSetId ?? null);
+      return {
+        unitId: u.id,
+        measure: u.method ?? methodForUnit(set?.co2Unit),
+        factorSetId: u.factorSetId,
+        hp: { value: u.horsepower, how: 'inventory' },
+        lf: u.lfOverride != null ? { value: u.lfOverride, how: 'source' } : { value: set?.loadFactor ?? null, how: 'factor-set' },
+        // A fuel set (renewable diesel, zero emission) sets the CO2 factor; the class
+        // set's diesel factor becomes the baseline.
+        rate: u.co2Override != null ? { value: u.co2Override, how: 'source' } : { value: fuel?.co2 ?? set?.co2 ?? null, how: 'factor-set' },
+        activity: { value: null, how: 'report' },
+        distance: u.distance != null ? { value: u.distance, how: 'source' } : undefined,
+        modifiers: (u.modifiers ?? []).map((m) => ({ ...m, how: 'source' as const })),
+        baselineRate: fuel ? set?.co2 ?? null : null,
+      };
+    };
+    const setName = (x: Composition) => {
+      const s = factorSetOf(x.factorSetId);
+      return s ? `${s.name}, ${s.source}` : '';
+    };
+    /** Fuel decides the fuel set: renewable diesel, or zero for electric and hydrogen. */
+    const fuelSetFor = (fuel: string) => (fuel === 'Renewable Diesel' ? 'fs-fuel-rd' : fuel === 'Electric' || fuel === 'Hydrogen' ? 'fs-fuel-zero' : undefined);
+
+    // ── VIEW ──
+    function fillView(u: Unit) {
+      $('v-type').textContent = u.type;
+      $('v-contractor').textContent = contractorName(u.contractorId);
+      $('v-fuel').textContent = u.fuel;
+      $('v-tier').textContent = u.tier || '—';
+      $('v-onsite').textContent = u.onSiteFrom;
+      const set = factorSetOf(u.factorSetId);
+      $('v-none').hidden = !!set;
+      $('v-none').textContent = set ? '' : `${u.fuel}: no tailpipe emissions, so this source is not counted.`;
+      $('v-strip').hidden = !set;
+      $('v-rows').hidden = !set;
+      $<HTMLElement>('v-set').closest('div')!.hidden = !set;
+      if (!set) return;
+      const x = standingOf(u);
+      $('v-strip').replaceChildren(buildStrip(tpl, itemsFor(x, { input: true, names: { setName: setName(x) } })));
+      // Where each piece comes from, in the strip's order.
+      const m = methodOf(x.measure);
+      const rows: [string, string][] = [['Method', m.name]];
+      const fuel = factorSetOf(u.fuelSetId ?? null);
+      for (const s of m.slots) {
+        if (s.key === 'activity') {
+          rows.push([s.name, 'Each source document']);
+          if (m.id === 'hours' || m.id === 'miles') rows.push(['When None Given', u.whenMissing ? ruleName(u.whenMissing) : 'Left for review']);
+        } else if (s.key === 'hp') rows.push([s.name, x.hp.value === null ? 'Not entered yet' : u.hpSource || 'Equipment record']);
+        else if (s.key === 'distance') rows.push([s.name, u.distanceSource || 'This source']);
+        else if (s.key === 'rate' && fuel) rows.push([s.name, `${fuel.name}, ${fuel.source}`]);
+        else rows.push([s.name, x[s.key]?.how === 'source' ? 'This source' : 'Factor set']);
+      }
+      for (const mod of x.modifiers ?? []) rows.push([modifierOf(mod.id)?.name ?? mod.id, 'This source']);
+      // Renewable diesel and zero-emission sources are compared against conventional diesel.
+      if (x.baselineRate != null) rows.push(['Diesel Baseline', `${x.baselineRate.toLocaleString('en-US')} ${set.co2Unit}, ${set.name}`]);
+      $('v-rows').replaceChildren(
+        ...rows.map(([k, v]) => {
+          const d = document.createElement('div');
+          d.className = 'bcn-ghg-eq__row';
+          const dt = document.createElement('dt');
+          dt.textContent = k;
+          const dd = document.createElement('dd');
+          dd.textContent = v;
+          d.append(dt, dd);
+          return d;
+        }),
+      );
+      const setBtn = $<HTMLElement>('v-set');
+      setBtn.setAttribute('data-ghg-open-factor', set.id);
+      const lab = setBtn.querySelector('.esa-button__label');
+      if (lab) lab.textContent = set.name;
+    }
+
+    // ── EDIT ──
+    function paint() {
+      if (!c) return;
+      const strip = buildStrip(tpl, itemsFor(c, { input: true, add: true, names: { setName: setName(c) } }));
+      strip.querySelectorAll<HTMLElement>('[data-slot]').forEach((p) => p.classList.toggle('is-selected', p.dataset.slot === slot));
+      $('e-strip').replaceChildren(strip);
+    }
+
+    /** A candidate card: the piece it would place, where it comes from, and (for a
+     *  value typed here) its input, always present so selecting never reflows. */
+    function card(opts: { piece: { value: string; label: string; kind: string }; from: string; selected: boolean; onPick?: () => void; input?: { value: number | null; suffix: string; onInput: (v: number | null) => void } }) {
+      const b = document.createElement('div');
+      b.className = 'bcn-ghg-eq__cand';
+      b.setAttribute('role', 'option');
+      b.setAttribute('aria-selected', String(opts.selected));
+      b.tabIndex = 0;
+      const strip = buildStrip(tpl, [{ ...opts.piece }]);
+      const from = document.createElement('span');
+      from.className = 'bcn-ghg-eq__cand-from';
+      from.textContent = opts.from;
+      b.append(strip, from);
+      if (opts.input) {
+        const f = document.createElement('esa-text-field') as Field;
+        f.setAttribute('size', 'sm');
+        f.setAttribute('type', 'number');
+        f.setAttribute('inputmode', 'decimal');
+        f.setAttribute('suffix', opts.input.suffix);
+        f.setAttribute('aria-label', opts.from);
+        f.value = opts.input.value === null ? '' : String(opts.input.value);
+        f.addEventListener('focusin', () => !opts.selected && opts.onPick?.());
+        f.addEventListener('input', () => opts.input!.onInput(n(f.value)));
+        b.append(f);
+      }
+      b.addEventListener('click', (e) => {
+        if ((e.target as HTMLElement).closest('esa-text-field')) return;
+        opts.onPick?.();
+      });
+      b.addEventListener('keydown', (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), opts.onPick?.()));
+      return b;
+    }
+    const pieceOf = (x: Composition, key: SlotKey, value: number | null, kind: string) => ({
+      value: fmt(value, digitsFor(x, key)),
+      label: key === 'rate' ? factorSetOf(x.factorSetId)?.co2Unit ?? '' : methodOf(x.measure).slots.find((s) => s.key === key)?.label ?? '',
+      kind: value === null ? 'missing' : kind,
+    });
+
+    /** The chooser for the selected piece. Its frame keeps one height for every piece. */
+    function choose(s: string | null) {
+      slot = s;
+      paint();
+      if (!c) return;
+      const body = $('chooser-body');
+      body.replaceChildren();
+      const x = c;
+      const grid = document.createElement('div');
+      grid.className = 'bcn-ghg-eq__cands';
+      const name = $('chooser-name');
+
+      if (!s) {
+        name.textContent = 'Select a piece of the equation';
+        return;
+      }
+      if (s === 'hp') {
+        name.textContent = 'Horsepower';
+        grid.append(
+          card({
+            piece: pieceOf(x, 'hp', x.hp.value, 'known'),
+            from: 'Rated horsepower, on the equipment record',
+            selected: true,
+            input: { value: x.hp.value, suffix: 'hp', onInput: (v) => ((x.hp.value = v), paint()) },
+          }),
+        );
+        const from = document.createElement('esa-select') as Field;
+        from.setAttribute('size', 'sm');
+        from.setAttribute('label', 'From');
+        from.options = ['Contractor submittal', 'CARB DOORS', 'Manufacturer specification'].map((v) => ({ value: v, label: v }));
+        from.value = hpSource || (null as unknown as string);
+        from.addEventListener('change', (e) => (hpSource = String((e as CustomEvent).detail?.value ?? '')));
+        body.append(grid, from);
+        return;
+      }
+      if (s === 'lf' || s === 'rate') {
+        const set = factorSetOf(x.factorSetId);
+        name.textContent = s === 'lf' ? 'Load Factor' : 'CO2 Factor';
+        const setSel = document.createElement('esa-select') as Field;
+        setSel.setAttribute('size', 'sm');
+        setSel.setAttribute('label', 'Factor set');
+        const unit = methodOf(x.measure).rateUnit;
+        setSel.options = FACTOR_SETS.filter((f) => f.co2Unit === unit).map((f) => ({ value: f.id, label: f.name }));
+        setSel.value = x.factorSetId ?? (null as unknown as string);
+        setSel.addEventListener('change', (e) => {
+          const v = String((e as CustomEvent).detail?.value ?? '');
+          const ns = factorSetOf(v);
+          x.factorSetId = v;
+          if (x.lf.how === 'factor-set') x.lf.value = ns?.loadFactor ?? null;
+          if (x.rate.how === 'factor-set') x.rate.value = ns?.co2 ?? null;
+          choose(s);
+        });
+        const fromSet = s === 'lf' ? set?.loadFactor ?? null : set?.co2 ?? null;
+        const el = x[s];
+        grid.append(
+          card({
+            piece: pieceOf(x, s, fromSet, 'known'),
+            from: set ? `Factor set, ${set.source}` : 'Factor set',
+            selected: el.how === 'factor-set',
+            onPick: () => ((x[s] = { value: fromSet, how: 'factor-set' }), choose(s)),
+          }),
+          card({
+            piece: pieceOf(x, s, el.how === 'source' ? el.value : null, 'adjusted'),
+            from: 'This source',
+            selected: el.how === 'source',
+            onPick: () => ((x[s] = { value: el.how === 'source' ? el.value : null, how: 'source' }), choose(s)),
+            input: {
+              value: el.how === 'source' ? el.value : null,
+              suffix: s === 'lf' ? '' : set?.co2Unit ?? '',
+              onInput: (v) => {
+                x[s] = { value: v, how: 'source' };
+                paint();
+                // Keep the card's piece in step without rebuilding (the input keeps focus).
+                const card = grid.children[1] as HTMLElement;
+                const p = card.querySelector('.bcn-eq__piece');
+                if (p) {
+                  p.className = p.className.replace(/bcn-eq__piece--\w+/, `bcn-eq__piece--${v === null ? 'missing' : 'adjusted'}`);
+                  p.querySelector('.bcn-eq__value')!.textContent = fmt(v, digitsFor(x, s));
+                }
+              },
+            },
+          }),
+        );
+        body.append(setSel, grid);
+        return;
+      }
+      if (s === 'distance') {
+        const slotDef = methodOf(x.measure).slots.find((d) => d.key === 'distance')!;
+        name.textContent = slotDef.name;
+        x.distance ??= { value: null, how: 'source' };
+        grid.append(
+          card({
+            piece: { value: fmt(x.distance.value, 1), label: slotDef.label, kind: x.distance.value === null ? 'missing' : 'assumed' },
+            from: current?.distanceSource || 'Standing distance for this source',
+            selected: true,
+            input: {
+              value: x.distance.value,
+              suffix: 'mi',
+              onInput: (v) => {
+                x.distance = { value: v, how: 'source' };
+                paint();
+              },
+            },
+          }),
+        );
+        body.append(grid);
+        return;
+      }
+      if (s === 'activity') {
+        const m = methodOf(x.measure);
+        const slotDef = m.slots.find((d) => d.key === 'activity')!;
+        name.textContent = `${slotDef.name}, per Document`;
+        grid.append(card({ piece: { value: 'daily', label: slotDef.label, kind: 'input' }, from: 'Read from each source document', selected: true }));
+        const miss = document.createElement('esa-select') as Field;
+        miss.setAttribute('size', 'sm');
+        miss.setAttribute('label', 'When a report gives none');
+        miss.options = [{ value: '', label: 'Leave it for review' }, ...data.assumptions.map((a) => ({ value: a.id, label: a.name }))];
+        miss.value = whenMissing;
+        miss.addEventListener('change', (e) => (whenMissing = String((e as CustomEvent).detail?.value ?? '')));
+        body.append(grid, miss);
+        return;
+      }
+      if (s === 'add') {
+        name.textContent = 'Add a Modifier';
+        const list = addableModifiers(x);
+        for (const def of list) {
+          grid.append(
+            card({
+              piece: { value: fmt(def.value, 2), label: def.label, kind: 'known' },
+              from: def.name,
+              selected: false,
+              onPick: () => {
+                x.modifiers = [...(x.modifiers ?? []), { id: def.id, value: def.value, how: 'source' }];
+                choose(`mod:${def.id}`);
+              },
+            }),
+          );
+        }
+        if (!list.length) {
+          const none = document.createElement('p');
+          none.className = 'bcn-ghg-eq__muted';
+          none.textContent = `${methodOf(x.measure).name} allows no other modifiers.`;
+          body.append(none);
+          return;
+        }
+        body.append(grid);
+        return;
+      }
+      if (s.startsWith('mod:')) {
+        const id = s.slice(4);
+        const mod = (x.modifiers ?? []).find((m) => m.id === id);
+        const def = modifierOf(id);
+        name.textContent = def?.name ?? id;
+        if (!mod) return choose(null);
+        grid.append(
+          card({
+            piece: { value: fmt(mod.value, 2), label: def?.label ?? id, kind: 'known' },
+            from: def?.definition ?? '',
+            selected: true,
+            input: {
+              value: mod.value,
+              suffix: '×',
+              onInput: (v) => {
+                if (v === null) return;
+                mod.value = v;
+                paint();
+              },
+            },
+          }),
+        );
+        const remove = document.createElement('div');
+        remove.className = 'bcn-ghg-eq__remove';
+        const btn = $<HTMLElement>('remove-proto').cloneNode(true) as HTMLElement;
+        btn.hidden = false;
+        btn.querySelector('button')?.addEventListener('click', () => {
+          x.modifiers = (x.modifiers ?? []).filter((m) => m.id !== id);
+          choose(null);
+        });
+        remove.append(btn);
+        body.append(grid, remove);
+      }
+    }
+
+    function fillForm(u: Unit) {
+      c = standingOf(u);
+      hpSource = u.hpSource ?? '';
+      whenMissing = u.whenMissing ?? '';
+      $('f-method').value = c.measure;
+      $('f-type').value = u.type;
+      $('f-contractor').value = u.contractorId;
+      $('f-fuel').value = u.fuel;
+      $('f-tier').value = u.tier || (null as unknown as string);
+      $('f-onsite').value = u.onSiteFrom;
+      choose(c.hp.value === null && c.measure === 'hours' ? 'hp' : null);
+    }
+
+    // Fuel drives the CO2 factor: renewable diesel and zero emission take a fuel set and
+    // compare against the class set's diesel factor; other fuels burn at the class set's.
+    $('f-fuel').addEventListener('change', (e) => {
+      if (!c) return;
+      const fuel = String((e as CustomEvent).detail?.value ?? '');
+      const fs = factorSetOf(fuelSetFor(fuel) ?? null);
+      const cls = factorSetOf(c.factorSetId);
+      if (c.rate.how === 'factor-set') c.rate = { value: fs?.co2 ?? cls?.co2 ?? null, how: 'factor-set' };
+      c.baselineRate = fs ? cls?.co2 ?? null : null;
+      paint();
+    });
+
+    function fill(u: Unit) {
+      $('title').textContent = u.id;
+      $('badge').hidden = u.horsepower !== null || methodForUnit(factorSetOf(u.factorSetId)?.co2Unit) !== 'hours';
+      fillView(u);
+      fillForm(u);
+      dialog.requestUpdate();
+    }
+
+    function setMode(mode: Mode) {
+      $('view').hidden = mode !== 'view';
+      $('foot-view').hidden = mode !== 'view';
+      $('form').hidden = mode !== 'edit';
+      $('foot-edit').hidden = mode !== 'edit';
+    }
+
+    function open(unitId: string, mode: Mode = 'view') {
+      const u = data.units.find((x) => x.id === unitId);
+      if (!u) return;
+      current = u;
+      openedInEdit = mode === 'edit';
+      fill(u);
+      setMode(mode);
+      if (!dialog.open) dialog.show();
+    }
+
+    // The method changes the equation's shape: its slots, its factor set kind, and the
+    // modifiers it allows (others drop off).
+    $('f-method').addEventListener('change', (e) => {
+      const v = String((e as CustomEvent).detail?.value ?? '') as MethodId;
+      if (!c || !METHODS.some((m) => m.id === v) || v === c.measure) return;
+      const m = methodOf(v);
+      const set = FACTOR_SETS.find((f) => f.co2Unit === m.rateUnit);
+      c.measure = v;
+      c.factorSetId = set?.id ?? null;
+      c.lf = { value: set?.loadFactor ?? null, how: 'factor-set' };
+      c.rate = { value: set?.co2 ?? null, how: 'factor-set' };
+      c.modifiers = (c.modifiers ?? []).filter((mod) => m.modifiers.includes(mod.id));
+      choose(null);
+    });
+    // Pieces of the stage are the controls.
+    $('e-strip').addEventListener('click', (e) => {
+      const p = (e.target as HTMLElement).closest<HTMLElement>('[data-slot]');
+      if (!p || p.dataset.slot === 'result') return;
+      choose(p.dataset.slot ?? null);
+    });
+
+    function save() {
+      if (!current || !c) return;
+      const x = c;
+      const m = methodOf(x.measure);
+      for (const s of m.slots) {
+        if (s.key !== 'activity' && x[s.key].value === null) return choose(s.key);
+      }
+      Object.assign(current, {
+        type: String($('f-type').value || current.type),
+        contractorId: String($('f-contractor').value || current.contractorId),
+        fuel: String($('f-fuel').value || current.fuel),
+        tier: String($('f-tier').value || current.tier),
+        onSiteFrom: String($('f-onsite').value || current.onSiteFrom),
+        horsepower: x.measure === 'hours' ? x.hp.value : current.horsepower,
+        hpSource: hpSource || undefined,
+        factorSetId: x.factorSetId,
+        lfOverride: x.lf.how === 'source' ? x.lf.value ?? undefined : undefined,
+        co2Override: x.rate.how === 'source' ? x.rate.value ?? undefined : undefined,
+        whenMissing: whenMissing || undefined,
+        modifiers: (x.modifiers ?? []).map(({ id, value }) => ({ id, value })),
+        method: x.measure === methodForUnit(factorSetOf(x.factorSetId)?.co2Unit) ? undefined : x.measure,
+        distance: x.distance?.value ?? undefined,
+        fuelSetId: fuelSetFor(String($('f-fuel').value || current.fuel)),
+      });
+      document.dispatchEvent(new CustomEvent('ghg:equipment-saved', { detail: { unitId: current.id, horsepower: current.horsepower } }));
+      document.dispatchEvent(new CustomEvent('ghg:source-saved', { detail: { unitId: current.id, standing: standingOf(current), setName: setName(x) } }));
+      if (openedInEdit) dialog.close();
+      else {
+        fill(current);
+        setMode('view');
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const trigger = e.composedPath().find(
+        (node): node is HTMLElement => node instanceof HTMLElement && node.hasAttribute('data-ghg-open-equipment'),
+      );
+      if (!trigger) return;
+      e.preventDefault();
+      open(trigger.getAttribute('data-ghg-open-equipment') ?? '', trigger.dataset.ghgMode === 'edit' ? 'edit' : 'view');
+    });
+    document.addEventListener('ghg:open-equipment', (e) => {
+      const d = (e as CustomEvent<{ unitId: string; mode?: Mode }>).detail;
+      if (d?.unitId) open(d.unitId, d.mode === 'edit' ? 'edit' : 'view');
+    });
+    // Horsepower added from Edit Calculation's "Add to the equipment record".
+    document.addEventListener('ghg:equipment-saved', (e) => {
+      const d = (e as CustomEvent<{ unitId: string; horsepower: number | null }>).detail;
+      const u = data.units.find((x) => x.id === d?.unitId);
+      if (u && d.horsepower != null) u.horsepower = d.horsepower;
+    });
+
+    $('edit').addEventListener('click', () => setMode('edit'));
+    $('save').addEventListener('click', save);
+    $('form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      save();
+    });
+    $('cancel').addEventListener('click', () => {
+      if (openedInEdit || !current) dialog.close();
+      else {
+        fill(current);
+        setMode('view');
+      }
+    });
+    dialog.addEventListener('close', (e) => {
+      if (e.target !== dialog) return;
+      dialog.classList.remove('is-under');
+      current = null;
+    });
+  }
+</script>
+
+<style>
+  /* The legos set their own display; inside this panel `hidden` must always win. */
+  .bcn-ghg-eq :global([hidden]) { display: none !important; }
+
+  /* Wide enough for a full equation with a modifier and the "+" on one row. */
+  .bcn-ghg-eq__dialog { --side-dialog-width: 760px; }
+  /* Stacked under the factor panel: the panel slides aside to peek out (the lego's own
+     eased inset transition). BcnGhgFactorPanel toggles the class. */
+  .bcn-ghg-eq__dialog.is-under { --side-dialog-inset: 44px; }
+
+  .bcn-ghg-eq__head { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  .bcn-ghg-eq__title { margin: 0; color: var(--color-content-default); }
+  .bcn-ghg-eq__heading { margin: 0; color: var(--color-content-default); }
+
+  .bcn-ghg-eq__facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-300) var(--spacing-400);
+  }
+  .bcn-ghg-eq__val {
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+
+  /* The equation on a sunken band: read view at strip size, edit view at stage size. */
+  .bcn-ghg-eq__band,
+  .bcn-ghg-eq__stage {
+    display: flex;
+    justify-content: safe center;
+    overflow-x: auto;
+    padding: var(--spacing-400) var(--spacing-200);
+    border: 1px solid var(--color-border-default-subtle);
+    border-radius: var(--radius-300);
+    background: var(--color-background-elevation-sunken);
+  }
+  .bcn-ghg-eq__band :global(.bcn-eq) { --_term-min: 3.5rem; }
+  .bcn-ghg-eq__stage :global(.bcn-eq) {
+    --_strip-h: 52px;
+    --_term-min: 4.25rem;
+  }
+  .bcn-ghg-eq__stage :global(.bcn-eq__piece) { padding: 0 var(--spacing-150); }
+  .bcn-ghg-eq__stage :global(.bcn-eq__value) { font-size: 1rem; line-height: 1.3rem; }
+  .bcn-ghg-eq__stage :global(.bcn-eq__label) { font-size: 0.625rem; line-height: 0.9rem; }
+  .bcn-ghg-eq__stage :global(.bcn-eq__op) { inline-size: 24px; font-size: 1rem; color: var(--color-content-default-secondary); }
+  .bcn-ghg-eq__stage :global([data-slot]) { cursor: pointer; }
+  .bcn-ghg-eq__stage :global([data-slot='result']) { cursor: default; }
+  /* The "+ add modifier" piece: the action that adds a modifier, in the brand ink on
+     a dashed outline (a slot waiting for a piece). */
+  .bcn-ghg-eq__stage :global(.bcn-eq__piece--add) {
+    color: var(--color-content-brand);
+    outline: 1px dashed var(--color-content-brand);
+    outline-offset: -4px;
+  }
+  .bcn-ghg-eq__stage :global(.bcn-eq__piece--add .bcn-eq__value) {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-ghg-eq__stage :global(.bcn-eq__piece--add .bcn-eq__label) {
+    color: var(--color-content-brand);
+  }
+  .bcn-ghg-eq__stage :global(.bcn-eq__piece--add:hover) {
+    background: color-mix(in srgb, var(--color-content-brand) 8%, white);
+  }
+  .bcn-ghg-eq__stage :global(.is-selected) { box-shadow: inset 0 0 0 2px var(--color-background-brand); }
+
+  /* Where each piece comes from. */
+  .bcn-ghg-eq__rows {
+    margin: 0;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-300);
+    background: var(--color-background-elevation-raised);
+  }
+  .bcn-ghg-eq__rows :global(.bcn-ghg-eq__row) {
+    display: grid;
+    grid-template-columns: 9rem minmax(0, 1fr);
+    gap: var(--spacing-300);
+    padding: var(--spacing-200) var(--spacing-300);
+    font-size: 0.8125rem;
+  }
+  .bcn-ghg-eq__rows :global(.bcn-ghg-eq__row + .bcn-ghg-eq__row) { border-block-start: 1px solid var(--color-border-default-subtle); }
+  .bcn-ghg-eq__rows :global(dt) { font-weight: var(--typography-font-weight-medium); color: var(--color-content-default); }
+  .bcn-ghg-eq__rows :global(dd) { margin: 0; color: var(--color-content-default-secondary); }
+  .bcn-ghg-eq__none, .bcn-ghg-eq__muted { margin: 0; font-size: 0.8125rem; color: var(--color-content-default-secondary); }
+
+  /* The chooser: one fixed frame for every piece, so selecting never resizes it. */
+  .bcn-ghg-eq__chooser {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-250);
+    block-size: 17rem;
+    overflow-y: auto;
+    padding: var(--spacing-300);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-300);
+    background: var(--color-background-elevation-raised);
+  }
+  .bcn-ghg-eq__chooser-name { margin: 0; font-size: 0.875rem; font-weight: var(--typography-font-weight-semibold); color: var(--color-content-default); }
+  .bcn-ghg-eq__chooser-body { display: flex; flex-direction: column; gap: var(--spacing-250); }
+  .bcn-ghg-eq__chooser-body :global(.bcn-ghg-eq__cands) {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+    gap: var(--spacing-200);
+  }
+  .bcn-ghg-eq__chooser-body :global(.bcn-ghg-eq__cand) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-150);
+    padding: var(--spacing-200) var(--spacing-250);
+    border: 1px solid var(--color-border-default-subtle);
+    border-radius: var(--radius-200);
+    cursor: pointer;
+  }
+  .bcn-ghg-eq__chooser-body :global(.bcn-ghg-eq__cand[aria-selected='true']) {
+    border-color: var(--color-background-brand);
+    box-shadow: 0 0 0 1px var(--color-background-brand);
+  }
+  .bcn-ghg-eq__chooser-body :global(.bcn-ghg-eq__cand esa-text-field) { align-self: stretch; }
+  .bcn-ghg-eq__chooser-body :global(.bcn-ghg-eq__cand-from) { font-size: 0.75rem; color: var(--color-content-default-secondary); }
+
+  .bcn-ghg-eq__details summary {
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-eq__details[open] summary { margin-block-end: var(--spacing-300); }
+  .bcn-ghg-eq__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-300);
+    align-items: start;
+  }
+  .bcn-ghg-eq__foot { width: 100%; }
+</style>

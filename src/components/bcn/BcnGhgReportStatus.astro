@@ -1,0 +1,33 @@
+---
+// <BcnGhgReportStatus> — a daily report's status badge, beside the page's H1 (Andy,
+// 2026-12-01). Needs Review and Ready to Finalize are both rendered; BcnGhgReportDetails'
+// script shows the one that matches BcnGhgEstimate's readiness as gaps are filled.
+//
+// bcn-lego-checked: the badge IS esa-badge; this only owns which one shows.
+import EsaBadge from '@esa/ecology/esa-badge.astro';
+import { STATUS_LABEL } from '../../data/ghg-emissions';
+import type { ReportStatus } from '../../data/ghg-emissions';
+
+interface Props {
+  status: ReportStatus;
+}
+const { status } = Astro.props;
+---
+
+{status === 'locked' ? (
+  <EsaBadge variant="neutral" size="sm" value={STATUS_LABEL.locked} />
+) : (
+  <span class="bcn-ghg-status">
+    <span data-ghg-status-when="needs-look" hidden={status !== 'needs-look' ? true : undefined}>
+      <EsaBadge variant="warning" size="sm" value={STATUS_LABEL['needs-look']} />
+    </span>
+    <span data-ghg-status-when="ready" hidden={status !== 'ready' ? true : undefined}>
+      <EsaBadge variant="info" size="sm" value={STATUS_LABEL.ready} />
+    </span>
+  </span>
+)}
+
+<style>
+  .bcn-ghg-status { display: inline-flex; }
+  [data-ghg-status-when][hidden] { display: none; }
+</style>
