@@ -93,7 +93,7 @@ export function scheduleEdit(schedule: ScheduleRevision, r: Review, file: string
   const all = [...r.open, ...r.matched];
   const change = (field: string, before: string, after: string): Change => ({ field, before, after });
   return {
-    action: 'Added',
+    action: 'Published',
     record: 'Schedule',
     recordId: schedule.id,
     name: schedule.name,
@@ -151,6 +151,6 @@ export function carryOver(plan: MitigationPlan, last: ScheduleRevision, next: Sc
     after = saved.plan;
     edits.push(...saved.edits);
   }
-  edits.push({ action: 'Added', record: 'Revision', recordId: next.id, name: next.name, habitats: [], changes: [{ field: 'Carried Over From', before: '', after: last.name }] });
+  edits.push({ action: 'Made Current', record: 'Revision', recordId: next.id, name: next.name, habitats: [], changes: [{ field: 'Carried Over From', before: '', after: last.name }] });
   return { plan: after, edits };
 }

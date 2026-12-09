@@ -1,7 +1,7 @@
 ---
-// <BcnMitigationYearTable> — one row per year: acres newly needed, the deficit carried in,
-// how much of the total is covered, and the difference. With a comparison on, the columns
-// become New Acres Needed and Difference under each schedule, and the change between them.
+// <BcnMitigationYearTable> — one row per year: Acres Needed, Acres Available, and the Deficit,
+// the same words as each year's card. With a comparison on, the columns become Acres Needed
+// and Deficit under each schedule, and the change between them.
 // A year opens its card in <BcnMitigationYearList>. Also owns the CSV behind any
 // [data-mitigation-export] button, since the file is this table.
 //
@@ -22,7 +22,7 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
 <script>
   import { STATUS_LABEL } from '../../data/comp-mitigation';
   import type { PlanYear } from '../../data/comp-mitigation';
-  import { acresUnit, badges, current, escapeHtml, plain, signed, subscribe, tone } from './comp-mitigation-store';
+  import { acresUnit, badges, current, deficit, escapeHtml, signed, subscribe, tone } from './comp-mitigation-store';
   import type { Comparison, MitigationResult } from './comp-mitigation-store';
 
   const root = document.querySelector<HTMLElement>('[data-mitigation-year-table]')!;
@@ -32,23 +32,23 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
   const yearCell = (y: PlanYear) =>
     `<th scope="row"><button type="button" class="bcn-myt__year" data-year="${y.year}">${y.year}</button></th>`;
   const num = (value: string, cls = '') => `<td class="bcn-myt__num ${cls}">${value}</td>`;
-  const difference = (y: PlanYear) => num(y.needed ? `${signed(y.difference)} ac` : '–', tone(y.difference));
+  // The same three words as each year's card: Acres Needed, Acres Available, Deficit.
+  const deficitCell = (y: PlanYear) => num(deficit(y), y.difference < 0 ? 'is-negative' : '');
 
   function planTable({ years }: MitigationResult): string {
     const rows = years.map((y) => {
       const width = y.needed ? (y.covered / y.needed) * 100 : 0;
       const meter = y.needed ? (y.covered < y.needed ? 'is-short' : 'is-full') : '';
       return `<tr>${yearCell(y)}
-        ${num(acresUnit(y.newNeed))}
-        ${num(acresUnit(y.priorDeficit), y.priorDeficit ? 'is-negative' : '')}
+        ${num(acresUnit(y.needed))}
         <td><span class="bcn-myt__meter ${meter}" aria-hidden="true"><span style="inline-size:${width.toFixed(2)}%"></span></span>
-          <span class="bcn-myt__covered">${y.needed ? `${plain(y.covered)} / ${plain(y.needed)} ac` : '0 ac needed'}</span></td>
-        ${difference(y)}
+          <span class="bcn-myt__covered">${acresUnit(y.available)}</span></td>
+        ${deficitCell(y)}
         ${num(y.habitatsNeeding ? `${y.habitatsInDeficit} of ${y.habitatsNeeding}` : '–')}
         <td>${badge[y.status]}</td></tr>`;
     });
-    return `<thead><tr><th scope="col">Year</th><th scope="col" class="bcn-myt__num">New Acres Needed</th><th scope="col" class="bcn-myt__num">Prior Deficit</th>
-      <th scope="col" class="bcn-myt__wide">Acres Covered</th><th scope="col" class="bcn-myt__num">Difference</th>
+    return `<thead><tr><th scope="col">Year</th><th scope="col" class="bcn-myt__num">Acres Needed</th>
+      <th scope="col" class="bcn-myt__wide">Acres Available</th><th scope="col" class="bcn-myt__num">Deficit</th>
       <th scope="col" class="bcn-myt__num">Habitats in Deficit</th><th scope="col">Status</th></tr></thead><tbody>${rows.join('')}</tbody>`;
   }
 
@@ -58,13 +58,13 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
       const change = y.difference - other.difference;
       const started = y.needed || other.needed;
       return `<tr>${yearCell(y)}
-        ${num(acresUnit(other.newNeed))}${num(acresUnit(y.newNeed))}
-        ${difference(other)}${difference(y)}
+        ${num(acresUnit(other.needed))}${num(acresUnit(y.needed))}
+        ${deficitCell(other)}${deficitCell(y)}
         ${num(started ? `${signed(change)} ac` : '–', `bcn-myt__change ${tone(change)}`)}
         <td>${badge[y.status]}</td></tr>`;
     });
     const pair = `<th scope="col" class="bcn-myt__num">${escapeHtml(older.name)}</th><th scope="col" class="bcn-myt__num">${escapeHtml(newer.name)}</th>`;
-    return `<thead><tr class="bcn-myt__groups"><th scope="col" rowspan="2">Year</th><th scope="colgroup" colspan="2"><span>New Acres Needed</span></th><th scope="colgroup" colspan="2"><span>Difference</span></th>
+    return `<thead><tr class="bcn-myt__groups"><th scope="col" rowspan="2">Year</th><th scope="colgroup" colspan="2"><span>Acres Needed</span></th><th scope="colgroup" colspan="2"><span>Deficit</span></th>
       <th scope="col" rowspan="2" class="bcn-myt__num">Change</th><th scope="col" rowspan="2">Status</th></tr><tr>${pair}${pair}</tr></thead><tbody>${rows.join('')}</tbody>`;
   }
 
@@ -81,13 +81,13 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
 
   function csv({ years, comparison }: MitigationResult): string {
     const head = comparison
-      ? ['Year', `New Acres Needed (${comparison.older.name})`, `New Acres Needed (${comparison.newer.name})`, `Difference (${comparison.older.name})`, `Difference (${comparison.newer.name})`, 'Change', 'Status']
-      : ['Year', 'New Acres Needed', 'Prior Deficit', 'Acres Covered', 'Difference', 'Habitats in Deficit', 'Status'];
+      ? ['Year', `Acres Needed (${comparison.older.name})`, `Acres Needed (${comparison.newer.name})`, `Deficit (${comparison.older.name})`, `Deficit (${comparison.newer.name})`, 'Change', 'Status']
+      : ['Year', 'Acres Needed', 'Acres Available', 'Deficit', 'Habitats in Deficit', 'Status'];
     const body = years.map((y) => {
       const o = comparison?.before.get(y.year);
       return o
-        ? [y.year, o.newNeed, y.newNeed, o.difference, y.difference, y.difference - o.difference, STATUS_LABEL[y.status]]
-        : [y.year, y.newNeed, y.priorDeficit, y.covered, y.difference, y.habitatsInDeficit, STATUS_LABEL[y.status]];
+        ? [y.year, o.needed, y.needed, -o.difference, -y.difference, y.difference - o.difference, STATUS_LABEL[y.status]]
+        : [y.year, y.needed, y.available, -y.difference, y.habitatsInDeficit, STATUS_LABEL[y.status]];
     });
     return [head, ...body].map((row) => row.join(',')).join('\n');
   }

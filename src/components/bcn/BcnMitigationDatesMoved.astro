@@ -1,0 +1,99 @@
+---
+// <BcnMitigationDatesMoved> — after Make Current, the mitigation sites whose construction
+// start moved stay on the Plan tab: each site's dates under both revisions, the Year Available
+// its groups went from and to, and every group as a link to its editor. Dismiss hides it.
+// Reads `moved` in comp-mitigation-store; shows nothing when there is none.
+//
+// bcn-lego-checked: the frame is esa-card with its header and actions slots, Dismiss an
+// esa-button, +N lists ride esa-popover through namesHtml. The rows are built at runtime from
+// the store, which esa-card's compile-time body can't do, so the table is plain markup styled
+// as BcnMitigationCurrentDialog's site table, which this list continues.
+import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaCard from '@esa/ecology/esa-card.astro';
+---
+
+<section data-mitigation-dates-moved hidden>
+  <EsaCard padding="compact">
+    <!-- esa-card drops its actions slot once the header slot is used, so Dismiss rides the header. -->
+    <div slot="header" class="repel" data-gap="md">
+      <h3 class="bcn-mdm__title" data-mdm="title"></h3>
+      <EsaButton variant="secondary" appearance="soft" size="sm" data-mdm="dismiss">Dismiss</EsaButton>
+    </div>
+    <table class="bcn-mdm__table" data-mdm="table"></table>
+  </EsaCard>
+</section>
+
+<script>
+  import { current, dismissMoved, escapeHtml, subscribe } from './comp-mitigation-store';
+
+  const root = document.querySelector<HTMLElement>('[data-mitigation-dates-moved]')!;
+  const $ = (name: string) => root.querySelector<HTMLElement>(`[data-mdm="${name}"]`)!;
+
+  subscribe(({ moved, revision, revisions, editable }) => {
+    root.hidden = !moved.length;
+    if (!moved.length) return;
+    const last = revisions[1]?.name ?? '';
+    $('title').textContent = `Dates Moved in ${revision.name}`;
+    const groups = (list: readonly { id: string; name: string }[]) =>
+      list.map((g) => (editable ? `<button type="button" class="bcn-mdm__link" data-group="${escapeHtml(g.id)}">${escapeHtml(g.name)}</button>` : `<span>${escapeHtml(g.name)}</span>`)).join('');
+    const year = (was: number, now: number) => (was === now ? String(now) : `${was} <span aria-label="to">→</span> ${now}`);
+    $('table').innerHTML = `<thead><tr><th scope="col">Site</th><th scope="col">Habitat Groups</th><th scope="col">Start in ${escapeHtml(last)}</th><th scope="col">Start in ${escapeHtml(revision.name)}</th><th scope="col">Year Available</th></tr></thead><tbody>${moved
+      .map((m) => `<tr><th scope="row">${escapeHtml(m.site)}</th><td class="bcn-mdm__groups">${groups(m.groups)}</td><td>${m.before ?? '–'}</td><td>${m.after ?? '–'}</td><td>${year(m.was, m.year)}</td></tr>`)
+      .join('')}</tbody>`;
+  });
+
+  $('dismiss').addEventListener('click', () => dismissMoved());
+  root.addEventListener('click', (e) => {
+    const id = (e.target as HTMLElement).closest<HTMLElement>('[data-group]')?.dataset.group;
+    if (id && current().plan.groups.some((g) => g.id === id)) {
+      document.dispatchEvent(new CustomEvent('bcn:mitigation-edit-record', { detail: { type: 'Habitat Group', id } }));
+    }
+  });
+</script>
+
+<style is:global>
+  .bcn-mdm__title {
+    margin: 0;
+    font: inherit;
+    color: var(--color-content-default);
+  }
+  .bcn-mdm__table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    line-height: 1.35;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-content-default);
+  }
+  .bcn-mdm__table :is(th, td) {
+    padding: 8px;
+    text-align: start;
+    vertical-align: top;
+    font-weight: inherit;
+    border-block-end: 1px solid var(--color-border-default-subtle);
+  }
+  .bcn-mdm__table tr > :first-child {
+    padding-inline-start: 0;
+  }
+  .bcn-mdm__table thead th {
+    font-weight: var(--typography-font-weight-semibold);
+    border-block-end: 2px solid var(--color-border-default-strong);
+  }
+  .bcn-mdm__groups > * {
+    display: block;
+  }
+  .bcn-mdm__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    text-align: start;
+    color: var(--color-content-brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
+  }
+  [data-mitigation-dates-moved][hidden] {
+    display: none;
+  }
+</style>

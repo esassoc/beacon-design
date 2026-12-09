@@ -51,6 +51,8 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   const $ = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-mcd="${name}"]`)!;
   const dialog = $<Dialog>('dialog');
   let years: SiteYear[] = [];
+  /** Each row's construction start under the last revision and the next. */
+  let dates: { before: string | null; after: string | null }[] = [];
   const selects = () => [...root.querySelectorAll<Choice>('[data-site-year]')];
 
   document.addEventListener('bcn:mitigation-make-current', () => {
@@ -58,6 +60,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     if (!next) return;
     const moved = movedSites(plan, revision, next);
     years = moved.flatMap((m) => m.years);
+    dates = moved.flatMap((m) => m.years.map(() => ({ before: m.before, after: m.after })));
 
     dialog.heading = `Make ${next.name} Current`;
     for (const [key, r] of [['next', next], ['last', revision]] as const) {
@@ -65,10 +68,10 @@ import EsaButton from '@esa/ecology/esa-button.astro';
       $(`${key}-date`).textContent = r.published ?? '–';
     }
     $('sites-section').hidden = !years.length;
-    $('sites').innerHTML = `<thead><tr><th scope="col">Site</th><th scope="col">Habitat Groups</th><th scope="col">Start in ${escapeHtml(revision.name)}</th><th scope="col">Start in ${escapeHtml(next.name)}</th><th scope="col">Year Available</th></tr></thead><tbody>${moved
+    $('sites').innerHTML = `<thead><tr><th scope="col">Site</th><th scope="col">Habitat Groups</th><th scope="col">Start in ${escapeHtml(revision.name)}</th><th scope="col">Start in ${escapeHtml(next.name)}</th><th scope="col">Year Available in ${escapeHtml(revision.name)}</th><th scope="col">Year Available</th></tr></thead><tbody>${moved
       .flatMap((m) =>
         m.years.map(
-          (y) => `<tr><th scope="row">${escapeHtml(y.site)}</th><td>${namesHtml(`Habitat Groups at ${y.site}`, y.groups)}</td><td>${m.before ?? '–'}</td><td>${m.after ?? '–'}</td>
+          (y) => `<tr><th scope="row">${escapeHtml(y.site)}</th><td>${namesHtml(`Habitat Groups at ${y.site}`, y.groups)}</td><td>${m.before ?? '–'}</td><td>${m.after ?? '–'}</td><td>${y.year}</td>
             <td><esa-select size="sm" data-site-year="${escapeHtml(y.key)}" aria-label="Year Available for ${escapeHtml(y.site)}, ${y.year}"></esa-select></td></tr>`,
         ),
       )
@@ -84,7 +87,10 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   $('cancel').addEventListener('click', () => dialog.close());
   $('confirm').addEventListener('click', () => {
     const { next } = current();
-    makeCurrent(Object.fromEntries(selects().flatMap((s, i) => years[i].groups.map((g) => [g.id, Number(s.value)]))));
+    const chosen = selects().map((s) => Number(s.value));
+    // What moved stays on the Plan tab afterward, the year each site's groups went from and to.
+    const rows = years.map((y, i) => ({ site: y.site, before: dates[i].before, after: dates[i].after, was: y.year, year: chosen[i], groups: y.groups }));
+    makeCurrent(Object.fromEntries(years.flatMap((y, i) => y.groups.map((g) => [g.id, chosen[i]]))), rows);
     dialog.close();
     toast(`${next!.name} Is Current`, 'success');
   });
@@ -119,10 +125,10 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     border-block-end: 2px solid var(--color-border-default-strong);
   }
   .bcn-mcd__table.is-sites thead th:nth-child(2) {
-    inline-size: 38%;
+    inline-size: 30%;
   }
   .bcn-mcd__table.is-sites thead th:nth-child(n + 3) {
-    inline-size: 132px;
+    inline-size: 116px;
   }
   .bcn-mcd__heading {
     margin: var(--spacing-600) 0 var(--spacing-200);

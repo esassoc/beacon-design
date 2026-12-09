@@ -3,7 +3,8 @@
 // schedule that is not current yet, or undo making one current. Both ask first;
 // comp-mitigation-store does the work and records it in Activity.
 //
-// Opens on document 'bcn:mitigation-remove-schedule' and 'bcn:mitigation-undo-current'.
+// Opens on document 'bcn:mitigation-remove-schedule' and 'bcn:mitigation-undo-current', and on
+// 'bcn:mitigation-first-edit' { revision, run } before the first save after Make Current.
 // Mounted once. The shell is esa-confirm-dialog.
 ---
 
@@ -41,6 +42,12 @@
       undoCurrent();
       toast(`${undo.name} Is Current`, 'success');
     });
+  });
+
+  // The first save after Make Current ends Undo Make Current, so it asks once.
+  document.addEventListener('bcn:mitigation-first-edit', (e) => {
+    const { revision, run: then } = (e as CustomEvent<{ revision: string; run: () => void }>).detail;
+    ask(`Save the First Edit to ${revision}?`, `This is the first edit to ${revision}. Undo Make Current will no longer be available.`, 'Save', 'default', then);
   });
 
   confirm.addEventListener('confirm', () => run());

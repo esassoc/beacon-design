@@ -32,7 +32,7 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
 <script>
   import '@esa/ecology/esa-popover';
   import type { HabitatYear, PlanYear, SourceAcres } from '../../data/comp-mitigation';
-  import { acres, acresUnit, badges, current, escapeHtml, meterHtml, namesHtml, plain, signed, subscribe, tone } from './comp-mitigation-store';
+  import { acres, acresUnit, badges, current, deficit, escapeHtml, meterHtml, namesHtml, plain, signed, subscribe, tone } from './comp-mitigation-store';
   import type { MitigationResult } from './comp-mitigation-store';
 
   const root = document.querySelector<HTMLElement>('[data-mitigation-year-list]')!;
@@ -112,8 +112,8 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     const other = r.comparison?.before.get(y.year);
     const change = other ? y.difference - other.difference : 0;
     const summary = `${CHEVRON}<span class="bcn-myl__year">${y.year}</span>${badge[y.status]}
-      <span class="bcn-myl__facts">${fact('Acres Needed', acresUnit(y.needed))}${fact('Acres Covered', acresUnit(y.covered))}
-      ${fact('Difference', y.needed ? `${signed(y.difference)} ac` : '–', tone(y.difference))}
+      <span class="bcn-myl__facts">${fact('Acres Needed', acresUnit(y.needed))}${fact('Acres Available', acresUnit(y.available))}
+      ${fact('Deficit', deficit(y), y.difference < 0 ? 'is-negative' : '')}
       ${other ? fact('Change', y.needed || other.needed ? `${signed(change)} ac` : '–', tone(change)) : ''}</span>`;
     return `<details class="bcn-myl__card" id="year-${y.year}" data-year="${y.year}" ${open.has(y.year) ? 'open' : ''}><summary>${summary}</summary>${body(y, r)}</details>`;
   }

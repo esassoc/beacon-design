@@ -140,6 +140,8 @@ export interface PlanYear {
   priorDeficit: number;
   needed: number;
   covered: number;
+  /** Every habitat's Acres Available, a surplus included. */
+  available: number;
   /** Sum of habitat deficits, as a negative number. A surplus never offsets another habitat. */
   difference: number;
   habitatsNeeding: number;
@@ -157,6 +159,11 @@ export const STATUS_LABEL: Record<YearStatus, string> = {
 
 export const LANDS = ['Other Lands', 'CDFW Lands'] as const;
 export const PERMITS = ['Incidental Take Permit', 'Biological Opinion', 'Environmental Impact Report'] as const;
+/**
+ * Where a credit's acres come from besides the plan's own sites, which the Source list adds
+ * from the data. The glossary's "None" is for habitats, not credits.
+ */
+export const CREDIT_SOURCES = ['Mitigation Bank', 'Third-Party Procurement'] as const;
 
 // Whole-acre inputs times 1.1 leave float dust; a hundredth of an acre is plenty.
 export const tidy = (n: number) => Math.round(n * 100) / 100;
@@ -338,6 +345,7 @@ export function planYears(plan: MitigationPlan, schedule: ScheduleRevision, habi
       priorDeficit: sum((r) => r.priorDeficit),
       needed,
       covered: sum((r) => r.covered),
+      available: sum((r) => r.available),
       difference: tidy(short.reduce((s, r) => s + r.difference, 0)),
       habitatsNeeding: rows.filter((r) => r.needed > 0).length,
       habitatsInDeficit: short.length,

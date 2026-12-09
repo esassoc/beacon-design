@@ -5,7 +5,8 @@ import { habitatName, shortName, supplyOf, tidy } from '../data/comp-mitigation'
 import type { AcresByYear, Credit, Habitat, HabitatGroup, LandCover, MitigationPlan, Site } from '../data/comp-mitigation';
 
 export type RecordType = 'Habitat' | 'Site' | 'Habitat Group' | 'Credit' | 'Eligibility' | 'Schedule' | 'Revision';
-export type Action = 'Added' | 'Changed' | 'Deleted';
+/** A record's own verbs, then a revision's: the words on the button that did it. */
+export type Action = 'Added' | 'Changed' | 'Deleted' | 'Published' | 'Made Current' | 'Undid Make Current' | 'Removed';
 
 export interface Change {
   field: string;

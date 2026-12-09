@@ -17,6 +17,7 @@ import BcnMitigationRevisionConfirm from '../../components/bcn/BcnMitigationRevi
 import BcnMitigationScheduleDialog from '../../components/bcn/BcnMitigationScheduleDialog.astro';
 import BcnMitigationYearList from '../../components/bcn/BcnMitigationYearList.astro';
 import BcnMitigationYearTable from '../../components/bcn/BcnMitigationYearTable.astro';
+import BcnMitigationDatesMoved from '../../components/bcn/BcnMitigationDatesMoved.astro';
 import BcnPreviewLock from '../../components/bcn/BcnPreviewLock.astro';
 import BcnRevisionPicker from '../../components/bcn/BcnRevisionPicker.astro';
 import { REVISIONS } from '../../data/comp-mitigation';
@@ -74,13 +75,16 @@ const TRACKING = [
       <BcnRevisionPicker revisions={REVISIONS} mark={{ glyph: 'sun', color: 'orange', style: 'fill' }} />
     </span>
     <EsaButton slot="utilities" variant="secondary" appearance="soft" size="sm" icon="download" data-mitigation-export>Export</EsaButton>
-    <EsaButton slot="utilities" variant="secondary" appearance="soft" size="sm" data-mitigation-undo>Undo Make Current</EsaButton>
+    <esa-tooltip slot="utilities" position="below" align="end" data-mitigation-undo-tip>
+      <EsaButton variant="secondary" appearance="soft" size="sm" data-mitigation-undo>Undo Make Current</EsaButton>
+    </esa-tooltip>
     <EsaButton slot="utilities" variant="secondary" appearance="soft" size="sm" data-mitigation-remove><span data-mitigation-next="Remove"></span></EsaButton>
     <EsaButton slot="utilities" variant="secondary" appearance="soft" size="sm" icon="upload" data-mitigation-update>Update Schedule</EsaButton>
     <EsaButton slot="utilities" variant="primary" size="sm" data-mitigation-make-current><span data-mitigation-next="Make Current"></span></EsaButton>
 
     <esa-tab-layout id="mitigation-tabs" data-app-palette appearance="underline">
       <section slot="panel-0" class="stack" data-gap="md" aria-label="Plan">
+        <BcnMitigationDatesMoved />
         <BcnMitigationFilterBar />
         <BcnMitigationYearTable />
         <BcnMitigationYearList />
@@ -99,6 +103,7 @@ const TRACKING = [
 
 <script>
   import '@esa/ecology/esa-tab-layout';
+  import '@esa/ecology/esa-tooltip';
   import { look } from '../../lib/app-look';
   import { current, subscribe, update } from '../../components/bcn/comp-mitigation-store';
 
@@ -125,6 +130,7 @@ const TRACKING = [
   const makeCurrentButton = button('make-current');
   const removeButton = button('remove');
   const undoButton = button('undo');
+  const undoTip = document.querySelector<HTMLElement>('[data-mitigation-undo-tip]')!;
   for (const [el, event] of [[updateButton, 'update-schedule'], [makeCurrentButton, 'make-current'], [removeButton, 'remove-schedule'], [undoButton, 'undo-current']] as const) {
     el.addEventListener('click', () => document.dispatchEvent(new CustomEvent(`bcn:mitigation-${event}`)));
   }
@@ -134,11 +140,13 @@ const TRACKING = [
     const { revision } = (e as CustomEvent<{ revision: string }>).detail;
     if (revision !== current().state.revision) update({ revision });
   });
-  subscribe(({ state, revisions, next, undo, editable }) => {
+  subscribe(({ state, revision, revisions, next, undo, editable }) => {
     updateButton.style.display = editable && !next ? '' : 'none';
     makeCurrentButton.style.display = editable && next ? '' : 'none';
     removeButton.style.display = editable && next ? '' : 'none';
-    undoButton.style.display = undo && !next ? '' : 'none';
+    // The first edit to the new revision ends Undo Make Current; the hint says so before it does.
+    undoTip.style.display = undo && !next ? '' : 'none';
+    undoTip.setAttribute('text', `Available until the first edit to ${revision.name}`);
     document.querySelector('[data-mitigation-next="Make Current"]')!.textContent = `Make ${next?.name ?? ''} Current`;
     document.querySelector('[data-mitigation-next="Remove"]')!.textContent = `Remove ${next?.name ?? ''}`;
     const list = JSON.stringify(revisions.map(({ id, name, published }) => ({ id, name, published })));

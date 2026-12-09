@@ -45,6 +45,18 @@ export interface MitigationResult {
   /** Those after the View filter. */
   years: PlanYear[];
   comparison: Comparison | null;
+  /** Sites whose construction start moved when this revision was made current, until dismissed. */
+  moved: readonly MovedDate[];
+}
+
+/** A site whose start moved on Make Current, and the Year Available its groups went from and to. */
+export interface MovedDate {
+  site: string;
+  before: string | null;
+  after: string | null;
+  was: number;
+  year: number;
+  groups: readonly { id: string; name: string }[];
 }
 
 /** One plan under two schedules, the older one first whichever is current. */
@@ -69,6 +81,8 @@ interface Kept {
   current: string;
   /** Id of the revision that was current before, while making this one current can be undone. */
   undo?: string;
+  /** The dates that moved when a revision was made current, kept until dismissed. */
+  moved?: { revision: string; rows: readonly MovedDate[] };
   /** Plans and histories that have moved on from the starting data, by revision. */
   edited: Readonly<Record<string, Edited>>;
 }
@@ -148,6 +162,7 @@ function compute(): MitigationResult {
     shown,
     years: state.view === 'all' ? shown : shown.filter((y) => y.status === state.view),
     comparison,
+    moved: kept.moved?.revision === state.revision ? kept.moved.rows : [],
   };
 }
 
@@ -194,12 +209,27 @@ export function addSchedule(schedule: ScheduleRevision, edit: Edit): void {
 }
 
 /** Make the new schedule the current revision, starting from today's plan. */
-export function makeCurrent(years: Readonly<Record<string, number>>): void {
+export function makeCurrent(years: Readonly<Record<string, number>>, moved: readonly MovedDate[] = []): void {
   const next = nextNow();
   if (!next) return;
   const { plan, edits } = carryOver(heldBy(kept.current).plan, scheduleOf(kept.current), next, years);
-  keep({ ...kept, undo: kept.current, current: next.id, edited: { ...kept.edited, [next.id]: { plan, history: entries(edits) } } });
+  keep({ ...kept, undo: kept.current, current: next.id, moved: moved.length ? { revision: next.id, rows: moved } : undefined, edited: { ...kept.edited, [next.id]: { plan, history: entries(edits) } } });
   update({ revision: next.id, compare: '', view: 'all' });
+}
+
+/** Hide the dates that moved, once each has been looked at. */
+export function dismissMoved(): void {
+  keep({ ...kept, moved: undefined });
+  publish();
+}
+
+/**
+ * Run a save, asking once first when it is the first edit since Make Current, since it ends
+ * Undo Make Current. BcnMitigationRevisionConfirm asks.
+ */
+export function confirmFirstEdit(revision: string, run: () => void): void {
+  if (!kept.undo) return run();
+  document.dispatchEvent(new CustomEvent('bcn:mitigation-first-edit', { detail: { revision, run } }));
 }
 
 /** Add an entry to a revision's history without touching its plan. */
@@ -212,7 +242,7 @@ function note(id: string, edit: Edit): Kept['edited'] {
 export function removeSchedule(): void {
   const next = nextNow();
   if (!next) return;
-  const edited = note(kept.current, { action: 'Deleted', record: 'Schedule', recordId: next.id, name: next.name, habitats: [], changes: [] });
+  const edited = note(kept.current, { action: 'Removed', record: 'Schedule', recordId: next.id, name: next.name, habitats: [], changes: [] });
   keep({ ...kept, schedules: kept.schedules.filter((s) => s.id !== next.id), edited });
   update({ revision: kept.current, compare: '', view: 'all' });
 }
@@ -222,8 +252,11 @@ export function undoCurrent(): void {
   const { current: id, undo } = kept;
   if (!undo) return;
   const [from, to] = [scheduleOf(id).name, scheduleOf(undo).name];
-  const { [id]: _, ...edited } = note(undo, { action: 'Deleted', record: 'Revision', recordId: id, name: from, habitats: [], changes: [{ field: 'Current Revision', before: from, after: to }] });
-  keep({ ...kept, undo: undefined, current: undo, edited });
+  // Every event stays: what the undone revision logged, Made Current among it, goes back with the undo.
+  const { [id]: undone, ...rest } = kept.edited;
+  const { plan, history } = heldBy(undo);
+  const undid: Edit = { action: 'Undid Make Current', record: 'Revision', recordId: id, name: from, habitats: [], changes: [{ field: 'Current Revision', before: from, after: to }] };
+  keep({ ...kept, undo: undefined, moved: undefined, current: undo, edited: { ...rest, [undo]: { plan, history: [...entries([undid]), ...(undone?.history ?? []), ...history] } } });
   update({ revision: undo, compare: id, view: 'all' });
 }
 
@@ -244,6 +277,11 @@ export const acresUnit = (n: number): string => (n === 0 ? EMPTY : `${number(n)}
 export const signed = (n: number): string => (n === 0 ? '0' : `${n < 0 ? '−' : '+'}${number(Math.abs(n))}`);
 export const tone = (n: number): string => (n < 0 ? 'is-negative' : n > 0 ? 'is-positive' : '');
 export const plain = number;
+/**
+ * A year's Deficit: its habitats' deficits added up, where a surplus never offsets another
+ * habitat. Named apart from a habitat's Difference, which can be a surplus.
+ */
+export const deficit = (y: Pick<PlanYear, 'needed' | 'difference'>): string => (!y.needed ? EMPTY : `${number(Math.abs(y.difference))} ac`);
 
 /** 2026-12-04 2:12 PM */
 export function dateTime(at: string): string {

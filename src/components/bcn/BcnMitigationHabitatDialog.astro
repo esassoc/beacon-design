@@ -103,7 +103,7 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
   import { assignedByYear, creditUsed, saveAssigned, siteName } from '../../lib/comp-mitigation-edit';
   import { look } from '../../lib/app-look';
   import { toast } from '../../lib/snackbar';
-  import { acresUnit, changeHtml, current, dateTime, escapeHtml, meterHtml, namesHtml, plain, save, signed, subscribe, tone } from './comp-mitigation-store';
+  import { acresUnit, changeHtml, confirmFirstEdit, current, dateTime, escapeHtml, meterHtml, namesHtml, plain, save, signed, subscribe, tone } from './comp-mitigation-store';
 
   type Dialog = HTMLElement & { open: boolean; show(): void; close(): void };
   type Field = HTMLElement & { value: string; errorText: string };
@@ -137,13 +137,24 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     /** Already assigned, starting this year and starting in any other. */
     now: number;
     others: number;
+    /** Where the others sit: acres starting in each other year. */
+    elsewhere: { year: number; acres: number }[];
   }
   function source(plan: MitigationPlan, s: { id: string; acres: number; yearAvailable: number | null }): Source {
     const byYear = assignedByYear(plan, habitat, s.id);
     const now = byYear[year] ?? 0;
     const sum = Object.values(byYear).reduce((a, b) => a + b, 0);
-    return { id: s.id, acres: s.acres, yearAvailable: s.yearAvailable, now, others: Math.round((sum - now) * 100) / 100 };
+    const elsewhere = Object.entries(byYear).map(([y, acres]) => ({ year: Number(y), acres })).filter((x) => x.year !== year && x.acres > 0);
+    return { id: s.id, acres: s.acres, yearAvailable: s.yearAvailable, now, others: Math.round((sum - now) * 100) / 100, elsewhere };
   }
+  /** Acres of a source this habitat can still take, given what is typed for this year. */
+  const leftOf = (s: Source) => {
+    const typedNow = typed[s.id] !== undefined && !errorIn(s) ? acresTyped(typed[s.id]) : s.now;
+    return Math.max(0, Math.round((s.acres - s.others - typedNow) * 100) / 100);
+  };
+  /** "0 ac", then each year the other acres start in, as a link to it. */
+  const leftHtml = (s: Source) =>
+    `<span data-left="${s.id}">${plain(leftOf(s))} ac</span>${s.elsewhere.map((x) => `<button type="button" class="bcn-mhd__link" data-go-year="${x.year}">${plain(x.acres)} ac in ${x.year}</button>`).join('')}`;
   const groupsOf = (plan: MitigationPlan) => plan.groups.filter((g) => g.members.some((m) => m.habitat === habitat));
   const creditsOf = (plan: MitigationPlan) => plan.credits.filter((c) => c.habitat === habitat);
   const sourcesOf = (plan: MitigationPlan) => [...groupsOf(plan), ...creditsOf(plan)].map((s) => source(plan, s));
@@ -201,7 +212,9 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     if ((s.yearAvailable ?? 0) > year) return num('–');
     // A repaint while open (a group or credit just added) keeps what was typed.
     const value = typed[s.id] ?? String(s.now);
-    return `<td class="bcn-mhd__assign"><esa-text-field size="sm" inputmode="decimal" suffix="ac" data-source="${s.id}" aria-label="Acres from ${escapeHtml(name)}" value="${escapeHtml(value)}"></esa-text-field></td>`;
+    // Nothing left and nothing here: every acre starts in another year, so there is nothing to type.
+    const spent = s.acres - s.others <= 0 && !s.now;
+    return `<td class="bcn-mhd__assign"><esa-text-field size="sm" inputmode="decimal" suffix="ac" data-source="${s.id}" aria-label="Acres from ${escapeHtml(name)}" value="${escapeHtml(spent ? '' : value)}" ${spent ? 'disabled placeholder="–"' : ''}></esa-text-field></td>`;
   }
 
   function paintMain(): void {
@@ -209,13 +222,13 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     const groups = groupsOf(plan);
     const credits = creditsOf(plan);
     $('groups').innerHTML = groups.length
-      ? `<thead><tr>${th('Group', false)}${th('Habitats', false)}${th('Acres')}${th('Year Available')}${th('Other Years')}${th('Assign')}</tr></thead><tbody>${groups
+      ? `<thead><tr>${th('Group', false)}${th('Habitats', false)}${th('Acres')}${th('Year Available')}${th('Left to Assign')}${th('Assign')}</tr></thead><tbody>${groups
           .map((g) => {
             const s = source(plan, g);
             const site = plan.sites.find((x) => x.id === g.site)!;
             const others = g.members.filter((m) => m.habitat !== habitat).map((m) => plan.habitats.find((h) => h.id === m.habitat)!).map((h) => ({ name: shortName(h), short: h.species }));
             return `<tr><th scope="row"><span class="bcn-mhd__name">${escapeHtml(g.name)}</span>${siteName(site) === g.name ? '' : `<span class="bcn-mhd__sub">${escapeHtml(siteName(site))}</span>`}</th>
-              <td class="bcn-mhd__members">${others.length ? namesHtml(`Also in ${g.name}`, others) : '–'}</td>${num(acresUnit(s.acres))}${num(String(g.yearAvailable))}${num(acresUnit(s.others))}${assignCell(s, g.name)}</tr>`;
+              <td class="bcn-mhd__members">${others.length ? namesHtml(`Also in ${g.name}`, others) : '–'}</td>${num(acresUnit(s.acres))}${num(String(g.yearAvailable))}<td class="bcn-mhd__num bcn-mhd__left">${leftHtml(s)}</td>${assignCell(s, g.name)}</tr>`;
           })
           .join('')}</tbody>`
       : none(1);
@@ -347,6 +360,10 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
       .map((x) => `<tr><th scope="row">${x.from === x.to ? x.from : `${x.from}–${x.to}`}</th>${editable ? num(`${signed(x.before)} ac`, 'bcn-mhd__quiet') : ''}${cell(x.after)}</tr>`)
       .join('')}</tbody>`;
 
+    for (const s of sourcesOf(plan)) {
+      const left = root.querySelector(`[data-left="${s.id}"]`);
+      if (left) left.textContent = `${plain(leftOf(s))} ac`;
+    }
     for (const c of creditsOf(after)) {
       const used = creditUsed(c);
       root.querySelector(`[data-used="${c.id}"]`)!.textContent = acresUnit(used);
@@ -394,20 +411,30 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     root.querySelector('.bcn-mhd__item[aria-current]')?.scrollIntoView({ block: 'nearest' });
   }
 
-  /** False when a field can't be saved; the first one takes focus. */
-  function commit(): boolean {
-    const { plan } = current();
+  /**
+   * Save, then go on. False when a field can't be saved; the first one takes focus. The first
+   * save after Make Current asks first, and goes on only once confirmed.
+   */
+  function commit(then: () => void): boolean {
+    const { plan, revision } = current();
     const bad = sourcesOf(plan).find((s) => errorIn(s));
     if (bad) {
       root.querySelector<Field>(`[data-source="${bad.id}"]`)?.focus();
       return false;
     }
     const saved = draft(plan);
-    typed = {};
-    if (saved.edits.length) {
-      save(saved);
-      toast('Changes Saved', 'success');
+    if (!saved.edits.length) {
+      typed = {};
+      then();
+      return true;
     }
+    const name = `${shortName(find(plan)!)} ${year}`;
+    confirmFirstEdit(revision.name, () => {
+      typed = {};
+      save(saved);
+      toast(`${name} Saved`, 'success');
+      then();
+    });
     return true;
   }
 
@@ -464,8 +491,13 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     field.errorText = errorIn(source(current().plan, [...groupsOf(current().plan), ...creditsOf(current().plan)].find((s) => s.id === field.dataset.source)!));
     paintRail();
   });
+  // Left to Assign names the years the rest of a group's acres start in; each goes to that year.
+  root.querySelector('.bcn-mhd__main')!.addEventListener('click', (e) => {
+    const to = (e.target as HTMLElement).closest<HTMLElement>('.bcn-mhd__link')?.dataset.goYear;
+    if (to) leave({ habitat, year: Number(to) });
+  });
   $('save').addEventListener('click', () => {
-    if (commit()) dialog.close();
+    commit(() => dialog.close());
   });
   $('cancel').addEventListener('click', () => {
     typed = {};
@@ -476,8 +508,8 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     if (e.target === dialog && dirty()) leave(null);
   });
   $('prompt-save').addEventListener('click', () => {
-    if (commit()) proceed();
-    else prompt.close();
+    prompt.close();
+    commit(proceed);
   });
   $('prompt-discard').addEventListener('click', proceed);
   $('prompt-cancel').addEventListener('click', () => prompt.close());
@@ -488,7 +520,7 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
   root.querySelectorAll<HTMLElement>('[data-add]').forEach((b) =>
     b.addEventListener('click', () => {
       before = new Set(sourcesOf(current().plan).map((s) => s.id));
-      document.dispatchEvent(new CustomEvent('bcn:mitigation-edit-record', { detail: { type: b.dataset.add, habitat } }));
+      document.dispatchEvent(new CustomEvent('bcn:mitigation-edit-record', { detail: { type: b.dataset.add, habitat, year } }));
     }),
   );
 
@@ -868,6 +900,23 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
   }
   .bcn-mhd__sub {
     margin-block-start: 2px;
+  }
+  /* bcn-lego-checked: an inline year link inside a table cell; esa-button's link variant carries
+     button padding and height that break the cell's line, as in BcnMitigationYearList's year links. */
+  .bcn-mhd__left > * {
+    display: block;
+  }
+  .bcn-mhd__link {
+    margin-block-start: 2px;
+    margin-inline-start: auto;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--color-content-brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    cursor: pointer;
   }
   .bcn-mhd__sub,
   .bcn-mhd__quiet {

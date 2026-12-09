@@ -4,12 +4,17 @@
 // are src/lib/comp-mitigation-edit.ts; a save writes through comp-mitigation-store, so the
 // grids, the Plan tab and the history follow it.
 //
-// Opens on document 'bcn:mitigation-edit-record' { type, id?, habitat? }. Mounted once.
-// `habitat` comes from the habitat dialog: a new group or credit for that habitat, filled in.
+// Opens on document 'bcn:mitigation-edit-record' { type, id?, habitat?, year? }. Mounted once.
+// `habitat` and `year` come from the habitat dialog: that habitat joins an existing group or a
+// new one, or gets a new credit assigned in that year, all filled in.
 //
-// bcn-lego-checked: the shell is esa-side-dialog, the delete prompt esa-confirm-dialog, and
-// every field an esa-text-field, esa-select or esa-checkbox-group, built at runtime because
-// one shell serves five record types. The CSS is the two-column field row.
+// Below the fields, What Changes lists the habitats whose Difference the save would move, so
+// an edit to a group, site or habitat never changes the plan unseen.
+//
+// bcn-lego-checked: the shell is esa-side-dialog, the delete prompt esa-confirm-dialog, the
+// join/new switch esa-button-toggle, and every field an esa-text-field, esa-select or
+// esa-checkbox-group, built at runtime because one shell serves five record types. The CSS is
+// the two-column field row, the section headings and the What Changes table.
 import EsaButton from '@esa/ecology/esa-button.astro';
 ---
 
@@ -19,7 +24,15 @@ import EsaButton from '@esa/ecology/esa-button.astro';
       <h2 class="bcn-mrp__title typography-title" data-mrp="title"></h2>
       <div class="bcn-mrp__name" data-mrp="name"></div>
     </div>
-    <form class="stack" data-gap="md" data-mrp="form" novalidate></form>
+    <div class="stack" data-gap="md">
+      <esa-button-toggle size="sm" data-mrp="mode" hidden></esa-button-toggle>
+      <form class="stack" data-gap="md" data-mrp="form" novalidate></form>
+      <section data-mrp="impact" hidden>
+        <h3 class="bcn-mrp__section">What Changes</h3>
+        <p class="bcn-mrp__line" data-mrp="impact-line"></p>
+        <table class="bcn-mrp__table" data-mrp="impact-table"></table>
+      </section>
+    </div>
     <div slot="footer" class="repel" data-gap="md">
       <span data-mrp="delete-slot"><EsaButton variant="danger" appearance="soft" data-mrp="delete">Delete</EsaButton></span>
       <span class="cluster bcn-mrp__actions" data-gap="xs">
@@ -32,29 +45,31 @@ import EsaButton from '@esa/ecology/esa-button.astro';
 </div>
 
 <script>
+  import '@esa/ecology/esa-button-toggle';
   import '@esa/ecology/esa-checkbox-group';
   import '@esa/ecology/esa-confirm-dialog';
   import '@esa/ecology/esa-select';
   import '@esa/ecology/esa-side-dialog';
   import '@esa/ecology/esa-text-field';
-  import { LANDS, LAND_COVERS, PERMITS, YEARS, habitatName, shortName } from '../../data/comp-mitigation';
+  import { CREDIT_SOURCES, LANDS, LAND_COVERS, PERMITS, YEARS, habitatName, habitatYears, shortName } from '../../data/comp-mitigation';
   import type { Credit, GoverningPermit, Habitat, HabitatGroup, LandCover, Lands, MitigationPlan, Site } from '../../data/comp-mitigation';
   import {
     checkCredit, checkEligibility, checkGroup, checkHabitat, checkSite, creditUsed, deleteCredit, deleteGroup, deleteSite, inGroups,
-    saveCredit, saveEligibility, saveGroup, saveHabitat, saveSite, siteName,
+    saveAssigned, saveCredit, saveEligibility, saveGroup, saveHabitat, saveSite, siteName,
   } from '../../lib/comp-mitigation-edit';
   import type { Errors, RecordType, Saved } from '../../lib/comp-mitigation-edit';
   import { look } from '../../lib/app-look';
   import { toast } from '../../lib/snackbar';
-  import { current, plain, save } from './comp-mitigation-store';
+  import { confirmFirstEdit, current, escapeHtml, plain, save, signed, tone } from './comp-mitigation-store';
 
   interface Option {
     label: string;
     value: string;
     disabled?: boolean;
   }
-  type Field = HTMLElement & { value: string | string[]; label: string; options: Option[]; errorText: string; helpText: string; disabled: boolean; suffix: string };
+  type Field = HTMLElement & { value: string | string[]; label: string; options: Option[]; errorText: string; helpText: string; disabled: boolean; required: boolean; suffix: string };
   type Dialog = HTMLElement & { open: boolean; heading: string; message: string; show(): void; close(): void };
+  type Toggle = HTMLElement & { value: string; options: { label: string; value: string }[] };
   interface FieldSpec {
     name: string;
     label: string;
@@ -62,10 +77,15 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     value: string | string[];
     options?: Option[];
     disabled?: boolean;
+    required?: boolean;
     /** Shares a row with the field beside it. */
     half?: boolean;
+    /** A heading above this field, starting a section of the form. */
+    section?: string;
+    help?: string;
   }
   interface Form {
+    title: string;
     name: string;
     fields: FieldSpec[];
     /** The record as typed, checked, and the save it would make. */
@@ -80,27 +100,32 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   const $ = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-mrp="${name}"]`)!;
   const panel = $<Dialog>('panel');
   const confirm = $<Dialog>('confirm');
+  const mode = $<Toggle>('mode');
   const form = $('form');
+  look(mode, 'toggle');
   let open: Form | null = null;
   /** Errors show once a save has been tried, then follow the typing. */
   let tried = false;
 
   const field = (name: string) => form.querySelector<Field>(`[data-field="${name}"]`)!;
+  const has = (name: string) => !!form.querySelector(`[data-field="${name}"]`);
   const str = (name: string) => String(field(name).value ?? '').trim();
   const list = (name: string) => [...((field(name).value as string[]) ?? [])];
   const num = (name: string) => (str(name) === '' ? NaN : Number(str(name).replace(/,/g, '')));
   const opts = (xs: readonly (string | number)[]): Option[] => xs.map((x) => ({ label: String(x), value: String(x) }));
   const byName = (a: Option, b: Option) => a.label.localeCompare(b.label);
+  const join = (a: Saved, b: Saved): Saved => ({ plan: b.plan, edits: [...a.edits, ...b.edits] });
 
   // ── One form per record type ──
   function habitatForm(h: Habitat): Form {
     return {
+      title: 'Edit Habitat',
       name: habitatName(h),
       fields: [
-        { name: 'governingPermit', label: 'Governing Permit', kind: 'select', value: h.governingPermit, options: opts(PERMITS) },
-        { name: 'lands', label: 'Lands', kind: 'select', value: h.lands, options: opts(LANDS) },
-        { name: 'ratio', label: 'Ratio (Acres per Acre of Impact)', kind: 'number', value: String(h.ratio), half: true },
-        { name: 'permitMaximum', label: 'Permit Maximum', kind: 'acres', value: String(h.permitMaximum), half: true },
+        { name: 'governingPermit', label: 'Governing Permit', kind: 'select', value: h.governingPermit, options: opts(PERMITS), required: true },
+        { name: 'lands', label: 'Lands', kind: 'select', value: h.lands, options: opts(LANDS), required: true },
+        { name: 'ratio', label: 'Ratio (Acres per Acre of Impact)', kind: 'number', value: String(h.ratio), half: true, required: true },
+        { name: 'permitMaximum', label: 'Permit Maximum', kind: 'acres', value: String(h.permitMaximum), half: true, required: true },
       ],
       read: (plan) => {
         const next: Habitat = { ...h, governingPermit: str('governingPermit') as GoverningPermit, lands: str('lands') as Lands, ratio: num('ratio'), permitMaximum: num('permitMaximum') };
@@ -109,34 +134,70 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     };
   }
 
+  /** A site lists its habitat groups, so its acres and theirs can be brought down together. */
   function siteForm(plan: MitigationPlan, site?: Site): Form {
     const id = site?.id ?? `site-${Date.now()}`;
+    const groups = plan.groups.filter((g) => g.site === id).sort((a, b) => a.name.localeCompare(b.name));
+    const key = (g: HabitatGroup) => `group:${g.id}`;
     return {
+      title: site ? 'Edit Site' : 'Add Site',
       name: site ? siteName(site) : '',
       fields: [
-        { name: 'name', label: 'Site', kind: 'text', value: site?.name ?? '' },
-        { name: 'landCover', label: 'Land Cover', kind: 'select', value: site?.landCover ?? LAND_COVERS[0], options: opts(LAND_COVERS), half: true },
-        { name: 'acres', label: 'Acres', kind: 'acres', value: site ? String(site.acres) : '', half: true },
+        { name: 'name', label: 'Site', kind: 'text', value: site?.name ?? '', required: true },
+        { name: 'landCover', label: 'Land Cover', kind: 'select', value: site?.landCover ?? LAND_COVERS[0], options: opts(LAND_COVERS), half: true, required: true },
+        { name: 'acres', label: 'Acres', kind: 'acres', value: site ? String(site.acres) : '', half: true, required: true },
+        ...groups.map((g, i): FieldSpec => ({
+          name: key(g), label: g.name, kind: 'acres', value: String(g.acres), required: true, help: `Year Available ${g.yearAvailable}`,
+          section: i === 0 ? 'Habitat Groups at This Site' : undefined,
+        })),
       ],
+      sync: () => {
+        if (!groups.length) return;
+        const total = groups.reduce((sum, g) => sum + (num(key(g)) || 0), 0);
+        field('acres').helpText = `${plain(Math.round(total * 100) / 100)} ac in habitat groups`;
+      },
       read: (now) => {
         const next: Site = { id, name: str('name'), landCover: str('landCover') as LandCover, acres: num('acres') };
-        return { errors: checkSite(now, next), saved: () => saveSite(now, next) };
+        // The site and every group save together, then each is checked against where they all end up.
+        const changed = groups.map((g) => ({ ...g, acres: num(key(g)) }));
+        const saved = changed.reduce((s, g) => join(s, saveGroup(s.plan, g)), saveSite(now, next));
+        const errors: Errors = { ...checkSite(saved.plan, next) };
+        for (const g of changed) {
+          const e = checkGroup(saved.plan, g);
+          if (e.acres) errors[key(g)] = e.acres;
+        }
+        return { errors, saved: () => saved };
       },
       remove: site && ((now) => (inGroups(now, id) ? `${siteName(site)} has habitat groups` : deleteSite(now, id))),
     };
   }
 
+  /** The pinned habitat's land covers, asked when it has none yet: without them it can join no group. */
+  function coverField(): FieldSpec {
+    return { name: 'landCovers', label: 'Land Covers', kind: 'checks', value: [], options: opts(LAND_COVERS), required: true };
+  }
+  /** Saves the land covers first, so the group is checked against them. */
+  function readCovers(now: MitigationPlan, pinned: Habitat, errors: Errors): { base: MitigationPlan; covers: Saved | null } {
+    const picked = list('landCovers') as LandCover[];
+    const e = checkEligibility(now, pinned.id, picked, pinned.cantShare);
+    if (e.landCovers) {
+      errors.landCovers = e.landCovers;
+      return { base: now, covers: null };
+    }
+    const covers = saveEligibility(now, pinned.id, picked, pinned.cantShare);
+    return { base: covers.plan, covers };
+  }
+
   /**
    * `pin` is the habitat the habitat dialog opened this for: it starts checked and stays listed
    * whatever the site, so it is never dropped unseen. One with no land covers yet gets them asked
-   * here too, saved with the group, since without them it can't join any.
+   * here too, saved with the group.
    */
   function groupForm(plan: MitigationPlan, group?: HabitatGroup, pin?: string): Form {
     const id = group?.id ?? `group-${Date.now()}`;
     const pinned = plan.habitats.find((h) => h.id === pin);
     const askCovers = !!pinned && !pinned.landCovers.length;
-    const coversOf = (h: Habitat): readonly string[] =>
-      askCovers && h.id === pin ? (form.querySelector('[data-field="landCovers"]') ? list('landCovers') : []) : h.landCovers;
+    const coversOf = (h: Habitat): readonly string[] => (askCovers && h.id === pin ? (has('landCovers') ? list('landCovers') : []) : h.landCovers);
     const siteOptions = plan.sites.map((s) => ({ label: siteName(s), value: s.id })).sort(byName);
     /** The habitats this site's land cover suits; one that can't join those checked is off. */
     const habitatOptions = (site: string, checked: readonly string[]): Option[] => {
@@ -152,14 +213,15 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     const site = group?.site ?? '';
     const checked = group?.members.map((m) => m.habitat) ?? (pin ? [pin] : []);
     const fields: FieldSpec[] = [
-      { name: 'name', label: 'Group', kind: 'text', value: group?.name ?? '' },
-      { name: 'site', label: 'Site', kind: 'select', value: site, options: siteOptions },
-      { name: 'acres', label: 'Acres', kind: 'acres', value: group ? String(group.acres) : '', half: true },
-      { name: 'yearAvailable', label: 'Year Available', kind: 'select', value: group ? String(group.yearAvailable) : '', options: opts(YEARS), half: true },
+      { name: 'name', label: 'Group', kind: 'text', value: group?.name ?? '', required: true },
+      { name: 'site', label: 'Site', kind: 'select', value: site, options: siteOptions, required: true },
+      { name: 'acres', label: 'Acres', kind: 'acres', value: group ? String(group.acres) : '', half: true, required: true },
+      { name: 'yearAvailable', label: 'Year Available', kind: 'select', value: group ? String(group.yearAvailable) : '', options: opts(YEARS), half: true, required: true },
     ];
-    if (askCovers) fields.push({ name: 'landCovers', label: 'Land Covers', kind: 'checks', value: [], options: opts(LAND_COVERS) });
-    fields.push({ name: 'members', label: 'Habitats', kind: 'checks', value: checked, options: habitatOptions(site, checked) });
+    if (askCovers) fields.push(coverField());
+    fields.push({ name: 'members', label: 'Habitats', kind: 'checks', value: checked, options: habitatOptions(site, checked), required: true });
     return {
+      title: group ? 'Edit Habitat Group' : pin ? 'Add to a Habitat Group' : 'Add Habitat Group',
       name: group?.name ?? (pinned ? habitatName(pinned) : ''),
       fields,
       sync: () => {
@@ -174,18 +236,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
       },
       read: (now) => {
         const errors: Errors = {};
-        // The pinned habitat's land covers save first, so the group is checked against them.
-        let base = now;
-        let covers: Saved | null = null;
-        if (askCovers && pinned) {
-          const picked = list('landCovers') as LandCover[];
-          const e = checkEligibility(now, pinned.id, picked, pinned.cantShare);
-          if (e.landCovers) errors.landCovers = e.landCovers;
-          else {
-            covers = saveEligibility(now, pinned.id, picked, pinned.cantShare);
-            base = covers.plan;
-          }
-        }
+        const { base, covers } = askCovers && pinned ? readCovers(now, pinned, errors) : { base: now, covers: null };
         const next: HabitatGroup = {
           id, name: str('name'), site: str('site'), acres: num('acres'), yearAvailable: num('yearAvailable') || 0,
           // A habitat already in the group keeps its own acres; a new one counts all of them.
@@ -200,39 +251,100 @@ import EsaButton from '@esa/ecology/esa-button.astro';
           .find((h) => !h.landCovers.includes(cover));
         if (misfit && askCovers && misfit.id === pin) errors.landCovers ??= `Select ${cover} for this site`;
         else if (misfit) errors.members ??= `${shortName(misfit)} isn't eligible for ${cover}`;
-        return {
-          errors,
-          saved: () => {
-            const g = saveGroup(base, next);
-            return covers ? { plan: g.plan, edits: [...covers.edits, ...g.edits] } : g;
-          },
-        };
+        return { errors, saved: () => (covers ? join(covers, saveGroup(base, next)) : saveGroup(base, next)) };
       },
       remove: group && ((now) => deleteGroup(now, id)),
     };
   }
 
-  /** `pin` fills in the habitat when the habitat dialog opened this. */
-  function creditForm(plan: MitigationPlan, credit?: Credit, pin?: string): Form {
+  /** The habitat dialog's habitat joins a group that already exists, at a land cover it takes. */
+  function joinForm(plan: MitigationPlan, pin: string): Form {
+    const pinned = plan.habitats.find((h) => h.id === pin)!;
+    const askCovers = !pinned.landCovers.length;
+    const covers = (): readonly string[] => (askCovers ? (has('landCovers') ? list('landCovers') : []) : pinned.landCovers);
+    const groupOptions = (cs: readonly string[]): Option[] =>
+      plan.groups
+        .filter((g) => !g.members.some((m) => m.habitat === pin) && cs.includes(plan.sites.find((s) => s.id === g.site)?.landCover ?? ''))
+        .map((g) => {
+          const clash = g.members.map((m) => plan.habitats.find((h) => h.id === m.habitat)!).find((h) => h.cantShare.includes(pin) || pinned.cantShare.includes(h.id));
+          return { label: clash ? `${g.name} (Can't Share With ${clash.species})` : g.name, value: g.id, disabled: !!clash };
+        })
+        .sort(byName);
+    const fields: FieldSpec[] = askCovers ? [coverField()] : [];
+    fields.push({ name: 'group', label: 'Habitat Group', kind: 'select', value: '', options: groupOptions(covers()), required: true });
+    return {
+      title: 'Add to a Habitat Group',
+      name: habitatName(pinned),
+      fields,
+      sync: () => {
+        const g = field('group');
+        const options = groupOptions(covers());
+        g.options = options;
+        if (str('group') && !options.some((o) => o.value === str('group') && !o.disabled)) g.value = '';
+        const picked = plan.groups.find((x) => x.id === str('group'));
+        g.helpText = picked
+          ? `${plain(picked.acres)} ac, Year Available ${picked.yearAvailable}`
+          : options.length ? '' : covers().length ? 'No groups at these land covers' : 'Select a land cover to see its groups';
+      },
+      read: (now) => {
+        const errors: Errors = {};
+        const { base, covers: saved } = askCovers ? readCovers(now, pinned, errors) : { base: now, covers: null };
+        const g = base.groups.find((x) => x.id === str('group'));
+        if (!g) errors.group = 'Required';
+        return {
+          errors,
+          saved: () => {
+            const joined = saveGroup(base, { ...g!, members: [...g!.members, { habitat: pin }] });
+            return saved ? join(saved, joined) : joined;
+          },
+        };
+      },
+    };
+  }
+
+  /** `pin` and `year` come from the habitat dialog: the habitat filled in, and the acres to assign there. */
+  function creditForm(plan: MitigationPlan, credit?: Credit, pin?: string, year?: number): Form {
     const id = credit?.id ?? `credit-${Date.now()}`;
     const NOT_SET = 'none';
     const pinned = plan.habitats.find((h) => h.id === pin);
+    const assigning = !credit && !!pinned && !!year;
+    // The plan's own sites and the sources its credits already name, then the ones beyond the plan.
+    const ownSources = [...plan.sites.map((s) => s.name), ...plan.credits.map((c) => c.source)].filter((s) => !(CREDIT_SOURCES as readonly string[]).includes(s));
+    const sources = [...new Set([...ownSources.sort((a, b) => a.localeCompare(b)), ...CREDIT_SOURCES])];
+    const fields: FieldSpec[] = [
+      { name: 'source', label: 'Source', kind: 'select', value: credit?.source ?? '', options: opts(sources), required: true },
+      // Acres already used belong to this habitat, so it is fixed until they are taken back.
+      { name: 'habitat', label: 'Habitat', kind: 'select', value: credit?.habitat ?? pin ?? '', options: plan.habitats.map((h) => ({ label: habitatName(h), value: h.id })).sort(byName), disabled: !!credit && creditUsed(credit) > 0, required: true },
+      { name: 'status', label: 'Status', kind: 'select', value: credit?.status ?? 'Targeted', options: opts(['Targeted', 'Purchased']), half: true, required: true },
+      { name: 'acres', label: 'Acres', kind: 'acres', value: credit ? String(credit.acres) : '', half: true, required: true },
+      { name: 'yearAvailable', label: 'Year Available', kind: 'select', value: String(credit?.yearAvailable ?? (assigning ? year : NOT_SET)), options: [{ label: 'Not Set', value: NOT_SET }, ...opts(YEARS)], half: true },
+    ];
+    if (assigning) fields.push({ name: 'assign', label: `Assign in ${year}`, kind: 'acres', value: '', half: true });
     return {
+      title: credit ? 'Edit Credit' : 'Add Credit',
       name: credit ? shortName(plan.habitats.find((h) => h.id === credit.habitat)!) : pinned ? habitatName(pinned) : '',
-      fields: [
-        { name: 'source', label: 'Source', kind: 'text', value: credit?.source ?? '' },
-        // Acres already used belong to this habitat, so it is fixed until they are taken back.
-        { name: 'habitat', label: 'Habitat', kind: 'select', value: credit?.habitat ?? pin ?? '', options: plan.habitats.map((h) => ({ label: habitatName(h), value: h.id })).sort(byName), disabled: !!credit && creditUsed(credit) > 0 },
-        { name: 'status', label: 'Status', kind: 'select', value: credit?.status ?? 'Targeted', options: opts(['Targeted', 'Purchased']), half: true },
-        { name: 'acres', label: 'Acres', kind: 'acres', value: credit ? String(credit.acres) : '', half: true },
-        { name: 'yearAvailable', label: 'Year Available', kind: 'select', value: String(credit?.yearAvailable ?? NOT_SET), options: [{ label: 'Not Set', value: NOT_SET }, ...opts(YEARS)], half: true },
-      ],
+      fields,
       read: (now) => {
         const next: Credit = {
           id, source: str('source'), habitat: str('habitat'), status: str('status') as Credit['status'], acres: num('acres'),
           yearAvailable: str('yearAvailable') === NOT_SET ? null : num('yearAvailable'), assigned: credit?.assigned ?? {},
         };
-        return { errors: checkCredit(now, next), saved: () => saveCredit(now, next) };
+        const errors = checkCredit(now, next);
+        // Assigned in the same save, to the habitat in the year the dialog was on.
+        const assign = assigning && str('assign') !== '' ? num('assign') : 0;
+        if (assigning && assign) {
+          if (!Number.isFinite(assign) || assign < 0) errors.assign = 'Enter acres';
+          else if (next.habitat !== pin) errors.assign = `Only for ${shortName(pinned!)}`;
+          else if (assign > next.acres) errors.assign = `${plain(next.acres || 0)} ac in this credit`;
+          else if ((next.yearAvailable ?? 0) > year!) errors.assign = `Available from ${next.yearAvailable}`;
+        }
+        return {
+          errors,
+          saved: () => {
+            const added = saveCredit(now, next);
+            return assign ? join(added, saveAssigned(added.plan, pin!, year!, { [id]: assign })) : added;
+          },
+        };
       },
       remove: credit && ((now) => deleteCredit(now, id)),
     };
@@ -241,6 +353,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   function eligibilityForm(plan: MitigationPlan, h: Habitat): Form {
     const others = plan.habitats.filter((x) => x.id !== h.id).map((x) => ({ label: shortName(x), value: x.id })).sort(byName);
     return {
+      title: 'Edit Eligibility',
       name: habitatName(h),
       fields: [
         { name: 'landCovers', label: 'Land Covers', kind: 'checks', value: [...h.landCovers], options: opts(LAND_COVERS) },
@@ -259,17 +372,20 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     id?: string;
     /** A new group or credit for this habitat, from the habitat dialog. */
     habitat?: string;
+    /** The year the habitat dialog was on. */
+    year?: number;
   }
 
-  function build({ type, id, habitat: pin }: Open): Form {
+  /** Joining an existing group comes first; a new one is the other choice. */
+  function build({ type, id, habitat: pin, year }: Open, joining: boolean): Form {
     const { plan } = current();
     const habitat = plan.habitats.find((h) => h.id === id)!;
     switch (type) {
       case 'Habitat': return habitatForm(habitat);
       case 'Eligibility': return eligibilityForm(plan, habitat);
       case 'Site': return siteForm(plan, plan.sites.find((s) => s.id === id));
-      case 'Habitat Group': return groupForm(plan, plan.groups.find((g) => g.id === id), pin);
-      case 'Credit': return creditForm(plan, plan.credits.find((c) => c.id === id), pin);
+      case 'Habitat Group': return pin && !id && joining ? joinForm(plan, pin) : groupForm(plan, plan.groups.find((g) => g.id === id), pin);
+      default: return creditForm(plan, plan.credits.find((c) => c.id === id), pin, year);
     }
   }
 
@@ -285,6 +401,8 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     el.setAttribute('size', 'sm');
     if (spec.options) el.options = spec.options;
     if (spec.disabled) el.disabled = true;
+    if (spec.required) el.required = true;
+    if (spec.help) el.helpText = spec.help;
     if (spec.kind === 'acres' || spec.kind === 'number') el.setAttribute('inputmode', 'decimal');
     if (spec.kind === 'acres') {
       el.suffix = 'ac';
@@ -303,27 +421,76 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     return el;
   }
 
+  // ── What Changes: each habitat's Difference, before the save and after it ──
+  const SHOWN = 8;
+  function paintImpact(): void {
+    const box = $('impact');
+    box.hidden = true;
+    if (!open) return;
+    const { plan, revision } = current();
+    const { errors, saved } = open.read(plan);
+    if (Object.keys(errors).length) return;
+    const after = saved().plan;
+    const rows: { name: string; years: number[]; before: number; after: number }[] = [];
+    for (const h of after.habitats) {
+      const was = plan.habitats.find((x) => x.id === h.id);
+      if (!was) continue;
+      const [b, a] = [habitatYears(was, revision, plan), habitatYears(h, revision, after)];
+      const years = YEARS.filter((_, i) => b[i].difference !== a[i].difference);
+      if (!years.length) continue;
+      const i = YEARS.indexOf(years[0]);
+      rows.push({ name: shortName(h), years, before: b[i].difference, after: a[i].difference });
+    }
+    if (!rows.length) return;
+    const all = rows.flatMap((r) => r.years);
+    const [from, to] = [Math.min(...all), Math.max(...all)];
+    $('impact-line').textContent = `Changes ${rows.length === 1 ? '1 habitat' : `${rows.length} habitats`} in ${from}${to > from ? ` to ${to}` : ''}`;
+    rows.sort((x, y) => x.years[0] - y.years[0] || x.name.localeCompare(y.name));
+    const cell = (n: number, cls = '') => `<td class="bcn-mrp__num ${cls}">${signed(n)} ac</td>`;
+    $('impact-table').innerHTML = `<thead><tr><th scope="col">Habitat</th><th scope="col" class="bcn-mrp__num">From</th><th scope="col" class="bcn-mrp__num">Before</th><th scope="col" class="bcn-mrp__num">After</th></tr></thead><tbody>${rows
+      .slice(0, SHOWN)
+      .map((r) => `<tr><th scope="row">${escapeHtml(r.name)}</th><td class="bcn-mrp__num">${r.years[0]}</td>${cell(r.before, 'is-quiet')}${cell(r.after, tone(r.after))}</tr>`)
+      .join('')}${rows.length > SHOWN ? `<tr><td colspan="4" class="is-quiet">${rows.length - SHOWN} More</td></tr>` : ''}</tbody>`;
+    box.hidden = false;
+  }
+
   function showErrors(errors: Errors): void {
     form.querySelectorAll<Field>('[data-field]').forEach((f) => (f.errorText = errors[f.dataset.field!] ?? ''));
   }
-  function finish(saved: Saved, message: string): void {
-    panel.close();
-    if (!saved.edits.length) return;
-    save(saved);
-    toast(message, 'success');
+  /** Save and name what was saved; the first save after Make Current asks first. */
+  function finish(saved: Saved, verb = 'Saved'): void {
+    if (!saved.edits.length) {
+      panel.close();
+      return;
+    }
+    const name = saved.edits.at(-1)!.name;
+    confirmFirstEdit(current().revision.name, () => {
+      panel.close();
+      save(saved);
+      toast(`${name} ${verb}`, 'success');
+    });
   }
 
-  document.addEventListener('bcn:mitigation-edit-record', (e) => {
-    const detail = (e as CustomEvent<Open>).detail;
-    if (!current().editable) return;
-    open = build(detail);
+  let opened: Open | null = null;
+  function render(detail: Open, joining: boolean): void {
+    open = build(detail, joining);
     tried = false;
-    $('title').textContent = `${detail.id ? 'Edit' : 'Add'} ${detail.type}`;
+    $('title').textContent = open.title;
     $('name').textContent = open.name;
     $('delete-slot').hidden = !open.remove;
+    // A habitat from the habitat dialog joins an existing group, or a new one.
+    mode.hidden = !(detail.type === 'Habitat Group' && detail.habitat && !detail.id);
+    mode.value = joining ? 'join' : 'new';
     form.replaceChildren();
     let pair: HTMLElement | null = null;
     for (const spec of open.fields) {
+      if (spec.section) {
+        const h = document.createElement('h3');
+        h.className = 'bcn-mrp__section';
+        h.textContent = spec.section;
+        form.append(h);
+        pair = null;
+      }
       if (!spec.half) pair = null;
       else if (!pair || pair.childElementCount === 2) {
         pair = document.createElement('div');
@@ -333,13 +500,28 @@ import EsaButton from '@esa/ecology/esa-button.astro';
       (pair ?? form).append(control(spec));
     }
     open.sync?.(current().plan);
+    paintImpact();
+  }
+
+  document.addEventListener('bcn:mitigation-edit-record', (e) => {
+    const detail = (e as CustomEvent<Open>).detail;
+    if (!current().editable) return;
+    opened = detail;
+    render(detail, true);
     panel.show();
+  });
+  void customElements.whenDefined('esa-button-toggle').then(() => {
+    mode.options = [{ label: 'Existing Group', value: 'join' }, { label: 'New Group', value: 'new' }];
+  });
+  mode.addEventListener('change', (e) => {
+    if (opened) render(opened, (e as CustomEvent<{ value: string }>).detail.value === 'join');
   });
 
   form.addEventListener('change', () => {
     if (!open) return;
     open.sync?.(current().plan);
     if (tried) showErrors(open.read(current().plan).errors);
+    paintImpact();
   });
   form.addEventListener('submit', (e) => e.preventDefault());
   $('save').addEventListener('click', () => {
@@ -349,7 +531,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     showErrors(errors);
     const first = open.fields.find((f) => errors[f.name]);
     if (first) field(first.name).focus();
-    else finish(saved(), 'Changes Saved');
+    else finish(saved());
   });
   $('cancel').addEventListener('click', () => panel.close());
   $('delete').addEventListener('click', () => {
@@ -368,7 +550,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   });
   confirm.addEventListener('confirm', () => {
     const removed = open?.remove?.(current().plan);
-    if (removed && typeof removed !== 'string') finish(removed, `${removed.edits[0].record} Deleted`);
+    if (removed && typeof removed !== 'string') finish(removed, 'Deleted');
   });
 </script>
 
@@ -391,6 +573,49 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   }
   .bcn-mrp__actions {
     margin-inline-start: auto;
+  }
+  .bcn-mrp__section {
+    margin: var(--spacing-200) 0 0;
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+  }
+  .bcn-mrp__line {
+    margin: var(--spacing-100) 0 var(--spacing-200);
+    font-size: 0.8125rem;
+    color: var(--color-content-default);
+  }
+  .bcn-mrp__table {
+    inline-size: 100%;
+    border-collapse: collapse;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-content-default);
+  }
+  .bcn-mrp__table :is(th, td) {
+    padding: 6px 8px;
+    text-align: start;
+    font-weight: inherit;
+    border-block-end: 1px solid var(--color-border-default-subtle);
+  }
+  .bcn-mrp__table tr > :first-child {
+    padding-inline-start: 0;
+  }
+  .bcn-mrp__table thead th {
+    font-weight: var(--typography-font-weight-semibold);
+    border-block-end: 2px solid var(--color-border-default-strong);
+  }
+  .bcn-mrp__table .bcn-mrp__num {
+    text-align: end;
+  }
+  .bcn-mrp__table .is-quiet {
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-mrp__table .is-negative {
+    color: var(--color-content-utility-danger);
+  }
+  .bcn-mrp__table .is-positive {
+    color: var(--color-content-utility-success);
   }
   [data-mitigation-record-panel] [hidden] {
     display: none;

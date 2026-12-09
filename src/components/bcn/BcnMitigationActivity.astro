@@ -15,6 +15,7 @@ import BcnFilterBar from './BcnFilterBar.astro';
 
 <section class="bcn-mac stack" data-gap="md" data-mitigation-activity aria-label="Activity">
   <BcnFilterBar compact>
+    <esa-filter-dropdown label="Date" size="sm" data-mac-date></esa-filter-dropdown>
     <esa-filter-dropdown label="Record" multiple size="sm" data-mac-facet="record"></esa-filter-dropdown>
     <esa-filter-dropdown label="Habitat" multiple size="sm" data-mac-facet="habitat"></esa-filter-dropdown>
     <esa-filter-dropdown label="Person" multiple size="sm" data-mac-facet="person"></esa-filter-dropdown>
@@ -49,17 +50,53 @@ import BcnFilterBar from './BcnFilterBar.astro';
     return editable && [...plan.habitats, ...plan.sites, ...plan.groups, ...plan.credits].some((r) => r.id === e.recordId);
   };
 
+  // A revision's events say the button's own words; entries kept from before those words map to them.
+  const OLD: Record<string, string> = { 'Added Schedule': 'Published', 'Deleted Schedule': 'Removed', 'Added Revision': 'Made Current', 'Deleted Revision': 'Undid Make Current' };
+  const kind = (e: HistoryEntry) => {
+    const said = `${e.action} ${e.record}`;
+    if (OLD[said]) return OLD[said];
+    return ['Added', 'Changed', 'Deleted'].includes(e.action) ? said : e.action;
+  };
+
+  // ── Date: this week or last, Monday to Sunday ──
+  type Range = 'this-week' | 'last-week' | 'this-month';
+  const date = root.querySelector<Dropdown>('[data-mac-date]')!;
+  look(date, 'facet');
+  let range: Range | '' = '';
+  const day = (d: Date) => new Date(d.getTime() - d.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  function bounds(r: Range): [string, string] {
+    const today = new Date();
+    if (r === 'this-month') return [day(new Date(today.getFullYear(), today.getMonth(), 1)), day(today)];
+    const monday = new Date(today);
+    monday.setDate(today.getDate() - ((today.getDay() + 6) % 7) - (r === 'last-week' ? 7 : 0));
+    const sunday = new Date(monday);
+    sunday.setDate(monday.getDate() + 6);
+    return [day(monday), day(sunday)];
+  }
+  const inRange = (e: HistoryEntry) => {
+    if (!range) return true;
+    const [from, to] = bounds(range);
+    return e.at.slice(0, 10) >= from && e.at.slice(0, 10) <= to;
+  };
+  void customElements.whenDefined('esa-filter-dropdown').then(() => {
+    date.options = [{ label: 'This Week', value: 'this-week' }, { label: 'Last Week', value: 'last-week' }, { label: 'This Month', value: 'this-month' }];
+  });
+  date.addEventListener('selection-change', (e) => {
+    range = ((e as CustomEvent<{ value?: string }>).detail.value ?? '') as Range | '';
+    paint();
+  });
+
   function row(e: HistoryEntry): string {
     const name = escapeHtml(e.name);
     return `<li class="bcn-mac__row"><span class="bcn-mac__time">${dateTime(e.at).slice(11)}</span>
-      <div class="bcn-mac__what"><span class="bcn-mac__kind">${e.action} ${e.record}</span>
+      <div class="bcn-mac__what"><span class="bcn-mac__kind">${kind(e)}</span>
         ${exists(e) ? `<button type="button" class="bcn-mac__name" data-type="${e.record}" data-id="${escapeHtml(e.recordId)}">${name}</button>` : `<span class="bcn-mac__name">${name}</span>`}</div>
       <dl class="bcn-mac__changes">${e.changes.map((c) => `<div><dt>${escapeHtml(c.field)}</dt><dd>${changeHtml(c)}</dd></div>`).join('')}</dl>
       <span class="bcn-mac__person">${escapeHtml(e.person)}</span></li>`;
   }
 
   function paint(): void {
-    const shown = current().history.filter((e) => (Object.keys(picked) as Facet[]).every((f) => !picked[f].length || valuesOf[f](e).some((v) => picked[f].includes(v))));
+    const shown = current().history.filter((e) => inRange(e) && (Object.keys(picked) as Facet[]).every((f) => !picked[f].length || valuesOf[f](e).some((v) => picked[f].includes(v))));
     const days = Map.groupBy(shown, (e) => e.at.slice(0, 10));
     root.querySelector('[data-mac-days]')!.innerHTML = [...days].map(([day, list]) => `<section><h3 class="bcn-mac__day">${day}</h3><ul class="bcn-mac__list">${list.map(row).join('')}</ul></section>`).join('');
     root.querySelector<HTMLElement>('[data-mac-empty]')!.hidden = shown.length > 0;
@@ -85,6 +122,8 @@ import BcnFilterBar from './BcnFilterBar.astro';
       picked[f.dataset.macFacet as Facet] = [];
       f._selected = [];
     }
+    range = '';
+    date._selected = [];
     paint();
   });
   root.addEventListener('click', (e) => {
