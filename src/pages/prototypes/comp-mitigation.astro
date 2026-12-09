@@ -1,12 +1,17 @@
 ---
-// Compensatory Mitigation, Plan tab: acres needed and covered per year under a project
-// schedule revision. One mitigation revision per schedule revision; the newest is current
-// and the rest are read-only. Invented data through the real calculation:
-// src/data/comp-mitigation.ts.
+// Compensatory Mitigation: acres needed and covered per year under a project schedule
+// revision (Plan), the records behind them (Data) and every edit (Activity). One mitigation
+// revision per schedule revision; the newest is current and the rest are read-only. Invented
+// data through the real calculation, src/data/comp-mitigation.ts. Edits stay in this browser;
+// ?reset=1 puts the starting data back.
 import EsaButton from '@esa/ecology/esa-button.astro';
 import AppShell from '../../layouts/AppShell.astro';
 import PageLayout from '../../layouts/PageLayout.astro';
+import BcnMitigationActivity from '../../components/bcn/BcnMitigationActivity.astro';
+import BcnMitigationDataGrids from '../../components/bcn/BcnMitigationDataGrids.astro';
 import BcnMitigationFilterBar from '../../components/bcn/BcnMitigationFilterBar.astro';
+import BcnMitigationHabitatDialog from '../../components/bcn/BcnMitigationHabitatDialog.astro';
+import BcnMitigationRecordPanel from '../../components/bcn/BcnMitigationRecordPanel.astro';
 import BcnMitigationYearList from '../../components/bcn/BcnMitigationYearList.astro';
 import BcnMitigationYearTable from '../../components/bcn/BcnMitigationYearTable.astro';
 import BcnRevisionPicker from '../../components/bcn/BcnRevisionPicker.astro';
@@ -32,6 +37,10 @@ const TRACKING = [
     - filter bar -> bcn-mitigation-filter-bar
     - years -> bcn-mitigation-year-table
     - habitats by year -> bcn-mitigation-year-list
+    - data -> bcn-mitigation-data-grids
+    - activity -> bcn-mitigation-activity
+    - one habitat in one year -> bcn-mitigation-habitat-dialog
+    - edit a record -> bcn-mitigation-record-panel
 -->
 <AppShell
   title="Compensatory Mitigation"
@@ -59,7 +68,11 @@ const TRACKING = [
         <BcnMitigationYearTable />
         <BcnMitigationYearList />
       </section>
+      <div slot="panel-1"><BcnMitigationDataGrids /></div>
+      <div slot="panel-2"><BcnMitigationActivity /></div>
     </esa-tab-layout>
+    <BcnMitigationHabitatDialog />
+    <BcnMitigationRecordPanel />
   </PageLayout>
 </AppShell>
 
@@ -72,9 +85,15 @@ const TRACKING = [
   const tabs = document.getElementById('mitigation-tabs') as HTMLElement & { tabs: { label: string; icon: string; disabled?: boolean }[] };
   tabs.tabs = [
     { label: 'Plan', icon: ICON('<rect width="8" height="4" x="8" y="2" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/>') },
-    { label: 'Data', disabled: true, icon: ICON('<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>') },
-    { label: 'Activity', disabled: true, icon: ICON('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>') },
+    { label: 'Data', icon: ICON('<path d="M12 3v18"/><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/>') },
+    { label: 'Activity', icon: ICON('<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>') },
   ];
+
+  // Export is the year table's file; each grid has its own under it.
+  const exportButton = document.querySelector<HTMLElement>('[data-mitigation-export]')!.closest<HTMLElement>('.esa-button')!;
+  tabs.addEventListener('tabchange', (e) => {
+    exportButton.style.visibility = (e as CustomEvent<{ index: number }>).detail.index === 0 ? '' : 'hidden';
+  });
 
   const picker = document.querySelector<HTMLElement>('[data-revision-picker]')!;
   document.addEventListener('bcn:revision-change', (e) => {

@@ -80,3 +80,4 @@ missing, where it bit, the proposed hub fix. Reviewed for promotion to the hub.
 - esa-chart has no flush mode: inside esa-card it draws a card within a card, so BcnBudgetChart re-points `--color-border-default` and `--spacing-300` on the host. Hub fix: a `flush` attribute.
 - esa-radio-group has no tile/description variant: BcnForecastMethod hand-builds radio tiles with a body paragraph per option. Hub fix: a `tile` variant with a per-option description.
 - `npx tsc` still resolves to the placeholder package here (see the 2026-10-28 entry), and the wording gate still skips.
+- esa-checkbox-group's option words don't toggle the option: the click handler is on the 16px box alone, and a `<label>` doesn't forward to a span. Worked around in BcnMitigationRecordPanel.astro, with the fieldset reset noted above. Hub fix: move the handler to the label.

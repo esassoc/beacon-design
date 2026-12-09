@@ -1,0 +1,182 @@
+---
+// <BcnMitigationActivity> — the Activity tab: every edit to the revision's plan, grouped by
+// day, newest first: what was edited, the fields that changed, who and when. Reads the
+// history in comp-mitigation-store, so a save anywhere on the page adds its row here.
+// A record that still exists opens from its name on the current revision.
+//
+// bcn-lego-checked: no esa-* lego is an activity row or a day-grouped feed. Checked
+// BcnGhgActivity and Site Clearance's feed: server-rendered rows over a fixed list, where
+// these are drawn from live edits. The band is bcn-filter-bar over esa-filter-dropdown and
+// esa-filter-clear-button, the empty state esa-empty-state, and +N lists are not needed.
+import EsaEmptyState from '@esa/ecology/esa-empty-state.astro';
+import FilterClearButton from '@esa/ecology/esa-filter-clear-button.astro';
+import BcnFilterBar from './BcnFilterBar.astro';
+---
+
+<section class="bcn-mac stack" data-gap="md" data-mitigation-activity aria-label="Activity">
+  <BcnFilterBar compact>
+    <esa-filter-dropdown label="Record" multiple size="sm" data-mac-facet="record"></esa-filter-dropdown>
+    <esa-filter-dropdown label="Habitat" multiple size="sm" data-mac-facet="habitat"></esa-filter-dropdown>
+    <esa-filter-dropdown label="Person" multiple size="sm" data-mac-facet="person"></esa-filter-dropdown>
+    <span slot="actions" data-mac-clear><FilterClearButton /></span>
+  </BcnFilterBar>
+  <div class="bcn-mac__days" data-mac-days></div>
+  <div data-mac-empty hidden><EsaEmptyState title="No Activity Found" /></div>
+</section>
+
+<script>
+  import '@esa/ecology/esa-filter-dropdown';
+  import { shortName } from '../../data/comp-mitigation';
+  import type { HistoryEntry } from '../../lib/comp-mitigation-edit';
+  import { changeHtml, current, dateTime, escapeHtml, subscribe } from './comp-mitigation-store';
+
+  type Dropdown = HTMLElement & { options: { label: string; value: string }[]; _selected: string[] };
+  type Facet = 'record' | 'habitat' | 'person';
+
+  const root = document.querySelector<HTMLElement>('[data-mitigation-activity]')!;
+  const facets = [...root.querySelectorAll<Dropdown>('[data-mac-facet]')];
+  const picked: Record<Facet, string[]> = { record: [], habitat: [], person: [] };
+  const valuesOf: Record<Facet, (e: HistoryEntry) => readonly string[]> = {
+    record: (e) => [e.record],
+    habitat: (e) => e.habitats,
+    person: (e) => [e.person],
+  };
+
+  const exists = (e: HistoryEntry) => {
+    const { plan, editable } = current();
+    return editable && [...plan.habitats, ...plan.sites, ...plan.groups, ...plan.credits].some((r) => r.id === e.recordId);
+  };
+
+  function row(e: HistoryEntry): string {
+    const name = escapeHtml(e.name);
+    return `<li class="bcn-mac__row"><span class="bcn-mac__time">${dateTime(e.at).slice(11)}</span>
+      <div class="bcn-mac__what"><span class="bcn-mac__kind">${e.action} ${e.record}</span>
+        ${exists(e) ? `<button type="button" class="bcn-mac__name" data-type="${e.record}" data-id="${escapeHtml(e.recordId)}">${name}</button>` : `<span class="bcn-mac__name">${name}</span>`}</div>
+      <dl class="bcn-mac__changes">${e.changes.map((c) => `<div><dt>${escapeHtml(c.field)}</dt><dd>${changeHtml(c)}</dd></div>`).join('')}</dl>
+      <span class="bcn-mac__person">${escapeHtml(e.person)}</span></li>`;
+  }
+
+  function paint(): void {
+    const shown = current().history.filter((e) => (Object.keys(picked) as Facet[]).every((f) => !picked[f].length || valuesOf[f](e).some((v) => picked[f].includes(v))));
+    const days = Map.groupBy(shown, (e) => e.at.slice(0, 10));
+    root.querySelector('[data-mac-days]')!.innerHTML = [...days].map(([day, list]) => `<section><h3 class="bcn-mac__day">${day}</h3><ul class="bcn-mac__list">${list.map(row).join('')}</ul></section>`).join('');
+    root.querySelector<HTMLElement>('[data-mac-empty]')!.hidden = shown.length > 0;
+  }
+
+  subscribe(({ history, plan }) => {
+    for (const f of facets) {
+      const key = f.dataset.macFacet as Facet;
+      const label = (v: string) => (key === 'habitat' ? shortName(plan.habitats.find((h) => h.id === v)!) : v);
+      f.options = [...new Set(history.flatMap(valuesOf[key]))].map((v) => ({ label: label(v), value: v })).sort((a, b) => a.label.localeCompare(b.label));
+    }
+    paint();
+  });
+
+  for (const f of facets) {
+    f.addEventListener('selection-change', (e) => {
+      picked[f.dataset.macFacet as Facet] = (e as CustomEvent<{ value: string[] }>).detail.value ?? [];
+      paint();
+    });
+  }
+  root.querySelector('[data-mac-clear]')!.addEventListener('click', () => {
+    for (const f of facets) {
+      picked[f.dataset.macFacet as Facet] = [];
+      f._selected = [];
+    }
+    paint();
+  });
+  root.addEventListener('click', (e) => {
+    const { type, id } = (e.target as HTMLElement).closest<HTMLElement>('button.bcn-mac__name')?.dataset ?? {};
+    if (type && id) document.dispatchEvent(new CustomEvent('bcn:mitigation-edit-record', { detail: { type, id } }));
+  });
+</script>
+
+<style is:global>
+  .bcn-mac__days {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-500);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-content-default);
+  }
+  .bcn-mac__day {
+    margin: 0 0 var(--spacing-200);
+    font-size: 0.9375rem;
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-mac__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-200);
+    background: var(--color-background-elevation-raised);
+  }
+  .bcn-mac__row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1.1fr) minmax(0, 1.4fr) 120px;
+    gap: var(--spacing-400);
+    padding: var(--spacing-300) var(--spacing-400);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .bcn-mac__row + .bcn-mac__row {
+    border-block-start: 1px solid var(--color-border-default-subtle);
+  }
+  .bcn-mac__time,
+  .bcn-mac__person,
+  .bcn-mac__kind,
+  .bcn-mac__changes dt {
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-mac__person {
+    text-align: end;
+  }
+  .bcn-mac__kind {
+    display: block;
+  }
+  .bcn-mac__name {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-weight: var(--typography-font-weight-semibold);
+    color: inherit;
+    text-align: start;
+  }
+  button.bcn-mac__name {
+    cursor: pointer;
+  }
+  button.bcn-mac__name:hover {
+    color: var(--color-content-brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  button.bcn-mac__name:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color);
+    outline-offset: 3px;
+    border-radius: var(--radius-100);
+  }
+  .bcn-mac__changes {
+    margin: 0;
+  }
+  .bcn-mac__changes > div {
+    display: grid;
+    grid-template-columns: 132px minmax(0, 1fr);
+    gap: var(--spacing-300);
+  }
+  .bcn-mac__changes dd {
+    margin: 0;
+  }
+  @media (max-width: 60rem) {
+    .bcn-mac__row {
+      grid-template-columns: 76px minmax(0, 1fr);
+    }
+    .bcn-mac__changes,
+    .bcn-mac__person {
+      grid-column: 2;
+      text-align: start;
+    }
+  }
+</style>

@@ -1,6 +1,7 @@
 ---
 // <BcnMitigationYearList> — one card per year. Closed, it carries the year's totals; open,
-// every habitat with acres needed or available that year, deficits first. With a comparison
+// every habitat with acres needed or available that year, deficits first; a row opens the
+// habitat in <BcnMitigationHabitatDialog>. With a comparison
 // on, the rows show both schedules and the change, largest loss first.
 //
 // bcn-lego-checked: esa-collapsible is compile-time with a title-only summary; these cards
@@ -31,7 +32,7 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
 <script>
   import '@esa/ecology/esa-popover';
   import type { HabitatYear, PlanYear, SourceAcres } from '../../data/comp-mitigation';
-  import { acres, acresUnit, badges, current, escapeHtml, plain, signed, subscribe, tone } from './comp-mitigation-store';
+  import { acres, acresUnit, badges, current, escapeHtml, meterHtml, namesHtml, plain, signed, subscribe, tone } from './comp-mitigation-store';
   import type { MitigationResult } from './comp-mitigation-store';
 
   const root = document.querySelector<HTMLElement>('[data-mitigation-year-list]')!;
@@ -44,26 +45,15 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   const CHEVRON = '<svg class="bcn-myl__chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 
   const num = (value: string, cls = '') => `<td class="bcn-myl__num ${cls}">${value}</td>`;
+  // The name is the control; the whole row is its target.
   const habitatCell = ({ habitat: h }: HabitatYear) =>
-    `<th scope="row"><span class="bcn-myl__species">${escapeHtml(h.species)}</span><span class="bcn-myl__type">${escapeHtml(h.habitatType)}</span></th>`;
+    `<th scope="row"><button type="button" class="bcn-myl__open" data-habitat="${h.id}"><span class="bcn-myl__species">${escapeHtml(h.species)}</span><span class="bcn-myl__type">${escapeHtml(h.habitatType)}</span></button></th>`;
 
-  function sourcesCell(sources: SourceAcres[], year: number): string {
-    if (!sources.length) return '<td class="bcn-myl__none">None</td>';
-    const named = sources.slice(0, 2).map((s) => escapeHtml(s.source)).join(', ');
-    const more = sources.length - 2;
-    if (more < 1) return `<td>${named}</td>`;
-    const list = sources.map((s) => `<li><span>${escapeHtml(s.source)}</span><span>${plain(s.acres)} ac</span></li>`).join('');
-    return `<td>${named} <esa-popover class="bcn-myl__pop" label="Sources in ${year}" has-arrow="false">
-      <button type="button" class="bcn-myl__more" aria-label="All ${sources.length} sources">+${more}</button>
-      <div slot="content" class="bcn-myl__sources"><strong>Sources in ${year}</strong><ul>${list}</ul></div></esa-popover></td>`;
-  }
-
-  function meterCell(r: HabitatYear): string {
-    const short = r.difference < 0;
-    const of = short ? r.needed : r.available;
-    const width = of ? ((short ? r.available : r.needed) / of) * 100 : 0;
-    return `<td><span class="bcn-myl__meter ${short ? 'is-short' : 'is-over'}" aria-hidden="true"><span style="inline-size:${width.toFixed(2)}%"></span></span></td>`;
-  }
+  const sourcesCell = (sources: SourceAcres[], year: number): string =>
+    sources.length
+      ? `<td>${namesHtml(`Sources in ${year}`, sources.map((s) => ({ name: s.source, value: `${plain(s.acres)} ac` })))}</td>`
+      : '<td class="bcn-myl__none">None</td>';
+  const meterCell = (r: HabitatYear): string => `<td>${meterHtml(r)}</td>`;
 
   interface Row {
     now: HabitatYear;
@@ -142,6 +132,14 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     },
     true,
   );
+
+  cards.addEventListener('click', (e) => {
+    const el = e.target as HTMLElement;
+    if (el.closest('esa-popover')) return;
+    const habitat = el.closest('tr')?.querySelector<HTMLElement>('[data-habitat]')?.dataset.habitat;
+    const year = Number(el.closest<HTMLElement>('[data-year]')?.dataset.year);
+    if (habitat && year) document.dispatchEvent(new CustomEvent('bcn:mitigation-open-habitat', { detail: { habitat, year } }));
+  });
 
   root.querySelectorAll<HTMLElement>('[data-mitigation-expand]').forEach((b) =>
     b.addEventListener('click', () => {
@@ -303,6 +301,32 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     margin-inline-start: var(--spacing-200);
     font-weight: var(--typography-font-weight-regular, 400);
     color: var(--color-content-default-secondary);
+  }
+  .bcn-myl__body tr:has(> th > .bcn-myl__open) {
+    cursor: pointer;
+  }
+  .bcn-myl__body tr:has(> th > .bcn-myl__open):hover > * {
+    background: var(--color-background-overlay-hover);
+  }
+  .bcn-myl__open {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+  .bcn-myl__body tr:hover .bcn-myl__species {
+    color: var(--color-content-brand);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .bcn-myl__open:focus-visible {
+    outline: var(--focus-ring-width, 2px) solid var(--focus-ring-color);
+    outline-offset: 3px;
+    border-radius: var(--radius-100);
   }
   .bcn-myl__species,
   .bcn-myl__type {

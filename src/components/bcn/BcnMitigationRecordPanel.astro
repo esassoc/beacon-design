@@ -1,0 +1,345 @@
+---
+// <BcnMitigationRecordPanel> — add, edit or delete one Data tab record in the standard side
+// panel: a habitat, a site, a habitat group, a credit, or a habitat's eligibility. The rules
+// are src/lib/comp-mitigation-edit.ts; a save writes through comp-mitigation-store, so the
+// grids, the Plan tab and the history follow it.
+//
+// Opens on document 'bcn:mitigation-edit-record' { type, id? }. Mounted once.
+//
+// bcn-lego-checked: the shell is esa-side-dialog, the delete prompt esa-confirm-dialog, and
+// every field an esa-text-field, esa-select or esa-checkbox-group, built at runtime because
+// one shell serves five record types. The CSS is the two-column field row.
+import EsaButton from '@esa/ecology/esa-button.astro';
+---
+
+<div data-mitigation-record-panel>
+  <esa-side-dialog size="lg" data-mrp="panel">
+    <div slot="header">
+      <h2 class="bcn-mrp__title typography-title" data-mrp="title"></h2>
+      <div class="bcn-mrp__name" data-mrp="name"></div>
+    </div>
+    <form class="stack" data-gap="md" data-mrp="form" novalidate></form>
+    <div slot="footer" class="repel" data-gap="md">
+      <span data-mrp="delete-slot"><EsaButton variant="danger" appearance="soft" data-mrp="delete">Delete</EsaButton></span>
+      <span class="cluster bcn-mrp__actions" data-gap="xs">
+        <EsaButton variant="primary" data-mrp="save">Save</EsaButton>
+        <EsaButton variant="secondary" appearance="soft" data-mrp="cancel">Cancel</EsaButton>
+      </span>
+    </div>
+  </esa-side-dialog>
+  <esa-confirm-dialog variant="danger" confirm-label="Delete" data-mrp="confirm"></esa-confirm-dialog>
+</div>
+
+<script>
+  import '@esa/ecology/esa-checkbox-group';
+  import '@esa/ecology/esa-confirm-dialog';
+  import '@esa/ecology/esa-select';
+  import '@esa/ecology/esa-side-dialog';
+  import '@esa/ecology/esa-text-field';
+  import { LANDS, LAND_COVERS, PERMITS, YEARS, habitatName, shortName } from '../../data/comp-mitigation';
+  import type { Credit, GoverningPermit, Habitat, HabitatGroup, LandCover, Lands, MitigationPlan, Site } from '../../data/comp-mitigation';
+  import {
+    checkCredit, checkEligibility, checkGroup, checkHabitat, checkSite, creditUsed, deleteCredit, deleteGroup, deleteSite, inGroups,
+    saveCredit, saveEligibility, saveGroup, saveHabitat, saveSite, siteName,
+  } from '../../lib/comp-mitigation-edit';
+  import type { Errors, RecordType, Saved } from '../../lib/comp-mitigation-edit';
+  import { toast } from '../../lib/snackbar';
+  import { current, plain, save } from './comp-mitigation-store';
+
+  interface Option {
+    label: string;
+    value: string;
+    disabled?: boolean;
+  }
+  type Field = HTMLElement & { value: string | string[]; label: string; options: Option[]; errorText: string; helpText: string; disabled: boolean; suffix: string };
+  type Dialog = HTMLElement & { open: boolean; heading: string; message: string; show(): void; close(): void };
+  interface FieldSpec {
+    name: string;
+    label: string;
+    kind: 'text' | 'acres' | 'number' | 'select' | 'checks';
+    value: string | string[];
+    options?: Option[];
+    disabled?: boolean;
+    /** Shares a row with the field beside it. */
+    half?: boolean;
+  }
+  interface Form {
+    name: string;
+    fields: FieldSpec[];
+    /** The record as typed, checked, and the save it would make. */
+    read(plan: MitigationPlan): { errors: Errors; saved(): Saved };
+    /** Deletes it, or says why it can't go. */
+    remove?: (plan: MitigationPlan) => Saved | string;
+    /** A field changed: refresh the ones that depend on it. */
+    sync?: (plan: MitigationPlan) => void;
+  }
+
+  const root = document.querySelector<HTMLElement>('[data-mitigation-record-panel]')!;
+  const $ = <T extends HTMLElement = HTMLElement>(name: string) => root.querySelector<T>(`[data-mrp="${name}"]`)!;
+  const panel = $<Dialog>('panel');
+  const confirm = $<Dialog>('confirm');
+  const form = $('form');
+  let open: Form | null = null;
+  /** Errors show once a save has been tried, then follow the typing. */
+  let tried = false;
+
+  const field = (name: string) => form.querySelector<Field>(`[data-field="${name}"]`)!;
+  const str = (name: string) => String(field(name).value ?? '').trim();
+  const list = (name: string) => [...((field(name).value as string[]) ?? [])];
+  const num = (name: string) => (str(name) === '' ? NaN : Number(str(name).replace(/,/g, '')));
+  const opts = (xs: readonly (string | number)[]): Option[] => xs.map((x) => ({ label: String(x), value: String(x) }));
+  const byName = (a: Option, b: Option) => a.label.localeCompare(b.label);
+
+  // ── One form per record type ──
+  function habitatForm(h: Habitat): Form {
+    return {
+      name: habitatName(h),
+      fields: [
+        { name: 'governingPermit', label: 'Governing Permit', kind: 'select', value: h.governingPermit, options: opts(PERMITS) },
+        { name: 'lands', label: 'Lands', kind: 'select', value: h.lands, options: opts(LANDS) },
+        { name: 'ratio', label: 'Ratio (Acres per Acre of Impact)', kind: 'number', value: String(h.ratio), half: true },
+        { name: 'permitMaximum', label: 'Permit Maximum', kind: 'acres', value: String(h.permitMaximum), half: true },
+      ],
+      read: (plan) => {
+        const next: Habitat = { ...h, governingPermit: str('governingPermit') as GoverningPermit, lands: str('lands') as Lands, ratio: num('ratio'), permitMaximum: num('permitMaximum') };
+        return { errors: checkHabitat(next), saved: () => saveHabitat(plan, next) };
+      },
+    };
+  }
+
+  function siteForm(plan: MitigationPlan, site?: Site): Form {
+    const id = site?.id ?? `site-${Date.now()}`;
+    return {
+      name: site ? siteName(site) : '',
+      fields: [
+        { name: 'name', label: 'Site', kind: 'text', value: site?.name ?? '' },
+        { name: 'landCover', label: 'Land Cover', kind: 'select', value: site?.landCover ?? LAND_COVERS[0], options: opts(LAND_COVERS), half: true },
+        { name: 'acres', label: 'Acres', kind: 'acres', value: site ? String(site.acres) : '', half: true },
+      ],
+      read: (now) => {
+        const next: Site = { id, name: str('name'), landCover: str('landCover') as LandCover, acres: num('acres') };
+        return { errors: checkSite(now, next), saved: () => saveSite(now, next) };
+      },
+      remove: site && ((now) => (inGroups(now, id) ? `${siteName(site)} has habitat groups` : deleteSite(now, id))),
+    };
+  }
+
+  function groupForm(plan: MitigationPlan, group?: HabitatGroup): Form {
+    const id = group?.id ?? `group-${Date.now()}`;
+    const siteOptions = plan.sites.map((s) => ({ label: siteName(s), value: s.id })).sort(byName);
+    /** The habitats this site's land cover suits; one that can't join those checked is off. */
+    const habitatOptions = (site: string, checked: readonly string[]): Option[] => {
+      const cover = plan.sites.find((s) => s.id === site)?.landCover;
+      return plan.habitats
+        .filter((h) => cover && h.landCovers.includes(cover))
+        .map((h) => {
+          const clash = checked.includes(h.id) ? undefined : plan.habitats.find((x) => checked.includes(x.id) && h.cantShare.includes(x.id));
+          return { label: clash ? `${shortName(h)} (Can't Share With ${clash.species})` : shortName(h), value: h.id, disabled: !!clash };
+        })
+        .sort(byName);
+    };
+    const site = group?.site ?? '';
+    const checked = group?.members.map((m) => m.habitat) ?? [];
+    return {
+      name: group?.name ?? '',
+      fields: [
+        { name: 'name', label: 'Group', kind: 'text', value: group?.name ?? '' },
+        { name: 'site', label: 'Site', kind: 'select', value: site, options: siteOptions },
+        { name: 'acres', label: 'Acres', kind: 'acres', value: group ? String(group.acres) : '', half: true },
+        { name: 'yearAvailable', label: 'Year Available', kind: 'select', value: group ? String(group.yearAvailable) : '', options: opts(YEARS), half: true },
+        { name: 'members', label: 'Habitats', kind: 'checks', value: checked, options: habitatOptions(site, checked) },
+      ],
+      sync: () => {
+        const members = field('members');
+        const fits = new Set(habitatOptions(str('site'), []).map((o) => o.value));
+        const kept = list('members').filter((h) => fits.has(h));
+        if (kept.length !== list('members').length) members.value = kept;
+        members.options = habitatOptions(str('site'), kept);
+        members.hidden = !str('site');
+        const s = plan.sites.find((x) => x.id === str('site'));
+        field('acres').helpText = s ? `Up to ${plain(s.acres - inGroups(plan, s.id, id))} ac` : '';
+      },
+      read: (now) => {
+        const next: HabitatGroup = {
+          id, name: str('name'), site: str('site'), acres: num('acres'), yearAvailable: num('yearAvailable') || 0,
+          // A habitat already in the group keeps its own acres; a new one counts all of them.
+          members: list('members').map((habitat) => group?.members.find((m) => m.habitat === habitat) ?? { habitat }),
+        };
+        return { errors: checkGroup(now, next), saved: () => saveGroup(now, next) };
+      },
+      remove: group && ((now) => deleteGroup(now, id)),
+    };
+  }
+
+  function creditForm(plan: MitigationPlan, credit?: Credit): Form {
+    const id = credit?.id ?? `credit-${Date.now()}`;
+    const NOT_SET = 'none';
+    return {
+      name: credit ? shortName(plan.habitats.find((h) => h.id === credit.habitat)!) : '',
+      fields: [
+        { name: 'source', label: 'Source', kind: 'text', value: credit?.source ?? '' },
+        // Acres already used belong to this habitat, so it is fixed until they are taken back.
+        { name: 'habitat', label: 'Habitat', kind: 'select', value: credit?.habitat ?? '', options: plan.habitats.map((h) => ({ label: habitatName(h), value: h.id })).sort(byName), disabled: !!credit && creditUsed(credit) > 0 },
+        { name: 'status', label: 'Status', kind: 'select', value: credit?.status ?? 'Targeted', options: opts(['Targeted', 'Purchased']), half: true },
+        { name: 'acres', label: 'Acres', kind: 'acres', value: credit ? String(credit.acres) : '', half: true },
+        { name: 'yearAvailable', label: 'Year Available', kind: 'select', value: String(credit?.yearAvailable ?? NOT_SET), options: [{ label: 'Not Set', value: NOT_SET }, ...opts(YEARS)], half: true },
+      ],
+      read: (now) => {
+        const next: Credit = {
+          id, source: str('source'), habitat: str('habitat'), status: str('status') as Credit['status'], acres: num('acres'),
+          yearAvailable: str('yearAvailable') === NOT_SET ? null : num('yearAvailable'), assigned: credit?.assigned ?? {},
+        };
+        return { errors: checkCredit(now, next), saved: () => saveCredit(now, next) };
+      },
+      remove: credit && ((now) => deleteCredit(now, id)),
+    };
+  }
+
+  function eligibilityForm(plan: MitigationPlan, h: Habitat): Form {
+    const others = plan.habitats.filter((x) => x.id !== h.id).map((x) => ({ label: shortName(x), value: x.id })).sort(byName);
+    return {
+      name: habitatName(h),
+      fields: [
+        { name: 'landCovers', label: 'Land Covers', kind: 'checks', value: [...h.landCovers], options: opts(LAND_COVERS) },
+        { name: 'cantShare', label: "Can't Share a Group With", kind: 'checks', value: [...h.cantShare], options: others },
+      ],
+      read: (now) => {
+        const covers = list('landCovers') as LandCover[];
+        const cantShare = list('cantShare');
+        return { errors: checkEligibility(now, h.id, covers, cantShare), saved: () => saveEligibility(now, h.id, covers, cantShare) };
+      },
+    };
+  }
+
+  function build({ type, id }: { type: RecordType; id?: string }): Form {
+    const { plan } = current();
+    const habitat = plan.habitats.find((h) => h.id === id)!;
+    switch (type) {
+      case 'Habitat': return habitatForm(habitat);
+      case 'Eligibility': return eligibilityForm(plan, habitat);
+      case 'Site': return siteForm(plan, plan.sites.find((s) => s.id === id));
+      case 'Habitat Group': return groupForm(plan, plan.groups.find((g) => g.id === id));
+      case 'Credit': return creditForm(plan, plan.credits.find((c) => c.id === id));
+    }
+  }
+
+  const TAG = { text: 'esa-text-field', acres: 'esa-text-field', number: 'esa-text-field', select: 'esa-select', checks: 'esa-checkbox-group' } as const;
+  // The lego never resets its <fieldset>, so the browser's grooved frame shows through, and no
+  // part or token reaches it. Drop this once the hub does.
+  const PLAIN_FIELDSET = new CSSStyleSheet();
+  PLAIN_FIELDSET.replaceSync('fieldset { margin: 0; padding: 0; border: 0; min-inline-size: 0; } legend { padding: 0; }');
+  function control(spec: FieldSpec): Field {
+    const el = document.createElement(TAG[spec.kind]) as Field;
+    el.dataset.field = spec.name;
+    el.label = spec.label;
+    el.setAttribute('size', 'sm');
+    if (spec.options) el.options = spec.options;
+    if (spec.disabled) el.disabled = true;
+    if (spec.kind === 'acres' || spec.kind === 'number') el.setAttribute('inputmode', 'decimal');
+    if (spec.kind === 'acres') el.suffix = 'ac';
+    if (spec.kind === 'select') el.setAttribute('placeholder', 'Select');
+    if (spec.kind === 'checks') {
+      void customElements.whenDefined('esa-checkbox-group').then(() => el.shadowRoot?.adoptedStyleSheets.push(PLAIN_FIELDSET));
+      // Only the lego's 16px box toggles; a click on the words beside it goes to that box.
+      el.addEventListener('click', (e) => {
+        const path = e.composedPath().filter((n) => n instanceof Element);
+        if (!path.some((n) => n.matches('.box'))) path.find((n) => n.matches('.item'))?.querySelector<HTMLElement>('.box')?.click();
+      });
+    }
+    el.value = spec.value;
+    return el;
+  }
+
+  function showErrors(errors: Errors): void {
+    form.querySelectorAll<Field>('[data-field]').forEach((f) => (f.errorText = errors[f.dataset.field!] ?? ''));
+  }
+  function finish(saved: Saved, message: string): void {
+    panel.close();
+    if (!saved.edits.length) return;
+    save(saved);
+    toast(message, 'success');
+  }
+
+  document.addEventListener('bcn:mitigation-edit-record', (e) => {
+    const detail = (e as CustomEvent<{ type: RecordType; id?: string }>).detail;
+    if (!current().editable) return;
+    open = build(detail);
+    tried = false;
+    $('title').textContent = `${detail.id ? 'Edit' : 'Add'} ${detail.type}`;
+    $('name').textContent = open.name;
+    $('delete-slot').hidden = !open.remove;
+    form.replaceChildren();
+    let pair: HTMLElement | null = null;
+    for (const spec of open.fields) {
+      if (!spec.half) pair = null;
+      else if (!pair || pair.childElementCount === 2) {
+        pair = document.createElement('div');
+        pair.className = 'bcn-mrp__pair';
+        form.append(pair);
+      }
+      (pair ?? form).append(control(spec));
+    }
+    open.sync?.(current().plan);
+    panel.show();
+  });
+
+  form.addEventListener('change', () => {
+    if (!open) return;
+    open.sync?.(current().plan);
+    if (tried) showErrors(open.read(current().plan).errors);
+  });
+  form.addEventListener('submit', (e) => e.preventDefault());
+  $('save').addEventListener('click', () => {
+    if (!open) return;
+    const { errors, saved } = open.read(current().plan);
+    tried = true;
+    showErrors(errors);
+    const first = open.fields.find((f) => errors[f.name]);
+    if (first) field(first.name).focus();
+    else finish(saved(), 'Changes Saved');
+  });
+  $('cancel').addEventListener('click', () => panel.close());
+  $('delete').addEventListener('click', () => {
+    const removed = open?.remove?.(current().plan);
+    if (!open || !removed) return;
+    if (typeof removed === 'string') {
+      toast(removed, 'error');
+      return;
+    }
+    const [edit] = removed.edits;
+    const credit = current().plan.credits.find((c) => c.id === edit.recordId);
+    const n = credit && !creditUsed(credit) ? 0 : edit.habitats.length;
+    confirm.heading = `Delete ${edit.record}?`;
+    confirm.message = n ? `${edit.name} will be deleted, and ${n === 1 ? '1 habitat' : `${n} habitats`} will lose acres.` : `${edit.name} will be deleted.`;
+    confirm.show();
+  });
+  confirm.addEventListener('confirm', () => {
+    const removed = open?.remove?.(current().plan);
+    if (removed && typeof removed !== 'string') finish(removed, `${removed.edits[0].record} Deleted`);
+  });
+</script>
+
+<style is:global>
+  .bcn-mrp__title {
+    margin: 0;
+    color: var(--color-content-default);
+  }
+  .bcn-mrp__name {
+    font-size: 0.875rem;
+    font-weight: var(--typography-font-weight-regular, 400);
+    line-height: 1.4;
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-mrp__pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: var(--spacing-400);
+  }
+  .bcn-mrp__actions {
+    margin-inline-start: auto;
+  }
+  [data-mitigation-record-panel] [hidden] {
+    display: none;
+  }
+</style>

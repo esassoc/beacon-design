@@ -1,0 +1,336 @@
+---
+// <BcnMitigationDataGrids> — the Data tab: the records a mitigation plan is built from, one
+// grid per view. Rows come from comp-mitigation-store, so a save anywhere on the page shows
+// here at once, and the revision picker swaps every grid to that revision's records.
+//
+// A row opens the edit panel, except Habitat Years: those figures are calculated, so the row
+// opens that habitat and year in the habitat dialog. On a read-only revision only Habitat
+// Years rows open anything.
+//   bcn:mitigation-edit-record  { type, id }   id left out adds a record
+//   bcn:mitigation-open-habitat { habitat, year }
+//
+// Each grid mounts the first time its pane has a width: AG Grid measures zero while hidden.
+//
+// bcn-lego-checked: no esa-* data-grid lego exists; Beacon's lists are AG Grid, shipped here
+// as src/lib/beacon-grid.ts. The filter card is bcn-filter-bar over esa-button-toggle,
+// esa-text-field, esa-filter-dropdown and esa-filter-clear-button; each strip is
+// bcn-grid-footer. What is left is pane geometry, the footer's frame and injected-cell looks,
+// the same three BcnGhgDataGrids carries.
+import EsaButton from '@esa/ecology/esa-button.astro';
+import FilterClearButton from '@esa/ecology/esa-filter-clear-button.astro';
+import BcnFilterBar from './BcnFilterBar.astro';
+import BcnGridFooter from './BcnGridFooter.astro';
+
+const VIEWS = [
+  { value: 'habitats', facets: [['species', 'Species'], ['lands', 'Lands'], ['permit', 'Governing Permit']] },
+  { value: 'years', facets: [['year', 'Year'], ['species', 'Species'], ['lands', 'Lands']] },
+  { value: 'sites', add: 'Add Site', facets: [['site', 'Site'], ['cover', 'Land Cover']] },
+  { value: 'groups', add: 'Add Habitat Group', facets: [['site', 'Site'], ['cover', 'Land Cover'], ['available', 'Year Available']] },
+  { value: 'credits', add: 'Add Credit', facets: [['source', 'Source'], ['status', 'Status']] },
+  { value: 'eligibility', facets: [['species', 'Species'], ['covers', 'Land Cover']] },
+];
+---
+
+<section class="bcn-mdg stack" data-gap="md" data-mitigation-grids aria-label="Data">
+  <BcnFilterBar leadLabel="View" compact>
+    <esa-button-toggle slot="lead" value="habitats" aria-label="View" data-mdg-view></esa-button-toggle>
+    <Fragment slot="search">
+      <esa-text-field placeholder="Search habitats…" aria-label="Search" data-mdg-search></esa-text-field>
+      {VIEWS.filter((v) => v.add).map((v) => (
+        <span class="bcn-mdg__add" data-mdg-for={v.value} hidden>
+          <EsaButton variant="secondary" appearance="soft" size="sm" icon="plus" data-mdg-add>{v.add}</EsaButton>
+        </span>
+      ))}
+    </Fragment>
+    {VIEWS.flatMap((v) =>
+      v.facets.map(([field, label]) => (
+        <esa-filter-dropdown label={label} multiple size="sm" data-mdg-facet={field} data-mdg-for={v.value} hidden={v.value !== 'habitats' ? true : undefined} />
+      )),
+    )}
+    <span slot="actions" data-mdg-clear><FilterClearButton /></span>
+  </BcnFilterBar>
+
+  {VIEWS.map((v) => (
+    <div class="bcn-mdg__pane" data-mdg-pane={v.value} hidden={v.value !== 'habitats'}>
+      <div class="bcn-mdg__host" {...{ [`data-mdg-${v.value}-host`]: true }} />
+      <div class="bcn-mdg__foot"><BcnGridFooter prefix={`mdg-${v.value}`} total={0} /></div>
+    </div>
+  ))}
+</section>
+
+<script>
+  import type { ColDef, GridOptions, IRowNode } from 'ag-grid-community';
+  import '@esa/ecology/esa-button-toggle';
+  import '@esa/ecology/esa-filter-dropdown';
+  import '@esa/ecology/esa-text-field';
+  import { YEARS, habitatName, impactsToDate, neededToDate, shortName } from '../../data/comp-mitigation';
+  import type { Habitat, MitigationPlan, ScheduleRevision } from '../../data/comp-mitigation';
+  import { beaconTheme, linkRenderer, mountBeaconGrid } from '../../lib/beacon-grid';
+  import type { BeaconGridHandle } from '../../lib/beacon-grid';
+  import { creditUsed, inGroups, siteName } from '../../lib/comp-mitigation-edit';
+  import type { RecordType } from '../../lib/comp-mitigation-edit';
+  import { current, subscribe } from './comp-mitigation-store';
+
+  type ViewKey = 'habitats' | 'years' | 'sites' | 'groups' | 'credits' | 'eligibility';
+  type Row = Record<string, string | number | string[] | null> & { id: string };
+  type Dropdown = HTMLElement & { options: { label: string; value: string }[]; _selected: string[] };
+  type Toggle = HTMLElement & { options: { label: string; value: string }[]; value: string };
+
+  const root = document.querySelector<HTMLElement>('[data-mitigation-grids]')!;
+  const DASH = '–';
+
+  // ── Rows, straight from the plan ──
+  const two = (n: number) => Math.round(n * 100) / 100;
+  const LAST = YEARS[YEARS.length - 1];
+  type Rows = (plan: MitigationPlan, schedule: ScheduleRevision) => Row[];
+  const habitat = (h: Habitat) => ({ species: h.species, lands: h.lands, habitat: habitatName(h) });
+  const ROWS: Record<ViewKey, Rows> = {
+    habitats: (plan, schedule) =>
+      plan.habitats.map((h) => ({
+        id: h.id,
+        ...habitat(h),
+        permit: h.governingPermit,
+        needed: neededToDate(h, schedule, LAST),
+        first: YEARS.find((y) => neededToDate(h, schedule, y) > 0) ?? null,
+      })),
+    years: (plan, schedule) =>
+      YEARS.flatMap((year) =>
+        plan.habitats.map((h) => {
+          const toDate = impactsToDate(h.id, schedule, year);
+          return { id: `${h.id}:${year}`, year, ...habitat(h), thisYear: two(toDate - impactsToDate(h.id, schedule, year - 1)), toDate, needed: neededToDate(h, schedule, year) };
+        }),
+      ).filter((r) => r.toDate > 0),
+    sites: (plan) =>
+      plan.sites.map((s) => {
+        const grouped = inGroups(plan, s.id);
+        return { id: s.id, site: s.name, cover: s.landCover, acres: s.acres, grouped, unassigned: two(s.acres - grouped) };
+      }),
+    groups: (plan) =>
+      plan.groups.map((g) => {
+        const site = plan.sites.find((s) => s.id === g.site)!;
+        const habitats = g.members.map((m) => shortName(plan.habitats.find((h) => h.id === m.habitat)!));
+        return { id: g.id, group: g.name, site: site.name, where: siteName(site), cover: site.landCover, acres: g.acres, available: g.yearAvailable, habitats };
+      }),
+    credits: (plan) =>
+      plan.credits.map((c) => ({
+        id: c.id, source: c.source, habitat: habitatName(plan.habitats.find((h) => h.id === c.habitat)!), status: c.status, acres: c.acres, remaining: two(c.acres - creditUsed(c)), available: c.yearAvailable,
+      })),
+    eligibility: (plan) =>
+      plan.habitats.map((h) => ({ id: h.id, ...habitat(h), covers: [...h.landCovers].sort(), cantShare: h.cantShare.map((id) => shortName(plan.habitats.find((x) => x.id === id)!)) })),
+  };
+
+  // ── Columns ──
+  const text = (field: string, headerName: string, flex = 1, minWidth = 140): ColDef<Row> => ({ field, headerName, flex, minWidth });
+  const link = (field: string, headerName: string, flex = 2, minWidth = 220): ColDef<Row> => ({ ...text(field, headerName, flex, minWidth), cellRenderer: linkRenderer });
+  const acres = (field: string, headerName: string): ColDef<Row> => ({
+    ...text(field, headerName, 0.8, 156),
+    type: 'numericColumn',
+    filter: 'agNumberColumnFilter',
+    valueFormatter: ({ value }) => Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+  });
+  const year = (field: string, headerName: string, none = DASH): ColDef<Row> => ({
+    ...text(field, headerName, 0.8, 130),
+    type: 'numericColumn',
+    filter: 'agNumberColumnFilter',
+    valueFormatter: ({ value }) => String(value ?? none),
+  });
+  /** Two names and a count in the cell; every name in the tooltip, the filter and the file. */
+  const list = (field: string, headerName: string): ColDef<Row> => ({
+    ...text(field, headerName, 2.4, 260),
+    valueGetter: ({ data }) => (data?.[field] as string[] | undefined)?.join(', ') ?? '',
+    tooltipValueGetter: ({ value }) => String(value || '') || undefined,
+    cellRenderer: ({ data }: { data?: Row }) => {
+      const all = (data?.[field] as string[] | undefined) ?? [];
+      const el = document.createElement('span');
+      el.className = 'bcn-mdg__names';
+      const names = document.createElement('span');
+      names.textContent = all.slice(0, 2).join(', ') || DASH;
+      el.append(names);
+      if (all.length > 2) {
+        const more = document.createElement('span');
+        more.className = 'bcn-mdg__more';
+        more.textContent = `+${all.length - 2}`;
+        el.append(more);
+      }
+      return el;
+    },
+  });
+  const COLUMNS: Record<ViewKey, ColDef<Row>[]> = {
+    habitats: [link('habitat', 'Habitat', 2.4, 280), text('lands', 'Lands'), text('permit', 'Governing Permit', 1.4, 190), acres('needed', 'Acres Needed'), year('first', 'First Year Needed')],
+    years: [{ ...year('year', 'Year'), type: undefined, flex: 0.6, minWidth: 100 }, link('habitat', 'Habitat', 2.4, 280), acres('thisYear', 'Impacts This Year'), acres('toDate', 'Impacts to Date'), acres('needed', 'Acres Needed')],
+    sites: [link('site', 'Site', 1.4, 180), text('cover', 'Land Cover', 1.6, 180), acres('acres', 'Acres'), acres('grouped', 'In Habitat Groups'), acres('unassigned', 'Unassigned')],
+    groups: [link('group', 'Group', 1.5, 190), text('where', 'Site', 1.5, 200), acres('acres', 'Acres'), year('available', 'Year Available'), list('habitats', 'Habitats')],
+    credits: [link('source', 'Source', 1.4, 190), text('habitat', 'Habitat', 2.2, 280), text('status', 'Status', 0.8, 120), acres('acres', 'Acres'), acres('remaining', 'Remaining'), year('available', 'Year Available', 'Not Set')],
+    eligibility: [link('habitat', 'Habitat', 1.8, 280), list('covers', 'Land Covers'), list('cantShare', "Can't Share a Group With")],
+  };
+
+  const VIEWS: { value: ViewKey; label: string; search: string; record?: RecordType }[] = [
+    { value: 'habitats', label: 'Habitats', search: 'Search habitats…', record: 'Habitat' },
+    { value: 'years', label: 'Habitat Years', search: 'Search habitats…' },
+    { value: 'sites', label: 'Sites', search: 'Search sites…', record: 'Site' },
+    { value: 'groups', label: 'Habitat Groups', search: 'Search habitat groups…', record: 'Habitat Group' },
+    { value: 'credits', label: 'Credits', search: 'Search credits…', record: 'Credit' },
+    { value: 'eligibility', label: 'Eligibility', search: 'Search habitats…', record: 'Eligibility' },
+  ];
+
+  let view: ViewKey = 'habitats';
+  const rows = {} as Record<ViewKey, Row[]>;
+  const grids: Partial<Record<ViewKey, BeaconGridHandle<Row>>> = {};
+  const picked: Record<string, string[]> = {};
+  const facets = [...root.querySelectorAll<Dropdown>('[data-mdg-facet]')];
+  const toggle = root.querySelector<Toggle>('[data-mdg-view]')!;
+  const search = root.querySelector<HTMLElement & { value: string; placeholder: string }>('[data-mdg-search]')!;
+  const emit = (name: string, detail: object) => document.dispatchEvent(new CustomEvent(name, { detail }));
+  const recordOf = (v: ViewKey) => VIEWS.find((x) => x.value === v)!.record;
+
+  const picksOf = (v: ViewKey) => facets.filter((f) => f.dataset.mdgFor === v).map((f) => ({ field: f.dataset.mdgFacet!, values: picked[`${v}.${f.dataset.mdgFacet}`] ?? [] })).filter((f) => f.values.length);
+  const valuesOf = (value: Row[string]) => (Array.isArray(value) ? value : [String(value ?? 'Not Set')]);
+  const passes = (v: ViewKey, r: Row) => picksOf(v).every((f) => valuesOf(r[f.field]).some((x) => f.values.includes(x)));
+
+  function open(v: ViewKey, id: string): void {
+    const type = recordOf(v);
+    if (type) {
+      if (current().editable) emit('bcn:mitigation-edit-record', { type, id });
+      return;
+    }
+    const [habitat, at] = id.split(':');
+    emit('bcn:mitigation-open-habitat', { habitat, year: Number(at) });
+  }
+
+  function mountGrid(v: ViewKey): void {
+    const pane = root.querySelector<HTMLElement>(`[data-mdg-pane="${v}"]`)!;
+    if (grids[v] || pane.hidden || !pane.clientWidth) return;
+    const gridOptions: GridOptions<Row> = {
+      theme: beaconTheme,
+      rowData: rows[v],
+      columnDefs: COLUMNS[v],
+      getRowId: ({ data }) => data.id,
+      tooltipShowDelay: 300,
+      defaultColDef: { sortable: true, resizable: true, filter: true, suppressHeaderMenuButton: true, wrapHeaderText: true, autoHeaderHeight: true },
+      quickFilterText: search.value,
+      isExternalFilterPresent: () => picksOf(v).length > 0,
+      doesExternalFilterPass: (node: IRowNode<Row>) => !node.data || passes(v, node.data),
+      onRowClicked: (e) => e.data && open(v, e.data.id),
+      // The first cell reads as the row's link, so Enter on a focused cell follows it.
+      onCellKeyDown: (e) => (e.event as KeyboardEvent | null)?.key === 'Enter' && e.data && open(v, e.data.id),
+    };
+    grids[v] = mountBeaconGrid<Row>({ mount: pane, prefix: `mdg-${v}`, gridOptions, csvName: `compensatory-mitigation-${v}.csv`, totalRows: () => rows[v].length }) ?? undefined;
+  }
+
+  function show(): void {
+    const { editable } = current();
+    root.querySelectorAll<HTMLElement>('[data-mdg-pane]').forEach((p) => (p.hidden = p.dataset.mdgPane !== view));
+    facets.forEach((f) => (f.hidden = f.dataset.mdgFor !== view));
+    root.querySelectorAll<HTMLElement>('.bcn-mdg__add').forEach((b) => (b.hidden = !editable || b.dataset.mdgFor !== view));
+    root.classList.toggle('is-still', !editable && view !== 'years');
+    search.placeholder = VIEWS.find((x) => x.value === view)!.search;
+    mountGrid(view);
+  }
+
+  subscribe(({ plan, revision }) => {
+    for (const { value: v } of VIEWS) {
+      rows[v] = ROWS[v](plan, revision);
+      for (const f of facets.filter((x) => x.dataset.mdgFor === v)) {
+        const values = [...new Set(rows[v].flatMap((r) => valuesOf(r[f.dataset.mdgFacet!])))].sort();
+        f.options = values.map((x) => ({ label: x, value: x }));
+      }
+      grids[v]?.api.setGridOption('rowData', rows[v]);
+      grids[v]?.updateCounts();
+    }
+    show();
+  });
+
+  const panes = new ResizeObserver(() => mountGrid(view));
+  root.querySelectorAll('[data-mdg-pane]').forEach((p) => panes.observe(p));
+
+  void customElements.whenDefined('esa-button-toggle').then(() => {
+    toggle.options = VIEWS.map(({ value, label }) => ({ value, label }));
+  });
+  toggle.addEventListener('change', (e) => {
+    view = (e as CustomEvent<{ value: ViewKey }>).detail.value;
+    show();
+  });
+  search.addEventListener('change', () => {
+    for (const g of Object.values(grids)) {
+      g.api.setGridOption('quickFilterText', search.value);
+      g.updateCounts();
+    }
+  });
+  for (const f of facets) {
+    f.addEventListener('selection-change', (e) => {
+      picked[`${f.dataset.mdgFor}.${f.dataset.mdgFacet}`] = (e as CustomEvent<{ value: string[] }>).detail.value ?? [];
+      grids[f.dataset.mdgFor as ViewKey]?.api.onFilterChanged();
+    });
+  }
+  root.querySelector('[data-mdg-clear]')!.addEventListener('click', () => {
+    for (const f of facets) {
+      picked[`${f.dataset.mdgFor}.${f.dataset.mdgFacet}`] = [];
+      f._selected = [];
+    }
+    for (const g of Object.values(grids)) {
+      g.api.setFilterModel(null);
+      g.api.onFilterChanged();
+    }
+  });
+  root.querySelectorAll('[data-mdg-add]').forEach((b) => b.addEventListener('click', () => emit('bcn:mitigation-edit-record', { type: recordOf(view) })));
+</script>
+
+<style is:global>
+  .bcn-mdg [hidden] {
+    display: none !important;
+  }
+  /* The bar's 32px control line, by the same sum it solves its own fields with. */
+  .bcn-mdg__add {
+    flex-shrink: 0;
+    --_btn-pad-y: calc((32px - 1lh) / 2 - 1px);
+  }
+  .bcn-mdg__host {
+    inline-size: 100%;
+    block-size: calc(100vh - 430px);
+    min-block-size: 480px;
+  }
+  .bcn-mdg__foot {
+    padding: var(--spacing-200) var(--spacing-400);
+    background: var(--color-background-default);
+    border: 1px solid var(--color-border-default);
+    border-block-start: 0;
+    border-radius: 0 0 var(--radius-100) var(--radius-100);
+  }
+  .bcn-mdg .ag-row {
+    cursor: pointer;
+    font-variant-numeric: tabular-nums;
+  }
+  .bcn-mdg .bcn-grid-name {
+    color: var(--color-content-link);
+    text-decoration: underline;
+    font-weight: var(--typography-font-weight-medium);
+  }
+  /* Read-only: the record is all there is to see, so nothing looks like it opens. */
+  .bcn-mdg.is-still .ag-row {
+    cursor: default;
+  }
+  .bcn-mdg.is-still .bcn-grid-name {
+    color: inherit;
+    text-decoration: none;
+    pointer-events: none;
+  }
+  .bcn-mdg__names {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-150);
+    block-size: 100%;
+  }
+  .bcn-mdg__names > :first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bcn-mdg__more {
+    flex-shrink: 0;
+    padding: 1px 5px;
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-sm, 4px);
+    background: var(--color-background-elevation-sunken);
+    line-height: 1.3;
+    color: var(--color-content-default-secondary);
+  }
+</style>
