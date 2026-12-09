@@ -52,10 +52,12 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
           <section aria-labelledby="mhd-groups">
             <h3 class="bcn-mhd__heading" id="mhd-groups"><EsaIcon name="layers" size="sm" paths={LAYERS} />Habitat Groups</h3>
             <table class="bcn-mhd__table" data-mhd="groups"></table>
+            <div class="bcn-mhd__add" data-mhd="add"><EsaButton variant="secondary" appearance="soft" size="sm" icon="plus" data-add="Habitat Group">Add to a Habitat Group</EsaButton></div>
           </section>
           <section aria-labelledby="mhd-credits">
             <h3 class="bcn-mhd__heading" id="mhd-credits"><EsaIcon name="landmark" size="sm" paths={LANDMARK} />Credits</h3>
             <table class="bcn-mhd__table" data-mhd="credits"></table>
+            <div class="bcn-mhd__add" data-mhd="add"><EsaButton variant="secondary" appearance="soft" size="sm" icon="plus" data-add="Credit">Add Credit</EsaButton></div>
           </section>
         </div>
       </div>
@@ -197,7 +199,9 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
   function assignCell(s: Source, name: string): string {
     if (!current().editable) return num(acresUnit(s.now));
     if ((s.yearAvailable ?? 0) > year) return num('–');
-    return `<td class="bcn-mhd__assign"><esa-text-field size="sm" inputmode="decimal" suffix="ac" data-source="${s.id}" aria-label="Acres from ${escapeHtml(name)}" value="${s.now}"></esa-text-field></td>`;
+    // A repaint while open (a group or credit just added) keeps what was typed.
+    const value = typed[s.id] ?? String(s.now);
+    return `<td class="bcn-mhd__assign"><esa-text-field size="sm" inputmode="decimal" suffix="ac" data-source="${s.id}" aria-label="Acres from ${escapeHtml(name)}" value="${escapeHtml(value)}"></esa-text-field></td>`;
   }
 
   function paintMain(): void {
@@ -373,6 +377,7 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     $('subtitle').textContent = String(year);
     $('summary-title').textContent = `${year} Summary`;
     $('footer').hidden = !editable;
+    root.querySelectorAll<HTMLElement>('[data-mhd="add"]').forEach((a) => (a.hidden = !editable));
     paintSide();
     paintMain();
     paintNeeded();
@@ -477,8 +482,23 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
   $('prompt-discard').addEventListener('click', proceed);
   $('prompt-cancel').addEventListener('click', () => prompt.close());
 
+  // Membership is set in the Data tab's editor; it opens over this dialog with the habitat
+  // filled in, and the group or credit it saves lands here ready for an amount.
+  let before: Set<string> | null = null;
+  root.querySelectorAll<HTMLElement>('[data-add]').forEach((b) =>
+    b.addEventListener('click', () => {
+      before = new Set(sourcesOf(current().plan).map((s) => s.id));
+      document.dispatchEvent(new CustomEvent('bcn:mitigation-edit-record', { detail: { type: b.dataset.add, habitat } }));
+    }),
+  );
+
   subscribe(() => {
-    if (dialog.open) paint();
+    if (!dialog.open) return;
+    paint();
+    const added = before && sourcesOf(current().plan).find((s) => !before!.has(s.id));
+    before = null;
+    // After the panel has closed and handed focus back to the Add button.
+    if (added) setTimeout(() => root.querySelector<Field>(`[data-source="${added.id}"]`)?.focus(), 350);
   });
 </script>
 
@@ -539,6 +559,13 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
   }
   .bcn-mhd__view > section + section {
     margin-block-start: 28px;
+  }
+  /* bcn-lego-checked: spacing only; the action itself is esa-button, as the Data tab's Add buttons. */
+  .bcn-mhd__add {
+    margin-block-start: 12px;
+  }
+  .bcn-mhd__add[hidden] {
+    display: none;
   }
   .bcn-mhd__main > esa-button-toggle {
     display: block;

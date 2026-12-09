@@ -4,7 +4,8 @@
 // are src/lib/comp-mitigation-edit.ts; a save writes through comp-mitigation-store, so the
 // grids, the Plan tab and the history follow it.
 //
-// Opens on document 'bcn:mitigation-edit-record' { type, id? }. Mounted once.
+// Opens on document 'bcn:mitigation-edit-record' { type, id?, habitat? }. Mounted once.
+// `habitat` comes from the habitat dialog: a new group or credit for that habitat, filled in.
 //
 // bcn-lego-checked: the shell is esa-side-dialog, the delete prompt esa-confirm-dialog, and
 // every field an esa-text-field, esa-select or esa-checkbox-group, built at runtime because
@@ -125,14 +126,23 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     };
   }
 
-  function groupForm(plan: MitigationPlan, group?: HabitatGroup): Form {
+  /**
+   * `pin` is the habitat the habitat dialog opened this for: it starts checked and stays listed
+   * whatever the site, so it is never dropped unseen. One with no land covers yet gets them asked
+   * here too, saved with the group, since without them it can't join any.
+   */
+  function groupForm(plan: MitigationPlan, group?: HabitatGroup, pin?: string): Form {
     const id = group?.id ?? `group-${Date.now()}`;
+    const pinned = plan.habitats.find((h) => h.id === pin);
+    const askCovers = !!pinned && !pinned.landCovers.length;
+    const coversOf = (h: Habitat): readonly string[] =>
+      askCovers && h.id === pin ? (form.querySelector('[data-field="landCovers"]') ? list('landCovers') : []) : h.landCovers;
     const siteOptions = plan.sites.map((s) => ({ label: siteName(s), value: s.id })).sort(byName);
     /** The habitats this site's land cover suits; one that can't join those checked is off. */
     const habitatOptions = (site: string, checked: readonly string[]): Option[] => {
       const cover = plan.sites.find((s) => s.id === site)?.landCover;
       return plan.habitats
-        .filter((h) => cover && h.landCovers.includes(cover))
+        .filter((h) => h.id === pin || (cover && coversOf(h).includes(cover)))
         .map((h) => {
           const clash = checked.includes(h.id) ? undefined : plan.habitats.find((x) => checked.includes(x.id) && h.cantShare.includes(x.id));
           return { label: clash ? `${shortName(h)} (Can't Share With ${clash.species})` : shortName(h), value: h.id, disabled: !!clash };
@@ -140,47 +150,79 @@ import EsaButton from '@esa/ecology/esa-button.astro';
         .sort(byName);
     };
     const site = group?.site ?? '';
-    const checked = group?.members.map((m) => m.habitat) ?? [];
+    const checked = group?.members.map((m) => m.habitat) ?? (pin ? [pin] : []);
+    const fields: FieldSpec[] = [
+      { name: 'name', label: 'Group', kind: 'text', value: group?.name ?? '' },
+      { name: 'site', label: 'Site', kind: 'select', value: site, options: siteOptions },
+      { name: 'acres', label: 'Acres', kind: 'acres', value: group ? String(group.acres) : '', half: true },
+      { name: 'yearAvailable', label: 'Year Available', kind: 'select', value: group ? String(group.yearAvailable) : '', options: opts(YEARS), half: true },
+    ];
+    if (askCovers) fields.push({ name: 'landCovers', label: 'Land Covers', kind: 'checks', value: [], options: opts(LAND_COVERS) });
+    fields.push({ name: 'members', label: 'Habitats', kind: 'checks', value: checked, options: habitatOptions(site, checked) });
     return {
-      name: group?.name ?? '',
-      fields: [
-        { name: 'name', label: 'Group', kind: 'text', value: group?.name ?? '' },
-        { name: 'site', label: 'Site', kind: 'select', value: site, options: siteOptions },
-        { name: 'acres', label: 'Acres', kind: 'acres', value: group ? String(group.acres) : '', half: true },
-        { name: 'yearAvailable', label: 'Year Available', kind: 'select', value: group ? String(group.yearAvailable) : '', options: opts(YEARS), half: true },
-        { name: 'members', label: 'Habitats', kind: 'checks', value: checked, options: habitatOptions(site, checked) },
-      ],
+      name: group?.name ?? (pinned ? habitatName(pinned) : ''),
+      fields,
       sync: () => {
         const members = field('members');
         const fits = new Set(habitatOptions(str('site'), []).map((o) => o.value));
         const kept = list('members').filter((h) => fits.has(h));
         if (kept.length !== list('members').length) members.value = kept;
         members.options = habitatOptions(str('site'), kept);
-        members.hidden = !str('site');
+        members.hidden = !str('site') && !pin;
         const s = plan.sites.find((x) => x.id === str('site'));
         field('acres').helpText = s ? `Up to ${plain(s.acres - inGroups(plan, s.id, id))} ac` : '';
       },
       read: (now) => {
+        const errors: Errors = {};
+        // The pinned habitat's land covers save first, so the group is checked against them.
+        let base = now;
+        let covers: Saved | null = null;
+        if (askCovers && pinned) {
+          const picked = list('landCovers') as LandCover[];
+          const e = checkEligibility(now, pinned.id, picked, pinned.cantShare);
+          if (e.landCovers) errors.landCovers = e.landCovers;
+          else {
+            covers = saveEligibility(now, pinned.id, picked, pinned.cantShare);
+            base = covers.plan;
+          }
+        }
         const next: HabitatGroup = {
           id, name: str('name'), site: str('site'), acres: num('acres'), yearAvailable: num('yearAvailable') || 0,
           // A habitat already in the group keeps its own acres; a new one counts all of them.
           members: list('members').map((habitat) => group?.members.find((m) => m.habitat === habitat) ?? { habitat }),
         };
-        return { errors: checkGroup(now, next), saved: () => saveGroup(now, next) };
+        Object.assign(errors, checkGroup(base, next));
+        // A habitat joining the group must take this site's land cover.
+        const cover = base.sites.find((s) => s.id === next.site)?.landCover;
+        const misfit = cover && next.members
+          .filter((m) => !group?.members.some((x) => x.habitat === m.habitat))
+          .map((m) => base.habitats.find((h) => h.id === m.habitat)!)
+          .find((h) => !h.landCovers.includes(cover));
+        if (misfit && askCovers && misfit.id === pin) errors.landCovers ??= `Select ${cover} for this site`;
+        else if (misfit) errors.members ??= `${shortName(misfit)} isn't eligible for ${cover}`;
+        return {
+          errors,
+          saved: () => {
+            const g = saveGroup(base, next);
+            return covers ? { plan: g.plan, edits: [...covers.edits, ...g.edits] } : g;
+          },
+        };
       },
       remove: group && ((now) => deleteGroup(now, id)),
     };
   }
 
-  function creditForm(plan: MitigationPlan, credit?: Credit): Form {
+  /** `pin` fills in the habitat when the habitat dialog opened this. */
+  function creditForm(plan: MitigationPlan, credit?: Credit, pin?: string): Form {
     const id = credit?.id ?? `credit-${Date.now()}`;
     const NOT_SET = 'none';
+    const pinned = plan.habitats.find((h) => h.id === pin);
     return {
-      name: credit ? shortName(plan.habitats.find((h) => h.id === credit.habitat)!) : '',
+      name: credit ? shortName(plan.habitats.find((h) => h.id === credit.habitat)!) : pinned ? habitatName(pinned) : '',
       fields: [
         { name: 'source', label: 'Source', kind: 'text', value: credit?.source ?? '' },
         // Acres already used belong to this habitat, so it is fixed until they are taken back.
-        { name: 'habitat', label: 'Habitat', kind: 'select', value: credit?.habitat ?? '', options: plan.habitats.map((h) => ({ label: habitatName(h), value: h.id })).sort(byName), disabled: !!credit && creditUsed(credit) > 0 },
+        { name: 'habitat', label: 'Habitat', kind: 'select', value: credit?.habitat ?? pin ?? '', options: plan.habitats.map((h) => ({ label: habitatName(h), value: h.id })).sort(byName), disabled: !!credit && creditUsed(credit) > 0 },
         { name: 'status', label: 'Status', kind: 'select', value: credit?.status ?? 'Targeted', options: opts(['Targeted', 'Purchased']), half: true },
         { name: 'acres', label: 'Acres', kind: 'acres', value: credit ? String(credit.acres) : '', half: true },
         { name: 'yearAvailable', label: 'Year Available', kind: 'select', value: String(credit?.yearAvailable ?? NOT_SET), options: [{ label: 'Not Set', value: NOT_SET }, ...opts(YEARS)], half: true },
@@ -212,15 +254,22 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     };
   }
 
-  function build({ type, id }: { type: RecordType; id?: string }): Form {
+  interface Open {
+    type: RecordType;
+    id?: string;
+    /** A new group or credit for this habitat, from the habitat dialog. */
+    habitat?: string;
+  }
+
+  function build({ type, id, habitat: pin }: Open): Form {
     const { plan } = current();
     const habitat = plan.habitats.find((h) => h.id === id)!;
     switch (type) {
       case 'Habitat': return habitatForm(habitat);
       case 'Eligibility': return eligibilityForm(plan, habitat);
       case 'Site': return siteForm(plan, plan.sites.find((s) => s.id === id));
-      case 'Habitat Group': return groupForm(plan, plan.groups.find((g) => g.id === id));
-      case 'Credit': return creditForm(plan, plan.credits.find((c) => c.id === id));
+      case 'Habitat Group': return groupForm(plan, plan.groups.find((g) => g.id === id), pin);
+      case 'Credit': return creditForm(plan, plan.credits.find((c) => c.id === id), pin);
     }
   }
 
@@ -265,7 +314,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   }
 
   document.addEventListener('bcn:mitigation-edit-record', (e) => {
-    const detail = (e as CustomEvent<{ type: RecordType; id?: string }>).detail;
+    const detail = (e as CustomEvent<Open>).detail;
     if (!current().editable) return;
     open = build(detail);
     tried = false;
