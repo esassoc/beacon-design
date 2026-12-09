@@ -3,9 +3,8 @@
 //
 // Revision and comparison live in the URL so a view can be linked. Edits to the current
 // revision live in this browser (localStorage); ?reset=1 puts the starting data back.
-import { CURRENT_REVISION, PLANS, REVISIONS, habitatName, planYears, revisionById } from '../../data/comp-mitigation';
+import { CURRENT_REVISION, DATASET, HISTORY, PLANS, REVISIONS, habitatName, planYears, revisionById } from '../../data/comp-mitigation';
 import type { HabitatYear, MitigationPlan, PlanYear, ScheduleRevision, YearStatus } from '../../data/comp-mitigation';
-import { HISTORY } from '../../data/comp-mitigation-history';
 import type { Change, HistoryEntry, Saved } from '../../lib/comp-mitigation-edit';
 
 export type View = 'all' | YearStatus;
@@ -43,7 +42,7 @@ interface Edited {
   history: readonly HistoryEntry[];
 }
 // Bump when the starting data changes shape, so an old copy is never read into new code.
-const KEY = 'bcn-comp-mitigation-1';
+const KEY = `bcn-comp-mitigation-${DATASET}`;
 
 const known = (id: string | null) => (id && REVISIONS.some((r) => r.id === id) ? id : '');
 const params = new URLSearchParams(location.search);

@@ -20,7 +20,7 @@ interface Revision {
   id: string;
   name: string;
   /** YYYY-MM-DD */
-  published: string;
+  published?: string;
 }
 interface Props {
   /** Newest first; the first is current. */
@@ -46,7 +46,7 @@ const [current] = revisions;
           <button type="button" role="option" class="bcn-revision-picker__option" data-revision={r.id} data-name={r.name} aria-selected={i === 0 ? 'true' : 'false'}>
             <span class="bcn-revision-picker__text">
               <span class="bcn-revision-picker__name">{r.name}</span>
-              <span class="bcn-revision-picker__date">Published {r.published}</span>
+              {r.published && <span class="bcn-revision-picker__date">Published {r.published}</span>}
             </span>
             {i === 0 ? <EsaBadge value="Current" variant="success" size="xs" /> : <EsaBadge value="Read-Only" size="xs" />}
           </button>

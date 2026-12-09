@@ -191,7 +191,7 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
             const s = source(plan, g);
             const site = plan.sites.find((x) => x.id === g.site)!;
             const others = g.members.filter((m) => m.habitat !== habitat).map((m) => plan.habitats.find((h) => h.id === m.habitat)!).map((h) => ({ name: shortName(h), short: h.species }));
-            return `<tr><th scope="row"><span class="bcn-mhd__name">${escapeHtml(g.name)}</span><span class="bcn-mhd__sub">${escapeHtml(siteName(site))}</span></th>
+            return `<tr><th scope="row"><span class="bcn-mhd__name">${escapeHtml(g.name)}</span>${siteName(site) === g.name ? '' : `<span class="bcn-mhd__sub">${escapeHtml(siteName(site))}</span>`}</th>
               <td class="bcn-mhd__members">${others.length ? namesHtml(`Also in ${g.name}`, others) : '–'}</td>${num(acresUnit(s.acres))}${num(String(g.yearAvailable))}${num(acresUnit(s.others))}${assignCell(s, g.name)}</tr>`;
           })
           .join('')}</tbody>`

@@ -97,8 +97,8 @@ const VIEWS = [
     years: (plan, schedule) =>
       YEARS.flatMap((year) =>
         plan.habitats.map((h) => {
-          const toDate = impactsToDate(h.id, schedule, year);
-          return { id: `${h.id}:${year}`, year, ...habitat(h), thisYear: two(toDate - impactsToDate(h.id, schedule, year - 1)), toDate, needed: neededToDate(h, schedule, year) };
+          const toDate = impactsToDate(h, schedule, year);
+          return { id: `${h.id}:${year}`, year, ...habitat(h), thisYear: two(toDate - impactsToDate(h, schedule, year - 1)), toDate, needed: neededToDate(h, schedule, year) };
         }),
       ).filter((r) => r.toDate > 0),
     sites: (plan) =>
@@ -172,7 +172,7 @@ const VIEWS = [
     habitats: [link('habitat', 'Habitat', 2.4, 280), text('lands', 'Lands'), text('permit', 'Governing Permit', 1.4, 190), acres('needed', 'Acres Needed'), year('first', 'First Year Needed')],
     years: [{ ...year('year', 'Year'), flex: 0.6, minWidth: 100 }, link('habitat', 'Habitat', 2.4, 280), acres('thisYear', 'Impacts This Year'), acres('toDate', 'Impacts to Date'), acres('needed', 'Acres Needed')],
     sites: [link('site', 'Site', 1.4, 180), text('cover', 'Land Cover', 1.6, 180), acres('acres', 'Acres'), acres('grouped', 'In Habitat Groups'), acres('unassigned', 'Unassigned')],
-    groups: [link('group', 'Group', 1.5, 190), text('cover', 'Land Cover', 1.4, 190), acres('acres', 'Acres'), year('available', 'Year Available'), list('habitats', 'Habitats')],
+    groups: [link('group', 'Group', 1.5, 312), text('cover', 'Land Cover', 1.4, 278), { ...acres('acres', 'Acres'), flex: 0.4, minWidth: 105 }, { ...year('available', 'Year Available'), flex: 0.5, minWidth: 152 }, list('habitats', 'Habitats')],
     credits: [link('source', 'Source', 1.4, 190), text('habitat', 'Habitat', 2.2, 280), text('status', 'Status', 0.8, 120), acres('acres', 'Acres'), acres('remaining', 'Remaining'), year('available', 'Year Available', 'Not Set')],
     eligibility: [link('habitat', 'Habitat', 1.8, 280), list('covers', 'Land Covers'), list('cantShare', "Can't Share a Group With")],
   };
