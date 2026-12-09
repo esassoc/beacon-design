@@ -165,9 +165,9 @@ export function meterHtml(r: Pick<HabitatYear, 'needed' | 'available' | 'differe
   return `<span class="bcn-myl__meter ${short ? 'is-short' : 'is-over'}" aria-hidden="true"><span style="inline-size:${width.toFixed(2)}%"></span></span>`;
 }
 
-/** At most two names, then +N opening the whole list. Styled in BcnMitigationYearList. */
-export function namesHtml(title: string, items: readonly { name: string; value?: string }[]): string {
-  const named = items.slice(0, 2).map((i) => escapeHtml(i.name)).join(', ');
+/** At most two names (short where one is given), then +N opening the whole list in full. Styled in BcnMitigationYearList. */
+export function namesHtml(title: string, items: readonly { name: string; short?: string; value?: string }[]): string {
+  const named = items.slice(0, 2).map((i) => escapeHtml(i.short ?? i.name)).join(', ');
   const more = items.length - 2;
   if (more < 1) return named;
   const list = items.map((i) => `<li><span>${escapeHtml(i.name)}</span>${i.value ? `<span>${escapeHtml(i.value)}</span>` : ''}</li>`).join('');

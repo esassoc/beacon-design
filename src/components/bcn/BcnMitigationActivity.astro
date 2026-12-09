@@ -28,6 +28,7 @@ import BcnFilterBar from './BcnFilterBar.astro';
   import '@esa/ecology/esa-filter-dropdown';
   import { shortName } from '../../data/comp-mitigation';
   import type { HistoryEntry } from '../../lib/comp-mitigation-edit';
+  import { look } from '../../lib/app-look';
   import { changeHtml, current, dateTime, escapeHtml, subscribe } from './comp-mitigation-store';
 
   type Dropdown = HTMLElement & { options: { label: string; value: string }[]; _selected: string[] };
@@ -35,6 +36,7 @@ import BcnFilterBar from './BcnFilterBar.astro';
 
   const root = document.querySelector<HTMLElement>('[data-mitigation-activity]')!;
   const facets = [...root.querySelectorAll<Dropdown>('[data-mac-facet]')];
+  facets.forEach((f) => look(f, 'facet'));
   const picked: Record<Facet, string[]> = { record: [], habitat: [], person: [] };
   const valuesOf: Record<Facet, (e: HistoryEntry) => readonly string[]> = {
     record: (e) => [e.record],
@@ -117,7 +119,7 @@ import BcnFilterBar from './BcnFilterBar.astro';
     grid-template-columns: 76px minmax(0, 1.1fr) minmax(0, 1.4fr) 120px;
     gap: var(--spacing-400);
     padding: var(--spacing-300) var(--spacing-400);
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     line-height: 1.45;
   }
   .bcn-mac__row + .bcn-mac__row {

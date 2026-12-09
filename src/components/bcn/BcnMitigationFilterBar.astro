@@ -23,6 +23,7 @@ import BcnFilterBar from './BcnFilterBar.astro';
   import '@esa/ecology/esa-text-field';
   import { CURRENT_REVISION, REVISIONS, STATUS_LABEL } from '../../data/comp-mitigation';
   import type { YearStatus } from '../../data/comp-mitigation';
+  import { look } from '../../lib/app-look';
   import { current, subscribe, update } from './comp-mitigation-store';
   import type { View } from './comp-mitigation-store';
 
@@ -32,6 +33,10 @@ import BcnFilterBar from './BcnFilterBar.astro';
   const compareBox = document.querySelector<HTMLElement>('[data-mitigation-compare]')!;
   const compare = compareBox.querySelector('esa-select') as Field;
   const search = document.querySelector('[data-mitigation-search]') as Field;
+
+  look(view, 'toggle');
+  look(compare, 'inset');
+  look(search, 'search');
 
   // "None" needs a real value: an empty string reads as nothing selected.
   const NONE = 'none';
@@ -81,24 +86,26 @@ import BcnFilterBar from './BcnFilterBar.astro';
   .bcn-mitigation-filter__compare[hidden] {
     display: none;
   }
+  /* The label sits inside the field, ahead of the value. */
   .bcn-mitigation-filter__compare {
-    gap: var(--spacing-200);
+    position: relative;
   }
   .bcn-mitigation-filter__label {
-    font-size: var(--font-size-150);
-    font-weight: var(--typography-font-weight-semibold);
-    color: var(--color-content-default-tertiary);
+    position: absolute;
+    inset-inline-start: 11px;
+    z-index: 1;
+    font-size: 0.8125rem;
+    color: var(--color-content-default-secondary);
     white-space: nowrap;
+    pointer-events: none;
   }
-  /* The bar's own technique for a select on its 32px control line. */
   .bcn-mitigation-filter__compare esa-select {
-    inline-size: 7rem;
-    --typography-microcopy-sm-font-size: 14px;
-    --typography-microcopy-sm-subtle-font-size: 14px;
-    --_field-padding-y: calc((32px - 1lh) / 2 - var(--form-border-width, 1px));
+    inline-size: 13.75rem;
+    --_inset: 104px;
+    --_field-padding-y: calc((36px - 1.3em) / 2 - 1px);
   }
   .bcn-mitigation-filter esa-text-field {
-    inline-size: 18rem;
+    inline-size: 20rem;
   }
   @media (max-width: 60rem) {
     .bcn-mitigation-filter {

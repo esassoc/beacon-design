@@ -1,0 +1,167 @@
+/* The "app" palette from the Beacon Figma file, for pages whose design was drawn on it.
+ * A page opts in by carrying [data-app-palette] anywhere in it; every other page keeps
+ * theme-beacon.css as it is. Values are the Figma variables app/neutral, app/brand,
+ * app/success and app/danger. Components read roles, never --bcn-app-* directly. */
+[data-theme='beacon']:has([data-app-palette]) {
+  --bcn-app-white: #ffffff;
+  --bcn-app-neutral-1: #fcfdfd;
+  --bcn-app-neutral-2: #f6f7f7;
+  --bcn-app-neutral-3: #eff1f1;
+  --bcn-app-neutral-4: #e6e9e9;
+  --bcn-app-neutral-6: #ced2d2;
+  --bcn-app-neutral-7: #bdc1c2;
+  --bcn-app-neutral-8: #a6aaab;
+  --bcn-app-neutral-9: #6e7373;
+  --bcn-app-neutral-10: #5e6364;
+  --bcn-app-neutral-11: #525657;
+  --bcn-app-neutral-12: #2d2f30;
+  --bcn-app-brand-3: #e0f5f8;
+  --bcn-app-brand-7: #92ccd5;
+  --bcn-app-brand-9: #006a76;
+  --bcn-app-brand-10: #005963;
+  --bcn-app-brand-11: #004c55;
+
+  /* The shell reads the gray ramp itself, so the ramp moves with the roles. */
+  --bcn-gray-50: var(--bcn-app-neutral-2);
+  --bcn-gray-100: var(--bcn-app-neutral-3);
+  --bcn-gray-200: var(--bcn-app-neutral-6);
+  --bcn-gray-300: var(--bcn-app-neutral-7);
+  --bcn-gray-400: var(--bcn-app-neutral-8);
+  --bcn-gray-500: var(--bcn-app-neutral-9);
+  --bcn-gray-600: var(--bcn-app-neutral-10);
+  --bcn-gray-700: var(--bcn-app-neutral-11);
+  --bcn-gray-800: var(--bcn-app-neutral-11);
+  --bcn-gray-900: var(--bcn-app-neutral-12);
+  --bcn-gray-950: var(--bcn-app-neutral-12);
+  --bcn-gray-1000: var(--bcn-app-neutral-12);
+
+  --color-background-default: var(--bcn-app-neutral-2);
+  --color-background-elevation-raised: var(--bcn-app-white);
+  --color-background-elevation-floating: var(--bcn-app-white);
+  --color-background-elevation-sunken: var(--bcn-app-neutral-3);
+  --color-background-field: var(--bcn-app-white);
+  /* app/surface: a table's header band and a dialog's side rail, one step off white. */
+  --bcn-surface: var(--bcn-app-neutral-1);
+  /* app/surface-selected: the open item in a list. */
+  --bcn-surface-selected: var(--bcn-app-neutral-4);
+  --color-border-default: var(--bcn-app-neutral-7);
+  --color-border-default-subtle: var(--bcn-app-neutral-6);
+  --color-border-default-strong: var(--bcn-app-neutral-8);
+  --form-border-color: var(--bcn-app-neutral-8);
+  --form-border-color-hover: var(--bcn-app-neutral-9);
+  --form-border-color-focus: var(--bcn-app-brand-9);
+  --focus-ring-color: var(--bcn-app-brand-9);
+
+  --color-background-brand: var(--bcn-app-brand-9);
+  --color-background-brand-hover: var(--bcn-app-brand-10);
+  --color-background-brand-active: var(--bcn-app-brand-11);
+  --color-background-brand-muted: var(--bcn-app-brand-3);
+  --color-border-brand: var(--bcn-app-brand-7);
+  --color-content-brand: var(--bcn-app-brand-11);
+  --color-content-link: var(--bcn-app-brand-11);
+
+  --color-background-utility-success-muted: #e5f6e8;
+  --color-border-utility-success: #a1cda9;
+  --color-content-utility-success: #477551;
+  --color-background-utility-danger-muted: #ffebe9;
+  --color-border-utility-danger: #f2aca3;
+  --color-content-utility-danger: #8b4740;
+
+  /* Figma sets no tracking. */
+  --letter-spacing-default: 0;
+  /* Figma's small controls are 13px; the hub's sm step is fluid and lands at 12. */
+  --typography-microcopy-sm-font-size: 0.8125rem;
+  --typography-microcopy-sm-subtle-font-size: 0.8125rem;
+}
+
+/* ── The page frame, at the Figma frame's rhythm ── */
+[data-theme='beacon']:has([data-app-palette]) {
+  & .breadcrumbs {
+    padding-block: 12px;
+  }
+  & .page-layout__title {
+    padding-block: 16px 24px;
+  }
+  & .page-layout__title h1 {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  & .page-layout__content {
+    padding-block-start: 24px;
+  }
+
+  & .esa-button--sm .esa-button__native {
+    font-size: 0.8125rem;
+  }
+
+  & .page-layout__utilities .esa-button {
+    --_btn-pad-y: 6px;
+    --_btn-padding-x: 12px;
+  }
+  & .page-layout__utilities .esa-button__native {
+    font-size: 0.9375rem;
+  }
+  & .page-layout__utilities .esa-icon {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+
+  /* Secondary buttons carry ink, not brand. */
+  & .esa-button--variant-secondary {
+    --_accent-text: var(--color-content-default);
+  }
+  & .esa-button--appearance-soft .esa-button__native {
+    background: var(--color-background-elevation-raised);
+    border-color: var(--color-border-default);
+  }
+  & .esa-button--appearance-soft .esa-button__native:hover:not(:disabled) {
+    background: var(--color-background-elevation-sunken);
+    border-color: var(--color-border-default-strong);
+    color: var(--color-content-default);
+  }
+
+  /* A filter bar's labels are quiet beside its controls. */
+  & .bcn-filterbar__top,
+  & .bcn-filterbar__bottom {
+    padding-block: 10px;
+  }
+  & .bcn-filterbar__label {
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-regular, 400);
+    color: var(--color-content-default-secondary);
+  }
+  & .bcn-filterbar--compact {
+    --typography-microcopy-md-font-size: 0.8125rem;
+    --typography-microcopy-md-strong-font-size: 0.8125rem;
+    --typography-microcopy-md-subtle-font-size: 0.8125rem;
+  }
+  & .bcn-filterbar--compact esa-button-toggle {
+    --_pad-y: 9px;
+  }
+  & .bcn-filterbar--compact esa-text-field {
+    --_field-padding-y: calc((36px - 1.3em) / 2 - 1px);
+  }
+  & .bcn-filterbar esa-filter-dropdown {
+    --_filter-border: var(--form-border-color);
+  }
+  & .bcn-filterbar .esa-filter-clear-button {
+    font-size: 0.8125rem;
+    color: var(--color-content-default);
+  }
+  & .bcn-filterbar .esa-filter-clear-button__icon {
+    inline-size: 14px;
+    block-size: 14px;
+  }
+
+  & .bcn-revision-picker__panel .esa-badge {
+    padding: 2px 6px;
+    border-color: transparent;
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-regular, 400);
+  }
+  & .bcn-revision-picker__panel .esa-badge--neutral {
+    background: var(--color-background-elevation-sunken);
+  }
+  & .bcn-revision-picker__option[aria-selected='true'] {
+    background: var(--bcn-surface-selected);
+  }
+}

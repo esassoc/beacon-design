@@ -43,6 +43,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     saveCredit, saveEligibility, saveGroup, saveHabitat, saveSite, siteName,
   } from '../../lib/comp-mitigation-edit';
   import type { Errors, RecordType, Saved } from '../../lib/comp-mitigation-edit';
+  import { look } from '../../lib/app-look';
   import { toast } from '../../lib/snackbar';
   import { current, plain, save } from './comp-mitigation-store';
 
@@ -236,7 +237,10 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     if (spec.options) el.options = spec.options;
     if (spec.disabled) el.disabled = true;
     if (spec.kind === 'acres' || spec.kind === 'number') el.setAttribute('inputmode', 'decimal');
-    if (spec.kind === 'acres') el.suffix = 'ac';
+    if (spec.kind === 'acres') {
+      el.suffix = 'ac';
+      look(el, 'amount');
+    }
     if (spec.kind === 'select') el.setAttribute('placeholder', 'Select');
     if (spec.kind === 'checks') {
       void customElements.whenDefined('esa-checkbox-group').then(() => el.shadowRoot?.adoptedStyleSheets.push(PLAIN_FIELDSET));

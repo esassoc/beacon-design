@@ -42,7 +42,7 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   const firstOffTrack = current().all.find((y) => y.status === 'off-track')?.year;
   const open = new Set<number>(firstOffTrack ? [firstOffTrack] : []);
 
-  const CHEVRON = '<svg class="bcn-myl__chevron" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
+  const CHEVRON = '<svg class="bcn-myl__chevron" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>';
 
   const num = (value: string, cls = '') => `<td class="bcn-myl__num ${cls}">${value}</td>`;
   // The name is the control; the whole row is its target.
@@ -91,7 +91,7 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
       : (a: Row, b: Row) => a.now.difference - b.now.difference;
     const deficit = rows.filter((x) => x.now.difference < 0).sort(order);
     const surplus = rows.filter((x) => x.now.difference >= 0).sort(other ? order : (a, b) => b.now.needed - a.now.needed || b.now.difference - a.now.difference);
-    if (!rows.length) return '';
+    if (!rows.length) return '<div class="bcn-myl__body bcn-myl__none">No Acres Needed</div>';
     const pair = r.compared ? `<th scope="col" class="bcn-myl__num">${escapeHtml(r.compared.name)}</th><th scope="col" class="bcn-myl__num">${escapeHtml(r.revision.name)}</th>` : '';
     const head = other
       ? `<tr class="bcn-myl__groups"><th scope="col" rowspan="2">Habitat</th><th scope="col" rowspan="2">Sources</th><th scope="colgroup" colspan="2"><span>Acres Needed</span></th><th scope="colgroup" colspan="2"><span>Difference</span></th><th scope="col" rowspan="2" class="bcn-myl__num">Change</th></tr><tr>${pair}${pair}</tr>`
@@ -101,16 +101,13 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
 
   function card(y: PlanYear, r: MitigationResult): string {
     const fact = (label: string, value: string, cls = '') => `<span class="bcn-myl__fact"><span>${label}</span><strong class="${cls}">${value}</strong></span>`;
-    const inside = body(y, r);
     const other = r.against?.get(y.year);
     const change = other ? y.difference - other.difference : 0;
     const summary = `${CHEVRON}<span class="bcn-myl__year">${y.year}</span>${badge[y.status]}
       <span class="bcn-myl__facts">${fact('Acres Needed', acresUnit(y.needed))}${fact('Acres Covered', acresUnit(y.covered))}
       ${fact('Difference', y.needed ? `${signed(y.difference)} ac` : '–', tone(y.difference))}
       ${other ? fact('Change', y.needed || other.needed ? `${signed(change)} ac` : '–', tone(change)) : ''}</span>`;
-    return inside
-      ? `<details class="bcn-myl__card" id="year-${y.year}" data-year="${y.year}" ${open.has(y.year) ? 'open' : ''}><summary>${summary}</summary>${inside}</details>`
-      : `<div class="bcn-myl__card is-empty" id="year-${y.year}"><div class="bcn-myl__summary">${summary}</div></div>`;
+    return `<details class="bcn-myl__card" id="year-${y.year}" data-year="${y.year}" ${open.has(y.year) ? 'open' : ''}><summary>${summary}</summary>${body(y, r)}</details>`;
   }
 
   const paint = (r: MitigationResult) => {
@@ -165,6 +162,9 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     display: none;
   }
   .bcn-myl__verb {
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-regular, 400);
+    color: var(--color-content-default-secondary);
     display: inline-flex;
     align-items: center;
     gap: var(--spacing-150);
@@ -182,11 +182,10 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     font-variant-numeric: tabular-nums;
     color: var(--color-content-default);
   }
-  .bcn-myl__card > summary,
-  .bcn-myl__summary {
+  .bcn-myl__card > summary {
     display: flex;
     align-items: center;
-    gap: var(--spacing-300);
+    gap: var(--spacing-400);
     min-block-size: 62px;
     padding: var(--spacing-200) 20px;
     list-style: none;
@@ -210,15 +209,13 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   .bcn-myl__card[open] > summary .bcn-myl__chevron {
     transform: rotate(90deg);
   }
-  .is-empty .bcn-myl__chevron {
-    visibility: hidden;
-  }
   .bcn-myl__year {
-    font-size: 1.125rem;
+    font-size: 1.0625rem;
     font-weight: var(--typography-font-weight-semibold);
   }
   .bcn-myl__facts {
     display: flex;
+    gap: var(--spacing-400);
     margin-inline-start: auto;
   }
   .bcn-myl__fact {
@@ -227,11 +224,11 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     align-items: flex-end;
     min-inline-size: 7.5rem;
     font-size: 0.8125rem;
-    line-height: 1.4;
+    line-height: 1.35;
     color: var(--color-content-default-secondary);
   }
   .bcn-myl__fact strong {
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     font-weight: var(--typography-font-weight-semibold);
     color: var(--color-content-default);
   }
@@ -248,9 +245,10 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   }
   .bcn-myl__body table {
     inline-size: 100%;
+    table-layout: fixed;
     border-collapse: collapse;
-    font-size: 0.875rem;
-    line-height: 1.35;
+    font-size: 0.8125rem;
+    line-height: 1.3;
   }
   .bcn-myl__body th,
   .bcn-myl__body td {
@@ -266,21 +264,31 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     font-size: 0.8125rem;
     font-weight: var(--typography-font-weight-semibold);
     vertical-align: bottom;
-    border-block-end: 1px solid var(--color-border-default);
+    border-block-end: 2px solid var(--color-border-default-strong);
   }
   .bcn-myl__body .bcn-myl__num {
     text-align: end;
     white-space: nowrap;
   }
-  .bcn-myl__bar {
-    inline-size: 160px;
+  /* Fixed columns, so every open year lines up with the next. */
+  .bcn-myl__body thead th:nth-child(1) {
+    inline-size: 30%;
+  }
+  .bcn-myl__body thead th:nth-child(2) {
+    inline-size: 23.5%;
+  }
+  .bcn-myl__body .bcn-myl__bar {
+    inline-size: 15%;
+  }
+  .bcn-myl__body .is-compare thead tr:last-child > th {
+    inline-size: auto;
   }
   .bcn-myl__body tbody tr + tr > * {
     border-block-start: 1px solid var(--color-border-default-subtle);
   }
   .bcn-myl__body .bcn-myl__group th {
-    padding-block: var(--spacing-300) var(--spacing-200);
-    font-size: 0.9375rem;
+    padding-block: var(--spacing-400) 10px;
+    font-size: 0.875rem;
     font-weight: var(--typography-font-weight-semibold);
   }
   .is-deficit + .is-surplus .bcn-myl__group th {
@@ -299,8 +307,9 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   }
   .bcn-myl__count {
     margin-inline-start: var(--spacing-200);
+    font-size: 0.8125rem;
     font-weight: var(--typography-font-weight-regular, 400);
-    color: var(--color-content-default-secondary);
+    color: var(--color-content-default-tertiary);
   }
   .bcn-myl__body tr:has(> th > .bcn-myl__open) {
     cursor: pointer;
@@ -358,6 +367,7 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   .bcn-myl__meter > span {
     display: block;
     block-size: 100%;
+    border-radius: 2px;
     background: var(--color-background-brand);
   }
   .bcn-myl__body .is-negative {
@@ -365,9 +375,6 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   }
   .bcn-myl__body .is-positive {
     color: var(--color-content-utility-success);
-  }
-  .bcn-myl__change {
-    font-weight: var(--typography-font-weight-semibold) !important;
   }
 
   .bcn-myl__body .bcn-myl__groups > [colspan] {
@@ -393,7 +400,7 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   }
   .bcn-myl__more {
     margin: 0;
-    padding: 1px 5px;
+    padding: 0 4px;
     border: 1px solid var(--color-border-default);
     border-radius: var(--radius-sm, 4px);
     background: var(--color-background-elevation-sunken);

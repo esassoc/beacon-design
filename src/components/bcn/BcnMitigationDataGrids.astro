@@ -65,8 +65,9 @@ const VIEWS = [
   import '@esa/ecology/esa-text-field';
   import { YEARS, habitatName, impactsToDate, neededToDate, shortName } from '../../data/comp-mitigation';
   import type { Habitat, MitigationPlan, ScheduleRevision } from '../../data/comp-mitigation';
-  import { beaconTheme, linkRenderer, mountBeaconGrid } from '../../lib/beacon-grid';
+  import { beaconTheme, mountBeaconGrid } from '../../lib/beacon-grid';
   import type { BeaconGridHandle } from '../../lib/beacon-grid';
+  import { look } from '../../lib/app-look';
   import { creditUsed, inGroups, siteName } from '../../lib/comp-mitigation-edit';
   import type { RecordType } from '../../lib/comp-mitigation-edit';
   import { current, subscribe } from './comp-mitigation-store';
@@ -119,18 +120,30 @@ const VIEWS = [
       plan.habitats.map((h) => ({ id: h.id, ...habitat(h), covers: [...h.landCovers].sort(), cantShare: h.cantShare.map((id) => shortName(plan.habitats.find((x) => x.id === id)!)) })),
   };
 
+  // The Figma app palette (styles/theme-beacon-app.css) as literals: AG Grid takes no variables.
+  const theme = beaconTheme.withParams({
+    foregroundColor: '#2d2f30', // app/text
+    headerBackgroundColor: '#006a76', // app/brand-solid
+    headerColumnBorder: '1px solid rgba(255, 255, 255, 0.3)',
+    headerColumnResizeHandleColor: 'transparent',
+    rowHeight: 45,
+    oddRowBackgroundColor: '#ffffff',
+    rowHoverColor: '#eff1f1', // app/surface-hover
+    borderColor: '#ced2d2', // app/border-subtle
+    wrapperBorder: '1px solid #bdc1c2', // app/border
+    wrapperBorderRadius: '8px 8px 0 0',
+  });
+
   // ── Columns ──
   const text = (field: string, headerName: string, flex = 1, minWidth = 140): ColDef<Row> => ({ field, headerName, flex, minWidth });
-  const link = (field: string, headerName: string, flex = 2, minWidth = 220): ColDef<Row> => ({ ...text(field, headerName, flex, minWidth), cellRenderer: linkRenderer });
+  const link = (field: string, headerName: string, flex = 2, minWidth = 220): ColDef<Row> => ({ ...text(field, headerName, flex, minWidth), cellClass: 'bcn-grid-name' });
   const acres = (field: string, headerName: string): ColDef<Row> => ({
-    ...text(field, headerName, 0.8, 156),
-    type: 'numericColumn',
+    ...text(field, headerName, 0.8, 166),
     filter: 'agNumberColumnFilter',
     valueFormatter: ({ value }) => Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
   });
   const year = (field: string, headerName: string, none = DASH): ColDef<Row> => ({
-    ...text(field, headerName, 0.8, 130),
-    type: 'numericColumn',
+    ...text(field, headerName, 0.8, 152),
     filter: 'agNumberColumnFilter',
     valueFormatter: ({ value }) => String(value ?? none),
   });
@@ -157,9 +170,9 @@ const VIEWS = [
   });
   const COLUMNS: Record<ViewKey, ColDef<Row>[]> = {
     habitats: [link('habitat', 'Habitat', 2.4, 280), text('lands', 'Lands'), text('permit', 'Governing Permit', 1.4, 190), acres('needed', 'Acres Needed'), year('first', 'First Year Needed')],
-    years: [{ ...year('year', 'Year'), type: undefined, flex: 0.6, minWidth: 100 }, link('habitat', 'Habitat', 2.4, 280), acres('thisYear', 'Impacts This Year'), acres('toDate', 'Impacts to Date'), acres('needed', 'Acres Needed')],
+    years: [{ ...year('year', 'Year'), flex: 0.6, minWidth: 100 }, link('habitat', 'Habitat', 2.4, 280), acres('thisYear', 'Impacts This Year'), acres('toDate', 'Impacts to Date'), acres('needed', 'Acres Needed')],
     sites: [link('site', 'Site', 1.4, 180), text('cover', 'Land Cover', 1.6, 180), acres('acres', 'Acres'), acres('grouped', 'In Habitat Groups'), acres('unassigned', 'Unassigned')],
-    groups: [link('group', 'Group', 1.5, 190), text('where', 'Site', 1.5, 200), acres('acres', 'Acres'), year('available', 'Year Available'), list('habitats', 'Habitats')],
+    groups: [link('group', 'Group', 1.5, 190), text('cover', 'Land Cover', 1.4, 190), acres('acres', 'Acres'), year('available', 'Year Available'), list('habitats', 'Habitats')],
     credits: [link('source', 'Source', 1.4, 190), text('habitat', 'Habitat', 2.2, 280), text('status', 'Status', 0.8, 120), acres('acres', 'Acres'), acres('remaining', 'Remaining'), year('available', 'Year Available', 'Not Set')],
     eligibility: [link('habitat', 'Habitat', 1.8, 280), list('covers', 'Land Covers'), list('cantShare', "Can't Share a Group With")],
   };
@@ -180,6 +193,9 @@ const VIEWS = [
   const facets = [...root.querySelectorAll<Dropdown>('[data-mdg-facet]')];
   const toggle = root.querySelector<Toggle>('[data-mdg-view]')!;
   const search = root.querySelector<HTMLElement & { value: string; placeholder: string }>('[data-mdg-search]')!;
+  look(toggle, 'toggle');
+  look(search, 'search');
+  facets.forEach((f) => look(f, 'facet'));
   const emit = (name: string, detail: object) => document.dispatchEvent(new CustomEvent(name, { detail }));
   const recordOf = (v: ViewKey) => VIEWS.find((x) => x.value === v)!.record;
 
@@ -201,7 +217,7 @@ const VIEWS = [
     const pane = root.querySelector<HTMLElement>(`[data-mdg-pane="${v}"]`)!;
     if (grids[v] || pane.hidden || !pane.clientWidth) return;
     const gridOptions: GridOptions<Row> = {
-      theme: beaconTheme,
+      theme,
       rowData: rows[v],
       columnDefs: COLUMNS[v],
       getRowId: ({ data }) => data.id,
@@ -215,6 +231,12 @@ const VIEWS = [
       onCellKeyDown: (e) => (e.event as KeyboardEvent | null)?.key === 'Enter' && e.data && open(v, e.data.id),
     };
     grids[v] = mountBeaconGrid<Row>({ mount: pane, prefix: `mdg-${v}`, gridOptions, csvName: `compensatory-mitigation-${v}.csv`, totalRows: () => rows[v].length }) ?? undefined;
+  }
+
+  /** A short list ends at its last row; a long one scrolls inside the page. */
+  function fit(v: ViewKey): void {
+    const host = root.querySelector<HTMLElement>(`[data-mdg-pane="${v}"] .bcn-mdg__host`);
+    if (host) host.style.maxBlockSize = `${48 + Math.max(rows[v].length, 3) * 45 + 2}px`;
   }
 
   function show(): void {
@@ -236,6 +258,7 @@ const VIEWS = [
       }
       grids[v]?.api.setGridOption('rowData', rows[v]);
       grids[v]?.updateCounts();
+      fit(v);
     }
     show();
   });
@@ -282,37 +305,33 @@ const VIEWS = [
   /* The bar's 32px control line, by the same sum it solves its own fields with. */
   .bcn-mdg__add {
     flex-shrink: 0;
-    --_btn-pad-y: calc((32px - 1lh) / 2 - 1px);
+    --_btn-pad-y: calc((36px - 1lh) / 2 - 1px);
+    margin-inline-start: var(--spacing-150);
   }
   .bcn-mdg__host {
     inline-size: 100%;
     block-size: calc(100vh - 430px);
-    min-block-size: 480px;
+    min-block-size: 185px;
   }
   .bcn-mdg__foot {
     padding: var(--spacing-200) var(--spacing-400);
-    background: var(--color-background-default);
+    background: var(--bcn-surface, var(--color-background-default));
     border: 1px solid var(--color-border-default);
     border-block-start: 0;
-    border-radius: 0 0 var(--radius-100) var(--radius-100);
+    border-radius: 0 0 var(--radius-200) var(--radius-200);
   }
   .bcn-mdg .ag-row {
     cursor: pointer;
     font-variant-numeric: tabular-nums;
   }
-  .bcn-mdg .bcn-grid-name {
+  .bcn-mdg:not(.is-still) .ag-row-hover .bcn-grid-name {
     color: var(--color-content-link);
     text-decoration: underline;
-    font-weight: var(--typography-font-weight-medium);
+    text-underline-offset: 3px;
   }
   /* Read-only: the record is all there is to see, so nothing looks like it opens. */
   .bcn-mdg.is-still .ag-row {
     cursor: default;
-  }
-  .bcn-mdg.is-still .bcn-grid-name {
-    color: inherit;
-    text-decoration: none;
-    pointer-events: none;
   }
   .bcn-mdg__names {
     display: flex;
