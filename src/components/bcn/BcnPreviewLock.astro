@@ -5,26 +5,41 @@
 // nothing in the published files holds it or the data in the clear.
 //
 // File layout: 16-byte salt, 12-byte IV, AES-256-GCM ciphertext. PBKDF2-SHA256, 600,000
-// rounds. Written by scripts/preview-comp-mitigation.mjs.
+// rounds. Written by scripts/preview-comp-mitigation.mjs. The screen matches cb-fish-design's
+// cbf-password-gate, which only hides its content.
 //
-// bcn-lego-checked: the field is esa-text-field and the button esa-button. No esa-* lego is a
+// bcn-lego-checked: esa-card, esa-icon, esa-text-field and esa-button inside. No esa-* lego is a
 // sign-in screen; Beacon prod signs in through Keystone, outside the app.
 import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaCard from '@esa/ecology/esa-card.astro';
+import EsaIcon from '@esa/ecology/esa-icon.astro';
 
 interface Props {
-  title: string;
   src: string;
   storageKey: string;
 }
-const { title, src, storageKey } = Astro.props;
+const { src, storageKey } = Astro.props;
+
+// Lucide "lock".
+const LOCK = '<rect width="18" height="11" x="3" y="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>';
 ---
 
 <div class="bcn-lock" data-preview-lock data-src={src} data-key={storageKey}>
-  <form class="bcn-lock__form stack" data-gap="md">
-    <h1 class="typography-heading-md">{title}</h1>
-    <esa-text-field label="Password" type="password" name="password" live-error></esa-text-field>
-    <EsaButton variant="primary" type="submit">Open</EsaButton>
-  </form>
+  <EsaCard variant="outlined" padding="spacious">
+    <div class="bcn-lock__body stack" data-gap="lg">
+      <div class="bcn-lock__icon" aria-hidden="true">
+        <EsaIcon name="lock" paths={LOCK} size="lg" />
+      </div>
+      <div class="stack" data-gap="xs">
+        <h1 class="typography-title">This prototype is password protected</h1>
+        <p class="typography-body-md bcn-lock__text">Enter the password to continue.</p>
+      </div>
+      <form class="stack" data-gap="md">
+        <esa-text-field label="Password" type="password" name="password" live-error></esa-text-field>
+        <EsaButton variant="primary" type="submit">Unlock</EsaButton>
+      </form>
+    </div>
+  </EsaCard>
 </div>
 <script is:inline define:vars={{ storageKey }}>
   try {
@@ -57,7 +72,8 @@ const { title, src, storageKey } = Astro.props;
         sessionStorage.setItem(lock.dataset.key!, await decrypt(field.value));
         location.reload();
       } catch {
-        field.errorText = 'Incorrect password';
+        field.errorText = 'Incorrect password. Try again.';
+        field.value = '';
       }
     };
     form.addEventListener('submit', (e) => {
@@ -80,14 +96,31 @@ const { title, src, storageKey } = Astro.props;
     padding: var(--spacing-400);
     background: var(--color-background-default);
   }
-  .bcn-lock__form {
-    inline-size: min(360px, 100%);
-    padding: var(--spacing-600);
-    border: 1px solid var(--color-border-default);
-    border-radius: var(--radius-200);
-    background: var(--color-background-elevation-raised);
+  .bcn-lock :global(.esa-card) {
+    inline-size: min(26rem, 100%);
   }
-  .bcn-lock__form h1 {
+  .bcn-lock__body {
+    align-items: center;
+    text-align: center;
+  }
+  .bcn-lock__body form {
+    inline-size: 100%;
+    text-align: start;
+  }
+  .bcn-lock__icon {
+    display: grid;
+    place-items: center;
+    inline-size: var(--spacing-700);
+    block-size: var(--spacing-700);
+    border-radius: var(--radius-full);
+    background: var(--color-background-elevation-sunken);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-lock__text {
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-lock h1,
+  .bcn-lock p {
     margin: 0;
   }
 </style>

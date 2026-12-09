@@ -94,7 +94,7 @@ const TRACKING = [
     <BcnMitigationCurrentDialog />
     <BcnMitigationRevisionConfirm />
   </PageLayout>
-  {locked && <BcnPreviewLock title="Compensatory Mitigation" src={withBase('/prototypes/comp-mitigation/data.enc')} storageKey={UNLOCKED_KEY} />}
+  {locked && <BcnPreviewLock src={withBase('/prototypes/comp-mitigation/data.enc')} storageKey={UNLOCKED_KEY} />}
 </AppShell>
 
 <script>
