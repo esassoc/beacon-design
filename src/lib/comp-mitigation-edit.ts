@@ -6,7 +6,7 @@ import type { AcresByYear, Credit, Habitat, HabitatGroup, LandCover, MitigationP
 
 export type RecordType = 'Habitat' | 'Site' | 'Habitat Group' | 'Credit' | 'Eligibility' | 'Schedule' | 'Revision';
 /** A record's own verbs, then a revision's: the words on the button that did it. */
-export type Action = 'Added' | 'Changed' | 'Deleted' | 'Published' | 'Made Current' | 'Undid Make Current' | 'Removed';
+export type Action = 'Added' | 'Changed' | 'Deleted' | 'Published' | 'Made Current' | 'Undid Make Current' | 'Removed' | 'Undid Save';
 
 export interface Change {
   field: string;

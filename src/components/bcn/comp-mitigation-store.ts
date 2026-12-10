@@ -47,6 +47,12 @@ export interface MitigationResult {
   comparison: Comparison | null;
   /** Sites whose construction start moved when this revision was made current, until dismissed. */
   moved: readonly MovedDate[];
+  /** Changes the habitat dialog holds and hasn't saved; null when it holds none. */
+  draft: { count: number } | null;
+  /** The plan as last saved, without the changes the habitat dialog holds. */
+  saved: MitigationPlan;
+  /** How many changes the habitat dialog's last save made, while it can be undone. */
+  lastSave: number;
 }
 
 /** A site whose start moved on Make Current, and the Year Available its groups went from and to. */
@@ -83,6 +89,8 @@ interface Kept {
   undo?: string;
   /** The dates that moved when a revision was made current, kept until dismissed. */
   moved?: { revision: string; rows: readonly MovedDate[] };
+  /** The habitat dialog's last save and the plan before it, until anything else is saved. */
+  lastSave?: { revision: string; count: number; before: Edited };
   /** Plans and histories that have moved on from the starting data, by revision. */
   edited: Readonly<Record<string, Edited>>;
 }
@@ -128,9 +136,17 @@ let state = allowed({ revision: known(params.get('revision')), compare: known(pa
 
 const listeners = new Set<(r: MitigationResult) => void>();
 
+/**
+ * The habitat dialog's changes, each one a step Undo takes back. They show everywhere as if
+ * saved, and reach the revision only on Save. Never stored: a reload drops them.
+ */
+let steps: Saved[] | null = null;
+
 function compute(): MitigationResult {
   const revision = scheduleOf(state.revision);
-  const { plan, history } = heldBy(state.revision);
+  const held = heldBy(state.revision);
+  const history = held.history;
+  const plan = steps?.length && state.revision === kept.current ? steps.at(-1)!.plan : held.plan;
   const words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
   const habitats = plan.habitats.filter((h) => {
     const name = habitatName(h).toLowerCase();
@@ -163,6 +179,10 @@ function compute(): MitigationResult {
     years: state.view === 'all' ? shown : shown.filter((y) => y.status === state.view),
     comparison,
     moved: kept.moved?.revision === state.revision ? kept.moved.rows : [],
+    // A change is one thing done, as Undo takes it back: a Move is one, though it logs two entries.
+    draft: steps?.length ? { count: steps.length } : null,
+    saved: held.plan,
+    lastSave: kept.lastSave?.revision === state.revision && state.revision === kept.current ? kept.lastSave.count : 0,
   };
 }
 
@@ -193,18 +213,71 @@ function entries(edits: readonly Edit[]): HistoryEntry[] {
   return edits.map((e, i) => ({ ...e, id: `e${now.getTime()}-${i}`, at: local, person: PERSON }));
 }
 
-/** Keep a save: the new plan, and an entry in the history for each thing it changed. */
-export function save({ plan, edits }: Saved): void {
-  if (!edits.length || !result.editable) return;
-  const history = [...entries(edits), ...heldBy(kept.current).history];
-  keep({ ...kept, undo: undefined, edited: { ...kept.edited, [kept.current]: { plan, history } } });
+/**
+ * Keep a save: the new plan, and an entry in the history for each thing it changed. While the
+ * habitat dialog holds changes, a save from the side panel over it joins them instead.
+ */
+export function save(saved: Saved): void {
+  if (!saved.edits.length || !result.editable) return;
+  if (steps) {
+    steps = [...steps, saved];
+    publish();
+    return;
+  }
+  const history = [...entries(saved.edits), ...heldBy(kept.current).history];
+  keep({ ...kept, undo: undefined, lastSave: undefined, edited: { ...kept.edited, [kept.current]: { plan: saved.plan, history } } });
+  publish();
+}
+
+// ── The habitat dialog's changes ────────────────────────────────────────────
+
+/** Start holding changes; the habitat dialog opens. */
+export function beginDraft(): void {
+  if (!steps) steps = [];
+}
+/** True while the habitat dialog holds changes rather than saving them. */
+export const drafting = (): boolean => !!steps;
+/** Take back the last change held. */
+export function undoStep(): void {
+  if (!steps?.length) return;
+  steps = steps.slice(0, -1);
+  publish();
+}
+/** Drop every change held and stop holding. */
+export function discardDraft(): void {
+  const had = !!steps?.length;
+  steps = null;
+  if (had) publish();
+}
+/** Save every change held as one save the dialog can undo, and stop holding. */
+export function commitDraft(): number {
+  const held = steps ?? [];
+  steps = null;
+  const edits = held.flatMap((s) => s.edits);
+  if (!edits.length || !result.editable) {
+    publish();
+    return 0;
+  }
+  const before = heldBy(kept.current);
+  const history = [...entries(edits), ...before.history];
+  keep({ ...kept, undo: undefined, lastSave: { revision: kept.current, count: held.length, before }, edited: { ...kept.edited, [kept.current]: { plan: held.at(-1)!.plan, history } } });
+  publish();
+  return held.length;
+}
+/** Put the plan back as it was before the dialog's last save. Every event stays, and so does this one. */
+export function undoSave(): void {
+  const last = kept.lastSave;
+  if (!last || last.revision !== kept.current || steps?.length) return;
+  const name = scheduleOf(kept.current).name;
+  const undid: Edit = { action: 'Undid Save', record: 'Revision', recordId: kept.current, name, habitats: [], changes: [{ field: 'Changes Undone', before: '', after: String(last.count) }] };
+  keep({ ...kept, lastSave: undefined, edited: { ...kept.edited, [kept.current]: { plan: last.before.plan, history: [...entries([undid]), ...heldBy(kept.current).history] } } });
   publish();
 }
 
 /** Keep a new schedule and show the current plan against it. */
 export function addSchedule(schedule: ScheduleRevision, edit: Edit): void {
   const { plan, history } = heldBy(kept.current);
-  keep({ ...kept, undo: undefined, schedules: [schedule, ...kept.schedules], edited: { ...kept.edited, [kept.current]: { plan, history: [...entries([edit]), ...history] } } });
+  keep({ ...kept, undo: undefined, lastSave: undefined, schedules: [schedule, ...kept.schedules], edited: { ...kept.edited, [kept.current]: { plan, history: [...entries([edit]), ...history] } } });
   update({ revision: kept.current, compare: schedule.id, view: 'all' });
 }
 
@@ -213,7 +286,7 @@ export function makeCurrent(years: Readonly<Record<string, number>>, moved: read
   const next = nextNow();
   if (!next) return;
   const { plan, edits } = carryOver(heldBy(kept.current).plan, scheduleOf(kept.current), next, years);
-  keep({ ...kept, undo: kept.current, current: next.id, moved: moved.length ? { revision: next.id, rows: moved } : undefined, edited: { ...kept.edited, [next.id]: { plan, history: entries(edits) } } });
+  keep({ ...kept, undo: kept.current, lastSave: undefined, current: next.id, moved: moved.length ? { revision: next.id, rows: moved } : undefined, edited: { ...kept.edited, [next.id]: { plan, history: entries(edits) } } });
   update({ revision: next.id, compare: '', view: 'all' });
 }
 
@@ -227,8 +300,9 @@ export function dismissMoved(): void {
  * Run a save, asking once first when it is the first edit since Make Current, since it ends
  * Undo Make Current. BcnMitigationRevisionConfirm asks.
  */
-export function confirmFirstEdit(revision: string, run: () => void): void {
-  if (!kept.undo) return run();
+export function confirmFirstEdit(revision: string, run: () => void, final = false): void {
+  // A change the habitat dialog holds isn't saved yet: it asks once, on the dialog's Save.
+  if (!kept.undo || (steps && !final)) return run();
   document.dispatchEvent(new CustomEvent('bcn:mitigation-first-edit', { detail: { revision, run } }));
 }
 
@@ -243,7 +317,7 @@ export function removeSchedule(): void {
   const next = nextNow();
   if (!next) return;
   const edited = note(kept.current, { action: 'Removed', record: 'Schedule', recordId: next.id, name: next.name, habitats: [], changes: [] });
-  keep({ ...kept, schedules: kept.schedules.filter((s) => s.id !== next.id), edited });
+  keep({ ...kept, lastSave: undefined, schedules: kept.schedules.filter((s) => s.id !== next.id), edited });
   update({ revision: kept.current, compare: '', view: 'all' });
 }
 
@@ -256,7 +330,7 @@ export function undoCurrent(): void {
   const { [id]: undone, ...rest } = kept.edited;
   const { plan, history } = heldBy(undo);
   const undid: Edit = { action: 'Undid Make Current', record: 'Revision', recordId: id, name: from, habitats: [], changes: [{ field: 'Current Revision', before: from, after: to }] };
-  keep({ ...kept, undo: undefined, moved: undefined, current: undo, edited: { ...rest, [undo]: { plan, history: [...entries([undid]), ...(undone?.history ?? []), ...history] } } });
+  keep({ ...kept, undo: undefined, lastSave: undefined, moved: undefined, current: undo, edited: { ...rest, [undo]: { plan, history: [...entries([undid]), ...(undone?.history ?? []), ...history] } } });
   update({ revision: undo, compare: id, view: 'all' });
 }
 

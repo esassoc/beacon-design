@@ -60,7 +60,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   import type { Errors, RecordType, Saved } from '../../lib/comp-mitigation-edit';
   import { look } from '../../lib/app-look';
   import { toast } from '../../lib/snackbar';
-  import { confirmFirstEdit, current, escapeHtml, plain, save, signed, tone } from './comp-mitigation-store';
+  import { confirmFirstEdit, current, drafting, escapeHtml, plain, save, signed, tone } from './comp-mitigation-store';
 
   interface Option {
     label: string;
@@ -103,6 +103,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   const panel = $<Dialog>('panel');
   const confirm = $<Dialog & { confirmLabel: string }>('confirm');
   const deleteLabel = $('delete').querySelector('.esa-button__label') ?? $('delete');
+  const saveLabel = $('save').querySelector('.esa-button__label') ?? $('save');
   const mode = $<Toggle>('mode');
   const form = $('form');
   look(mode, 'toggle');
@@ -484,8 +485,10 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     const name = saved.edits.at(-1)!.name;
     confirmFirstEdit(current().revision.name, () => {
       panel.close();
+      // Over the habitat dialog the change joins the dialog's, and its Save names them all.
+      const held = drafting();
       save(saved);
-      toast(message ?? `${name} ${verb}`, 'success');
+      if (!held) toast(message ?? `${name} ${verb}`, 'success');
     });
   }
 
@@ -497,6 +500,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     $('name').textContent = open.name;
     $('delete-slot').hidden = !open.remove;
     deleteLabel.textContent = open.removal?.label ?? 'Delete';
+    saveLabel.textContent = drafting() ? 'Apply' : 'Save';
     confirm.confirmLabel = open.removal ? 'Remove' : 'Delete';
     // A habitat from the habitat dialog joins an existing group, or a new one.
     mode.hidden = !(detail.type === 'Habitat Group' && detail.habitat && !detail.id);
