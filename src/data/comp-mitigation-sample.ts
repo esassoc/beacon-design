@@ -3,11 +3,11 @@
 // impacts, ratios, permit maximums, sites, acres. Nothing is copied or scaled from a client
 // file. astro.config.mjs can swap this module for a private one on the dev server, so both
 // have the same exports.
-import type { Credit, GroupMember, Habitat, HabitatGroup, MitigationPlan, ScheduleComponent, ScheduleRevision, Site } from './comp-mitigation';
+import type { Credit, GroupMember, Habitat, HabitatGroup, MitigationPlan, PermitTerm, ScheduleComponent, ScheduleRevision, Site } from './comp-mitigation';
 export { HISTORY } from './comp-mitigation-history';
 
 /** Names the set, so edits saved against one are never read into another. */
-export const DATASET = '2';
+export const DATASET = '3';
 export const YEARS: readonly number[] = [2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038];
 export const LAND_COVERS: readonly string[] = ['Cropland', 'Freshwater Marsh', 'Grassland', 'Open Water', 'Riparian', 'Seasonal Wetland'];
 
@@ -17,7 +17,7 @@ const ITP = 'Incidental Take Permit' as const;
 const BIOP = 'Biological Opinion' as const;
 const EIR = 'Environmental Impact Report' as const;
 
-const HABITATS: readonly Habitat[] = [
+const LISTED: readonly Habitat[] = [
   { id: 'hawk-forage', species: "Swainson's Hawk", habitatType: 'Foraging Habitat', ratio: 1, permitMaximum: 2100, lands: other, governingPermit: ITP, landCovers: ['Cropland', 'Grassland', 'Seasonal Wetland'], cantShare: [] },
   { id: 'hawk-nest', species: "Swainson's Hawk", habitatType: 'Nesting Habitat', ratio: 3, permitMaximum: 165, lands: other, governingPermit: ITP, landCovers: ['Riparian'], cantShare: [] },
   { id: 'owl', species: 'Western Burrowing Owl', habitatType: 'Nesting and Foraging Habitat', ratio: 2, permitMaximum: 1650, lands: other, governingPermit: ITP, landCovers: ['Cropland', 'Grassland'], cantShare: ['fox', 'badger'] },
@@ -37,6 +37,42 @@ const HABITATS: readonly Habitat[] = [
   { id: 'cuckoo', species: 'Western Yellow-Billed Cuckoo', habitatType: 'Migratory Habitat', ratio: 2, permitMaximum: 90, lands: other, governingPermit: BIOP, landCovers: ['Riparian'], cantShare: [] },
   { id: 'lilaeopsis', species: "Mason's Lilaeopsis", habitatType: 'Modeled Habitat', ratio: 1, permitMaximum: 12, lands: cdfw, governingPermit: ITP, landCovers: ['Freshwater Marsh', 'Open Water'], cantShare: [] },
 ];
+
+// What each source document says, as [ratio, acres of impact]; mitigation required is their
+// product. The Biological Opinion covers federally listed species only, the Incidental Take
+// Permit state-listed ones, and the EIR every habitat. Left out, the document is silent.
+type Term = readonly [ratio: number, impact: number];
+const TERMS_BY_HABITAT: Readonly<Record<string, Partial<Record<'BO' | 'ITP' | 'EIR', Term>>>> = {
+  'hawk-forage': { ITP: [1, 2100], EIR: [1, 1980] },
+  'hawk-nest': { ITP: [3, 55], EIR: [2, 60] },
+  owl: { ITP: [2, 825], EIR: [1.5, 1180] },
+  'crane-forage': { EIR: [1, 1400] },
+  'crane-roost': { ITP: [2, 110], EIR: [1.5, 120] },
+  blackbird: { ITP: [1, 900], EIR: [1, 860] },
+  'snake-aquatic': { BO: [2, 155], ITP: [2, 150], EIR: [1.5, 160] },
+  'snake-upland': { BO: [2, 210], ITP: [1.5, 210], EIR: [1, 225] },
+  'turtle-upland': { EIR: [1, 260] },
+  'turtle-aquatic': { BO: [1, 120], EIR: [1, 115] },
+  'salamander-upland': { BO: [3, 130], ITP: [2.5, 160], EIR: [2, 150] },
+  'salamander-aquatic': { BO: [2, 22], ITP: [2, 22], EIR: [1, 25] },
+  frog: { BO: [2, 90], EIR: [1.5, 96] },
+  fox: { BO: [1, 200], ITP: [1.5, 140], EIR: [1, 190] },
+  badger: { EIR: [1, 240] },
+  beetle: { BO: [3, 47], EIR: [2, 50] },
+  cuckoo: { BO: [2, 45], ITP: [2, 45], EIR: [1, 50] },
+  lilaeopsis: { ITP: [1, 12], EIR: [1, 12] },
+};
+const DOCUMENTS = { BO: BIOP, ITP, EIR } as const;
+const TERMS: readonly PermitTerm[] = Object.entries(TERMS_BY_HABITAT).flatMap(([habitat, byDoc]) =>
+  (Object.entries(byDoc) as [keyof typeof DOCUMENTS, Term][]).map(([doc, [ratio, impact]]) => ({ habitat, document: DOCUMENTS[doc], ratio, impact, required: ratio * impact })),
+);
+
+/** A habitat's ratio and permit maximum are the highest its documents give; the ratio's document governs. */
+const HABITATS: readonly Habitat[] = LISTED.map((h) => {
+  const mine = TERMS.filter((t) => t.habitat === h.id);
+  const ratio = Math.max(...mine.map((t) => t.ratio!));
+  return { ...h, ratio, permitMaximum: Math.max(...mine.map((t) => t.required!)), governingPermit: mine.find((t) => t.ratio === ratio)!.document };
+});
 
 const COMPONENTS: readonly Omit<ScheduleComponent, 'start'>[] = [
   { id: 'test-borings', name: 'Test Borings', impacts: {} },
@@ -175,6 +211,7 @@ function planIn(revision: string): MitigationPlan {
     sites: SITES,
     groups: GROUPS.map((g) => ({ ...g, members: g.members.filter(held).map(drop) })).filter((g) => g.members.length),
     credits: CREDITS.filter(held).map(drop),
+    terms: TERMS,
   };
 }
 

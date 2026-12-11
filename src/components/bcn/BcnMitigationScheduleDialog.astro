@@ -2,7 +2,8 @@
 // <BcnMitigationScheduleDialog> — a new project schedule, from the file to a published
 // revision. The file loads, then one review: each component in it beside the one it continues
 // in the current revision, the ones that are gone, and the habitats the file no longer
-// touches. Publish keeps the schedule and the Plan tab compares against it; it does not
+// touches. A second view, Impacts by Habitat, lays the file's impact acres out by habitat and
+// start year, each beside the current revision's. Publish keeps the schedule and the Plan tab compares against it; it does not
 // become the current revision here (<BcnMitigationCurrentDialog> does that).
 //
 // Matching is src/lib/comp-mitigation-schedule.ts. The prototype does not read the file: any
@@ -42,7 +43,9 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     </div>
     <div class="bcn-msd__frame">
       <div class="bcn-msd__main">
+        <esa-button-toggle size="sm" value="components" class="bcn-msd__view" data-msd="view" aria-label="Show"></esa-button-toggle>
         <table class="bcn-msd__table" data-msd="table"></table>
+        <table class="bcn-msd__table bcn-msd__impacts" data-msd="impacts" hidden></table>
       </div>
       <aside class="bcn-msd__rail stack" data-gap="md" aria-label="Revision">
         <esa-text-field size="sm" label="Revision Name" required data-msd="name"></esa-text-field>
@@ -61,6 +64,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
 </div>
 
 <script>
+  import '@esa/ecology/esa-button-toggle';
   import '@esa/ecology/esa-date-picker';
   import '@esa/ecology/esa-dialog';
   import '@esa/ecology/esa-file-upload';
@@ -68,10 +72,10 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   import '@esa/ecology/esa-text-field';
   import { INCOMING, shortName } from '../../data/comp-mitigation';
   import { look } from '../../lib/app-look';
-  import { review, scheduleEdit, settle, suggestMatches } from '../../lib/comp-mitigation-schedule';
-  import type { Matches, ReviewRow } from '../../lib/comp-mitigation-schedule';
+  import { impactsByYear, review, scheduleEdit, settle, suggestMatches } from '../../lib/comp-mitigation-schedule';
+  import type { ImpactCell, Matches, ReviewRow } from '../../lib/comp-mitigation-schedule';
   import { toast } from '../../lib/snackbar';
-  import { addSchedule, badges, current, escapeHtml } from './comp-mitigation-store';
+  import { addSchedule, badges, current, escapeHtml, plain, signed } from './comp-mitigation-store';
 
   type Dialog = HTMLElement & { show(): void; close(): void };
   type Field = HTMLElement & { value: string; errorText: string };
@@ -87,7 +91,19 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   const name = $<Field>('name');
   const published = $<Field>('published');
   const badge = badges(root);
+  type Toggle = HTMLElement & { value: string; options: { label: string; value: string }[] };
+  const view = $<Toggle>('view');
   look(dialog, 'workspace');
+  look(view, 'toggle');
+  void customElements.whenDefined('esa-button-toggle').then(() => {
+    view.options = [{ label: 'Components', value: 'components' }, { label: 'Impacts by Habitat', value: 'impacts' }];
+  });
+  const show = (v: string) => {
+    view.value = v;
+    $('table').hidden = v !== 'components';
+    $('impacts').hidden = v !== 'impacts';
+  };
+  view.addEventListener('change', (e) => show((e as CustomEvent<{ value: string }>).detail.value));
 
   // An empty value reads as nothing selected.
   const NEW = 'new-component';
@@ -128,9 +144,26 @@ import EsaButton from '@esa/ecology/esa-button.astro';
       s.value = mine || NEW;
     });
 
+    paintImpacts();
     $('habitats-section').hidden = !r.habitats.length;
     $('habitats-count').textContent = String(r.habitats.length);
     $('habitats').innerHTML = r.habitats.map((h) => `<li>${escapeHtml(shortName(h))}</li>`).join('');
+  }
+
+  // Impacts by Habitat: acres in the file by start year, and the change from the current revision.
+  const cell = ({ now, before }: ImpactCell, cls = '') => {
+    if (!now && !before) return `<td class="bcn-msd__num ${cls}"></td>`;
+    const change = Math.round((now - before) * 100) / 100;
+    return `<td class="bcn-msd__num ${cls}">${plain(now)}${change ? `<span class="bcn-msd__delta">${signed(change)}</span>` : ''}</td>`;
+  };
+  function paintImpacts(): void {
+    const { revision, plan } = current();
+    const { years, rows } = impactsByYear(INCOMING, revision, plan.habitats);
+    const head = years.map((y) => `<th scope="col" class="bcn-msd__num">${y ?? 'No Start Date'}</th>`).join('');
+    $('impacts').innerHTML = `<thead><tr><th scope="col">Habitat</th>${head}<th scope="col" class="bcn-msd__num">Total</th></tr></thead><tbody>${rows
+      .map((r) => `<tr><th scope="row">${escapeHtml(shortName(r.habitat))}</th>${r.cells.map((c) => cell(c)).join('')}${cell(r.total, 'is-total')}</tr>`)
+      .join('')}</tbody>`;
+    $('impacts').style.setProperty('--_years', String(years.length));
   }
 
   function check(): boolean {
@@ -159,6 +192,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     name.errorText = published.errorText = '';
     $('file-name').textContent = file;
     paint();
+    show('components');
     fileDialog.close();
     dialog.show();
     root.querySelector('.bcn-msd__main')!.scrollTop = 0;
@@ -256,6 +290,44 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   }
   .bcn-msd__table .is-moved {
     font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-msd__view {
+    display: block;
+    margin-block-start: 16px;
+  }
+  /* Habitats down, start years across: wide, so the column scrolls both ways and the names stay put. */
+  .bcn-msd__main:has(> .bcn-msd__impacts:not([hidden])) {
+    overflow-x: auto;
+  }
+  .bcn-msd__impacts {
+    min-inline-size: calc(300px + (var(--_years, 10) + 1) * 108px);
+  }
+  .bcn-msd__impacts thead th:nth-child(n) {
+    inline-size: 108px;
+  }
+  .bcn-msd__impacts thead th:first-child {
+    inline-size: 300px;
+    inset-inline-start: 0;
+    z-index: 3;
+  }
+  .bcn-msd__impacts tbody th {
+    position: sticky;
+    inset-inline-start: 0;
+    z-index: 1;
+    background: var(--color-background-elevation-raised);
+  }
+  .bcn-msd__table .bcn-msd__num {
+    text-align: end;
+    white-space: nowrap;
+  }
+  .bcn-msd__impacts .is-total {
+    font-weight: var(--typography-font-weight-semibold);
+  }
+  .bcn-msd__delta {
+    margin-inline-start: 6px;
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-regular, 400);
+    color: var(--color-content-default-secondary);
   }
   .bcn-msd__quiet {
     color: var(--color-content-default-secondary);

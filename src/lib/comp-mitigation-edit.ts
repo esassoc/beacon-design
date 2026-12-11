@@ -1,10 +1,10 @@
 // Edits to a mitigation plan: the rules each record must meet, the new plan a save makes,
 // and what the history says about it. Pure, so the panels and the dialog share one set of
 // rules. The store (src/components/bcn/comp-mitigation-store.ts) keeps the result.
-import { habitatName, shortName, supplyOf, tidy } from '../data/comp-mitigation';
-import type { AcresByYear, Credit, Habitat, HabitatGroup, LandCover, MitigationPlan, Site } from '../data/comp-mitigation';
+import { PERMITS, PERMIT_SHORT, governing, habitatName, shortName, stayAheadOf, supplyOf, termRows, termsOf, tidy } from '../data/comp-mitigation';
+import type { AcresByYear, Credit, Habitat, HabitatGroup, LandCover, MitigationPlan, PermitTerm, Site } from '../data/comp-mitigation';
 
-export type RecordType = 'Habitat' | 'Site' | 'Habitat Group' | 'Credit' | 'Eligibility' | 'Schedule' | 'Revision';
+export type RecordType = 'Habitat' | 'Site' | 'Habitat Group' | 'Credit' | 'Eligibility' | 'Schedule' | 'Revision' | 'Plan';
 /** A record's own verbs, then a revision's: the words on the button that did it. */
 export type Action = 'Added' | 'Changed' | 'Deleted' | 'Published' | 'Made Current' | 'Undid Make Current' | 'Removed' | 'Undid Save';
 
@@ -61,11 +61,26 @@ export function assignedByYear(plan: MitigationPlan, habitat: string, source: st
 const REQUIRED = 'Required';
 const positive = (n: number) => Number.isFinite(n) && n > 0;
 
-export function checkHabitat(h: Habitat): Errors {
+/** A term's field name in a form: "ITP.ratio". */
+export const termField = (t: Pick<PermitTerm, 'document'>, key: 'ratio' | 'impact' | 'required') => `${PERMIT_SHORT[t.document]}.${key}`;
+
+/** Each figure a document gives is above 0; blanks are allowed, but one document must give a ratio and a requirement. */
+export function checkTerms(rows: readonly PermitTerm[]): Errors {
   const e: Errors = {};
-  if (!positive(h.ratio)) e.ratio = 'Enter a number above 0';
-  if (!positive(h.permitMaximum)) e.permitMaximum = 'Enter acres above 0';
+  for (const t of rows) {
+    for (const key of ['ratio', 'impact', 'required'] as const) {
+      const n = t[key];
+      if (n !== null && !positive(n)) e[termField(t, key)] = key === 'ratio' ? 'Enter a number above 0' : 'Enter acres above 0';
+    }
+  }
+  const first = rows[0];
+  if (first && !rows.some((t) => t.ratio !== null)) e[termField(first, 'ratio')] ??= 'One document needs a ratio';
+  if (first && !rows.some((t) => t.required !== null)) e[termField(first, 'required')] ??= 'One document needs Mitigation Required';
   return e;
+}
+
+export function checkStayAhead(share: number): Errors {
+  return Number.isFinite(share) && share >= 0 && share <= 1 ? {} : { stayAhead: 'Enter a percent from 0 to 100' };
 }
 
 export function checkSite(plan: MitigationPlan, s: Site): Errors {
@@ -148,16 +163,49 @@ function result(plan: MitigationPlan, edit: Omit<Edit, 'action'>, before: unknow
   return { plan, edits: [{ action, ...edit, changes: edit.changes.filter((c) => !edit.name.includes(c.before || c.after)) }] };
 }
 
-const HABITAT_FIELDS: Fields<Habitat> = [
+const blank = (n: number | null, say: (n: number) => string) => (n === null ? 'Blank' : say(n));
+/** A habitat with its terms, as the history describes it. */
+type HabitatTerms = Habitat & { rows: readonly PermitTerm[] };
+const HABITAT_FIELDS: Fields<HabitatTerms> = [
   ['Lands', (h) => h.lands],
-  ['Governing Permit', (h) => h.governingPermit],
+  ...PERMITS.flatMap((doc): Fields<HabitatTerms> => {
+    const at = (h: HabitatTerms) => h.rows.find((t) => t.document === doc) ?? { ratio: null, impact: null, required: null };
+    return [
+      [`${PERMIT_SHORT[doc]} Ratio`, (h) => blank(at(h).ratio, (n) => `${n} to 1`)],
+      [`${PERMIT_SHORT[doc]} Total Impact`, (h) => blank(at(h).impact, ac)],
+      [`${PERMIT_SHORT[doc]} Mitigation Required`, (h) => blank(at(h).required, ac)],
+    ];
+  }),
   ['Ratio', (h) => `${h.ratio} to 1`],
   ['Permit Maximum', (h) => ac(h.permitMaximum)],
 ];
 
-export function saveHabitat(plan: MitigationPlan, h: Habitat): Saved {
+/**
+ * A habitat's Lands and its terms by document. Its ratio and permit maximum become the highest
+ * its documents give, and the document with that ratio governs.
+ */
+export function saveHabitat(plan: MitigationPlan, h: Habitat, rows: readonly PermitTerm[] = termRows(plan, h.id)): Saved {
   const before = habitatOf(plan, h.id);
-  return result({ ...plan, habitats: put(plan.habitats, h) }, { record: 'Habitat', recordId: h.id, name: habitatName(h), habitats: [h.id], changes: describe(HABITAT_FIELDS, before, h) }, before, h);
+  const kept = rows.filter((t) => t.ratio !== null || t.impact !== null || t.required !== null);
+  const terms = [...termsOf(plan).filter((t) => t.habitat !== h.id), ...kept];
+  const draft = { ...plan, terms };
+  const { ratio, maximum } = governing(draft, h.id);
+  const after: Habitat = { ...h, ratio: ratio?.value ?? h.ratio, permitMaximum: maximum?.value ?? h.permitMaximum, governingPermit: ratio?.from[0] ?? h.governingPermit };
+  const changes = describe(HABITAT_FIELDS, { ...before, rows: termRows(plan, h.id) }, { ...after, rows: termRows(draft, h.id) });
+  return result({ ...draft, habitats: put(plan.habitats, after) }, { record: 'Habitat', recordId: h.id, name: habitatName(h), habitats: [h.id], changes }, before, after);
+}
+
+const percent = (share: number) => `${Number((share * 100).toFixed(2))}%`;
+
+/** The plan's stay-ahead. Every habitat off CDFW Lands takes it. */
+export function saveStayAhead(plan: MitigationPlan, share: number): Saved {
+  const was = stayAheadOf(plan);
+  if (was === share) return { plan, edits: [] };
+  const habitats = plan.habitats.filter((h) => h.lands !== 'CDFW Lands').map((h) => h.id);
+  return {
+    plan: { ...plan, stayAhead: share },
+    edits: [{ action: 'Changed', record: 'Plan', recordId: 'stay-ahead', name: 'Stay-Ahead', habitats, changes: [{ field: 'Stay-Ahead', before: percent(was), after: percent(share) }] }],
+  };
 }
 
 const SITE_FIELDS: Fields<Site> = [

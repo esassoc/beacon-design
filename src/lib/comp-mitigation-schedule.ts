@@ -154,3 +154,43 @@ export function carryOver(plan: MitigationPlan, last: ScheduleRevision, next: Sc
   edits.push({ action: 'Made Current', record: 'Revision', recordId: next.id, name: next.name, habitats: [], changes: [{ field: 'Carried Over From', before: '', after: last.name }] });
   return { plan: after, edits };
 }
+
+// ── Impacts by habitat ──────────────────────────────────────────────────────
+
+/** A habitat's impact acres starting in one year, in the new file and in the last revision. */
+export interface ImpactCell {
+  now: number;
+  before: number;
+}
+
+export interface ImpactRow {
+  habitat: Habitat;
+  cells: ImpactCell[];
+  total: ImpactCell;
+}
+
+export interface ImpactsByYear {
+  /** Start years in either schedule, in order; null is a component with no start date. */
+  years: (number | null)[];
+  rows: ImpactRow[];
+}
+
+const startOf = (c: ScheduleComponent): number | null => (c.start ? Number(c.start.slice(0, 4)) : null);
+const round = (n: number) => Math.round(n * 100) / 100;
+
+/** Each habitat's impacts by the year its components start, the new file beside the last revision. */
+export function impactsByYear(incoming: ScheduleRevision, last: ScheduleRevision, habitats: readonly Habitat[]): ImpactsByYear {
+  const all = [...listed(incoming), ...listed(last)];
+  const dated = [...new Set(all.map(startOf).filter((y): y is number => y !== null))].sort((a, b) => a - b);
+  const years: (number | null)[] = all.some((c) => startOf(c) === null) ? [...dated, null] : dated;
+  const acres = (s: ScheduleRevision, h: Habitat, year: number | null) =>
+    round(listed(s).filter((c) => startOf(c) === year).reduce((sum, c) => sum + (h.parts ?? [h]).reduce((n, p) => n + (c.impacts[p.id] ?? 0), 0), 0));
+  const rows = habitats
+    .map((habitat) => {
+      const cells = years.map((y) => ({ now: acres(incoming, habitat, y), before: acres(last, habitat, y) }));
+      const total = { now: round(cells.reduce((n, c) => n + c.now, 0)), before: round(cells.reduce((n, c) => n + c.before, 0)) };
+      return { habitat, cells, total };
+    })
+    .filter((r) => r.total.now || r.total.before);
+  return { years, rows };
+}

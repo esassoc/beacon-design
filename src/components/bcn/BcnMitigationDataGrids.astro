@@ -23,6 +23,7 @@ import BcnGridFooter from './BcnGridFooter.astro';
 
 const VIEWS = [
   { value: 'habitats', facets: [['species', 'Species'], ['lands', 'Lands'], ['permit', 'Governing Permit']] },
+  { value: 'terms', facets: [['species', 'Species'], ['document', 'Document']] },
   { value: 'years', facets: [['year', 'Year'], ['species', 'Species'], ['lands', 'Lands']] },
   { value: 'sites', add: 'Add Site', facets: [['site', 'Site'], ['cover', 'Land Cover']] },
   { value: 'groups', add: 'Add Habitat Group', facets: [['site', 'Site'], ['cover', 'Land Cover'], ['available', 'Year Available']] },
@@ -36,6 +37,18 @@ const VIEWS = [
     <esa-button-toggle slot="lead" value="habitats" aria-label="View" data-mdg-view></esa-button-toggle>
     <Fragment slot="search">
       <esa-text-field placeholder="Search habitats…" aria-label="Search" data-mdg-search></esa-text-field>
+      <span class="bcn-mdg__setting" data-mdg-for="habitats">
+        <esa-popover label="Stay-Ahead" position="left" data-mdg-stay>
+          <EsaButton variant="secondary" appearance="soft" size="sm" data-mdg-stay-open>Stay-Ahead <span data-mdg-stay-value></span></EsaButton>
+          <div class="bcn-mdg__stay stack" data-gap="sm" data-mdg-stay-content hidden>
+            <esa-text-field size="sm" label="Stay-Ahead" inputmode="decimal" data-mdg-stay-field></esa-text-field>
+            <div class="cluster" data-gap="xs">
+              <EsaButton variant="primary" size="sm" data-mdg-stay-save>Save</EsaButton>
+              <EsaButton variant="secondary" appearance="soft" size="sm" data-mdg-stay-cancel>Cancel</EsaButton>
+            </div>
+          </div>
+        </esa-popover>
+      </span>
       {VIEWS.filter((v) => v.add).map((v) => (
         <span class="bcn-mdg__add" data-mdg-for={v.value} hidden>
           <EsaButton variant="secondary" appearance="soft" size="sm" icon="plus" data-mdg-add>{v.add}</EsaButton>
@@ -62,17 +75,19 @@ const VIEWS = [
   import type { ColDef, GridOptions, IRowNode } from 'ag-grid-community';
   import '@esa/ecology/esa-button-toggle';
   import '@esa/ecology/esa-filter-dropdown';
+  import '@esa/ecology/esa-popover';
   import '@esa/ecology/esa-text-field';
-  import { YEARS, habitatName, impactsToDate, neededToDate, shortName } from '../../data/comp-mitigation';
+  import { PERMIT_SHORT, YEARS, governing, habitatName, habitatYears, impactsToDate, neededToDate, rateOf, shortName, stayAheadOf, termRows } from '../../data/comp-mitigation';
   import type { Habitat, MitigationPlan, ScheduleRevision } from '../../data/comp-mitigation';
   import { beaconTheme, mountBeaconGrid } from '../../lib/beacon-grid';
   import type { BeaconGridHandle } from '../../lib/beacon-grid';
   import { look } from '../../lib/app-look';
-  import { creditUsed, inGroups, siteName } from '../../lib/comp-mitigation-edit';
+  import { checkStayAhead, creditUsed, inGroups, saveStayAhead, siteName } from '../../lib/comp-mitigation-edit';
   import type { RecordType } from '../../lib/comp-mitigation-edit';
-  import { current, subscribe } from './comp-mitigation-store';
+  import { toast } from '../../lib/snackbar';
+  import { confirmFirstEdit, current, percentText, ratioText, save, subscribe } from './comp-mitigation-store';
 
-  type ViewKey = 'habitats' | 'years' | 'sites' | 'groups' | 'credits' | 'eligibility';
+  type ViewKey = 'habitats' | 'terms' | 'years' | 'sites' | 'groups' | 'credits' | 'eligibility';
   type Row = Record<string, string | number | string[] | null> & { id: string };
   type Dropdown = HTMLElement & { options: { label: string; value: string }[]; _selected: string[] };
   type Toggle = HTMLElement & { options: { label: string; value: string }[]; value: string };
@@ -87,18 +102,31 @@ const VIEWS = [
   const habitat = (h: Habitat) => ({ species: h.species, lands: h.lands, habitat: habitatName(h) });
   const ROWS: Record<ViewKey, Rows> = {
     habitats: (plan, schedule) =>
-      plan.habitats.map((h) => ({
-        id: h.id,
-        ...habitat(h),
-        permit: h.governingPermit,
-        needed: neededToDate(h, schedule, LAST),
-        first: YEARS.find((y) => neededToDate(h, schedule, y) > 0) ?? null,
-      })),
+      plan.habitats.map((h) => {
+        const { ratio, maximum } = governing(plan, h.id);
+        return {
+          id: h.id,
+          ...habitat(h),
+          permit: ratio?.from ?? [],
+          ratio: h.ratio,
+          ratioFrom: ratio?.from ?? [],
+          rate: rateOf(h, plan),
+          maximum: h.permitMaximum,
+          maximumFrom: maximum?.from ?? [],
+          needed: neededToDate(h, schedule, LAST, plan),
+          still: habitatYears(h, schedule, plan).at(-1)!.shortfall.still,
+          first: YEARS.find((y) => neededToDate(h, schedule, y, plan) > 0) ?? null,
+        };
+      }),
+    terms: (plan) =>
+      plan.habitats.flatMap((h) =>
+        termRows(plan, h.id).map((t) => ({ id: `${h.id}:${PERMIT_SHORT[t.document]}`, ...habitat(h), document: t.document, ratio: t.ratio, impact: t.impact, required: t.required })),
+      ),
     years: (plan, schedule) =>
       YEARS.flatMap((year) =>
         plan.habitats.map((h) => {
           const toDate = impactsToDate(h, schedule, year);
-          return { id: `${h.id}:${year}`, year, ...habitat(h), thisYear: two(toDate - impactsToDate(h, schedule, year - 1)), toDate, needed: neededToDate(h, schedule, year) };
+          return { id: `${h.id}:${year}`, year, ...habitat(h), thisYear: two(toDate - impactsToDate(h, schedule, year - 1)), toDate, needed: neededToDate(h, schedule, year, plan) };
         }),
       ).filter((r) => r.toDate > 0),
     sites: (plan) =>
@@ -140,8 +168,39 @@ const VIEWS = [
   const acres = (field: string, headerName: string): ColDef<Row> => ({
     ...text(field, headerName, 0.8, 166),
     filter: 'agNumberColumnFilter',
-    valueFormatter: ({ value }) => Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+    valueFormatter: ({ value }) => (value === null || value === undefined ? DASH : Number(value).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })),
   });
+  const ratioCell = (n: unknown) => (n === null || n === undefined ? DASH : ratioText(Number(n)));
+  const ratio = (field: string, headerName: string): ColDef<Row> => ({
+    ...text(field, headerName, 0.6, 120),
+    filter: 'agNumberColumnFilter',
+    valueFormatter: ({ value }) => ratioCell(value),
+  });
+  /** A governing figure, then a quiet chip naming the documents it is the highest of. */
+  const governed = (field: string, headerName: string, say: (n: unknown) => string, flex: number, minWidth: number): ColDef<Row> => ({
+    ...text(field, headerName, flex, minWidth),
+    filter: 'agNumberColumnFilter',
+    tooltipValueGetter: ({ data }) => {
+      const from = (data?.[`${field}From`] as string[] | undefined) ?? [];
+      return from.length ? `From the ${from.join(' and the ')}` : undefined;
+    },
+    cellRenderer: ({ data }: { data?: Row }) => {
+      const el = document.createElement('span');
+      el.className = 'bcn-mdg__names';
+      const value = document.createElement('span');
+      value.textContent = say(data?.[field]);
+      el.append(value);
+      const from = (data?.[`${field}From`] as (keyof typeof PERMIT_SHORT)[] | undefined) ?? [];
+      if (from.length) {
+        const chip = document.createElement('span');
+        chip.className = 'bcn-mdg__more';
+        chip.textContent = from.map((d) => PERMIT_SHORT[d]).join(', ');
+        el.append(chip);
+      }
+      return el;
+    },
+  });
+  const plainAcres = (n: unknown) => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const year = (field: string, headerName: string, none = DASH): ColDef<Row> => ({
     ...text(field, headerName, 0.8, 152),
     filter: 'agNumberColumnFilter',
@@ -169,7 +228,12 @@ const VIEWS = [
     },
   });
   const COLUMNS: Record<ViewKey, ColDef<Row>[]> = {
-    habitats: [link('habitat', 'Habitat', 2.4, 280), text('lands', 'Lands'), text('permit', 'Governing Permit', 1.4, 190), acres('needed', 'Acres Needed'), year('first', 'First Year Needed')],
+    habitats: [
+      link('habitat', 'Habitat', 2.4, 280), text('lands', 'Lands', 0.9, 130), governed('ratio', 'Ratio', ratioCell, 0.8, 130),
+      { ...text('rate', 'Rate', 0.5, 90), filter: 'agNumberColumnFilter', headerTooltip: 'Ratio × (1 + Stay-Ahead); the ratio alone on CDFW Lands' },
+      governed('maximum', 'Permit Maximum', plainAcres, 1, 170), acres('needed', 'Acres Needed'), acres('still', 'Still to Secure'), year('first', 'First Year Needed'),
+    ],
+    terms: [link('habitat', 'Habitat', 2.4, 280), text('document', 'Document', 1.4, 220), ratio('ratio', 'Ratio'), acres('impact', 'Total Impact'), acres('required', 'Mitigation Required')],
     years: [{ ...year('year', 'Year'), flex: 0.6, minWidth: 100 }, link('habitat', 'Habitat', 2.4, 280), acres('thisYear', 'Impacts This Year'), acres('toDate', 'Impacts to Date'), acres('needed', 'Acres Needed')],
     sites: [link('site', 'Site', 1.4, 180), text('cover', 'Land Cover', 1.6, 180), acres('acres', 'Acres'), acres('grouped', 'In Habitat Groups'), acres('unassigned', 'Unassigned')],
     groups: [link('group', 'Group', 1.5, 312), text('cover', 'Land Cover', 1.4, 278), { ...acres('acres', 'Acres'), flex: 0.4, minWidth: 105 }, { ...year('available', 'Year Available'), flex: 0.5, minWidth: 152 }, list('habitats', 'Habitats')],
@@ -179,6 +243,7 @@ const VIEWS = [
 
   const VIEWS: { value: ViewKey; label: string; search: string; record?: RecordType }[] = [
     { value: 'habitats', label: 'Habitats', search: 'Search habitats…', record: 'Habitat' },
+    { value: 'terms', label: 'Permit Terms', search: 'Search habitats…', record: 'Habitat' },
     { value: 'years', label: 'Habitat Years', search: 'Search habitats…' },
     { value: 'sites', label: 'Sites', search: 'Search sites…', record: 'Site' },
     { value: 'groups', label: 'Habitat Groups', search: 'Search habitat groups…', record: 'Habitat Group' },
@@ -206,7 +271,8 @@ const VIEWS = [
   function open(v: ViewKey, id: string): void {
     const type = recordOf(v);
     if (type) {
-      if (current().editable) emit('bcn:mitigation-edit-record', { type, id });
+      // A permit term opens its habitat, where all three documents are edited together.
+      if (current().editable) emit('bcn:mitigation-edit-record', { type, id: v === 'terms' ? id.split(':')[0] : id });
       return;
     }
     const [habitat, at] = id.split(':');
@@ -245,12 +311,53 @@ const VIEWS = [
     root.querySelectorAll<HTMLElement>('[data-mdg-pane]').forEach((p) => (p.hidden = p.dataset.mdgPane !== view));
     facets.forEach((f) => (f.hidden = f.dataset.mdgFor !== view));
     root.querySelectorAll<HTMLElement>('.bcn-mdg__add').forEach((b) => (b.hidden = !editable || b.dataset.mdgFor !== view));
+    root.querySelectorAll<HTMLElement>('.bcn-mdg__setting').forEach((b) => (b.hidden = b.dataset.mdgFor !== view));
     root.classList.toggle('is-still', !editable && view !== 'years');
     search.placeholder = VIEWS.find((x) => x.value === view)!.search;
     mountGrid(view);
   }
 
+  // ── Stay-Ahead: a plan setting, edited in a popover from the Habitats view ──
+  type Popover = HTMLElement & { open: boolean };
+  const stay = root.querySelector<Popover>('[data-mdg-stay]')!;
+  const stayField = root.querySelector<HTMLElement & { value: string; errorText: string; helpText: string; suffix: string; disabled: boolean }>('[data-mdg-stay-field]')!;
+  const stayValue = root.querySelector<HTMLElement>('[data-mdg-stay-value]')!;
+  const closeStay = () => (stay as unknown as { hide(): void }).hide();
+  // Astro drops a slot attribute nested in another component's slot, so the content is slotted here.
+  const stayContent = root.querySelector<HTMLElement>('[data-mdg-stay-content]')!;
+  stayContent.slot = 'content';
+  stayContent.hidden = false;
+  void customElements.whenDefined('esa-text-field').then(() => {
+    stayField.suffix = '%';
+    stayField.helpText = 'Not added on CDFW Lands';
+    look(stayField, 'amount');
+  });
+  root.querySelector('[data-mdg-stay-open]')!.addEventListener('click', () => {
+    const { plan, editable } = current();
+    stayField.value = String(Number((stayAheadOf(plan) * 100).toFixed(2)));
+    stayField.errorText = '';
+    stayField.disabled = !editable;
+    root.querySelector<HTMLElement>('[data-mdg-stay-save]')!.closest<HTMLElement>('.cluster')!.hidden = !editable;
+  });
+  root.querySelector('[data-mdg-stay-cancel]')!.addEventListener('click', closeStay);
+  root.querySelector('[data-mdg-stay-save]')!.addEventListener('click', () => {
+    const typed = stayField.value.trim();
+    const share = typed === '' ? NaN : Number(typed.replace(/%/g, '')) / 100;
+    const errors = checkStayAhead(share);
+    stayField.errorText = errors.stayAhead ?? '';
+    if (errors.stayAhead) return stayField.focus();
+    const { plan, revision } = current();
+    const saved = saveStayAhead(plan, share);
+    closeStay();
+    if (!saved.edits.length) return;
+    confirmFirstEdit(revision.name, () => {
+      save(saved);
+      toast('Stay-Ahead Saved', 'success');
+    });
+  });
+
   subscribe(({ plan, revision }) => {
+    stayValue.textContent = percentText(stayAheadOf(plan));
     for (const { value: v } of VIEWS) {
       rows[v] = ROWS[v](plan, revision);
       for (const f of facets.filter((x) => x.dataset.mdgFor === v)) {
@@ -308,6 +415,13 @@ const VIEWS = [
     flex-shrink: 0;
     --_btn-pad-y: calc((36px - 1lh) / 2 - 1px);
     margin-inline-start: var(--spacing-150);
+  }
+  .bcn-mdg__setting {
+    flex-shrink: 0;
+    margin-inline-start: var(--spacing-150);
+  }
+  .bcn-mdg__stay {
+    inline-size: 15rem;
   }
   .bcn-mdg__host {
     inline-size: 100%;

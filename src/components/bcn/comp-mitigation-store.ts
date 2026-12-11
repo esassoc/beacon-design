@@ -351,6 +351,10 @@ export const acresUnit = (n: number): string => (n === 0 ? EMPTY : `${number(n)}
 export const signed = (n: number): string => (n === 0 ? '0' : `${n < 0 ? '−' : '+'}${number(Math.abs(n))}`);
 export const tone = (n: number): string => (n < 0 ? 'is-negative' : n > 0 ? 'is-positive' : '');
 export const plain = number;
+/** 3 : 1 */
+export const ratioText = (r: number): string => `${Number(r.toFixed(2))} : 1`;
+/** 0.1 as 10% */
+export const percentText = (share: number): string => `${Number((share * 100).toFixed(2))}%`;
 /**
  * A year's Deficit: its habitats' deficits added up, where a surplus never offsets another
  * habitat. Named apart from a habitat's Difference, which can be a surplus.
@@ -371,12 +375,27 @@ export const changeHtml = ({ before, after }: Change): string =>
 export const escapeHtml = (s: string): string =>
   s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 
-/** Needed against available for one habitat in one year. Styled in BcnMitigationYearList. */
-export function meterHtml(r: Pick<HabitatYear, 'needed' | 'available' | 'difference'>): string {
+/**
+ * Needed against available for one habitat in one year. Short, the rest of the bar splits the
+ * deficit: what the habitat's sites and credits will still cover, then what nothing covers yet.
+ * Styled in BcnMitigationYearList.
+ */
+export function meterHtml(r: Pick<HabitatYear, 'needed' | 'available' | 'difference'> & Partial<Pick<HabitatYear, 'shortfall'>>): string {
   const short = r.difference < 0;
   const of = short ? r.needed : r.available;
-  const width = of ? ((short ? r.available : r.needed) / of) * 100 : 0;
-  return `<span class="bcn-myl__meter ${short ? 'is-short' : 'is-over'}" aria-hidden="true"><span style="inline-size:${width.toFixed(2)}%"></span></span>`;
+  const pct = (n: number) => (of ? (n / of) * 100 : 0).toFixed(2);
+  const bar = (cls: string, n: number) => (n > 0 ? `<span class="${cls}" style="inline-size:${pct(n)}%"></span>` : '');
+  if (!short) return `<span class="bcn-myl__meter is-over" aria-hidden="true">${bar('', r.needed)}</span>`;
+  const s = r.shortfall;
+  const inner = `${bar('', r.available)}${s ? bar('is-sites', s.sites) + bar('is-credits', s.credits) : ''}`;
+  if (!s) return `<span class="bcn-myl__meter is-short" aria-hidden="true">${inner}</span>`;
+  const said = [
+    ['Acres Available', r.available],
+    ['Covered by Sites', s.sites],
+    ['Covered by Credits', s.credits],
+    ['Still to Secure', s.still],
+  ].map(([label, n]) => `${label} ${n ? number(n as number) : 0} ac`).join(', ');
+  return `<esa-tooltip text="${escapeHtml(said)}" position="above"><span class="bcn-myl__meter is-short" role="img" aria-label="${escapeHtml(said)}">${inner}</span></esa-tooltip>`;
 }
 
 /** At most two names (short where one is given), then +N opening the whole list in full. Styled in BcnMitigationYearList. */

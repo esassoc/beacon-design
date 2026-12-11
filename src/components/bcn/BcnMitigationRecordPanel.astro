@@ -51,10 +51,10 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   import '@esa/ecology/esa-select';
   import '@esa/ecology/esa-side-dialog';
   import '@esa/ecology/esa-text-field';
-  import { CREDIT_SOURCES, LANDS, LAND_COVERS, PERMITS, YEARS, habitatName, habitatYears, shortName } from '../../data/comp-mitigation';
-  import type { Credit, GoverningPermit, Habitat, HabitatGroup, LandCover, Lands, MitigationPlan, Site } from '../../data/comp-mitigation';
+  import { CREDIT_SOURCES, LANDS, LAND_COVERS, YEARS, habitatName, habitatYears, shortName, termRows } from '../../data/comp-mitigation';
+  import type { Credit, Habitat, HabitatGroup, LandCover, Lands, MitigationPlan, PermitTerm, Site } from '../../data/comp-mitigation';
   import {
-    checkCredit, checkEligibility, checkGroup, checkHabitat, checkSite, creditUsed, deleteCredit, deleteGroup, deleteSite, inGroups,
+    checkCredit, checkEligibility, checkGroup, checkSite, checkTerms, termField, creditUsed, deleteCredit, deleteGroup, deleteSite, inGroups,
     saveAssigned, saveCredit, saveEligibility, saveGroup, saveHabitat, saveSite, siteName,
   } from '../../lib/comp-mitigation-edit';
   import type { Errors, RecordType, Saved } from '../../lib/comp-mitigation-edit';
@@ -80,6 +80,8 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     required?: boolean;
     /** Shares a row with the field beside it. */
     half?: boolean;
+    /** Shares a row with the two fields beside it. */
+    third?: boolean;
     /** A heading above this field, starting a section of the form. */
     section?: string;
     help?: string;
@@ -121,19 +123,29 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   const join = (a: Saved, b: Saved): Saved => ({ plan: b.plan, edits: [...a.edits, ...b.edits] });
 
   // ── One form per record type ──
-  function habitatForm(h: Habitat): Form {
+  /**
+   * Lands, then what each source document says. The ratio and permit maximum aren't typed:
+   * they are the highest the documents give. A document that is silent stays blank.
+   */
+  function habitatForm(plan: MitigationPlan, h: Habitat): Form {
+    const rows = termRows(plan, h.id);
+    const value = (n: number | null) => (n === null ? '' : String(n));
+    const fields: FieldSpec[] = [{ name: 'lands', label: 'Lands', kind: 'select', value: h.lands, options: opts(LANDS), required: true }];
+    for (const t of rows) {
+      fields.push(
+        { name: termField(t, 'ratio'), label: 'Ratio', kind: 'number', value: value(t.ratio), third: true, section: t.document },
+        { name: termField(t, 'impact'), label: 'Total Impact', kind: 'acres', value: value(t.impact), third: true },
+        { name: termField(t, 'required'), label: 'Mitigation Required', kind: 'acres', value: value(t.required), third: true },
+      );
+    }
+    const blankable = (name: string) => (str(name) === '' ? null : num(name));
     return {
       title: 'Edit Habitat',
       name: habitatName(h),
-      fields: [
-        { name: 'governingPermit', label: 'Governing Permit', kind: 'select', value: h.governingPermit, options: opts(PERMITS), required: true },
-        { name: 'lands', label: 'Lands', kind: 'select', value: h.lands, options: opts(LANDS), required: true },
-        { name: 'ratio', label: 'Ratio (Acres per Acre of Impact)', kind: 'number', value: String(h.ratio), half: true, required: true },
-        { name: 'permitMaximum', label: 'Permit Maximum', kind: 'acres', value: String(h.permitMaximum), half: true, required: true },
-      ],
-      read: (plan) => {
-        const next: Habitat = { ...h, governingPermit: str('governingPermit') as GoverningPermit, lands: str('lands') as Lands, ratio: num('ratio'), permitMaximum: num('permitMaximum') };
-        return { errors: checkHabitat(next), saved: () => saveHabitat(plan, next) };
+      fields,
+      read: (now) => {
+        const typed: PermitTerm[] = rows.map((t) => ({ ...t, ratio: blankable(termField(t, 'ratio')), impact: blankable(termField(t, 'impact')), required: blankable(termField(t, 'required')) }));
+        return { errors: checkTerms(typed), saved: () => saveHabitat(now, { ...h, lands: str('lands') as Lands }, typed) };
       },
     };
   }
@@ -400,7 +412,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     const { plan } = current();
     const habitat = plan.habitats.find((h) => h.id === id)!;
     switch (type) {
-      case 'Habitat': return habitatForm(habitat);
+      case 'Habitat': return habitatForm(plan, habitat);
       case 'Eligibility': return eligibilityForm(plan, habitat);
       case 'Site': return siteForm(plan, plan.sites.find((s) => s.id === id));
       case 'Habitat Group': return pin && !id && joining ? joinForm(plan, pin) : groupForm(plan, plan.groups.find((g) => g.id === id), pin);
@@ -515,10 +527,11 @@ import EsaButton from '@esa/ecology/esa-button.astro';
         form.append(h);
         pair = null;
       }
-      if (!spec.half) pair = null;
-      else if (!pair || pair.childElementCount === 2) {
+      const across = spec.third ? 3 : spec.half ? 2 : 1;
+      if (across === 1) pair = null;
+      else if (!pair || pair.childElementCount === across) {
         pair = document.createElement('div');
-        pair.className = 'bcn-mrp__pair';
+        pair.className = `bcn-mrp__pair${across === 3 ? ' is-thirds' : ''}`;
         form.append(pair);
       }
       (pair ?? form).append(control(spec));
@@ -600,6 +613,10 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     grid-template-columns: 1fr 1fr;
     align-items: start;
     gap: var(--spacing-400);
+  }
+  .bcn-mrp__pair.is-thirds {
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: var(--spacing-300);
   }
   .bcn-mrp__actions {
     margin-inline-start: auto;

@@ -54,10 +54,15 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     return `<th scope="row">${next && state.compare === next.id ? `<span class="bcn-myl__still">${name}</span>` : `<button type="button" class="bcn-myl__open" data-habitat="${h.id}">${name}</button>`}</th>`;
   };
 
-  const sourcesCell = (sources: SourceAcres[], year: number): string =>
-    sources.length
-      ? `<td>${namesHtml(`Sources in ${year}`, sources.map((s) => ({ name: s.source, value: `${plain(s.acres)} ac` })))}</td>`
-      : '<td class="bcn-myl__none">None</td>';
+  // Short, a habitat also names what it holds but doesn't count yet (a later year, or not assigned), quietly.
+  const sourcesCell = (r: HabitatYear, year: number): string => {
+    const list = (title: string, items: SourceAcres[]) => namesHtml(title, items.map((s) => ({ name: s.source, value: `${plain(s.acres)} ac` })));
+    const pending = r.shortfall.pending;
+    if (!r.sources.length && !pending.length) return '<td class="bcn-myl__none">None</td>';
+    const counted = r.sources.length ? list(`Sources in ${year}`, r.sources) : '';
+    const later = pending.length ? `<span class="bcn-myl__pending">${list(`Not Counted in ${year}`, pending)}</span>` : '';
+    return `<td>${counted}${counted && later ? '<br>' : ''}${later}</td>`;
+  };
   const meterCell = (r: HabitatYear): string => `<td>${meterHtml(r)}</td>`;
   // Acres Needed opens the habitat on the calculation behind it.
   const neededCell = (n: number): string =>
@@ -69,12 +74,14 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     change: number;
   }
 
+  // Acres Needed carries the deficit in from earlier years; New Acres Needed is this year's alone.
   function planRow({ now }: Row, year: number): string {
-    return `<tr>${habitatCell(now)}${sourcesCell(now.sources, year)}${meterCell(now)}
-      ${neededCell(now.needed)}${num(acres(now.available))}${num(signed(now.difference), tone(now.difference))}</tr>`;
+    return `<tr>${habitatCell(now)}${sourcesCell(now, year)}${meterCell(now)}
+      ${neededCell(now.needed)}${num(acres(now.newNeed))}${num(acres(now.available))}${num(signed(now.difference), tone(now.difference))}
+      ${num(acres(now.shortfall.still), now.shortfall.still ? 'is-negative' : '')}</tr>`;
   }
   function compareRow({ now, before, change }: Row, year: number): string {
-    return `<tr>${habitatCell(now)}${sourcesCell(now.sources, year)}
+    return `<tr>${habitatCell(now)}${sourcesCell(now, year)}
       ${num(acres(before!.needed))}${neededCell(now.needed)}
       ${num(signed(before!.difference), tone(before!.difference))}${num(signed(now.difference), tone(now.difference))}
       ${num(signed(change), `bcn-myl__change ${tone(change)}`)}</tr>`;
@@ -88,7 +95,7 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
         return { now, before, change: before ? now.difference - before.difference : 0 };
       })
       .filter(({ now, before }) => now.needed || now.available || before?.needed);
-    const columns = other ? 7 : 6;
+    const columns = other ? 7 : 8;
     const row = other ? compareRow : planRow;
     const group = (name: string, cls: string, list: Row[]) =>
       list.length
@@ -103,7 +110,8 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     const pair = r.comparison ? `<th scope="col" class="bcn-myl__num">${escapeHtml(r.comparison.older.name)}</th><th scope="col" class="bcn-myl__num">${escapeHtml(r.comparison.newer.name)}</th>` : '';
     const head = other
       ? `<tr class="bcn-myl__groups"><th scope="col" rowspan="2">Habitat</th><th scope="col" rowspan="2">Sources</th><th scope="colgroup" colspan="2"><span>Acres Needed</span></th><th scope="colgroup" colspan="2"><span>Difference</span></th><th scope="col" rowspan="2" class="bcn-myl__num">Change</th></tr><tr>${pair}${pair}</tr>`
-      : '<tr><th scope="col">Habitat</th><th scope="col">Sources</th><th scope="col" class="bcn-myl__bar">Needed vs Available</th><th scope="col" class="bcn-myl__num">Acres Needed</th><th scope="col" class="bcn-myl__num">Acres Available</th><th scope="col" class="bcn-myl__num">Difference</th></tr>';
+      : `<tr><th scope="col">Habitat</th><th scope="col">Sources</th><th scope="col" class="bcn-myl__bar">Needed vs Available</th><th scope="col" class="bcn-myl__num">Acres Needed</th>
+        <th scope="col" class="bcn-myl__num">New Acres Needed</th><th scope="col" class="bcn-myl__num">Acres Available</th><th scope="col" class="bcn-myl__num">Difference</th><th scope="col" class="bcn-myl__num">Still to Secure</th></tr>`;
     return `<div class="bcn-myl__body"><table class="${other ? 'is-compare' : ''}"><thead>${head}</thead>${group('Deficit', 'is-deficit', deficit)}${group('Surplus', 'is-surplus', surplus)}</table></div>`;
   }
 
@@ -112,9 +120,9 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     const other = r.comparison?.before.get(y.year);
     const change = other ? y.difference - other.difference : 0;
     const summary = `${CHEVRON}<span class="bcn-myl__year">${y.year}</span>${badge[y.status]}
-      <span class="bcn-myl__facts">${fact('Acres Needed', acresUnit(y.needed))}${fact('Acres Available', acresUnit(y.available))}
+      <span class="bcn-myl__facts">${fact('Acres Needed', acresUnit(y.needed))}${other ? '' : fact('New This Year', acresUnit(y.newNeed))}${fact('Acres Available', acresUnit(y.available))}
       ${fact('Deficit', deficit(y), y.difference < 0 ? 'is-negative' : '')}
-      ${other ? fact('Change', y.needed || other.needed ? `${signed(change)} ac` : '–', tone(change)) : ''}</span>`;
+      ${other ? fact('Change', y.needed || other.needed ? `${signed(change)} ac` : '–', tone(change)) : fact('Still to Secure', acresUnit(y.stillToSecure), y.stillToSecure ? 'is-negative' : '')}</span>`;
     return `<details class="bcn-myl__card" id="year-${y.year}" data-year="${y.year}" ${open.has(y.year) ? 'open' : ''}><summary>${summary}</summary>${body(y, r)}</details>`;
   }
 
@@ -301,13 +309,13 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   }
   /* Fixed columns, so every open year lines up with the next. */
   .bcn-myl__body thead th:nth-child(1) {
-    inline-size: 30%;
+    inline-size: 24%;
   }
   .bcn-myl__body thead th:nth-child(2) {
-    inline-size: 23.5%;
+    inline-size: 18%;
   }
   .bcn-myl__body .bcn-myl__bar {
-    inline-size: 15%;
+    inline-size: 13%;
   }
   .bcn-myl__body .is-compare thead tr:last-child > th {
     inline-size: auto;
@@ -393,11 +401,28 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     border-color: var(--color-border-utility-danger);
     background: var(--color-background-utility-danger-muted);
   }
+  .bcn-myl__meter {
+    display: flex;
+  }
   .bcn-myl__meter > span {
     display: block;
+    flex-shrink: 0;
     block-size: 100%;
-    border-radius: 2px;
     background: var(--color-background-brand);
+  }
+  /* The deficit, split: acres the habitat's sites and credits will still cover, then the rest. */
+  .bcn-myl__meter > .is-sites {
+    background: color-mix(in srgb, var(--color-background-brand) 50%, transparent);
+  }
+  .bcn-myl__meter > .is-credits {
+    background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--color-background-brand) 50%, transparent) 0 3px, transparent 3px 6px);
+  }
+  /* Headers wrap; the figures under them never do. */
+  .bcn-myl__body thead .bcn-myl__num {
+    white-space: normal;
+  }
+  .bcn-myl__pending {
+    color: var(--color-content-default-secondary);
   }
   .bcn-myl__body .is-negative {
     color: var(--color-content-utility-danger);

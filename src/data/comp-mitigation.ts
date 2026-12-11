@@ -1,10 +1,11 @@
 // COMPENSATORY MITIGATION — the records and the calculation over them. The data itself is
 // in ./comp-mitigation-sample.
 //
-//   Acres Needed by a year = min(permit maximum, impacts to date × ratio × 1.1)
+//   Acres Needed by a year = min(permit maximum, impacts to date × ratio × (1 + stay-ahead))
 //
-// Impacts land in the year a component starts. The 10% stay-ahead does not apply on
-// CDFW Lands. A habitat's deficit carries into the next year as Prior Deficit, and
+// The ratio and the permit maximum are the highest of the habitat's permit terms, one row per
+// source document. Impacts land in the year a component starts. The stay-ahead, 10% unless the
+// plan says otherwise, does not apply on CDFW Lands. A habitat's deficit carries into the next year as Prior Deficit, and
 // acres left over after a year stay available for the next one.
 //
 // Two halves. The SCHEDULE (components, start dates, impacts) is another plan's record and
@@ -76,11 +77,29 @@ export interface Credit {
   assigned: AcresByYear;
 }
 
+/** What one source document says about one habitat. A blank is a document that is silent. */
+export interface PermitTerm {
+  habitat: string;
+  document: GoverningPermit;
+  ratio: number | null;
+  /** Acres of impact the document assessed. */
+  impact: number | null;
+  /** Acres of mitigation the document requires: its cap on Acres Needed. */
+  required: number | null;
+}
+
 export interface MitigationPlan {
   habitats: readonly Habitat[];
   sites: readonly Site[];
   groups: readonly HabitatGroup[];
   credits: readonly Credit[];
+  /**
+   * Every habitat's terms by document. Left out, each habitat has one: its governing permit's
+   * ratio and maximum. A habitat's ratio and permit maximum are kept equal to the highest here.
+   */
+  terms?: readonly PermitTerm[];
+  /** Added to the ratio off CDFW Lands, as a fraction: 0.1 is 10%. Left out, 10%. */
+  stayAhead?: number;
 }
 
 export interface ScheduleComponent {
@@ -129,6 +148,21 @@ export interface HabitatYear {
   /** Available minus needed: below zero is a deficit. */
   difference: number;
   sources: SourceAcres[];
+  /** The deficit, split by what in the plan will still cover it and what nothing does yet. */
+  shortfall: Shortfall;
+}
+
+/**
+ * A deficit, split: acres the habitat's groups hold that it doesn't count yet (later Year
+ * Available, or not assigned), the same for its credits, Targeted or not, and the rest.
+ */
+export interface Shortfall {
+  sites: number;
+  credits: number;
+  /** Acres no site or credit in the plan covers: what is left to buy. */
+  still: number;
+  /** The groups and credits holding acres the habitat doesn't count yet, and how many. */
+  pending: SourceAcres[];
 }
 
 export type YearStatus = 'on-track' | 'off-track' | 'not-started';
@@ -144,12 +178,20 @@ export interface PlanYear {
   available: number;
   /** Sum of habitat deficits, as a negative number. A surplus never offsets another habitat. */
   difference: number;
+  /** Sum of every habitat's Still to Secure. */
+  stillToSecure: number;
   habitatsNeeding: number;
   habitatsInDeficit: number;
   habitats: HabitatYear[];
 }
 
-export const STAY_AHEAD = 1.1;
+/** The stay-ahead a plan starts with. */
+export const STAY_AHEAD = 0.1;
+export const stayAheadOf = (plan: Pick<MitigationPlan, 'stayAhead'>): number => plan.stayAhead ?? STAY_AHEAD;
+const tidyRate = (n: number) => Math.round(n * 10_000) / 10_000;
+/** Ratio × (1 + stay-ahead), or the ratio alone on CDFW Lands. */
+export const rateOf = (h: Habitat, plan: Pick<MitigationPlan, 'stayAhead'>): number =>
+  tidyRate(h.ratio * (h.lands === 'CDFW Lands' ? 1 : 1 + stayAheadOf(plan)));
 
 export const STATUS_LABEL: Record<YearStatus, string> = {
   'on-track': 'On Track',
@@ -158,7 +200,9 @@ export const STATUS_LABEL: Record<YearStatus, string> = {
 };
 
 export const LANDS = ['Other Lands', 'CDFW Lands'] as const;
-export const PERMITS = ['Incidental Take Permit', 'Biological Opinion', 'Environmental Impact Report'] as const;
+/** Source documents, in the order the terms list them. */
+export const PERMITS = ['Biological Opinion', 'Incidental Take Permit', 'Environmental Impact Report'] as const;
+export const PERMIT_SHORT: Record<GoverningPermit, string> = { 'Biological Opinion': 'BO', 'Incidental Take Permit': 'ITP', 'Environmental Impact Report': 'EIR' };
 /**
  * Where a credit's acres come from besides the plan's own sites, which the Source list adds
  * from the data. The glossary's "None" is for habitats, not credits.
@@ -181,8 +225,8 @@ export function impactsToDate(h: Habitat, schedule: ScheduleRevision, year: numb
   return tidy((h.parts ?? [h]).reduce((sum, p) => sum + impactsOf(p.id, schedule, year), 0));
 }
 
-export function neededToDate(h: Habitat, schedule: ScheduleRevision, year: number): number {
-  const rate = h.ratio * (h.lands === 'CDFW Lands' ? 1 : STAY_AHEAD);
+export function neededToDate(h: Habitat, schedule: ScheduleRevision, year: number, plan: Pick<MitigationPlan, 'stayAhead'>): number {
+  const rate = rateOf(h, plan);
   const needed = (h.parts ?? [h]).reduce((sum, p) => sum + partNeed(p, schedule, year, rate), 0);
   return tidy(Math.min(h.permitMaximum, needed));
 }
@@ -209,9 +253,11 @@ export interface NeededComponent {
 
 /** Everything behind a habitat's Acres Needed in a year, each figure as the calculation uses it. */
 export interface NeededBreakdown {
-  /** Ratio times 1.1, or the ratio alone on CDFW Lands. */
+  /** Ratio × (1 + stay-ahead), or the ratio alone on CDFW Lands. */
   rate: number;
   stayAhead: boolean;
+  /** The plan's stay-ahead as a fraction, whether or not this habitat takes it. */
+  stayAheadShare: number;
   impacts: number;
   /** Impacts × rate; for a habitat in parts, the parts' needs summed, each within its own maximum. */
   uncapped: number;
@@ -234,7 +280,7 @@ const startYear = (c: { start: string | null }) => (c.start ? Number(c.start.sli
 
 export function neededBreakdown(h: Habitat, schedule: ScheduleRevision, plan: MitigationPlan, year: number): NeededBreakdown {
   const stayAhead = h.lands !== 'CDFW Lands';
-  const rate = h.ratio * (stayAhead ? STAY_AHEAD : 1);
+  const rate = rateOf(h, plan);
   const parts = h.parts
     ? h.parts.map((p, i) => {
         const impacts = impactsOf(p.id, schedule, year);
@@ -255,11 +301,12 @@ export function neededBreakdown(h: Habitat, schedule: ScheduleRevision, plan: Mi
   return {
     rate,
     stayAhead,
+    stayAheadShare: stayAheadOf(plan),
     impacts: impactsToDate(h, schedule, year),
     uncapped: parts ? tidy(parts.reduce((s, p) => s + p.needed, 0)) : tidy(impactsToDate(h, schedule, year) * rate),
-    toDate: neededToDate(h, schedule, year),
+    toDate: neededToDate(h, schedule, year, plan),
     priorYear: i > 0 ? YEARS[i - 1] : null,
-    before: i > 0 ? neededToDate(h, schedule, YEARS[i - 1]) : 0,
+    before: i > 0 ? neededToDate(h, schedule, YEARS[i - 1], plan) : 0,
     newNeed: row.newNeed,
     priorDeficit: row.priorDeficit,
     needed: row.needed,
@@ -299,11 +346,28 @@ export function supplyOf(plan: MitigationPlan, habitat: string): Supply[] {
 }
 
 export function habitatYears(h: Habitat, schedule: ScheduleRevision, plan: MitigationPlan): HabitatYear[] {
-  const supply = supplyOf(plan, h.id).map((s) => ({ ...s, left: s.acres }));
+  const all = supplyOf(plan, h.id);
+  const supply = all.map((s) => ({ ...s, left: s.acres }));
+  // Everything the plan holds for this habitat, counted yet or not: each group it is in, whole,
+  // and each credit, whatever its status or year.
+  const held = {
+    group: tidy(plan.groups.filter((g) => g.members.some((m) => m.habitat === h.id)).reduce((sum, g) => sum + g.acres, 0)),
+    credit: tidy(plan.credits.filter((c) => c.habitat === h.id).reduce((sum, c) => sum + c.acres, 0)),
+  };
+  const countedBy = (kind: Supply['kind'], year: number) => tidy(all.filter((s) => s.kind === kind && s.year <= year).reduce((sum, s) => sum + s.acres, 0));
+  // A group counts whole toward what it could still give: groups stack, so its acres are the ceiling, assigned or not.
+  const holdings = [
+    ...plan.groups.filter((g) => g.members.some((m) => m.habitat === h.id)).map((g) => ({ id: g.id, source: g.name, acres: g.acres })),
+    ...plan.credits.filter((c) => c.habitat === h.id).map((c) => ({ id: c.id, source: c.source, acres: c.acres })),
+  ];
+  const pendingBy = (year: number): SourceAcres[] =>
+    holdings
+      .map((x) => ({ ...x, acres: tidy(x.acres - all.filter((s) => s.id === x.id && s.year <= year).reduce((sum, s) => sum + s.acres, 0)) }))
+      .filter((x) => x.acres > 0);
   let before = 0;
   let deficit = 0;
   return YEARS.map((year) => {
-    const toDate = neededToDate(h, schedule, year);
+    const toDate = neededToDate(h, schedule, year, plan);
     const newNeed = tidy(toDate - before);
     const priorDeficit = deficit;
     const needed = tidy(newNeed + priorDeficit);
@@ -324,7 +388,10 @@ export function habitatYears(h: Habitat, schedule: ScheduleRevision, plan: Mitig
     }
     before = toDate;
     deficit = tidy(needed - covered);
-    return { habitat: h, newNeed, priorDeficit, needed, available, covered, difference: tidy(available - needed), sources };
+    const sites = Math.min(deficit, Math.max(0, tidy(held.group - countedBy('group', year))));
+    const credits = Math.min(tidy(deficit - sites), Math.max(0, tidy(held.credit - countedBy('credit', year))));
+    const shortfall = { sites, credits, still: tidy(deficit - sites - credits), pending: deficit > 0 ? pendingBy(year) : [] };
+    return { habitat: h, newNeed, priorDeficit, needed, available, covered, difference: tidy(available - needed), sources, shortfall };
   });
 }
 
@@ -347,6 +414,7 @@ export function planYears(plan: MitigationPlan, schedule: ScheduleRevision, habi
       covered: sum((r) => r.covered),
       available: sum((r) => r.available),
       difference: tidy(short.reduce((s, r) => s + r.difference, 0)),
+      stillToSecure: sum((r) => r.shortfall.still),
       habitatsNeeding: rows.filter((r) => r.needed > 0).length,
       habitatsInDeficit: short.length,
       habitats: rows,
@@ -357,3 +425,38 @@ export function planYears(plan: MitigationPlan, schedule: ScheduleRevision, habi
 export const habitatName = (h: Habitat): string => `${h.species} ${h.habitatType}`;
 /** "Swainson's Hawk Foraging": every name ends in Habitat, so a list can drop it. */
 export const shortName = (h: Habitat): string => habitatName(h).replace(/ Habitat$/, '');
+
+// ── Permit terms ────────────────────────────────────────────────────────────
+
+/** Every habitat's terms: the plan's own, or one row each from its governing permit. */
+export function termsOf(plan: MitigationPlan): readonly PermitTerm[] {
+  return plan.terms ?? plan.habitats.map((h) => ({ habitat: h.id, document: h.governingPermit, ratio: h.ratio, impact: null, required: h.permitMaximum }));
+}
+
+/** One habitat's terms, one per document in order, blank where the plan has none. */
+export function termRows(plan: MitigationPlan, habitat: string): PermitTerm[] {
+  const mine = termsOf(plan).filter((t) => t.habitat === habitat);
+  return PERMITS.map((document) => mine.find((t) => t.document === document) ?? { habitat, document, ratio: null, impact: null, required: null });
+}
+
+/** The highest of a value across the documents, and every document that gives it. */
+export interface Governing {
+  value: number;
+  from: GoverningPermit[];
+}
+
+function highest(rows: readonly PermitTerm[], pick: (t: PermitTerm) => number | null): Governing | null {
+  const given = rows.filter((t) => (pick(t) ?? 0) > 0);
+  if (!given.length) return null;
+  const value = Math.max(...given.map((t) => pick(t)!));
+  return { value, from: given.filter((t) => pick(t) === value).map((t) => t.document) };
+}
+
+/** A habitat's ratio and permit maximum: the highest across its documents, and where each is from. */
+export function governing(plan: MitigationPlan, habitat: string): { ratio: Governing | null; maximum: Governing | null } {
+  const rows = termRows(plan, habitat);
+  return { ratio: highest(rows, (t) => t.ratio), maximum: highest(rows, (t) => t.required) };
+}
+
+/** "ITP" or "BO, ITP": the documents a governing value comes from. */
+export const fromText = (g: Governing | null): string => g?.from.map((d) => PERMIT_SHORT[d]).join(', ') ?? '';
