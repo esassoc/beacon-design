@@ -413,16 +413,22 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     block-size: 100%;
     background: var(--color-background-brand);
   }
-  /* The deficit, split: acres the habitat's sites and credits will still cover, then the rest. */
-  .bcn-myl__meter > .is-sites {
+  /* The deficit, split: acres the habitat's sites will cover, acres held but not yet counted, then the rest. The year table's meter shares it. */
+  .bcn-myl__meter > .is-sites,
+  .bcn-myt__meter > .is-sites {
     background: color-mix(in srgb, var(--color-background-brand) 50%, transparent);
   }
-  .bcn-myl__meter > .is-credits {
+  .bcn-myl__meter > .is-uncounted,
+  .bcn-myt__meter > .is-uncounted {
     background: repeating-linear-gradient(-45deg, color-mix(in srgb, var(--color-background-brand) 50%, transparent) 0 3px, transparent 3px 6px);
   }
   /* Headers wrap; the figures under them never do. */
   .bcn-myl__body thead .bcn-myl__num {
     white-space: normal;
+  }
+  /* The split names four figures on one line; the tooltip's 240px cap would cut it off. */
+  .bcn-meter-tip {
+    --tooltip-max-width: none;
   }
   .bcn-myl__pending {
     color: var(--color-content-default-secondary);

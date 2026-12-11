@@ -380,22 +380,25 @@ export const escapeHtml = (s: string): string =>
  * deficit: what the habitat's sites and credits will still cover, then what nothing covers yet.
  * Styled in BcnMitigationYearList.
  */
-export function meterHtml(r: Pick<HabitatYear, 'needed' | 'available' | 'difference'> & Partial<Pick<HabitatYear, 'shortfall'>>): string {
+export function meterHtml(
+  r: Pick<HabitatYear, 'needed' | 'available' | 'difference'> & { shortfall?: Omit<HabitatYear['shortfall'], 'pending'> },
+  cls = 'bcn-myl__meter',
+): string {
   const short = r.difference < 0;
   const of = short ? r.needed : r.available;
   const pct = (n: number) => (of ? (n / of) * 100 : 0).toFixed(2);
   const bar = (cls: string, n: number) => (n > 0 ? `<span class="${cls}" style="inline-size:${pct(n)}%"></span>` : '');
-  if (!short) return `<span class="bcn-myl__meter is-over" aria-hidden="true">${bar('', r.needed)}</span>`;
+  if (!short) return `<span class="${cls} is-over" aria-hidden="true">${bar('', r.needed)}</span>`;
   const s = r.shortfall;
-  const inner = `${bar('', r.available)}${s ? bar('is-sites', s.sites) + bar('is-credits', s.credits) : ''}`;
-  if (!s) return `<span class="bcn-myl__meter is-short" aria-hidden="true">${inner}</span>`;
+  const inner = `${bar('', r.available)}${s ? bar('is-sites', s.sites) + bar('is-uncounted', s.credits) : ''}`;
+  if (!s) return `<span class="${cls} is-short" aria-hidden="true">${inner}</span>`;
   const said = [
     ['Acres Available', r.available],
     ['Covered by Sites', s.sites],
-    ['Covered by Credits', s.credits],
+    ['Not Yet Counted', s.credits],
     ['Still to Secure', s.still],
   ].map(([label, n]) => `${label} ${n ? number(n as number) : 0} ac`).join(', ');
-  return `<esa-tooltip text="${escapeHtml(said)}" position="above"><span class="bcn-myl__meter is-short" role="img" aria-label="${escapeHtml(said)}">${inner}</span></esa-tooltip>`;
+  return `<esa-tooltip class="bcn-meter-tip" text="${escapeHtml(said)}" position="above"><span class="${cls} is-short" role="img" aria-label="${escapeHtml(said)}">${inner}</span></esa-tooltip>`;
 }
 
 /** At most two names (short where one is given), then +N opening the whole list in full. Styled in BcnMitigationYearList. */

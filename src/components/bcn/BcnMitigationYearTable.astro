@@ -22,7 +22,7 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
 <script>
   import { STATUS_LABEL } from '../../data/comp-mitigation';
   import type { PlanYear } from '../../data/comp-mitigation';
-  import { acresUnit, badges, current, deficit, escapeHtml, signed, subscribe, tone } from './comp-mitigation-store';
+  import { acresUnit, badges, current, deficit, escapeHtml, meterHtml, signed, subscribe, tone } from './comp-mitigation-store';
   import type { Comparison, MitigationResult } from './comp-mitigation-store';
 
   const root = document.querySelector<HTMLElement>('[data-mitigation-year-table]')!;
@@ -37,11 +37,13 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
 
   function planTable({ years }: MitigationResult): string {
     const rows = years.map((y) => {
-      const width = y.needed ? (y.covered / y.needed) * 100 : 0;
-      const meter = y.needed ? (y.covered < y.needed ? 'is-short' : 'is-full') : '';
+      // Covered against needed, so a surplus habitat never fills another's gap; the deficit split as each year's card splits it.
+      const meter = y.needed
+        ? meterHtml({ needed: y.needed, available: y.covered, difference: y.difference, shortfall: y.shortfall }, 'bcn-myt__meter')
+        : '<span class="bcn-myt__meter" aria-hidden="true"></span>';
       return `<tr>${yearCell(y)}
         ${num(acresUnit(y.needed))}${num(acresUnit(y.newNeed))}
-        <td><span class="bcn-myt__meter ${meter}" aria-hidden="true"><span style="inline-size:${width.toFixed(2)}%"></span></span>
+        <td>${meter}
           <span class="bcn-myt__covered">${acresUnit(y.available)}</span></td>
         ${deficitCell(y)}${num(acresUnit(y.stillToSecure), y.stillToSecure ? 'is-negative' : '')}
         ${num(y.habitatsNeeding ? `${y.habitatsInDeficit} of ${y.habitatsNeeding}` : '–')}
@@ -182,8 +184,10 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
     background: var(--color-background-elevation-sunken);
   }
 
+  /* A set width, not the cell's: the tooltip around a short year's meter shrink-wraps it. */
   .bcn-myt__meter {
-    display: block;
+    display: flex;
+    inline-size: 15rem;
     block-size: 10px;
     border-radius: 3px;
     border: 1px solid transparent;
@@ -194,13 +198,13 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
     border-color: var(--color-border-utility-danger);
     background: var(--color-background-utility-danger-muted);
   }
-  .bcn-myt__meter.is-full {
+  .bcn-myt__meter.is-over {
     border-color: var(--color-background-brand);
   }
   .bcn-myt__meter > span {
     display: block;
+    flex-shrink: 0;
     block-size: 100%;
-    border-radius: 2px;
     background: var(--color-background-brand);
   }
   .bcn-myt__covered {

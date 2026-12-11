@@ -180,6 +180,8 @@ export interface PlanYear {
   difference: number;
   /** Sum of every habitat's Still to Secure. */
   stillToSecure: number;
+  /** The year's deficit split the same way as a habitat's: what sites and not-yet-counted credits will cover, then the rest. */
+  shortfall: Omit<Shortfall, 'pending'>;
   habitatsNeeding: number;
   habitatsInDeficit: number;
   habitats: HabitatYear[];
@@ -415,6 +417,7 @@ export function planYears(plan: MitigationPlan, schedule: ScheduleRevision, habi
       available: sum((r) => r.available),
       difference: tidy(short.reduce((s, r) => s + r.difference, 0)),
       stillToSecure: sum((r) => r.shortfall.still),
+      shortfall: { sites: sum((r) => r.shortfall.sites), credits: sum((r) => r.shortfall.credits), still: sum((r) => r.shortfall.still) },
       habitatsNeeding: rows.filter((r) => r.needed > 0).length,
       habitatsInDeficit: short.length,
       habitats: rows,
