@@ -279,9 +279,12 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   .bcn-myl__body {
     padding: var(--spacing-200) 24px var(--spacing-300);
     border-block-start: 1px solid var(--color-border-default);
+    overflow-x: auto;
   }
+  /* Eight columns need about 900px; narrower, the year scrolls sideways rather than squeezing the headers into each other. */
   .bcn-myl__body table {
     inline-size: 100%;
+    min-inline-size: 900px;
     table-layout: fixed;
     border-collapse: collapse;
     font-size: 0.8125rem;
