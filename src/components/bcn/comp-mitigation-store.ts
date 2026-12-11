@@ -377,12 +377,14 @@ export const escapeHtml = (s: string): string =>
 
 /**
  * Needed against available for one habitat in one year. Short, the rest of the bar splits the
- * deficit: what the habitat's sites and credits will still cover, then what nothing covers yet.
- * Styled in BcnMitigationYearList.
+ * deficit: site and credit acres held but not yet counted, then what nothing covers yet.
+ * `availableLabel` names the solid segment: a year's figure is capped at each habitat's need, so
+ * it can't borrow the row's Acres Available, which counts surplus too. Styled in BcnMitigationYearList.
  */
 export function meterHtml(
   r: Pick<HabitatYear, 'needed' | 'available' | 'difference'> & { shortfall?: Omit<HabitatYear['shortfall'], 'pending'> },
   cls = 'bcn-myl__meter',
+  availableLabel = 'Acres Available',
 ): string {
   const short = r.difference < 0;
   const of = short ? r.needed : r.available;
@@ -393,9 +395,9 @@ export function meterHtml(
   const inner = `${bar('', r.available)}${s ? bar('is-sites', s.sites) + bar('is-uncounted', s.credits) : ''}`;
   if (!s) return `<span class="${cls} is-short" aria-hidden="true">${inner}</span>`;
   const said = [
-    ['Acres Available', r.available],
-    ['Covered by Sites', s.sites],
-    ['Not Yet Counted', s.credits],
+    [availableLabel, r.available],
+    ['Sites Not Yet Counted', s.sites],
+    ['Credits Not Yet Counted', s.credits],
     ['Still to Secure', s.still],
   ].map(([label, n]) => `${label} ${n ? number(n as number) : 0} ac`).join(', ');
   return `<esa-tooltip class="bcn-meter-tip" text="${escapeHtml(said)}" position="above"><span class="${cls} is-short" role="img" aria-label="${escapeHtml(said)}">${inner}</span></esa-tooltip>`;

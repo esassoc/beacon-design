@@ -256,9 +256,9 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     const [y, m, d] = s.split('-').map(Number);
     return m ? `${MONTHS[m - 1]} ${d}, ${y}` : String(y);
   };
-  const term = (label: string, value: string, tip: string, opts: { caption?: string; result?: boolean } = {}) =>
+  const term = (label: string, value: string, tip: string, opts: { caption?: string | string[]; result?: boolean } = {}) =>
     `<esa-tooltip text="${escapeHtml(tip)}" position="above" align="start"><span class="bcn-mhd__term ${opts.result ? 'is-result' : ''}" tabindex="0">
-      <span class="bcn-mhd__term-label">${escapeHtml(label)}</span><span class="bcn-mhd__term-value">${value}</span>${opts.caption ? `<span class="bcn-mhd__term-caption">${escapeHtml(opts.caption)}</span>` : ''}</span></esa-tooltip>`;
+      <span class="bcn-mhd__term-label">${escapeHtml(label)}</span><span class="bcn-mhd__term-value">${value}</span>${[opts.caption ?? []].flat().filter(Boolean).map((c) => `<span class="bcn-mhd__term-caption">${escapeHtml(c)}</span>`).join('')}</span></esa-tooltip>`;
   const op = (sym: string) => `<span class="bcn-mhd__op ${sym.length > 1 ? 'is-word' : ''}" aria-hidden="true">${sym}</span>`;
   const strip = (...items: string[]) => `<div class="bcn-mhd__strip">${items.join('')}</div>`;
   const PERMITS = 'Highest of the three permits';
@@ -274,11 +274,11 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     const h = find(plan)!;
     const b = neededBreakdown(h, revision, plan, year);
     const from = governing(plan, h.id);
-    const ratio = term('Ratio', ratioText(h.ratio), PERMITS, { caption: fromDocs(from.ratio?.from) || h.governingPermit });
+    const permit = fromDocs(from.ratio?.from) || h.governingPermit;
     const pct = percentText(b.stayAheadShare);
-    const stay = b.stayAhead
-      ? term('Stay-Ahead', String(Number((1 + b.stayAheadShare).toFixed(4))), `Adds ${pct}`)
-      : term('Stay-Ahead', 'None', `Stay-Ahead (${pct}) is not added on CDFW Lands`, { caption: 'CDFW Lands' });
+    // On CDFW Lands the stay-ahead leaves the strip rather than showing a factor that reads as zero; Ratio says why.
+    const ratio = term('Ratio', ratioText(h.ratio), PERMITS, { caption: b.stayAhead ? permit : [permit, 'No stay-ahead on CDFW Lands'] });
+    const stayed = (...t: string[]) => (b.stayAhead ? [op('×'), term('Stay-Ahead', String(Number((1 + b.stayAheadShare).toFixed(4))), `Adds ${pct}`), ...t] : t);
     const maximum = term('Permit Maximum', exact(h.permitMaximum), MAXIMUM, { caption: fromDocs(from.maximum?.from) });
     const toDate = (result: boolean) => term('Acres Needed to Date', exact(b.toDate), `Components started by ${year}`, { result });
     const capped = b.toDate < b.uncapped;
@@ -291,12 +291,12 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
         .map((p) => `<tr><th scope="row" class="bcn-mhd__row">${escapeHtml(p.name)}</th>${num(exact(p.impacts))}${num(exact(p.uncapped))}${num(exact(p.permitMaximum))}${num(exact(p.needed), p.needed < p.uncapped ? 'is-capped' : '')}</tr>`)
         .join('');
       const cap = capped ? `<tr class="is-total"><th scope="row">Up to Permit Maximum</th><td></td><td></td>${num(exact(h.permitMaximum))}${num(exact(b.toDate))}</tr>` : '';
-      first = `${strip(ratio, op('×'), stay, op('='), term('Rate', String(Number(b.rate.toFixed(4))), 'Acres per acre of impact'))}<table class="bcn-mhd__table bcn-mhd__parts">${head}<tbody>${rows}<tr class="is-total"><th scope="row">Total</th>${num(exact(b.impacts))}<td></td><td></td>${num(exact(b.uncapped))}</tr>${cap}</tbody></table>`;
+      first = `${strip(ratio, ...stayed(op('=')), term('Rate', String(Number(b.rate.toFixed(4))), 'Acres per acre of impact'))}<table class="bcn-mhd__table bcn-mhd__parts">${head}<tbody>${rows}<tr class="is-total"><th scope="row">Total</th>${num(exact(b.impacts))}<td></td><td></td>${num(exact(b.uncapped))}</tr>${cap}</tbody></table>`;
     } else {
       first = strip(
         term('Impacts to Date', exact(b.impacts), `Components started by ${year}`),
-        op('×'), ratio, op('×'), stay, op('='),
-        term('Impacts × Ratio × Stay-Ahead', exact(b.uncapped), 'Before the permit maximum'),
+        op('×'), ratio, ...stayed(), op('='),
+        term(b.stayAhead ? 'Impacts × Ratio × Stay-Ahead' : 'Impacts × Ratio', exact(b.uncapped), 'Before the permit maximum'),
         `<span class="bcn-mhd__cap">${op('Up to')}${maximum}${op('=')}${toDate(false)}</span>`,
       );
     }

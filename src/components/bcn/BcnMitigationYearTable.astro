@@ -39,7 +39,7 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
     const rows = years.map((y) => {
       // Covered against needed, so a surplus habitat never fills another's gap; the deficit split as each year's card splits it.
       const meter = y.needed
-        ? meterHtml({ needed: y.needed, available: y.covered, difference: y.difference, shortfall: y.shortfall }, 'bcn-myt__meter')
+        ? meterHtml({ needed: y.needed, available: y.covered, difference: y.difference, shortfall: y.shortfall }, 'bcn-myt__meter', 'Counted Toward Need')
         : '<span class="bcn-myt__meter" aria-hidden="true"></span>';
       return `<tr>${yearCell(y)}
         ${num(acresUnit(y.needed))}${num(acresUnit(y.newNeed))}
