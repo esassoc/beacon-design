@@ -278,7 +278,7 @@ const DAYS = '<path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" 
     const pct = percentText(b.stayAheadShare);
     const stay = b.stayAhead
       ? term('Stay-Ahead', String(Number((1 + b.stayAheadShare).toFixed(4))), `Adds ${pct}`)
-      : term('Stay-Ahead', '1', `No ${pct} on CDFW Lands`, { caption: 'None on CDFW Lands' });
+      : term('Stay-Ahead', 'None', `Stay-Ahead (${pct}) is not added on CDFW Lands`, { caption: 'CDFW Lands' });
     const maximum = term('Permit Maximum', exact(h.permitMaximum), MAXIMUM, { caption: fromDocs(from.maximum?.from) });
     const toDate = (result: boolean) => term('Acres Needed to Date', exact(b.toDate), `Components started by ${year}`, { result });
     const capped = b.toDate < b.uncapped;
