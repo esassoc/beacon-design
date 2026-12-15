@@ -25,6 +25,7 @@ _33 repeated elements are collapsed in the markup below; the comments say where.
 <section
   class="bcn-budget-chart"
   data-bcn-budget-chart="forecast-preview"
+  data-extra-values="{}"
   aria-labelledby="forecast-preview-heading"
 >
   <div class="esa-card">

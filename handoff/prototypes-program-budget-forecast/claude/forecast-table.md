@@ -25,10 +25,10 @@ Forecast spend per discipline per quarter, editable.
 
 ## Markup and styles
 
-_58 repeated elements are collapsed in the markup below; the comments say where._
+_65 repeated elements are collapsed in the markup below; the comments say where._
 
 - [forecast-table.markup-1.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-forecast/claude/forecast-table.markup-1.md) (47 KB)
-- [forecast-table.markup-2.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-forecast/claude/forecast-table.markup-2.md) (17 KB)
+- [forecast-table.markup-2.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-forecast/claude/forecast-table.markup-2.md) (21 KB)
 - [forecast-table.styles.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-forecast/claude/forecast-table.styles.md) (13 KB)
 
 ## Tokens

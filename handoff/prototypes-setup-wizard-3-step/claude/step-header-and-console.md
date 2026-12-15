@@ -72,6 +72,7 @@ _57 repeated elements are collapsed in the markup below; the comments say where.
             type="button"
             data-ico="scan-text"
             data-tx="play"
+            aria-pressed="false"
           >
             <span class="esa-icon esa-icon--sm" aria-hidden="true"
               ><svg
@@ -100,6 +101,7 @@ _57 repeated elements are collapsed in the markup below; the comments say where.
             data-ico="pause"
             data-tx="pause"
             disabled=""
+            aria-pressed="false"
           >
             <span class="esa-icon esa-icon--sm" aria-hidden="true"
               ><svg
@@ -125,6 +127,7 @@ _57 repeated elements are collapsed in the markup below; the comments say where.
             type="button"
             data-tx="restart"
             disabled=""
+            aria-pressed="false"
           >
             <span class="esa-icon esa-icon--sm" aria-hidden="true"
               ><svg

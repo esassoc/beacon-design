@@ -72,7 +72,7 @@
                     class="ag-sticky-bottom ag-invisible"
                     data-ref="eStickyBottom"
                     role="presentation"
-                    style="bottom: 44px; height: 0px; width: 100%"
+                    style="bottom: 88px; height: 0px; width: 100%"
                   >
                     <!--AG-ROW-CONTAINER-->
                     <div
@@ -114,7 +114,7 @@
                     class="ag-floating-bottom"
                     data-ref="eBottom"
                     role="presentation"
-                    style="min-height: 44px; height: 44px; overflow-y: hidden"
+                    style="min-height: 88px; height: 88px; overflow-y: hidden"
                   >
                     <!--AG-ROW-CONTAINER-->
                     <div
@@ -146,6 +146,28 @@
                           <span class="bcn-forecast-table__total-label">Total</span>
                         </div>
                       </div>
+                      <div
+                        role="row"
+                        comp-id="108"
+                        tabindex="0"
+                        row-index="b-1"
+                        class="ag-row-odd ag-row-no-focus ag-row ag-row-pinned ag-row-level-0 bcn-forecast-table__total-row ag-row-position-absolute ag-row-not-inline-editing"
+                        aria-rowindex="3"
+                        row-id="__wik"
+                        style="transform: translateY(44px); height: 44px"
+                      >
+                        <div
+                          role="gridcell"
+                          comp-id="109"
+                          col-id="discipline"
+                          class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-cell-last-left-pinned ag-column-first"
+                          tabindex="-1"
+                          aria-colindex="1"
+                          style="left: 0px; width: 200px"
+                        >
+                          <span class="bcn-forecast-table__total-label">Creditable cost (WIK)</span>
+                        </div>
+                      </div>
                     </div>
                     <!--AG-ROW-CONTAINER-->
                     <div
@@ -161,7 +183,7 @@
                       >
                         <div
                           role="row"
-                          comp-id="108"
+                          comp-id="110"
                           tabindex="0"
                           row-index="b-0"
                           class="ag-row-even ag-row-no-focus ag-row ag-row-pinned ag-row-level-0 bcn-forecast-table__total-row ag-row-position-absolute ag-row-first ag-row-not-inline-editing"
@@ -171,7 +193,7 @@
                         >
                           <div
                             role="gridcell"
-                            comp-id="109"
+                            comp-id="111"
                             col-id="monthlyAvg"
                             class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height bcn-forecast-table__muted"
                             tabindex="-1"
@@ -182,7 +204,7 @@
                           </div>
                           <div
                             role="gridcell"
-                            comp-id="110"
+                            comp-id="112"
                             col-id="FY27-Q1"
                             class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-right-aligned-cell"
                             tabindex="-1"
@@ -193,7 +215,7 @@
                           </div>
                           <div
                             role="gridcell"
-                            comp-id="129"
+                            comp-id="137"
                             col-id="total"
                             class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-forecast-table__strong"
                             tabindex="-1"
@@ -201,6 +223,51 @@
                             style="left: 748px; width: 104px"
                           >
                             $5,178,099
+                          </div>
+                          <!-- …and 7 more like this (<div class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height bcn-forecast-table__muted">) -->
+                        </div>
+                        <div
+                          role="row"
+                          comp-id="117"
+                          tabindex="0"
+                          row-index="b-1"
+                          class="ag-row-odd ag-row-no-focus ag-row ag-row-pinned ag-row-level-0 bcn-forecast-table__total-row ag-row-position-absolute ag-row-not-inline-editing"
+                          aria-rowindex="3"
+                          row-id="__wik"
+                          style="transform: translateY(44px); height: 44px"
+                        >
+                          <div
+                            role="gridcell"
+                            comp-id="118"
+                            col-id="monthlyAvg"
+                            class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height bcn-forecast-table__muted"
+                            tabindex="-1"
+                            aria-colindex="2"
+                            style="left: 0px; width: 92px"
+                          >
+                            $110,227
+                          </div>
+                          <div
+                            role="gridcell"
+                            comp-id="119"
+                            col-id="FY27-Q1"
+                            class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-right-aligned-cell"
+                            tabindex="-1"
+                            aria-colindex="3"
+                            style="left: 92px; width: 82px"
+                          >
+                            $220,454
+                          </div>
+                          <div
+                            role="gridcell"
+                            comp-id="145"
+                            col-id="total"
+                            class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-forecast-table__strong"
+                            tabindex="-1"
+                            aria-colindex="11"
+                            style="left: 748px; width: 104px"
+                          >
+                            $2,600,275
                           </div>
                           <!-- …and 7 more like this (<div class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height bcn-forecast-table__muted">) -->
                         </div>
@@ -223,9 +290,9 @@
                   </div>
                   <!--AG-FAKE-HORIZONTAL-SCROLL-->
                   <div
-                    class="ag-body-horizontal-scroll ag-scrollbar-invisible"
+                    class="ag-body-horizontal-scroll ag-scrollbar-scrolling ag-scrollbar-invisible"
                     aria-hidden="true"
-                    style="bottom: 44px; height: 16px; max-height: 16px; min-height: 16px"
+                    style="bottom: 88px; height: 16px; max-height: 16px; min-height: 16px"
                   >
                     <div
                       class="ag-horizontal-left-spacer"

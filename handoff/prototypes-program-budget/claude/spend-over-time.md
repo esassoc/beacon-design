@@ -44,6 +44,7 @@ _21 repeated elements are collapsed in the markup below; the comments say where.
 <section
   class="bcn-budget-chart"
   data-bcn-budget-chart="spend-by"
+  data-extra-values="{}"
   aria-labelledby="spend-by-heading"
 >
   <div class="esa-card">
@@ -120,6 +121,22 @@ _21 repeated elements are collapsed in the markup below; the comments say where.
             value="agency"
             options='[{"value":"agency","label":"Agency"},{"value":"program","label":"Program"},{"value":"discipline","label":"Discipline"}]'
             data-control="groupBy"
+          ></esa-button-toggle
+          ><esa-button-toggle
+            class="bcn-spend-controls__toggle"
+            label="DWR"
+            size="md"
+            value="one"
+            options='[{"value":"one","label":"As one"},{"value":"split","label":"By division"}]'
+            data-control="splitDivisions"
+          ></esa-button-toggle
+          ><esa-button-toggle
+            class="bcn-spend-controls__toggle"
+            label="Spend"
+            size="md"
+            value="all"
+            options='[{"value":"all","label":"All spend"},{"value":"creditable","label":"Creditable (WIK)"},{"value":"non-creditable","label":"Non-creditable"}]'
+            data-control="credit"
           ></esa-button-toggle>
           <fieldset class="bcn-spend-controls__include">
             <legend class="bcn-spend-controls__legend typography-label-md">Include</legend>
@@ -172,14 +189,14 @@ _21 repeated elements are collapsed in the markup below; the comments say where.
                 <tbody>
                   <tr>
                     <th scope="row">May 26</th>
-                    <td data-num="">$126,637</td>
-                    <td data-num="">$45,351</td>
+                    <td data-num="">$125,110</td>
+                    <td data-num="">$48,705</td>
                     <!-- …and 4 more like this (<td>) -->
                   </tr>
                   <tr>
                     <th scope="row">Jun 26</th>
-                    <td data-num="">$136,879</td>
-                    <td data-num="">$49,901</td>
+                    <td data-num="">$135,849</td>
+                    <td data-num="">$52,678</td>
                     <!-- …and 4 more like this (<td>) -->
                   </tr>
                   <!-- …and 8 more like this (<tr>) -->
@@ -427,6 +444,9 @@ summary.esa-button:focus-visible {
 }
 .bcn-spend-controls {
   inline-size: 100%;
+}
+.bcn-spend-controls [hidden] {
+  display: none;
 }
 .bcn-spend-controls__toggle {
   --_pad-y: calc(var(--spacing-300, 0.75rem) + 0.5px);

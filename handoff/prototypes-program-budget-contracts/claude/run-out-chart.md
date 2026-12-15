@@ -26,7 +26,12 @@ Each contract's remaining balance falling at its monthly average until it reache
 _14 repeated elements are collapsed in the markup below; the comments say where._
 
 ```html
-<section class="bcn-budget-chart" data-bcn-budget-chart="run-out" aria-labelledby="run-out-heading">
+<section
+  class="bcn-budget-chart"
+  data-bcn-budget-chart="run-out"
+  data-extra-values="{}"
+  aria-labelledby="run-out-heading"
+>
   <div class="esa-card">
     <div class="esa-card__header typography-title-sm-strong">
       <div class="bcn-budget-chart__header repel" data-gap="md" data-align="start">

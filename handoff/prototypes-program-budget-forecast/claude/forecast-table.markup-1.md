@@ -652,7 +652,7 @@
                             </div>
                             <div
                               role="gridcell"
-                              comp-id="125"
+                              comp-id="133"
                               col-id="total"
                               class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-forecast-table__strong"
                               tabindex="-1"
@@ -697,7 +697,7 @@
                             </div>
                             <div
                               role="gridcell"
-                              comp-id="133"
+                              comp-id="141"
                               col-id="total"
                               class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-forecast-table__strong"
                               tabindex="-1"
@@ -742,7 +742,7 @@
                             </div>
                             <div
                               role="gridcell"
-                              comp-id="137"
+                              comp-id="149"
                               col-id="total"
                               class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-forecast-table__strong"
                               tabindex="-1"
@@ -798,7 +798,7 @@
                             </div>
                             <div
                               role="gridcell"
-                              comp-id="141"
+                              comp-id="153"
                               col-id="total"
                               class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-forecast-table__strong"
                               tabindex="-1"
@@ -843,7 +843,7 @@
                             </div>
                             <div
                               role="gridcell"
-                              comp-id="145"
+                              comp-id="157"
                               col-id="total"
                               class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-forecast-table__strong"
                               tabindex="-1"
@@ -899,7 +899,7 @@
                             </div>
                             <div
                               role="gridcell"
-                              comp-id="149"
+                              comp-id="161"
                               col-id="total"
                               class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-forecast-table__strong"
                               tabindex="-1"

@@ -429,7 +429,7 @@
                   >
                     <div
                       class="leaflet-pane leaflet-map-pane"
-                      style="transform: translate3d(0px, 0px, 0px)"
+                      style="transform: translate3d(75px, 0px, 0px)"
                     >
                       <div class="leaflet-pane leaflet-tile-pane">
                         <div class="leaflet-layer" style="z-index: 1; opacity: 1">
@@ -465,10 +465,10 @@
                         <svg
                           pointer-events="none"
                           class="leaflet-zoom-animated"
-                          width="632"
+                          width="814"
                           height="670"
-                          viewBox="-53 -56 632 670"
-                          style="transform: translate3d(-52.5861px, -55.4972px, 0px) scale(1)"
+                          viewBox="-143 -56 814 670"
+                          style="transform: translate3d(-143px, -56px, 0px)"
                         >
                           <g>
                             <path

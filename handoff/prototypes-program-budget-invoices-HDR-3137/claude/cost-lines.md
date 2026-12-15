@@ -29,11 +29,12 @@ Every cost line with its suggested discipline, agency, program and cost category
 - `esa-dialog` (hub) · `packages/ecology/src/components/esa-dialog.ts`
 - `esa-icon` (hub) · `packages/ecology/src/components/esa-icon.astro`
 - `esa-select` (hub) · `packages/ecology/src/components/esa-select.ts`
+- `esa-switch-toggle` (hub) · `packages/ecology/src/components/esa-switch-toggle.ts`
 - `esa-text-field` (hub) · `packages/ecology/src/components/esa-text-field.ts`
 
 ## Markup
 
-_16 repeated elements are collapsed in the markup below; the comments say where._
+_20 repeated elements are collapsed in the markup below; the comments say where._
 
 ```html
 <section class="bcn-cl" data-bcn-cl="HDR-3137" aria-labelledby="bcn-cl-title-HDR-3137">
@@ -101,8 +102,15 @@ _16 repeated elements are collapsed in the markup below; the comments say where.
               size="md"
               data-opts='[{"value":"dwr","label":"DWR"},{"value":"safca","label":"SAFCA"},{"value":"cvfpb","label":"CVFPB"},{"value":"usace","label":"USACE"}]'
             ></esa-select
-            ><!-- …and 2 more like this (<esa-select>) -->
+            ><!-- …and 3 more like this (<esa-select>) -->
           </div>
+          <esa-switch-toggle
+            data-cl-credit="true"
+            size="sm"
+            label="Creditable toward work in kind"
+            checked=""
+            label-position="after"
+          ></esa-switch-toggle>
         </div>
         <div
           class="bcn-clr stack"
@@ -142,8 +150,15 @@ _16 repeated elements are collapsed in the markup below; the comments say where.
               size="md"
               data-opts='[{"value":"dwr","label":"DWR"},{"value":"safca","label":"SAFCA"},{"value":"cvfpb","label":"CVFPB"},{"value":"usace","label":"USACE"}]'
             ></esa-select
-            ><!-- …and 2 more like this (<esa-select>) -->
+            ><!-- …and 3 more like this (<esa-select>) -->
           </div>
+          <esa-switch-toggle
+            data-cl-credit="true"
+            size="sm"
+            label="Creditable toward work in kind"
+            checked=""
+            label-position="after"
+          ></esa-switch-toggle>
         </div>
         <!-- …and 3 more like this (<div class="bcn-clr stack">) -->
         <div
@@ -197,8 +212,15 @@ _16 repeated elements are collapsed in the markup below; the comments say where.
                     size="md"
                     data-opts='[{"value":"dwr","label":"DWR"},{"value":"safca","label":"SAFCA"},{"value":"cvfpb","label":"CVFPB"},{"value":"usace","label":"USACE"}]'
                   ></esa-select
-                  ><!-- …and 2 more like this (<esa-select>) -->
+                  ><!-- …and 3 more like this (<esa-select>) -->
                 </div>
+                <esa-switch-toggle
+                  data-cl-credit="true"
+                  size="sm"
+                  label="Creditable toward work in kind"
+                  checked=""
+                  label-position="after"
+                ></esa-switch-toggle>
               </div>
               <div
                 class="bcn-clr stack"
@@ -238,8 +260,15 @@ _16 repeated elements are collapsed in the markup below; the comments say where.
                     size="md"
                     data-opts='[{"value":"dwr","label":"DWR"},{"value":"safca","label":"SAFCA"},{"value":"cvfpb","label":"CVFPB"},{"value":"usace","label":"USACE"}]'
                   ></esa-select
-                  ><!-- …and 2 more like this (<esa-select>) -->
+                  ><!-- …and 3 more like this (<esa-select>) -->
                 </div>
+                <esa-switch-toggle
+                  data-cl-credit="true"
+                  size="sm"
+                  label="Creditable toward work in kind"
+                  checked=""
+                  label-position="after"
+                ></esa-switch-toggle>
               </div>
               <!-- …and 5 more like this (<div class="bcn-clr stack">) -->
             </div>
@@ -262,7 +291,9 @@ _16 repeated elements are collapsed in the markup below; the comments say where.
             >
               <path d="M20 6 9 17l-5-5"></path></svg></span
           ><span data-cl-total="">Line total $98,412.50 matches the invoice total.</span></span
-        ><span class="bcn-cl__count" data-cl-count="">12 lines · 1 to decide</span>
+        ><span class="bcn-cl__count" data-cl-count=""
+          >12 lines · 1 to decide · $96,981.00 creditable</span
+        >
       </div>
     </div>
   </div>

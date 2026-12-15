@@ -32,6 +32,7 @@ _58 repeated elements are collapsed in the markup below; the comments say where.
   class="bcn-budget-chart"
   data-bcn-budget-chart="cumulative"
   data-toggle-value="total"
+  data-extra-values="{}"
   aria-labelledby="cumulative-heading"
 >
   <div class="esa-card">

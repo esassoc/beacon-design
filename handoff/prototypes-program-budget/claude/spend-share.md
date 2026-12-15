@@ -33,6 +33,7 @@ _5 repeated elements are collapsed in the markup below; the comments say where._
   class="bcn-budget-chart"
   data-bcn-budget-chart="spend-share"
   data-toggle-value="discipline"
+  data-extra-values="{}"
   aria-labelledby="spend-share-heading"
 >
   <div class="esa-card">
