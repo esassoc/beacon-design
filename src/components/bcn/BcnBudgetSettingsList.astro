@@ -137,6 +137,7 @@ const ELLIPSIS = '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
     organizations,
     reorder,
     setActive,
+    setWikLimit,
     setWorkInKind,
     totalsBy,
   } from '../../lib/program-budget-store';
@@ -221,6 +222,7 @@ const ELLIPSIS = '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
           divisions: a.divisions,
           role: a.costShareRole,
           workInKind: a.workInKind,
+          wikLimit: a.wikLimit,
           haystack: `${a.name} ${a.short} ${a.level} ${a.divisions.join(' ')} ${a.costShareRole}`.toLowerCase(),
         }));
       }
@@ -248,7 +250,7 @@ const ELLIPSIS = '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
       }
       const tail = off ? `, ${off} inactive` : '';
       if (kind === 'agencies') {
-        return `${plural(on, 'active agency', 'active agencies')}${tail}. Work-in-kind: sponsor staff time and sponsor-funded contract work credited toward the cost share.`;
+        return `${plural(on, 'active agency', 'active agencies')}${tail}. Work-in-kind: sponsor staff time and sponsor-funded contract work credited toward the cost share. The switch sets whether a new cost line is suggested as creditable; the limit is the most the cost-share agreement allows to be credited.`;
       }
       return `${plural(on, 'active organization', 'active organizations')}${tail}. Contract values and end dates are managed on the Contracts page.`;
     }
@@ -428,6 +430,30 @@ const ELLIPSIS = '<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>
           width: 124,
           minWidth: 120,
           cellRenderer: switchRenderer((r) => `${r.name} work-in-kind`, (r) => !!r.workInKind, (r, on) => setWorkInKind(r.id, on)),
+        },
+        {
+          // The most work-in-kind credit the cost-share agreement allows; typed in place.
+          // The overview's creditable-cost stat warns once creditable cost passes it.
+          field: 'wikLimit',
+          headerName: 'WIK limit',
+          type: 'rightAligned',
+          width: 140,
+          minWidth: 128,
+          editable: true,
+          cellEditor: 'agTextCellEditor',
+          cellEditorParams: { maxLength: 14 },
+          valueFormatter: (p) => (Number(p.value ?? 0) > 0 ? money(Number(p.value)) : EM_DASH),
+          valueSetter: (p) => {
+            const raw = String(p.newValue ?? '').replace(/[$,\s]/g, '');
+            const next = raw === '' || raw === EM_DASH ? 0 : Number(raw);
+            if (!Number.isFinite(next) || next < 0) {
+              toast('Enter a dollar amount, like $1,500,000', 'warning');
+              return false;
+            }
+            if (p.data) setWikLimit(p.data.id, Math.round(next));
+            // The store's change event re-renders the rows.
+            return false;
+          },
         },
         activeCol,
         actionsCol,

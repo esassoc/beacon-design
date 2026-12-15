@@ -84,16 +84,57 @@ export interface Agency {
   level: 'State' | 'Local' | 'Federal';
   divisions: string[];
   costShareRole: 'Non-federal sponsor' | 'Federal partner';
+  /** Default for a new cost line's Creditable flag; the reviewer can override any line. */
   workInKind: boolean;
+  /** Most work-in-kind credit the cost-share agreement allows over the study ($; 0 = none).
+   *  A ceiling: creditable cost past it cannot be credited. */
+  wikLimit: number;
   active: boolean;
 }
 
 export const AGENCIES: Agency[] = [
-  { id: 'dwr', name: 'California Department of Water Resources', short: 'DWR', level: 'State', divisions: ['DMI', 'DFPI'], costShareRole: 'Non-federal sponsor', workInKind: true, active: true },
-  { id: 'safca', name: 'Sacramento Area Flood Control Agency', short: 'SAFCA', level: 'Local', divisions: [], costShareRole: 'Non-federal sponsor', workInKind: true, active: true },
-  { id: 'cvfpb', name: 'Central Valley Flood Protection Board', short: 'CVFPB', level: 'State', divisions: [], costShareRole: 'Non-federal sponsor', workInKind: false, active: true },
-  { id: 'usace', name: 'U.S. Army Corps of Engineers', short: 'USACE', level: 'Federal', divisions: [], costShareRole: 'Federal partner', workInKind: false, active: true },
+  { id: 'dwr', name: 'California Department of Water Resources', short: 'DWR', level: 'State', divisions: ['DMI', 'DFPI'], costShareRole: 'Non-federal sponsor', workInKind: true, wikLimit: 4_750_000, active: true },
+  { id: 'safca', name: 'Sacramento Area Flood Control Agency', short: 'SAFCA', level: 'Local', divisions: [], costShareRole: 'Non-federal sponsor', workInKind: true, wikLimit: 1_400_000, active: true },
+  { id: 'cvfpb', name: 'Central Valley Flood Protection Board', short: 'CVFPB', level: 'State', divisions: [], costShareRole: 'Non-federal sponsor', workInKind: false, wikLimit: 0, active: true },
+  { id: 'usace', name: 'U.S. Army Corps of Engineers', short: 'USACE', level: 'Federal', divisions: [], costShareRole: 'Federal partner', workInKind: false, wikLimit: 0, active: true },
 ];
+
+export interface Division {
+  /** Unique across agencies. */
+  id: string;
+  agencyId: string;
+  short: string;
+  name: string;
+}
+
+/** Divisions an agency's cost can be split by on the dashboard (DWR only today). */
+export const DIVISIONS: Division[] = [
+  { id: 'dmi', agencyId: 'dwr', short: 'DMI', name: 'Division of Multibenefit Initiatives' },
+  { id: 'dfpi', agencyId: 'dwr', short: 'DFPI', name: 'Division of Flood Planning and Implementation' },
+];
+export const divisionsOf = (agencyId: string) => DIVISIONS.filter((d) => d.agencyId === agencyId);
+export const getDivision = (id: string) => DIVISIONS.find((d) => d.id === id);
+
+/**
+ * The division a DWR cost most likely belongs to: the contract's sponsoring division
+ * when it has one, else by discipline (environmental and planning work sits with DMI,
+ * engineering with DFPI). Null for an agency without divisions.
+ */
+const CONTRACT_DIVISION: Record<string, string> = { icf: 'dfpi', esa: 'dmi', lwa: 'dmi' };
+export function suggestDivision(agencyId: string, disciplineId: string | null, contractId?: string): string | null {
+  const divs = divisionsOf(agencyId);
+  if (!divs.length) return null;
+  if (contractId && CONTRACT_DIVISION[contractId]) return CONTRACT_DIVISION[contractId];
+  return disciplineId === 'env' || disciplineId === 'cul' ? 'dmi' : 'dfpi';
+}
+
+/**
+ * Whether a cost line is creditable toward work in kind by default: the agency has
+ * work in kind on, the program is cost-shared, and it is not an incidental expense.
+ * Any line can be overridden by the reviewer.
+ */
+export const suggestCreditable = (agencyWik: boolean, programId: string, category: string) =>
+  agencyWik && programId !== 'other' && category !== 'Expenses';
 
 export interface Program {
   id: string;
@@ -232,6 +273,15 @@ const LAST_SIX = [205_000, 222_400, 191_800, 236_500, 251_300, 212_400]; // May�
 
 const AGENCY_SHARE: Record<string, number> = { dwr: 0.62, safca: 0.22, cvfpb: 0.07, usace: 0.09 };
 
+/** Each agency's lean across programs (×weight): USACE funds the feasibility study, SAFCA
+ *  the design work, CVFPB the management plan, so contribution mixes differ by agency. */
+const AGENCY_PROGRAM_TILT: Record<string, Record<string, number>> = {
+  dwr: { fs: 1, cmp: 1, pse: 1, other: 1 },
+  safca: { fs: 0.7, cmp: 0.6, pse: 1.6, other: 1 },
+  cvfpb: { fs: 0.8, cmp: 1.9, pse: 0.6, other: 1 },
+  usace: { fs: 2.1, cmp: 0.7, pse: 0.35, other: 0.4 },
+};
+
 /** Program mix per discipline, early in the study vs late (blended by month index). */
 const PROGRAM_MIX: Record<string, { early: Record<string, number>; late: Record<string, number> }> = {
   plm: { early: { fs: 0.6, cmp: 0.25, pse: 0.05, other: 0.1 }, late: { fs: 0.2, cmp: 0.3, pse: 0.4, other: 0.1 } },
@@ -246,9 +296,37 @@ export interface CostRecord {
   month: string;
   disciplineId: string;
   agencyId: string;
+  /** Set for an agency with divisions (DWR). */
+  divisionId?: string;
   programId: string;
   amount: number;
   preliminary: boolean;
+  /** Credited toward the agency's work in kind. */
+  creditable: boolean;
+}
+
+/** DMI's share of DWR cost per discipline; DFPI carries the rest. */
+const DMI_SHARE: Record<string, number> = { plm: 0.5, env: 0.72, hyd: 0.34, geo: 0.28, lvw: 0.22, pmp: 0.18 };
+/** Historical share of each agency's cost-shared spend that was credited as work in kind. */
+const CREDIT_RATIO: Record<string, number> = { dwr: 0.62, safca: 0.58, cvfpb: 0, usace: 0 };
+
+/** Split one cost cell into division × creditable parts (amounts sum to the input). */
+function splitRecord(base: Omit<CostRecord, 'creditable' | 'divisionId'>, mi: number, di: number): CostRecord[] {
+  const divs: [string | undefined, number][] =
+    base.agencyId === 'dwr'
+      ? [
+          ['dmi', DMI_SHARE[base.disciplineId] ?? 0.5],
+          ['dfpi', 1 - (DMI_SHARE[base.disciplineId] ?? 0.5)],
+        ]
+      : [[undefined, 1]];
+  const ratio = base.programId === 'other' ? 0 : Math.min(1, (CREDIT_RATIO[base.agencyId] ?? 0) * (1 + 0.12 * Math.sin(mi * 0.45 + di * 1.1)));
+  const out: CostRecord[] = [];
+  for (const [divisionId, share] of divs) {
+    const amt = base.amount * share;
+    if (ratio > 0) out.push({ ...base, divisionId, amount: amt * ratio, creditable: true });
+    if (ratio < 1) out.push({ ...base, divisionId, amount: amt * (1 - ratio), creditable: false });
+  }
+  return out;
 }
 
 export const ACTUAL_MONTHS = monthRange(PROGRAM.studyStart, LAST_ACTUAL); // 37 months
@@ -289,15 +367,15 @@ function buildCostRecords(): CostRecord[] {
       Object.entries(AGENCY_SHARE).forEach(([agencyId, share], ai) => {
         const aw = share * (1 + 0.1 * Math.sin(mi * 0.7 + ai * 2.1 + di));
         programs.forEach((programId) => {
-          const pw = (mix.early[programId] ?? 0) * (1 - t) + (mix.late[programId] ?? 0) * t;
+          const pw = ((mix.early[programId] ?? 0) * (1 - t) + (mix.late[programId] ?? 0) * t) * (AGENCY_PROGRAM_TILT[agencyId]?.[programId] ?? 1);
           const amount = cell * aw * pw;
           if (amount < 1) return;
           const isOct = month === LAST_ACTUAL;
           if (isOct) {
-            records.push({ month, disciplineId: d, agencyId, programId, amount: amount * (1 - octPrelimShare), preliminary: false });
-            records.push({ month, disciplineId: d, agencyId, programId, amount: amount * octPrelimShare, preliminary: true });
+            records.push(...splitRecord({ month, disciplineId: d, agencyId, programId, amount: amount * (1 - octPrelimShare), preliminary: false }, mi, di));
+            records.push(...splitRecord({ month, disciplineId: d, agencyId, programId, amount: amount * octPrelimShare, preliminary: true }, mi, di));
           } else {
-            records.push({ month, disciplineId: d, agencyId, programId, amount, preliminary: false });
+            records.push(...splitRecord({ month, disciplineId: d, agencyId, programId, amount, preliminary: false }, mi, di));
           }
         });
       });
@@ -325,6 +403,10 @@ export interface CostLine {
   agencyId: string;
   programId: string;
   category: CostCategory;
+  /** AI suggestion: the agency's division, for an agency that has them. Filled in below INVOICES. */
+  divisionId?: string | null;
+  /** AI suggestion: credited toward work in kind. Filled in below INVOICES. */
+  creditable?: boolean;
   /** 0–100. */
   confidence: number;
   /** For an undecided line: the candidates the AI weighed, best first. */
@@ -487,6 +569,17 @@ export const INVOICES: Invoice[] = [
     status: 'processing', fileName: 'HDR-3138.pdf', pages: 2, uploaded: '2026-11-07', lines: [],
   },
 ];
+
+// Division and Creditable suggestions for every line, from the same rules a new line
+// gets (suggestDivision / suggestCreditable), so the fixture never disagrees with them.
+for (const inv of INVOICES) {
+  for (const l of inv.lines) {
+    // A DWR in-house line names its division in the description when it has one.
+    const named = /\b(DMI|DFPI)\b/.exec(l.description)?.[1]?.toLowerCase();
+    l.divisionId ??= named ?? suggestDivision(l.agencyId, l.disciplineId ?? l.candidates?.[0]?.disciplineId ?? null, inv.contractId);
+    l.creditable ??= suggestCreditable(AGENCIES.find((a) => a.id === l.agencyId)?.workInKind ?? false, l.programId, l.category);
+  }
+}
 
 /** Invoices already approved before this queue (counts only — the archive is not itemized). */
 export const APPROVED_INVOICE_COUNT = 412;

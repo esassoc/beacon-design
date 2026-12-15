@@ -1,6 +1,7 @@
 ---
 // <BcnSpendControls> — the overview's chart controls: Time scale, Period, Group by,
-// Include. Every change dispatches 'program-budget:controls' on document with the
+// DWR (As one | By division — shown while grouping by agency), Spend (All | Creditable
+// (WIK) | Non-creditable: the work-in-kind lens on this chart only), Include. Every change dispatches 'program-budget:controls' on document with the
 // FULL Controls object (types + defaults live in src/lib/program-budget-charts.ts,
 // shared with <BcnBudgetChart chart="spend-by">, which listens).
 //
@@ -18,7 +19,15 @@
 //     row's height. legoGap: esa-checkbox-group should reset its fieldset.
 // bcn-lego-checked: the fieldset is the grouping semantics esa-checkbox-group would
 // give; the boxes themselves are esa-checkbox. Beacon prod has no chart-control bar.
-import { DEFAULT_CONTROLS, DIMENSION_OPTIONS, PERIOD_OPTIONS, TIME_SCALE_OPTIONS } from '../../lib/program-budget-charts';
+import {
+  CREDIT_OPTIONS,
+  DEFAULT_CONTROLS,
+  DIMENSION_OPTIONS,
+  DIVISION_OPTIONS,
+  PERIOD_OPTIONS,
+  TIME_SCALE_OPTIONS,
+} from '../../lib/program-budget-charts';
+import { AGENCIES, DIVISIONS } from '../../data/program-budget';
 
 interface Props {
   /** Unique per page. */
@@ -30,6 +39,9 @@ const include = [
   { value: 'preliminary', label: 'Preliminary costs' },
   { value: 'forecast', label: 'Forecast' },
 ] as const;
+
+/** Agencies that have divisions — today DWR — label the divisions toggle. */
+const divided = AGENCIES.filter((a) => DIVISIONS.some((d) => d.agencyId === a.id)).map((a) => a.short);
 ---
 
 <div class="bcn-spend-controls cluster" id={id} role="group" aria-label="Chart controls" data-gap="md" data-align="end" data-bcn-spend-controls>
@@ -56,6 +68,27 @@ const include = [
     value={DEFAULT_CONTROLS.groupBy}
     options={JSON.stringify(DIMENSION_OPTIONS)}
     data-control="groupBy"
+  />
+  {
+    divided.length > 0 && (
+      <esa-button-toggle
+        class="bcn-spend-controls__toggle"
+        label={divided.join(', ')}
+        size="md"
+        value={DEFAULT_CONTROLS.splitDivisions ? 'split' : 'one'}
+        options={JSON.stringify(DIVISION_OPTIONS)}
+        data-control="splitDivisions"
+        hidden={DEFAULT_CONTROLS.groupBy !== 'agency' ? true : undefined}
+      />
+    )
+  }
+  <esa-button-toggle
+    class="bcn-spend-controls__toggle"
+    label="Spend"
+    size="md"
+    value={DEFAULT_CONTROLS.credit}
+    options={JSON.stringify(CREDIT_OPTIONS)}
+    data-control="credit"
   />
   <fieldset class="bcn-spend-controls__include">
     <legend class="bcn-spend-controls__legend typography-label-md">Include</legend>
@@ -96,8 +129,18 @@ const include = [
         case 'period':
           controls.period = detail.value as Controls['period'];
           break;
-        case 'groupBy':
+        case 'groupBy': {
           controls.groupBy = detail.value as Controls['groupBy'];
+          // Divisions only mean something while grouping by agency.
+          const div = root.querySelector<HTMLElement>('[data-control="splitDivisions"]');
+          if (div) div.hidden = controls.groupBy !== 'agency';
+          break;
+        }
+        case 'splitDivisions':
+          controls.splitDivisions = detail.value === 'split';
+          break;
+        case 'credit':
+          controls.credit = detail.value as Controls['credit'];
           break;
         case 'preliminary':
         case 'forecast':
@@ -114,6 +157,9 @@ const include = [
 <style>
   .bcn-spend-controls {
     inline-size: 100%;
+  }
+  .bcn-spend-controls [hidden] {
+    display: none;
   }
   /* Row height — see the header note. */
   .bcn-spend-controls__toggle {

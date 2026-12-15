@@ -1,7 +1,8 @@
 ---
 // <BcnForecastTable> — the Program Budget Forecast page's "Forecast by discipline and
 // quarter" table: one row per active discipline, its recent monthly average, one
-// EDITABLE column per forecast quarter, and the row total, with a pinned Total row.
+// EDITABLE column per forecast quarter, and the row total, with a pinned Total row and,
+// under it, the part of each quarter projected as creditable (work-in-kind) cost (read-only).
 //
 // Every quarter cell takes a typed dollar figure ("$140,000" or "140000"). A commit
 // writes setForecastCell; if the method was a flat projection, the commit also switches
@@ -52,8 +53,11 @@ const { title = 'Forecast by discipline and quarter' } = Astro.props;
   import type { ColDef, GridApi, GridOptions, ICellRendererParams, IHeaderComp, IHeaderParams, ValueSetterParams, CellClassParams } from 'ag-grid-community';
   import { settingsEsaTheme } from '../../lib/beacon-grid';
   import { money, monthLabel } from '../../data/program-budget';
+  import { ACTUAL_MONTHS } from '../../data/program-budget';
   import {
+    actualsBy,
     clearForecastEdits,
+    forecastBy,
     disciplineColors,
     disciplines,
     forecastGrid,
@@ -304,8 +308,26 @@ const { title = 'Forecast by discipline and quarter' } = Astro.props;
         total: g.total,
         pinned: true,
       };
+      // Work in kind inside the total: each discipline's forecast carried at its agencies'
+      // recent creditable share (forecastBy, credit: creditable) — read-only.
+      const wikFc = forecastBy('discipline', s, { credit: 'creditable' });
+      const monthSum = (m: string) => Object.values(wikFc[m] ?? {}).reduce((a, b) => a + b, 0);
+      const window = ACTUAL_MONTHS.slice(-f.avgMonths);
+      const wikAct = actualsBy('discipline', window, { credit: 'creditable' }, s);
+      const wikCells = Object.fromEntries(
+        g.quarters.map((q) => [q.key, { value: Math.round(q.months.reduce((a, m) => a + monthSum(m), 0)), edited: false }]),
+      );
+      const wikRow: Row = {
+        id: '__wik',
+        name: 'Creditable cost (WIK)',
+        color: null,
+        monthlyAvg: window.reduce((a, m) => a + Object.values(wikAct[m] ?? {}).reduce((x, y) => x + y, 0), 0) / Math.max(1, window.length),
+        cells: wikCells,
+        total: Object.values(wikCells).reduce((a, c) => a + c.value, 0),
+        pinned: true,
+      };
       api.setGridOption('rowData', rows);
-      api.setGridOption('pinnedBottomRowData', [totalRow]);
+      api.setGridOption('pinnedBottomRowData', [totalRow, wikRow]);
       // The typed-cell tint rides a flag, not the cell's value — force the class rules.
       api.refreshCells({ force: true });
 

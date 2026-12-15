@@ -1,7 +1,9 @@
 ---
 // <BcnCostLines> — the "Cost lines" card on the invoice review page: one BcnCostLineRow per
 // line, each coded by Discipline / Agency / Program / Cost category, pre-filled from the
-// store's effective lines; a change writes back with setLineField. The first five lines
+// store's effective lines; a change writes back with setLineField. A DWR line also
+// takes a Division, and every line a Creditable (work in kind) switch, written back with
+// setLineCreditable. The first five lines
 // (plus any the AI could not decide) show; the rest sit behind an esa-collapsible. A
 // footer strip states the line total against the invoice total and the live
 // "12 lines · 1 to decide" count.
@@ -50,7 +52,8 @@ const eff = effectiveLines(inv);
 const total = lineTotal(eff);
 const matches = inv.amount != null && Math.round(total * 100) === Math.round(inv.amount * 100);
 const undecided = undecidedLines(inv).length;
-const countText = `${inv.lines.length} lines · ${undecided ? `${undecided} to decide` : 'all decided'}`;
+const creditable = eff.filter((l) => l.creditable).reduce((n, l) => n + l.amount, 0);
+const countText = `${inv.lines.length} lines · ${undecided ? `${undecided} to decide` : 'all decided'} · ${money2(creditable)} creditable`;
 ---
 
 <section class="bcn-cl" data-bcn-cl={inv.id} aria-labelledby={`bcn-cl-title-${inv.id}`}>
@@ -176,8 +179,9 @@ const countText = `${inv.lines.length} lines · ${undecided ? `${undecided} to d
   import '@esa/ecology/esa-select';
   import '@esa/ecology/esa-text-field';
   import '@esa/ecology/esa-dialog';
-  import { COST_CATEGORIES, PROGRAMS, getInvoice, money2, type CostLine } from '../../data/program-budget';
-  import { agencies, disciplines, effectiveLines, getState, onChange, setLineField } from '../../lib/program-budget-store';
+  import '@esa/ecology/esa-switch-toggle';
+  import { COST_CATEGORIES, PROGRAMS, divisionsOf, getInvoice, money2, type CostLine } from '../../data/program-budget';
+  import { agencies, disciplines, effectiveLines, getState, onChange, setLineCreditable, setLineField } from '../../lib/program-budget-store';
   import { toast } from '../../lib/snackbar';
   import {
     LINE_FOCUS_EVENT,
@@ -193,9 +197,10 @@ const countText = `${inv.lines.length} lines · ${undecided ? `${undecided} to d
   type SelectEl = HTMLElement & { options: Opt[]; value: string | string[] | null; errorText: string };
   type FieldEl = HTMLElement & { value: string; errorText: string };
   type DialogEl = HTMLElement & { show(): void; close(): void; heading: string };
-  type Field = 'disciplineId' | 'agencyId' | 'programId' | 'category';
+  type SwitchEl = HTMLElement & { checked: boolean };
+  type Field = 'disciplineId' | 'agencyId' | 'divisionId' | 'programId' | 'category';
 
-  const FIELDS: Field[] = ['disciplineId', 'agencyId', 'programId', 'category'];
+  const FIELDS: Field[] = ['disciplineId', 'agencyId', 'divisionId', 'programId', 'category'];
   const cents = (n: number) => Math.round(n * 100);
   const parseAmount = (v: unknown) => {
     const n = Number(String(v ?? '').replace(/[$,\s]/g, ''));
@@ -243,6 +248,7 @@ const countText = `${inv.lines.length} lines · ${undecided ? `${undecided} to d
       const ds = disciplines(s);
       const as = agencies(s);
       let undecided = 0;
+      let creditable = 0;
 
       for (const row of rows) {
         const no = Number(row.dataset.clRow);
@@ -250,7 +256,8 @@ const countText = `${inv.lines.length} lines · ${undecided ? `${undecided} to d
         const o = original.get(no)!;
         const isUndecided = !l.disciplineId;
         if (isUndecided) undecided++;
-        const changed = FIELDS.some((f) => (l[f] ?? '') !== (o[f] ?? ''));
+        const changed = FIELDS.some((f) => (l[f] ?? '') !== (o[f] ?? '')) || !!l.creditable !== !!o.creditable;
+        if (l.creditable) creditable += l.amount;
 
         const d = sel(row, 'disciplineId');
         setOptions(d, ds.filter((x) => x.active || x.id === l.disciplineId).map((x) => ({ value: x.id, label: x.name })));
@@ -260,6 +267,15 @@ const countText = `${inv.lines.length} lines · ${undecided ? `${undecided} to d
         const a = sel(row, 'agencyId');
         setOptions(a, as.filter((x) => x.active || x.id === l.agencyId).map((x) => ({ value: x.id, label: x.short })));
         setValue(a, l.agencyId);
+
+        const v = sel(row, 'divisionId');
+        const divs = divisionsOf(l.agencyId);
+        v.hidden = !divs.length;
+        setOptions(v, divs.map((x) => ({ value: x.id, label: x.short })));
+        setValue(v, divs.length ? (l.divisionId ?? null) : null);
+
+        const credit = row.querySelector<SwitchEl>('[data-cl-credit]');
+        if (credit && credit.checked !== !!l.creditable) credit.checked = !!l.creditable;
 
         const p = sel(row, 'programId');
         setOptions(p, PROGRAMS.map((x) => ({ value: x.id, label: x.name })));
@@ -287,7 +303,8 @@ const countText = `${inv.lines.length} lines · ${undecided ? `${undecided} to d
       }
 
       const count = root.querySelector('[data-cl-count]');
-      if (count) count.textContent = `${inv.lines.length} lines · ${undecided ? `${undecided} to decide` : 'all decided'}`;
+      if (count)
+        count.textContent = `${inv.lines.length} lines · ${undecided ? `${undecided} to decide` : 'all decided'} · ${money2(creditable)} creditable`;
       const total = lineTotal([...eff.values()]);
       const totalEl = root.querySelector('[data-cl-total]');
       if (totalEl && inv.amount != null && cents(total) === cents(inv.amount)) {
@@ -303,6 +320,12 @@ const countText = `${inv.lines.length} lines · ${undecided ? `${undecided} to d
 
     // Field edits → store. Programmatic value sets do not emit `change`, so draw() cannot loop.
     root.addEventListener('change', (e) => {
+      const sw = (e.target as HTMLElement).closest<SwitchEl>('[data-cl-credit]');
+      if (sw) {
+        const row = sw.closest<HTMLElement>('[data-cl-row]');
+        if (row) setLineCreditable(inv.id, Number(row.dataset.clRow), !!(e as CustomEvent<{ checked: boolean }>).detail?.checked);
+        return;
+      }
       const target = (e.target as HTMLElement).closest<SelectEl>('esa-select[data-cl-field]');
       const row = target?.closest<HTMLElement>('[data-cl-row]');
       if (!target || !row) return;
@@ -446,7 +469,7 @@ const countText = `${inv.lines.length} lines · ${undecided ? `${undecided} to d
     });
   });
 
-  Promise.all(['esa-select', 'esa-text-field', 'esa-dialog'].map((t) => customElements.whenDefined(t))).then(() =>
+  Promise.all(['esa-select', 'esa-text-field', 'esa-dialog', 'esa-switch-toggle'].map((t) => customElements.whenDefined(t))).then(() =>
     document.querySelectorAll<HTMLElement>('[data-bcn-cl]').forEach(init),
   );
 </script>

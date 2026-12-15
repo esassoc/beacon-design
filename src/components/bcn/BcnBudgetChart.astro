@@ -36,14 +36,18 @@ interface Props {
   heading: string;
   /** Optional segmented toggle in the header — cumulative's Total | Agency | Discipline. */
   toggle?: { label: string; options: { value: string; label: string }[]; value: string };
+  /** Further header toggles, each passed to the builder under its key — contribution's
+   *  divisions (As one | By division) and unit ($ | %). */
+  extra?: { key: string; label: string; options: { value: string; label: string }[]; value: string }[];
   /** Unique per page; ids the heading, table and toggle. */
   id: string;
 }
 
-const { chart, heading, toggle, id } = Astro.props;
+const { chart, heading, toggle, extra = [], id } = Astro.props;
+const extraValues = Object.fromEntries(extra.map((t) => [t.key, t.value]));
 
 // First paint from the seed — the same builder the client runs.
-const first = buildChart(chart, { toggle: toggle?.value });
+const first = buildChart(chart, { toggle: toggle?.value, extra: extraValues });
 const title = first.heading ?? heading;
 
 const HEIGHT: Record<ChartKind, string> = {
@@ -53,10 +57,18 @@ const HEIGHT: Record<ChartKind, string> = {
   'spend-share': '360px',
   'run-out': '360px',
   'forecast-preview': '360px',
+  // One bar per agency or division: room for six without crowding.
+  contribution: '320px',
 };
 ---
 
-<section class="bcn-budget-chart" data-bcn-budget-chart={chart} data-toggle-value={toggle?.value} aria-labelledby={`${id}-heading`}>
+<section
+  class="bcn-budget-chart"
+  data-bcn-budget-chart={chart}
+  data-toggle-value={toggle?.value}
+  data-extra-values={JSON.stringify(extraValues)}
+  aria-labelledby={`${id}-heading`}
+>
   <EsaCard>
     <div slot="header" class="bcn-budget-chart__header repel" data-gap="md" data-align="start">
       <div class="stack" data-gap="2xs">
@@ -74,6 +86,17 @@ const HEIGHT: Record<ChartKind, string> = {
               data-bcn-chart-toggle
             />
           )
+        }
+        {
+          extra.map((t) => (
+            <esa-button-toggle
+              size="sm"
+              aria-label={t.label}
+              value={t.value}
+              options={JSON.stringify(t.options)}
+              data-bcn-chart-extra={t.key}
+            />
+          ))
         }
         <EsaButton variant="secondary" appearance="outline" size="sm" icon="download" data-bcn-chart-export>Export</EsaButton>
       </div>
@@ -159,10 +182,11 @@ const HEIGHT: Record<ChartKind, string> = {
 
     let controls: Controls = { ...DEFAULT_CONTROLS };
     let toggleValue = root.dataset.toggleValue ?? '';
+    const extra: Record<string, string> = JSON.parse(root.dataset.extraValues ?? '{}');
     let built: ChartBuild | null = null;
 
     const draw = () => {
-      built = buildChart(kind, { controls, toggle: toggleValue }, documentPalette());
+      built = buildChart(kind, { controls, toggle: toggleValue, extra }, documentPalette());
       chartEl.label = built.label;
       chartEl.data = built.data;
       chartEl.series = built.series;
@@ -177,6 +201,12 @@ const HEIGHT: Record<ChartKind, string> = {
       toggleValue = (e as CustomEvent<{ value: string }>).detail.value;
       draw();
     });
+    root.querySelectorAll<HTMLElement>('[data-bcn-chart-extra]').forEach((el) =>
+      el.addEventListener('change', (e) => {
+        extra[el.dataset.bcnChartExtra!] = (e as CustomEvent<{ value: string }>).detail.value;
+        draw();
+      }),
+    );
 
     if (kind === 'spend-by') {
       document.addEventListener(CONTROLS_EVENT, (e) => {

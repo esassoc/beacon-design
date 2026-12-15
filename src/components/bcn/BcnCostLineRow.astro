@@ -1,7 +1,9 @@
 ---
 // <BcnCostLineRow> — one cost line on the invoice review page: number, description,
-// confidence badge and amount, then the four coding fields (Discipline, Agency, Program,
-// Cost category). A line the AI could not decide also carries its reasoning and the
+// confidence badge and amount, then the coding fields (Discipline, Agency, Division —
+// only for an agency that has divisions — Program, Cost category) and the Creditable
+// (work in kind) switch. Any line can be creditable; the agency's work-in-kind setting
+// only sets the suggestion. A line the AI could not decide also carries its reasoning and the
 // "Use …" / "Split line" choices, and — once split — the two parts.
 //
 // Markup only. BcnCostLines owns the controller: it fills the selects' options and values
@@ -12,7 +14,7 @@
 // left border. Each row is a labelled group so the four repeated field labels read as
 // "Discipline, group: Boring logs – west levee alignment".
 //
-// bcn-lego-checked: composes esa-badge, esa-select, esa-button, esa-icon. No esa-* row
+// bcn-lego-checked: composes esa-badge, esa-select, esa-switch-toggle, esa-button, esa-icon. No esa-* row
 // lego carries a coded line with inline fields (esa-card is a whole surface; checked
 // Beacon: invoice coding does not exist there yet). The CSS is row padding, the tint,
 // the reasoning note box and tabular figures.
@@ -64,9 +66,12 @@ const note = candidates.length
   <div class="grid bcn-clr__fields" data-gap="sm">
     <esa-select data-cl-field="disciplineId" label="Discipline" size="md" placeholder="Choose discipline"></esa-select>
     <esa-select data-cl-field="agencyId" label="Agency" size="md"></esa-select>
+    <esa-select data-cl-field="divisionId" label="Division" size="md" placeholder="Choose division" hidden></esa-select>
     <esa-select data-cl-field="programId" label="Program" size="md"></esa-select>
     <esa-select data-cl-field="category" label="Cost category" size="md"></esa-select>
   </div>
+
+  <esa-switch-toggle data-cl-credit size="sm" label="Creditable toward work in kind" checked={line.creditable ? true : undefined}></esa-switch-toggle>
 
   {
     candidates.length > 0 && (

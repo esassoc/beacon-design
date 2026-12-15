@@ -33,7 +33,14 @@ import {
   fiscalYear,
   monthRange,
   monthsBetween,
+  CHART_SLOTS,
+  OTHER_SLOT,
+  divisionsOf,
+  getAgency,
+  getDivision,
   slotColors,
+  suggestCreditable,
+  suggestDivision,
   type Agency,
   type Contract,
   type CostLine,
@@ -55,6 +62,8 @@ export interface LineDecision {
   agencyId?: string;
   programId?: string;
   category?: string;
+  divisionId?: string;
+  creditable?: boolean;
 }
 
 export interface InvoiceState {
@@ -80,6 +89,8 @@ export interface SettingsState {
   active: Record<string, boolean>;
   /** Agency id → work-in-kind, only where toggled. */
   workInKind: Record<string, boolean>;
+  /** Agency id → typed work-in-kind limit, only where changed. */
+  wikLimits: Record<string, number>;
   /** Disciplines added in the dialog. */
   addedDisciplines: Discipline[];
 }
@@ -105,6 +116,7 @@ function seed(): BudgetState {
       orgOrder: ORGANIZATIONS.map((o) => o.id),
       active: {},
       workInKind: {},
+      wikLimits: {},
       addedDisciplines: [],
     },
   };
@@ -183,7 +195,12 @@ export function agencies(s = getState()): Agency[] {
   return s.settings.agencyOrder
     .map((id) => byId.get(id))
     .filter((a): a is Agency => !!a)
-    .map((a) => ({ ...a, active: isActive(s, a.id, a.active), workInKind: s.settings.workInKind[a.id] ?? a.workInKind }));
+    .map((a) => ({
+      ...a,
+      active: isActive(s, a.id, a.active),
+      workInKind: s.settings.workInKind[a.id] ?? a.workInKind,
+      wikLimit: s.settings.wikLimits?.[a.id] ?? a.wikLimit,
+    }));
 }
 
 export function organizations(s = getState()): Organization[] {
@@ -195,6 +212,23 @@ export function organizations(s = getState()): Organization[] {
 export const disciplineColors = (s = getState()): Record<string, MarkKey> =>
   slotColors(disciplines(s).filter((d) => d.active).map((d) => d.id));
 export const agencyColors = (s = getState()): Record<string, MarkKey> => slotColors(agencies(s).filter((a) => a.active).map((a) => a.id));
+/**
+ * Agency colors when divisions are split out: each agency keeps its own slot, its first
+ * division inherits it, and further divisions take the slots no active agency uses, so
+ * SAFCA is the same color whether DWR is shown as one or by division.
+ */
+export function agencyKeyColors(s = getState()): Record<string, MarkKey> {
+  const base = agencyColors(s);
+  const used = new Set(Object.values(base));
+  const spare = CHART_SLOTS.filter((c) => !used.has(c));
+  const out: Record<string, MarkKey> = { ...base };
+  for (const a of agencies(s).filter((x) => x.active)) {
+    divisionsOf(a.id).forEach((d, i) => {
+      out[`${a.id}:${d.id}`] = i === 0 ? base[a.id] ?? OTHER_SLOT : spare.shift() ?? OTHER_SLOT;
+    });
+  }
+  return out;
+}
 /** Contracts are colored in their table order. */
 export const contractColors = (): Record<string, MarkKey> => slotColors(CONTRACTS.map((c) => c.id));
 
@@ -204,13 +238,26 @@ export const contractColors = (): Record<string, MarkKey> => slotColors(CONTRACT
 export function effectiveLine(inv: Invoice, line: CostLine, s = getState()): CostLine {
   const d = s.invoices[inv.id]?.lines?.[line.no];
   if (!d) return line;
-  return {
+  const out: CostLine = {
     ...line,
     disciplineId: d.disciplineId ?? line.disciplineId,
     agencyId: d.agencyId ?? line.agencyId,
     programId: d.programId ?? line.programId,
     category: (d.category as CostLine['category']) ?? line.category,
   };
+  // A line moved to another agency, program or category takes that coding's defaults
+  // for the fields the reviewer has not set themselves.
+  const recoded = out.agencyId !== line.agencyId || out.programId !== line.programId || out.category !== line.category;
+  const agencyMoved = out.agencyId !== line.agencyId;
+  out.divisionId =
+    d.divisionId && divisionsOf(out.agencyId).some((x) => x.id === d.divisionId)
+      ? d.divisionId
+      : agencyMoved
+        ? suggestDivision(out.agencyId, out.disciplineId, inv.contractId)
+        : line.divisionId ?? null;
+  const wik = agencies(s).find((a) => a.id === out.agencyId)?.workInKind ?? false;
+  out.creditable = d.creditable ?? (recoded ? suggestCreditable(wik, out.programId, out.category) : line.creditable ?? false);
+  return out;
 }
 
 export const effectiveLines = (inv: Invoice, s = getState()) => inv.lines.map((l) => effectiveLine(inv, l, s));
@@ -245,7 +292,15 @@ export function rejectInvoice(id: string) {
   });
 }
 
-export function setLineField(id: string, lineNo: number, field: keyof LineDecision, value: string) {
+export function setLineCreditable(id: string, lineNo: number, value: boolean) {
+  update('invoices', (s) => {
+    const inv = (s.invoices[id] ??= {});
+    const lines = (inv.lines ??= {});
+    lines[lineNo] = { ...lines[lineNo], creditable: value };
+  });
+}
+
+export function setLineField(id: string, lineNo: number, field: Exclude<keyof LineDecision, 'creditable'>, value: string) {
   update('invoices', (s) => {
     const inv = (s.invoices[id] ??= {});
     const lines = (inv.lines ??= {});
@@ -263,7 +318,16 @@ export function costRecords(s = getState()): CostRecord[] {
   const added: CostRecord[] = approvedInvoices(s).flatMap((inv) =>
     effectiveLines(inv, s)
       .filter((l) => l.disciplineId)
-      .map((l) => ({ month: inv.period, disciplineId: l.disciplineId!, agencyId: l.agencyId, programId: l.programId, amount: l.amount, preliminary: true })),
+      .map((l) => ({
+        month: inv.period,
+        disciplineId: l.disciplineId!,
+        agencyId: l.agencyId,
+        divisionId: l.divisionId ?? undefined,
+        programId: l.programId,
+        amount: l.amount,
+        preliminary: true,
+        creditable: !!l.creditable,
+      })),
   );
   return [...COST_RECORDS, ...added];
 }
@@ -274,25 +338,74 @@ export function spentToDate(s = getState()) {
 }
 
 export type Dimension = 'agency' | 'program' | 'discipline';
-const dimKey = (r: CostRecord, dim: Dimension) => (dim === 'agency' ? r.agencyId : dim === 'program' ? r.programId : r.disciplineId);
+
+/** Which cost counts: all of it, only what is credited as work in kind, or only what is not. */
+export type CreditScope = 'all' | 'creditable' | 'non-creditable';
+
+/** The dashboard-wide view: credit scope, and whether agencies with divisions split into them. */
+export interface Scope {
+  credit: CreditScope;
+  splitDivisions: boolean;
+}
+export const DEFAULT_SCOPE: Scope = { credit: 'all', splitDivisions: false };
+
+export const inScope = (r: { creditable: boolean }, credit: CreditScope = 'all') =>
+  credit === 'all' || (credit === 'creditable') === r.creditable;
+
+/** "dwr" — or "dwr:dmi" when divisions are split out and the record has one. */
+export const agencyKey = (r: Pick<CostRecord, 'agencyId' | 'divisionId'>, split: boolean) =>
+  split && r.divisionId ? `${r.agencyId}:${r.divisionId}` : r.agencyId;
+
+/** "DWR" / "DWR · DMI". */
+export function agencyKeyLabel(key: string): string {
+  const [a, d] = key.split(':');
+  const short = getAgency(a)?.short ?? a;
+  return d ? `${short} · ${getDivision(d)?.short ?? d}` : short;
+}
+
+const dimKey = (r: CostRecord, dim: Dimension, split = false) =>
+  dim === 'agency' ? agencyKey(r, split) : dim === 'program' ? r.programId : r.disciplineId;
+
+export interface SumOptions {
+  preliminary?: boolean;
+  credit?: CreditScope;
+  splitDivisions?: boolean;
+}
 
 /** Sum of cost by month → key, for months in range. */
-export function actualsBy(dim: Dimension, months: string[], opts: { preliminary?: boolean } = {}, s = getState()) {
+export function actualsBy(dim: Dimension, months: string[], opts: SumOptions = {}, s = getState()) {
   const want = new Set(months);
   const out: Record<string, Record<string, number>> = Object.fromEntries(months.map((m) => [m, {}]));
   for (const r of costRecords(s)) {
     if (!want.has(r.month)) continue;
     if (opts.preliminary === false && r.preliminary) continue;
-    const k = dimKey(r, dim);
+    if (!inScope(r, opts.credit)) continue;
+    const k = dimKey(r, dim, opts.splitDivisions);
     out[r.month][k] = (out[r.month][k] ?? 0) + r.amount;
   }
   return out;
 }
 
 /** Study-to-date totals per key. */
-export function totalsBy(dim: Dimension, s = getState()) {
+export function totalsBy(dim: Dimension, s = getState(), opts: SumOptions = {}) {
   const out: Record<string, number> = {};
-  for (const r of costRecords(s)) out[dimKey(r, dim)] = (out[dimKey(r, dim)] ?? 0) + r.amount;
+  for (const r of costRecords(s)) {
+    if (!inScope(r, opts.credit)) continue;
+    const k = dimKey(r, dim, opts.splitDivisions);
+    out[k] = (out[k] ?? 0) + r.amount;
+  }
+  return out;
+}
+
+/** Study-to-date totals by agency (or division) → program or discipline. */
+export function crossTotals(segment: Exclude<Dimension, 'agency'>, opts: SumOptions = {}, s = getState()) {
+  const out: Record<string, Record<string, number>> = {};
+  for (const r of costRecords(s)) {
+    if (!inScope(r, opts.credit)) continue;
+    const a = agencyKey(r, !!opts.splitDivisions);
+    const k = dimKey(r, segment);
+    (out[a] ??= {})[k] = (out[a][k] ?? 0) + r.amount;
+  }
   return out;
 }
 
@@ -435,14 +548,21 @@ export function forecastMonthly(s = getState()): Record<string, Record<string, n
  * Forecast by another dimension: each discipline's monthly forecast split across
  * agencies or programs by that discipline's mix over the averaging window.
  */
-export function forecastBy(dim: Dimension, s = getState()): Record<string, Record<string, number>> {
+export function forecastBy(dim: Dimension, s = getState(), opts: SumOptions = {}): Record<string, Record<string, number>> {
   const fm = forecastMonthly(s);
-  if (dim === 'discipline') return fm;
-  const window = ACTUAL_MONTHS.slice(-s.forecast.avgMonths);
+  const credit = opts.credit ?? 'all';
+  if (dim === 'discipline' && credit === 'all') return fm;
+  // Each discipline's forecast follows its mix over the averaging window. Only the
+  // in-scope part of the mix is kept, over the discipline's WHOLE window spend — so a
+  // creditable forecast is each agency's recent creditable share carried forward.
+  const window = new Set(ACTUAL_MONTHS.slice(-s.forecast.avgMonths));
   const mix: Record<string, Record<string, number>> = {};
+  const sums: Record<string, number> = {};
   for (const r of costRecords(s)) {
-    if (!window.includes(r.month)) continue;
-    const k = dimKey(r, dim);
+    if (!window.has(r.month)) continue;
+    sums[r.disciplineId] = (sums[r.disciplineId] ?? 0) + r.amount;
+    if (!inScope(r, credit)) continue;
+    const k = dimKey(r, dim, opts.splitDivisions);
     (mix[r.disciplineId] ??= {})[k] = (mix[r.disciplineId][k] ?? 0) + r.amount;
   }
   const out: Record<string, Record<string, number>> = {};
@@ -450,7 +570,7 @@ export function forecastBy(dim: Dimension, s = getState()): Record<string, Recor
     out[m] = {};
     for (const [d, v] of Object.entries(byD)) {
       const mx = mix[d] ?? {};
-      const sum = Object.values(mx).reduce((a, b) => a + b, 0) || 1;
+      const sum = sums[d] || 1;
       for (const [k, w] of Object.entries(mx)) out[m][k] = (out[m][k] ?? 0) + (v * w) / sum;
     }
   }
@@ -472,6 +592,37 @@ export function setForecastCell(disciplineId: string, quarterKey: string, value:
 export function clearForecastEdits() {
   update('forecast', (s) => {
     s.forecast.cells = {};
+  });
+}
+
+/* ----------------------------------------------------------- work in kind */
+
+export interface WikRow {
+  agencyId: string;
+  short: string;
+  /** Agreement ceiling; 0 = none set. */
+  limit: number;
+  credited: number;
+}
+
+/** Creditable (work-in-kind) cost to date per agency, with its agreement limit. */
+export function wikRows(s = getState()): WikRow[] {
+  const credited = totalsBy('agency', s, { credit: 'creditable' });
+  return agencies(s)
+    .filter((a) => a.active || (credited[a.id] ?? 0) > 0)
+    .map((a) => ({ agencyId: a.id, short: a.short, limit: a.wikLimit, credited: credited[a.id] ?? 0 }));
+}
+
+export function wikSummary(s = getState()) {
+  const rows = wikRows(s);
+  return { rows, credited: rows.reduce((a, r) => a + r.credited, 0), limit: rows.reduce((a, r) => a + r.limit, 0) };
+}
+
+export function setWikLimit(agencyId: string, value: number | null) {
+  update('settings', (s) => {
+    s.settings.wikLimits ??= {};
+    if (value == null) delete s.settings.wikLimits[agencyId];
+    else s.settings.wikLimits[agencyId] = value;
   });
 }
 

@@ -16,6 +16,12 @@
 //   run-out           contracts — each contract's remaining balance falling at
 //                     its monthly average until it hits zero or the contract ends.
 //   forecast-preview  forecast — quarterly stacked columns by discipline.
+//   contribution      overview — one horizontal bar per program or discipline, stacked
+//                     by agency (DWR as one or by division), in $ or % of the bar.
+//
+// spend-by alone carries the credit lens (Controls.credit: all / creditable work in
+// kind / non-creditable); spend-by and contribution can show DWR as one or by division.
+// Every other chart is all spend.
 //
 // AG Charts notes that shaped the options (v14, Community):
 //   - Explicit `fill`/`stroke` on a series beat esa-chart's categorical palette
@@ -37,9 +43,9 @@ import {
   PROGRAM,
   PROGRAMS,
   addMonths,
+  divisionsOf,
   fiscalYear,
   fyLabel,
-  getAgency,
   getDiscipline,
   getProgram,
   monthLabel,
@@ -55,7 +61,9 @@ import {
 import {
   actualsBy,
   agencies,
-  agencyColors,
+  agencyKeyColors,
+  agencyKeyLabel,
+  crossTotals,
   totalsBy,
   contractColors,
   contractRows,
@@ -64,6 +72,7 @@ import {
   forecastBy,
   getState,
   type BudgetState,
+  type CreditScope,
   type Dimension,
 } from './program-budget-store';
 
@@ -81,6 +90,10 @@ export interface Controls {
   preliminary: boolean;
   /** Draw forecast periods. */
   forecast: boolean;
+  /** Which spend counts: all, only creditable (work in kind), or only non-creditable. */
+  credit: CreditScope;
+  /** Show agencies with divisions (DWR) split into them. */
+  splitDivisions: boolean;
 }
 
 export const DEFAULT_CONTROLS: Controls = {
@@ -89,10 +102,30 @@ export const DEFAULT_CONTROLS: Controls = {
   groupBy: 'agency',
   preliminary: true,
   forecast: true,
+  credit: 'all',
+  splitDivisions: false,
 };
 
 /** Fired on `document` by <BcnSpendControls>; `detail` is the full Controls object. */
 export const CONTROLS_EVENT = 'program-budget:controls';
+
+export const CREDIT_OPTIONS: { value: CreditScope; label: string }[] = [
+  { value: 'all', label: 'All spend' },
+  { value: 'creditable', label: 'Creditable (WIK)' },
+  { value: 'non-creditable', label: 'Non-creditable' },
+];
+
+export const DIVISION_OPTIONS = [
+  { value: 'one', label: 'As one' },
+  { value: 'split', label: 'By division' },
+];
+
+/** What the money is called under each credit lens — spend-by's heading and tooltips. */
+const SCOPE_NOUN: Record<CreditScope, { title: string; lower: string; verb: string }> = {
+  all: { title: 'Spend', lower: 'spend', verb: 'spent' },
+  creditable: { title: 'Creditable spend', lower: 'creditable spend', verb: 'creditable' },
+  'non-creditable': { title: 'Non-creditable spend', lower: 'non-creditable spend', verb: 'non-creditable' },
+};
 
 export const TIME_SCALE_OPTIONS: { value: TimeScale; label: string }[] = [
   { value: 'month', label: 'Month' },
@@ -115,7 +148,7 @@ export const DIMENSION_OPTIONS: { value: Dimension; label: string }[] = [
 
 /* ------------------------------------------------------------------ output */
 
-export type ChartKind = 'spend-by' | 'cumulative' | 'spend-share' | 'run-out' | 'forecast-preview';
+export type ChartKind = 'spend-by' | 'cumulative' | 'spend-share' | 'run-out' | 'forecast-preview' | 'contribution';
 
 export interface TableColumn {
   label: string;
@@ -170,16 +203,26 @@ export interface BuildOptions {
   controls?: Controls;
   /** The card's toggle value: cumulative's Total | Agency | Discipline, spend-share's dimension. */
   toggle?: string;
+  /** The card's further toggles by key: contribution's unit ($ | %) and divisions. */
+  extra?: Record<string, string>;
 }
 
 export function buildChart(kind: ChartKind, opts: BuildOptions = {}, palette: ChartPalette = INERT_PALETTE, s: BudgetState = getState()): ChartBuild {
   switch (kind) {
     case 'spend-by':
-      return buildSpendBy(opts.controls ?? DEFAULT_CONTROLS, palette, s);
+      return buildSpendBy({ ...DEFAULT_CONTROLS, ...opts.controls }, palette, s);
     case 'cumulative':
       return buildCumulative(opts.toggle === 'agency' || opts.toggle === 'discipline' ? opts.toggle : 'total', palette, s);
     case 'spend-share':
       return buildSpendShare(opts.toggle === 'agency' || opts.toggle === 'program' ? opts.toggle : 'discipline', palette, s);
+    case 'contribution':
+      return buildContribution(
+        opts.toggle === 'discipline' ? 'discipline' : 'program',
+        opts.extra?.unit === 'pct' ? 'pct' : 'usd',
+        opts.extra?.divisions === 'split',
+        palette,
+        s,
+      );
     case 'run-out':
       return buildRunOut(palette, s);
     case 'forecast-preview':
@@ -210,12 +253,16 @@ interface KeyDef {
 }
 
 /** Ordered keys for a dimension, with legend label and colour slot. */
-function keyDefs(dim: Dimension, s: BudgetState): KeyDef[] {
+function keyDefs(dim: Dimension, s: BudgetState, split = false): KeyDef[] {
   if (dim === 'agency') {
-    const colors = agencyColors(s);
+    const colors = agencyKeyColors(s);
     return agencies(s)
       .filter((a) => a.active)
-      .map((a) => ({ id: a.id, label: a.short, color: colors[a.id] ?? OTHER_SLOT }));
+      .flatMap((a) => {
+        const divs = split ? divisionsOf(a.id) : [];
+        const ids = divs.length ? divs.map((d) => `${a.id}:${d.id}`) : [a.id];
+        return ids.map((id) => ({ id, label: agencyKeyLabel(id), color: colors[id] ?? OTHER_SLOT }));
+      });
   }
   if (dim === 'program') {
     const colors = slotColors(PROGRAMS.map((p) => p.id));
@@ -228,7 +275,7 @@ function keyDefs(dim: Dimension, s: BudgetState): KeyDef[] {
 }
 
 function labelFor(dim: Dimension, id: string): string {
-  if (dim === 'agency') return getAgency(id)?.short ?? id;
+  if (dim === 'agency') return agencyKeyLabel(id);
   if (dim === 'program') return getProgram(id)?.name ?? id;
   return getDiscipline(id)?.name ?? id;
 }
@@ -290,12 +337,21 @@ interface StackResult {
  * (Q1 FY27 = Oct actual + Nov–Dec forecast): its actual part stacks first, its
  * forecast part on top, because every actual series precedes every forecast one.
  */
-function stackedSpend(dim: Dimension, win: StackWindow, scale: TimeScale, preliminary: boolean, p: ChartPalette, s: BudgetState): StackResult {
+function stackedSpend(
+  dim: Dimension,
+  win: StackWindow,
+  scale: TimeScale,
+  preliminary: boolean,
+  p: ChartPalette,
+  s: BudgetState,
+  lens: { credit: CreditScope; splitDivisions: boolean } = { credit: 'all', splitDivisions: false },
+): StackResult {
   const c = chrome(p);
-  const act = actualsBy(dim, win.actual, { preliminary }, s);
-  const fcAll = forecastBy(dim, s);
+  const sum = { credit: lens.credit, splitDivisions: lens.splitDivisions };
+  const act = actualsBy(dim, win.actual, { preliminary, ...sum }, s);
+  const fcAll = forecastBy(dim, s, sum);
   const fc: Record<string, Record<string, number>> = Object.fromEntries(win.forecast.map((m) => [m, fcAll[m] ?? {}]));
-  const keys = presentKeys(dim, keyDefs(dim, s), act, fc);
+  const keys = presentKeys(dim, keyDefs(dim, s, lens.splitDivisions), act, fc);
   const bucket = bucketOf(scale);
 
   interface B {
@@ -449,10 +505,10 @@ function spendWindow(c: Controls, s: BudgetState): StackWindow {
 
 function buildSpendBy(c: Controls, p: ChartPalette, s: BudgetState): ChartBuild {
   const win = spendWindow(c, s);
-  const r = stackedSpend(c.groupBy, win, c.timeScale, c.preliminary, p, s);
+  const r = stackedSpend(c.groupBy, win, c.timeScale, c.preliminary, p, s, { credit: c.credit, splitDivisions: c.splitDivisions });
   const months = [...win.actual, ...win.forecast];
   const span = months.length ? `${monthLabelLong(months[0])} – ${monthLabelLong(months[months.length - 1])}` : '';
-  const heading = `Spend by ${DIM_NOUN[c.groupBy]}`;
+  const heading = `${SCOPE_NOUN[c.credit].title} by ${DIM_NOUN[c.groupBy]}`;
   return {
     label: `${heading}, ${span}`,
     heading,
@@ -693,6 +749,80 @@ function buildSpendShare(dim: Dimension, p: ChartPalette, s: BudgetState): Chart
     table: {
       columns: [{ label: DIM_NOUN[dim][0].toUpperCase() + DIM_NOUN[dim].slice(1) }, { label: 'Spent to date', num: true }, { label: 'Share' }],
       rows: [...data.map((d) => [d.name, d.value, share(d.value)]), ['Total', total, total > 0 ? '100%' : '0%']],
+    },
+  };
+}
+
+/* ------------------------------------------------------------ contribution */
+
+/**
+ * One horizontal bar per program (or discipline), stacked by the agencies that paid
+ * for it — DWR as one segment or one per division. `pct` normalizes each bar to 100%
+ * of that program's spend, so it reads as each agency's share of the program.
+ */
+function buildContribution(rowDim: 'program' | 'discipline', unit: 'usd' | 'pct', split: boolean, p: ChartPalette, s: BudgetState): ChartBuild {
+  const c = chrome(p);
+  // crossTotals is agency → row key; turned around here to row key → agency.
+  const cross = crossTotals(rowDim, { splitDivisions: split }, s);
+  const byRow: Record<string, Record<string, number>> = {};
+  for (const [a, byK] of Object.entries(cross)) for (const [k, v] of Object.entries(byK)) (byRow[k] ??= {})[a] = v;
+  const rowTotal = (id: string) => Object.values(byRow[id] ?? {}).reduce((x, y) => x + y, 0);
+  const rows = presentKeys(rowDim, keyDefs(rowDim, s), { all: Object.fromEntries(Object.keys(byRow).map((k) => [k, rowTotal(k)])) });
+  const agencyTotals: Record<string, number> = {};
+  for (const [a, byK] of Object.entries(cross)) agencyTotals[a] = Object.values(byK).reduce((x, y) => x + y, 0);
+  const segs = presentKeys('agency', keyDefs('agency', s, split), { all: agencyTotals });
+
+  const data = rows.map((r) => {
+    const row: Record<string, unknown> = { row: r.label, total: Math.round(rowTotal(r.id)) };
+    for (const a of segs) row[a.id] = Math.round(byRow[r.id]?.[a.id] ?? 0);
+    return row;
+  });
+
+  const pctOf = (v: number, t: number) => (t > 0 ? `${Math.round((v / t) * 100)}%` : '0%');
+  const series = segs.map((a) => ({
+    type: 'bar',
+    direction: 'horizontal',
+    xKey: 'row',
+    yKey: a.id,
+    yName: a.label,
+    stackGroup: 'contribution',
+    ...(unit === 'pct' ? { normalizedTo: 100 } : {}),
+    fill: p.mark(a.color),
+    stroke: c.surface,
+    strokeWidth: 1,
+    tooltip: {
+      renderer: ({ datum, yKey, title }: { datum: Record<string, number | string>; yKey: string; title?: string }) => ({
+        heading: String(datum.row),
+        title,
+        data: [{ label: 'Spend', value: `${money(Number(datum[yKey] ?? 0))} · ${pctOf(Number(datum[yKey] ?? 0), Number(datum.total))} of ${datum.row}` }],
+      }),
+    },
+  }));
+
+  const noun = DIM_NOUN[rowDim];
+  const heading = `Spend by ${noun} and agency`;
+  const span = `${monthLabelLong(PROGRAM.studyStart)} – ${monthLabelLong(LAST_ACTUAL)}`;
+  return {
+    label: `${heading}, study to date${unit === 'pct' ? `, as each agency's share of the ${noun}` : ''}, ${span}`,
+    heading,
+    period: `Study to date · ${span}${unit === 'pct' ? ` · each agency's share of the ${noun}` : ''}`,
+    hasForecast: false,
+    data,
+    series,
+    options: {
+      axes: {
+        y: { type: 'category', position: 'left' },
+        x: {
+          type: 'number',
+          position: 'bottom',
+          ...(unit === 'pct' ? { max: 100, label: { formatter: ({ value }: { value: number }) => `${value}%` } } : { label: moneyAxis }),
+        },
+      },
+      legend: { enabled: true, position: 'bottom', maxHeight: 120 },
+    },
+    table: {
+      columns: [{ label: noun[0].toUpperCase() + noun.slice(1) }, ...segs.map((a) => ({ label: a.label, num: true })), { label: 'Total', num: true }],
+      rows: rows.map((r) => [r.label, ...segs.map((a) => Math.round(byRow[r.id]?.[a.id] ?? 0)), Math.round(rowTotal(r.id))]),
     },
   };
 }

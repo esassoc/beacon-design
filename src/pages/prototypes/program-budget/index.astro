@@ -3,7 +3,10 @@
 // approved budget against spent to date and projected at completion, then spend by
 // agency, program or discipline over time (forecast months dashed) with its controls
 // in the same card, cumulative spend against the budget, and the study-to-date share
-// by discipline, agency or program.
+// by discipline, agency or program, and each agency's contribution by program or
+// discipline (DWR as one agency or by division) — now each program's or discipline's
+// spend stacked by the agencies that paid for it. The spend-by chart also takes a
+// creditable / non-creditable (work-in-kind) lens; every other chart is all spend.
 // Fixture: src/data/program-budget.ts; edits: src/lib/program-budget-store.ts.
 import ProgramBudgetLayout from '../../../layouts/ProgramBudgetLayout.astro';
 import EsaPageHeader from '@esa/ecology/esa-page-header.astro';
@@ -33,15 +36,46 @@ const shareToggle = {
     { value: 'discipline', label: 'Discipline' },
   ],
 };
+
+const contributionSegment = {
+  label: 'Bars by',
+  value: 'program',
+  options: [
+    { value: 'program', label: 'Program' },
+    { value: 'discipline', label: 'Discipline' },
+  ],
+};
+
+const contributionExtra = [
+  {
+    key: 'divisions',
+    label: 'DWR',
+    value: 'one',
+    options: [
+      { value: 'one', label: 'DWR as one' },
+      { value: 'split', label: 'By division' },
+    ],
+  },
+  {
+    key: 'unit',
+    label: 'Show as',
+    value: 'usd',
+    options: [
+      { value: 'usd', label: '$' },
+      { value: 'pct', label: '%' },
+    ],
+  },
+];
 ---
 
 <!-- manifest:
   layout: ProgramBudgetLayout > stack(xl) > switcher   # SPINE — app shell; the last two cards share a row
   sections:
     - page header  -> esa-page-header         # "Spend overview" + Export / Upload invoices
-    - stats        -> bcn-budget-stats        # approved, spent, projected, awaiting review
+    - stats        -> bcn-budget-stats        # approved, spent, projected, creditable (WIK) to date
     - spend by     -> bcn-budget-chart        # stacked columns, forecast dashed; controls slot:
-                                              #   bcn-spend-controls (time scale, period, group by, include)
+                                              #   bcn-spend-controls (time scale, period, group by, DWR, spend lens, include)
+    - contribution -> bcn-budget-chart        # program | discipline bars stacked by agency (or DWR division), $ | %
     - cumulative   -> bcn-budget-chart        # cumulative spend vs approved budget
     - spend share  -> bcn-budget-chart        # study-to-date donut
 -->
@@ -59,6 +93,13 @@ const shareToggle = {
     <BcnBudgetChart id="spend-by" chart="spend-by" heading="Spend by agency">
       <BcnSpendControls slot="controls" />
     </BcnBudgetChart>
+    <BcnBudgetChart
+      id="contribution"
+      chart="contribution"
+      heading="Spend by program and agency"
+      toggle={contributionSegment}
+      extra={contributionExtra}
+    />
     <div class="switcher" data-gap="xl">
       <BcnBudgetChart id="cumulative" chart="cumulative" heading="Cumulative spend vs budget" toggle={cumulativeToggle} />
       <BcnBudgetChart id="spend-share" chart="spend-share" heading="Spend by discipline" toggle={shareToggle} />

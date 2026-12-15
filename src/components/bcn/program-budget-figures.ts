@@ -14,6 +14,7 @@ import {
   getState,
   headline,
   totalsBy,
+  wikSummary,
   type BudgetState,
   type Dimension,
 } from '../../lib/program-budget-store';
@@ -36,6 +37,7 @@ const monthName = (ym: string) => new Date(Number(ym.slice(0, 4)), Number(ym.sli
 function overview(s: BudgetState): StatFigure[] {
   const h = headline(s);
   const under = h.variance >= 0;
+  const w = wikSummary(s);
   return [
     { key: 'budget', value: money(h.approvedBudget), label: 'Approved budget', sub: PROGRAM.budgetSource, tone: null },
     {
@@ -53,11 +55,18 @@ function overview(s: BudgetState): StatFigure[] {
       tone: under ? 'success' : 'danger',
     },
     {
-      key: 'awaiting',
-      value: String(h.awaitingReview),
-      label: 'Invoices awaiting review',
-      sub: h.linesNeedingCategory > 0 ? `${plural(h.linesNeedingCategory, 'cost line needs', 'cost lines need')} a category` : 'Every cost line has a category',
-      tone: null,
+      key: 'creditable',
+      value: money(w.credited),
+      label: 'Creditable cost to date',
+      // The limit is a ceiling: creditable cost past it cannot be credited, so going
+      // over is the warning, not falling short.
+      sub:
+        w.limit > 0
+          ? w.credited > w.limit
+            ? `${money(w.credited - w.limit)} over the ${money(w.limit)} work-in-kind limit`
+            : `${pct(w.credited / w.limit)} of the ${money(w.limit)} work-in-kind limit`
+          : 'Work in kind',
+      tone: w.limit > 0 && w.credited > w.limit ? 'danger' : null,
     },
   ];
 }
