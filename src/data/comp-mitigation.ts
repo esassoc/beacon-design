@@ -33,7 +33,28 @@ export interface Habitat {
   cantShare: readonly string[];
   /** Impacts the permit caps separately but the plan covers together, by impact id. */
   parts?: readonly { id: string; name?: string; permitMaximum: number }[];
+  /** Aquatic requirements are tracked apart; semi-aquatic species count as Terrestrial. Left out, Terrestrial. */
+  realm?: Realm;
 }
+
+export const REALMS = ['Terrestrial', 'Aquatic'] as const;
+export type Realm = (typeof REALMS)[number];
+export const realmOf = (h: Pick<Habitat, 'realm'>): Realm => h.realm ?? 'Terrestrial';
+
+/**
+ * What a source document requires for a whole species, across its habitats: a Biological
+ * Opinion often names the species and not its habitats. At Least is owed however few the
+ * impacts; At Most caps the species' need, shared across its habitats by their own need.
+ */
+export interface SpeciesTotal {
+  id: string;
+  species: string;
+  document: GoverningPermit;
+  applies: SpeciesTotalApplies;
+  acres: number;
+}
+export const APPLIES = ['At Least', 'At Most'] as const;
+export type SpeciesTotalApplies = (typeof APPLIES)[number];
 
 export type Lands = (typeof LANDS)[number];
 export type GoverningPermit = (typeof PERMITS)[number];
@@ -100,6 +121,8 @@ export interface MitigationPlan {
   terms?: readonly PermitTerm[];
   /** Added to the ratio off CDFW Lands, as a fraction: 0.1 is 10%. Left out, 10%. */
   stayAhead?: number;
+  /** Totals a document sets for a whole species. Left out, none. */
+  speciesTotals?: readonly SpeciesTotal[];
 }
 
 export interface ScheduleComponent {
@@ -227,10 +250,68 @@ export function impactsToDate(h: Habitat, schedule: ScheduleRevision, year: numb
   return tidy((h.parts ?? [h]).reduce((sum, p) => sum + impactsOf(p.id, schedule, year), 0));
 }
 
-export function neededToDate(h: Habitat, schedule: ScheduleRevision, year: number, plan: Pick<MitigationPlan, 'stayAhead'>): number {
+type NeedPlan = Pick<MitigationPlan, 'stayAhead' | 'speciesTotals' | 'habitats'>;
+
+/** A habitat's need by a year on its own terms: impacts × rate, up to its permit maximum. */
+function ownNeedToDate(h: Habitat, schedule: ScheduleRevision, year: number, plan: Pick<MitigationPlan, 'stayAhead'>): number {
   const rate = rateOf(h, plan);
   const needed = (h.parts ?? [h]).reduce((sum, p) => sum + partNeed(p, schedule, year, rate), 0);
   return tidy(Math.min(h.permitMaximum, needed));
+}
+
+/** A species total, the highest each way when documents differ. */
+export function speciesTotal(plan: Pick<MitigationPlan, 'speciesTotals'>, species: string, applies: SpeciesTotalApplies): SpeciesTotal | null {
+  const mine = (plan.speciesTotals ?? []).filter((t) => t.species === species && t.applies === applies && t.acres > 0);
+  return mine.length ? mine.reduce((a, b) => (b.acres > a.acres ? b : a)) : null;
+}
+
+/** Every habitat of a species by a year, each on its own terms, before any species total. */
+export function speciesNeed(plan: NeedPlan, species: string, schedule: ScheduleRevision, year: number): number {
+  return tidy(plan.habitats.filter((x) => x.species === species).reduce((sum, x) => sum + ownNeedToDate(x, schedule, year, plan), 0));
+}
+
+/** An At Most species total the species' own need has passed by a year. */
+export interface SpeciesCap {
+  total: SpeciesTotal;
+  /** Every habitat of the species, each on its own terms. */
+  needed: number;
+}
+export function speciesCap(h: Habitat, schedule: ScheduleRevision, year: number, plan: NeedPlan): SpeciesCap | null {
+  const total = speciesTotal(plan, h.species, 'At Most');
+  if (!total) return null;
+  const needed = speciesNeed(plan, h.species, schedule, year);
+  return needed > total.acres ? { total, needed } : null;
+}
+
+/**
+ * Under an At Most species total, the total is used up in the order the need arrives: each
+ * year's new need for the species fits in what is left of it, shared among its habitats by
+ * their own new need that year. A habitat's need never goes down from one year to the next.
+ */
+function sharedNeedToDate(h: Habitat, schedule: ScheduleRevision, year: number, plan: NeedPlan, total: SpeciesTotal): number {
+  const mine = plan.habitats.filter((x) => x.species === h.species);
+  const years = [...YEARS.filter((y) => y < year), year];
+  let room = total.acres;
+  let kept = 0;
+  const before = new Map(mine.map((x) => [x.id, 0]));
+  for (const y of years) {
+    const fresh = mine.map((x) => {
+      const own = ownNeedToDate(x, schedule, y, plan);
+      const n = Math.max(0, own - before.get(x.id)!);
+      before.set(x.id, own);
+      return { id: x.id, n };
+    });
+    const all = fresh.reduce((sum, f) => sum + f.n, 0);
+    const fits = Math.min(room, all);
+    room -= fits;
+    if (all > 0) kept += (fresh.find((f) => f.id === h.id)!.n * fits) / all;
+  }
+  return tidy(kept);
+}
+
+export function neededToDate(h: Habitat, schedule: ScheduleRevision, year: number, plan: NeedPlan): number {
+  const total = speciesTotal(plan, h.species, 'At Most');
+  return total ? sharedNeedToDate(h, schedule, year, plan, total) : ownNeedToDate(h, schedule, year, plan);
 }
 
 /** One separately capped part of a habitat, by a year. */
@@ -263,7 +344,11 @@ export interface NeededBreakdown {
   impacts: number;
   /** Impacts × rate; for a habitat in parts, the parts' needs summed, each within its own maximum. */
   uncapped: number;
-  /** Acres Needed to Date by the year: uncapped, up to the permit maximum. */
+  /** Up to the permit maximum, before any species total. */
+  own: number;
+  /** An At Most species total that holds this habitat's need down by the year. */
+  species: SpeciesCap | null;
+  /** Acres Needed to Date by the year: uncapped, up to the permit maximum, then its share of any species total. */
   toDate: number;
   /** The year before in the schedule, and Acres Needed to Date by then; null in the first year. */
   priorYear: number | null;
@@ -306,6 +391,8 @@ export function neededBreakdown(h: Habitat, schedule: ScheduleRevision, plan: Mi
     stayAheadShare: stayAheadOf(plan),
     impacts: impactsToDate(h, schedule, year),
     uncapped: parts ? tidy(parts.reduce((s, p) => s + p.needed, 0)) : tidy(impactsToDate(h, schedule, year) * rate),
+    own: ownNeedToDate(h, schedule, year, plan),
+    species: speciesCap(h, schedule, year, plan),
     toDate: neededToDate(h, schedule, year, plan),
     priorYear: i > 0 ? YEARS[i - 1] : null,
     before: i > 0 ? neededToDate(h, schedule, YEARS[i - 1], plan) : 0,
@@ -463,3 +550,77 @@ export function governing(plan: MitigationPlan, habitat: string): { ratio: Gover
 
 /** "ITP" or "BO, ITP": the documents a governing value comes from. */
 export const fromText = (g: Governing | null): string => g?.from.map((d) => PERMIT_SHORT[d]).join(', ') ?? '';
+
+// ── Priority and filters ────────────────────────────────────────────────────
+
+/** ITP species are mitigated before construction starts, the Biological Opinion's next, the EIR's last. */
+export const PRIORITY: readonly GoverningPermit[] = ['Incidental Take Permit', 'Biological Opinion', 'Environmental Impact Report'];
+
+/** The documents that say anything about a habitat, in priority order. */
+export function documentsOf(plan: MitigationPlan, habitat: string): GoverningPermit[] {
+  const said = termsOf(plan).filter((t) => t.habitat === habitat && (t.ratio !== null || t.impact !== null || t.required !== null));
+  // A species total covers every habitat of its species: a Biological Opinion often names only the species.
+  const species = plan.habitats.find((h) => h.id === habitat)?.species;
+  const totals = (plan.speciesTotals ?? []).filter((t) => t.species === species);
+  return PRIORITY.filter((d) => said.some((t) => t.document === d) || totals.some((t) => t.document === d));
+}
+
+/** The highest-priority document that covers a habitat. */
+export function tierOf(plan: MitigationPlan, h: Habitat): GoverningPermit {
+  return documentsOf(plan, h.id)[0] ?? h.governingPermit;
+}
+
+// ── Acres no year accounts for ──────────────────────────────────────────────
+
+/** An At Least species total the schedule's impacts never reach by the last year. */
+export interface NoYearSpecies {
+  species: string;
+  total: SpeciesTotal;
+  /** Every habitat of the species by the last year. */
+  needed: number;
+  /** The total less what the years need: owed, in no year yet. */
+  noYear: number;
+  /** Acres the species' groups and credits hold beyond what the years use. */
+  available: number;
+  /** What no site or credit in the plan covers. */
+  still: number;
+}
+
+/**
+ * Acres a habitat's groups and credits hold beyond what the years use, the last year's deficit
+ * included: that deficit already counts on whatever is held but not yet counted. Groups count
+ * whole, as they stack.
+ */
+function leftOver(h: Habitat, schedule: ScheduleRevision, plan: MitigationPlan): number {
+  const held =
+    plan.groups.filter((g) => g.members.some((m) => m.habitat === h.id)).reduce((sum, g) => sum + g.acres, 0) +
+    plan.credits.filter((c) => c.habitat === h.id).reduce((sum, c) => sum + c.acres, 0);
+  const years = habitatYears(h, schedule, plan);
+  const used = years.reduce((sum, r) => sum + r.covered, 0) + Math.max(0, -years[years.length - 1].difference);
+  return Math.max(0, tidy(held - used));
+}
+
+export interface NoYearTotal {
+  needed: number;
+  available: number;
+  still: number;
+}
+export const noYearTotal = (list: readonly NoYearSpecies[]): NoYearTotal => {
+  const sum = (pick: (s: NoYearSpecies) => number) => tidy(list.reduce((n, s) => n + pick(s), 0));
+  return { needed: sum((s) => s.noYear), available: sum((s) => s.available), still: sum((s) => s.still) };
+};
+
+/** Species, among the habitats shown, whose At Least total is more than every year's need. */
+export function noYearSpecies(plan: MitigationPlan, schedule: ScheduleRevision, habitats: readonly Habitat[] = plan.habitats): NoYearSpecies[] {
+  const last = YEARS[YEARS.length - 1];
+  return [...new Set(habitats.map((h) => h.species))].flatMap((species) => {
+    const total = speciesTotal(plan, species, 'At Least');
+    if (!total) return [];
+    const mine = plan.habitats.filter((h) => h.species === species);
+    const needed = tidy(mine.reduce((sum, h) => sum + neededToDate(h, schedule, last, plan), 0));
+    const noYear = tidy(total.acres - needed);
+    if (noYear <= 0) return [];
+    const available = Math.min(noYear, tidy(mine.reduce((sum, h) => sum + leftOver(h, schedule, plan), 0)));
+    return [{ species, total, needed, noYear, available, still: tidy(noYear - available) }];
+  });
+}

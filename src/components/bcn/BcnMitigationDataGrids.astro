@@ -24,6 +24,7 @@ import BcnGridFooter from './BcnGridFooter.astro';
 const VIEWS = [
   { value: 'habitats', facets: [['species', 'Species'], ['lands', 'Lands'], ['permit', 'Governing Permit']] },
   { value: 'terms', facets: [['species', 'Species'], ['document', 'Document']] },
+  { value: 'totals', add: 'Add Species Total', facets: [['species', 'Species'], ['document', 'Document'], ['applies', 'Applies']] },
   { value: 'years', facets: [['year', 'Year'], ['species', 'Species'], ['lands', 'Lands']] },
   { value: 'sites', add: 'Add Site', facets: [['site', 'Site'], ['cover', 'Land Cover']] },
   { value: 'groups', add: 'Add Habitat Group', facets: [['site', 'Site'], ['cover', 'Land Cover'], ['available', 'Year Available']] },
@@ -77,7 +78,7 @@ const VIEWS = [
   import '@esa/ecology/esa-filter-dropdown';
   import '@esa/ecology/esa-popover';
   import '@esa/ecology/esa-text-field';
-  import { PERMIT_SHORT, YEARS, governing, habitatName, habitatYears, impactsToDate, neededToDate, rateOf, shortName, stayAheadOf, termRows } from '../../data/comp-mitigation';
+  import { PERMIT_SHORT, YEARS, governing, habitatName, habitatYears, impactsToDate, neededToDate, noYearSpecies, rateOf, shortName, speciesNeed, stayAheadOf, termRows } from '../../data/comp-mitigation';
   import type { Habitat, MitigationPlan, ScheduleRevision } from '../../data/comp-mitigation';
   import { beaconTheme, mountBeaconGrid } from '../../lib/beacon-grid';
   import type { BeaconGridHandle } from '../../lib/beacon-grid';
@@ -87,7 +88,7 @@ const VIEWS = [
   import { toast } from '../../lib/snackbar';
   import { confirmFirstEdit, current, percentText, ratioText, save, subscribe } from './comp-mitigation-store';
 
-  type ViewKey = 'habitats' | 'terms' | 'years' | 'sites' | 'groups' | 'credits' | 'eligibility';
+  type ViewKey = 'habitats' | 'terms' | 'totals' | 'years' | 'sites' | 'groups' | 'credits' | 'eligibility';
   type Row = Record<string, string | number | string[] | null> & { id: string };
   type Dropdown = HTMLElement & { options: { label: string; value: string }[]; _selected: string[] };
   type Toggle = HTMLElement & { options: { label: string; value: string }[]; value: string };
@@ -122,6 +123,16 @@ const VIEWS = [
       plan.habitats.flatMap((h) =>
         termRows(plan, h.id).map((t) => ({ id: `${h.id}:${PERMIT_SHORT[t.document]}`, ...habitat(h), document: t.document, ratio: t.ratio, impact: t.impact, required: t.required })),
       ),
+    // Each species' habitats on their own terms by the last year, before any At Most total holds them down.
+    totals: (plan, schedule) => {
+      const noYear = noYearSpecies(plan, schedule);
+      return (plan.speciesTotals ?? []).map((t) => {
+        // At Most: the species' need before the total holds it down. At Least: what the years need, so Acres less it is No Year.
+        const needed = t.applies === 'At Most' ? speciesNeed(plan, t.species, schedule, LAST) : two(plan.habitats.filter((h) => h.species === t.species).reduce((sum, h) => sum + neededToDate(h, schedule, LAST, plan), 0));
+        const gap = t.applies === 'At Least' ? noYear.find((n) => n.total.id === t.id)?.noYear ?? null : null;
+        return { id: t.id, species: t.species, document: t.document, applies: t.applies, acres: t.acres, needed, noYear: gap };
+      });
+    },
     years: (plan, schedule) =>
       YEARS.flatMap((year) =>
         plan.habitats.map((h) => {
@@ -234,6 +245,10 @@ const VIEWS = [
       governed('maximum', 'Permit Maximum', plainAcres, 1, 170), acres('needed', 'Acres Needed'), acres('still', 'Still to Secure'), year('first', 'First Year Needed'),
     ],
     terms: [link('habitat', 'Habitat', 2.4, 280), text('document', 'Document', 1.4, 220), ratio('ratio', 'Ratio'), acres('impact', 'Total Impact'), acres('required', 'Mitigation Required')],
+    totals: [
+      link('species', 'Species', 1.8, 240), text('document', 'Document', 1.4, 220), text('applies', 'Applies', 0.7, 120), acres('acres', 'Acres'),
+      { ...acres('needed', `Acres Needed by ${LAST}`), headerTooltip: 'Every habitat of the species; before the total when At Most' }, acres('noYear', 'No Year'),
+    ],
     years: [{ ...year('year', 'Year'), flex: 0.6, minWidth: 100 }, link('habitat', 'Habitat', 2.4, 280), acres('thisYear', 'Impacts This Year'), acres('toDate', 'Impacts to Date'), acres('needed', 'Acres Needed')],
     sites: [link('site', 'Site', 1.4, 180), text('cover', 'Land Cover', 1.6, 180), acres('acres', 'Acres'), acres('grouped', 'In Habitat Groups'), acres('unassigned', 'Unassigned')],
     groups: [link('group', 'Group', 1.5, 312), text('cover', 'Land Cover', 1.4, 278), { ...acres('acres', 'Acres'), flex: 0.4, minWidth: 105 }, { ...year('available', 'Year Available'), flex: 0.5, minWidth: 152 }, list('habitats', 'Habitats')],
@@ -244,6 +259,7 @@ const VIEWS = [
   const VIEWS: { value: ViewKey; label: string; search: string; record?: RecordType }[] = [
     { value: 'habitats', label: 'Habitats', search: 'Search habitats…', record: 'Habitat' },
     { value: 'terms', label: 'Permit Terms', search: 'Search habitats…', record: 'Habitat' },
+    { value: 'totals', label: 'Species Totals', search: 'Search species…', record: 'Species Total' },
     { value: 'years', label: 'Habitat Years', search: 'Search habitats…' },
     { value: 'sites', label: 'Sites', search: 'Search sites…', record: 'Site' },
     { value: 'groups', label: 'Habitat Groups', search: 'Search habitat groups…', record: 'Habitat Group' },

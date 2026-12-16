@@ -1,6 +1,7 @@
 ---
 // <BcnMitigationYearTable> — one row per year: Acres Needed, Acres Available, and the Deficit,
-// the same words as each year's card. With a comparison on, the columns become Acres Needed
+// the same words as each year's card. A No Year row follows when an At Least species total
+// asks for more than every year's need. With a comparison on, the columns become Acres Needed
 // and Deficit under each schedule, and the change between them.
 // A year opens its card in <BcnMitigationYearList>. Also owns the CSV behind any
 // [data-mitigation-export] button, since the file is this table.
@@ -21,7 +22,7 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
 
 <script>
   import { STATUS_LABEL } from '../../data/comp-mitigation';
-  import type { PlanYear } from '../../data/comp-mitigation';
+  import type { NoYearTotal, PlanYear } from '../../data/comp-mitigation';
   import { acresUnit, badges, current, deficit, escapeHtml, meterHtml, signed, subscribe, tone } from './comp-mitigation-store';
   import type { Comparison, MitigationResult } from './comp-mitigation-store';
 
@@ -35,7 +36,17 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
   // The same three words as each year's card: Acres Needed, Acres Available, Deficit.
   const deficitCell = (y: PlanYear) => num(deficit(y), y.difference < 0 ? 'is-negative' : '');
 
-  function planTable({ years }: MitigationResult): string {
+  // Owed by a species total, in no year yet: the deficit is what nothing in the plan holds for it.
+  function noYearRow(t: NoYearTotal): string {
+    const meter = meterHtml({ needed: t.needed, available: t.available, difference: t.available - t.needed, shortfall: { sites: 0, credits: 0, still: t.still } }, 'bcn-myt__meter', 'Acres Held');
+    return `<tr class="bcn-myt__no-year"><th scope="row"><button type="button" class="bcn-myt__year" data-year="0">No Year</button></th>
+      ${num(acresUnit(t.needed))}${num('–')}
+      <td>${meter}<span class="bcn-myt__covered">${acresUnit(t.available)}</span></td>
+      ${num(acresUnit(t.still), t.still ? 'is-negative' : '')}${num(acresUnit(t.still), t.still ? 'is-negative' : '')}
+      ${num('–')}<td></td></tr>`;
+  }
+
+  function planTable({ years, noYearShown }: MitigationResult): string {
     const rows = years.map((y) => {
       // Covered against needed, so a surplus habitat never fills another's gap; the deficit split as each year's card splits it.
       const meter = y.needed
@@ -51,7 +62,7 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
     });
     return `<thead><tr><th scope="col">Year</th><th scope="col" class="bcn-myt__num">Acres Needed</th><th scope="col" class="bcn-myt__num">New Acres Needed</th>
       <th scope="col" class="bcn-myt__wide">Acres Available</th><th scope="col" class="bcn-myt__num">Deficit</th><th scope="col" class="bcn-myt__num">Still to Secure</th>
-      <th scope="col" class="bcn-myt__num">Habitats in Deficit</th><th scope="col">Status</th></tr></thead><tbody>${rows.join('')}</tbody>`;
+      <th scope="col" class="bcn-myt__num">Habitats in Deficit</th><th scope="col">Status</th></tr></thead><tbody>${rows.join('')}${noYearShown ? noYearRow(noYearShown) : ''}</tbody>`;
   }
 
   function compareTable(years: PlanYear[], { older, newer, before }: Comparison): string {
@@ -78,10 +89,10 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
 
   table.addEventListener('click', (e) => {
     const year = (e.target as HTMLElement).closest<HTMLElement>('[data-year]')?.dataset.year;
-    if (year) document.dispatchEvent(new CustomEvent('bcn:mitigation-open-year', { detail: { year: Number(year) } }));
+    if (year !== undefined) document.dispatchEvent(new CustomEvent('bcn:mitigation-open-year', { detail: { year: Number(year) } }));
   });
 
-  function csv({ years, comparison }: MitigationResult): string {
+  function csv({ years, comparison, noYearShown: t }: MitigationResult): string {
     const head = comparison
       ? ['Year', `Acres Needed (${comparison.older.name})`, `Acres Needed (${comparison.newer.name})`, `Deficit (${comparison.older.name})`, `Deficit (${comparison.newer.name})`, 'Change', 'Status']
       : ['Year', 'Acres Needed', 'New Acres Needed', 'Acres Available', 'Deficit', 'Still to Secure', 'Habitats in Deficit', 'Status'];
@@ -91,6 +102,9 @@ import EsaBadge from '@esa/ecology/esa-badge.astro';
         ? [y.year, o.needed, y.needed, -o.difference, -y.difference, y.difference - o.difference, STATUS_LABEL[y.status]]
         : [y.year, y.needed, y.newNeed, y.available, -y.difference, y.stillToSecure, y.habitatsInDeficit, STATUS_LABEL[y.status]];
     });
+    if (!comparison && t) {
+      body.push(['No Year', t.needed, '', t.available, t.still, t.still, '', '']);
+    }
     return [head, ...body].map((row) => row.join(',')).join('\n');
   }
   document.querySelector('[data-mitigation-export]')?.addEventListener('click', () => {

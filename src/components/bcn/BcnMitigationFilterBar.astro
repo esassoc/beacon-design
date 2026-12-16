@@ -1,9 +1,12 @@
 ---
 // <BcnMitigationFilterBar> — the Plan tab's filter card: View by year status, Compare
-// With another schedule revision, and a habitat search. Composes BcnFilterBar; writes to
+// With another schedule revision, a habitat search, and on the filters band Document (the
+// permits that cover a habitat), Habitat (Terrestrial or Aquatic) and Species, each
+// esa-filter-dropdown with esa-filter-clear-button. Composes BcnFilterBar; writes to
 // comp-mitigation-store. Compare With shows only on the current revision, because it
 // measures the plan as it stands today against another schedule: an older revision's, or a
 // new one that is not current yet.
+import FilterClearButton from '@esa/ecology/esa-filter-clear-button.astro';
 import BcnFilterBar from './BcnFilterBar.astro';
 ---
 
@@ -16,13 +19,18 @@ import BcnFilterBar from './BcnFilterBar.astro';
     </div>
     <esa-text-field data-mitigation-search placeholder="Search species or habitats…" aria-label="Search species or habitats"></esa-text-field>
   </div>
+  <esa-filter-dropdown label="Document" multiple size="sm" data-mitigation-facet="documents"></esa-filter-dropdown>
+  <esa-filter-dropdown label="Terrestrial or Aquatic" multiple size="sm" data-mitigation-facet="realms"></esa-filter-dropdown>
+  <esa-filter-dropdown label="Species" multiple size="sm" data-mitigation-facet="species"></esa-filter-dropdown>
+  <span slot="actions" data-mitigation-clear><FilterClearButton label="Clear" /></span>
 </BcnFilterBar>
 
 <script>
   import '@esa/ecology/esa-button-toggle';
+  import '@esa/ecology/esa-filter-dropdown';
   import '@esa/ecology/esa-select';
   import '@esa/ecology/esa-text-field';
-  import { STATUS_LABEL } from '../../data/comp-mitigation';
+  import { PRIORITY, REALMS, STATUS_LABEL } from '../../data/comp-mitigation';
   import type { YearStatus } from '../../data/comp-mitigation';
   import { look } from '../../lib/app-look';
   import { current, subscribe, update } from './comp-mitigation-store';
@@ -38,6 +46,20 @@ import BcnFilterBar from './BcnFilterBar.astro';
   look(view, 'toggle');
   look(compare, 'inset');
   look(search, 'search');
+
+  // Document lists the permits in priority order, ITP first; Species follows the plan's habitats.
+  type Facet = 'documents' | 'realms' | 'species';
+  type Dropdown = HTMLElement & { options: { label: string; value: string }[]; _selected: string[] };
+  const facets = [...document.querySelectorAll<Dropdown>('[data-mitigation-facet]')];
+  facets.forEach((f) => look(f, 'facet'));
+  const facetOf = (f: Dropdown) => f.dataset.mitigationFacet as Facet;
+  for (const f of facets) {
+    f.addEventListener('selection-change', (e) => update({ [facetOf(f)]: (e as CustomEvent<{ value: string[] }>).detail.value ?? [] }));
+  }
+  document.querySelector('[data-mitigation-clear]')!.addEventListener('click', () => {
+    facets.forEach((f) => (f._selected = []));
+    update({ documents: [], realms: [], species: [] });
+  });
 
   // "None" needs a real value: an empty string reads as nothing selected.
   const NONE = 'none';
@@ -55,6 +77,18 @@ import BcnFilterBar from './BcnFilterBar.astro';
       update({ compare: next === NONE ? '' : next });
     });
     search.addEventListener('change', (e) => update({ query: read(e) }));
+
+    void customElements.whenDefined('esa-filter-dropdown').then(() => {
+      const options: Record<Facet, { label: string; value: string }[]> = {
+        documents: PRIORITY.map((d) => ({ label: d, value: d })),
+        realms: REALMS.map((r) => ({ label: r, value: r })),
+        species: [],
+      };
+      subscribe(({ plan }) => {
+        options.species = [...new Set(plan.habitats.map((h) => h.species))].sort().map((s) => ({ label: s, value: s }));
+        for (const f of facets) f.options = options[facetOf(f)];
+      });
+    });
 
     subscribe(({ shown, state, editable, next, revisions }) => {
       const count = (s: YearStatus) => shown.filter((y) => y.status === s).length;

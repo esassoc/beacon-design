@@ -47,7 +47,7 @@ import BcnFilterBar from './BcnFilterBar.astro';
 
   const exists = (e: HistoryEntry) => {
     const { plan, editable } = current();
-    return editable && [...plan.habitats, ...plan.sites, ...plan.groups, ...plan.credits].some((r) => r.id === e.recordId);
+    return editable && [...plan.habitats, ...plan.sites, ...plan.groups, ...plan.credits, ...(plan.speciesTotals ?? [])].some((r) => r.id === e.recordId);
   };
 
   // A revision's events say the button's own words; entries kept from before those words map to them.

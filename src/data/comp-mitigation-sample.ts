@@ -3,11 +3,11 @@
 // impacts, ratios, permit maximums, sites, acres. Nothing is copied or scaled from a client
 // file. astro.config.mjs can swap this module for a private one on the dev server, so both
 // have the same exports.
-import type { Credit, GroupMember, Habitat, HabitatGroup, MitigationPlan, PermitTerm, ScheduleComponent, ScheduleRevision, Site } from './comp-mitigation';
+import type { Credit, GroupMember, Habitat, HabitatGroup, MitigationPlan, PermitTerm, ScheduleComponent, ScheduleRevision, Site, SpeciesTotal } from './comp-mitigation';
 export { HISTORY } from './comp-mitigation-history';
 
 /** Names the set, so edits saved against one are never read into another. */
-export const DATASET = '3';
+export const DATASET = '4';
 export const YEARS: readonly number[] = [2029, 2030, 2031, 2032, 2033, 2034, 2035, 2036, 2037, 2038];
 export const LAND_COVERS: readonly string[] = ['Cropland', 'Freshwater Marsh', 'Grassland', 'Open Water', 'Riparian', 'Seasonal Wetland'];
 
@@ -35,6 +35,7 @@ const LISTED: readonly Habitat[] = [
   { id: 'badger', species: 'American Badger', habitatType: 'Modeled Habitat', ratio: 1, permitMaximum: 240, lands: other, governingPermit: EIR, landCovers: ['Grassland'], cantShare: ['owl'] },
   { id: 'beetle', species: 'Valley Elderberry Longhorn Beetle', habitatType: 'Riparian Habitat', ratio: 3, permitMaximum: 140, lands: other, governingPermit: BIOP, landCovers: ['Riparian'], cantShare: [] },
   { id: 'cuckoo', species: 'Western Yellow-Billed Cuckoo', habitatType: 'Migratory Habitat', ratio: 2, permitMaximum: 90, lands: other, governingPermit: BIOP, landCovers: ['Riparian'], cantShare: [] },
+  { id: 'smelt', species: 'Longfin Smelt', habitatType: 'Tidal Shallow Water Habitat', ratio: 3, permitMaximum: 90, lands: other, governingPermit: ITP, landCovers: ['Open Water'], cantShare: [], realm: 'Aquatic' },
   { id: 'lilaeopsis', species: "Mason's Lilaeopsis", habitatType: 'Modeled Habitat', ratio: 1, permitMaximum: 12, lands: cdfw, governingPermit: ITP, landCovers: ['Freshwater Marsh', 'Open Water'], cantShare: [] },
 ];
 
@@ -60,6 +61,7 @@ const TERMS_BY_HABITAT: Readonly<Record<string, Partial<Record<'BO' | 'ITP' | 'E
   badger: { EIR: [1, 240] },
   beetle: { BO: [3, 47], EIR: [2, 50] },
   cuckoo: { BO: [2, 45], ITP: [2, 45], EIR: [1, 50] },
+  smelt: { ITP: [3, 30], EIR: [2, 32] },
   lilaeopsis: { ITP: [1, 12], EIR: [1, 12] },
 };
 const DOCUMENTS = { BO: BIOP, ITP, EIR } as const;
@@ -79,10 +81,10 @@ const COMPONENTS: readonly Omit<ScheduleComponent, 'start'>[] = [
   { id: 'access-road', name: 'Levee Access Road', impacts: { 'hawk-forage': 60, owl: 20, 'snake-upland': 20, badger: 10, fox: 10 } },
   { id: 'power', name: 'Power Line Relocation', impacts: { 'hawk-forage': 90, owl: 45, 'crane-forage': 40, frog: 10, 'salamander-upland': 10 } },
   { id: 'south-shaft', name: 'South Launch Shaft', impacts: { 'hawk-forage': 410, 'hawk-nest': 10, owl: 160, 'crane-forage': 120, blackbird: 170, 'snake-aquatic': 20, 'snake-upland': 40, 'turtle-upland': 50, beetle: 10, lilaeopsis: 3 } },
-  { id: 'north-intake', name: 'North Intake', impacts: { 'hawk-forage': 140, 'hawk-nest': 20, 'crane-forage': 260, 'crane-roost': 20, blackbird: 80, 'snake-aquatic': 30, 'turtle-aquatic': 20, beetle: 20, cuckoo: 10, lilaeopsis: 4 } },
+  { id: 'north-intake', name: 'North Intake', impacts: { 'hawk-forage': 140, 'hawk-nest': 20, 'crane-forage': 260, 'crane-roost': 20, blackbird: 80, 'snake-aquatic': 30, 'turtle-aquatic': 20, beetle: 20, cuckoo: 10, lilaeopsis: 4, smelt: 8 } },
   { id: 'pumping-plant', name: 'Pumping Plant', impacts: { owl: 190, 'salamander-upland': 60, 'salamander-aquatic': 10, frog: 40, fox: 80, badger: 90, blackbird: 60 } },
   { id: 'aqueduct', name: 'Aqueduct Pipeline', impacts: { owl: 120, 'salamander-upland': 50, 'salamander-aquatic': 10, frog: 30, fox: 50, badger: 60, 'hawk-forage': 120 } },
-  { id: 'south-intake', name: 'South Intake', impacts: { 'hawk-forage': 180, 'hawk-nest': 20, 'crane-forage': 310, 'crane-roost': 40, 'snake-aquatic': 40, 'turtle-aquatic': 30, beetle: 10, cuckoo: 20, lilaeopsis: 5 } },
+  { id: 'south-intake', name: 'South Intake', impacts: { 'hawk-forage': 180, 'hawk-nest': 20, 'crane-forage': 310, 'crane-roost': 40, 'snake-aquatic': 40, 'turtle-aquatic': 30, beetle: 10, cuckoo: 20, lilaeopsis: 5, smelt: 12 } },
   { id: 'maintenance-shafts', name: 'Maintenance Shafts', impacts: { 'hawk-forage': 130, 'crane-forage': 90, 'snake-upland': 30, 'turtle-upland': 40, blackbird: 70 } },
   { id: 'discharge', name: 'Discharge Structure', impacts: { owl: 30, frog: 10, 'turtle-aquatic': 10, badger: 10 } },
   { id: 'alder-ponds', name: 'Alder Ponds Restoration', impacts: {}, builds: ['Alder Ponds'] },
@@ -142,10 +144,10 @@ export const INCOMING: ScheduleRevision = {
     { id: 'levee-access-and-haul-road', name: 'Levee Access and Haul Road', start: '2031-03-10', impacts: { 'hawk-forage': 75, owl: 25, 'snake-upland': 25, badger: 10, fox: 10 } },
     { id: 'maintenance-shafts', name: 'Maintenance Shafts', start: null, impacts: { 'hawk-forage': 130, 'crane-forage': 90, 'snake-upland': 30, 'turtle-upland': 40, blackbird: 70 } },
     { id: 'miller-island-restoration', name: 'Miller Island Restoration', start: '2032-09-07', impacts: {} },
-    { id: 'north-intake', name: 'North Intake', start: '2034-09-05', impacts: { 'hawk-forage': 140, 'hawk-nest': 20, 'crane-forage': 260, 'crane-roost': 20, blackbird: 80, 'snake-aquatic': 30, 'turtle-aquatic': 20, beetle: 20, cuckoo: 10 } },
+    { id: 'north-intake', name: 'North Intake', start: '2034-09-05', impacts: { 'hawk-forage': 140, 'hawk-nest': 20, 'crane-forage': 260, 'crane-roost': 20, blackbird: 80, 'snake-aquatic': 30, 'turtle-aquatic': 20, beetle: 20, cuckoo: 10, smelt: 8 } },
     { id: 'power-line-relocation', name: 'Power Line Relocation', start: '2032-05-03', impacts: { 'hawk-forage': 90, owl: 45, 'crane-forage': 40, frog: 10, 'salamander-upland': 10 } },
     { id: 'pumping-plant', name: 'Pumping Plant', start: '2033-08-15', impacts: { owl: 190, 'salamander-upland': 60, 'salamander-aquatic': 10, frog: 40, fox: 80, badger: 90, blackbird: 60 } },
-    { id: 'south-intake', name: 'South Intake', start: '2036-04-07', impacts: { 'hawk-forage': 180, 'hawk-nest': 20, 'crane-forage': 310, 'crane-roost': 40, 'snake-aquatic': 40, 'turtle-aquatic': 30, beetle: 10, cuckoo: 20 } },
+    { id: 'south-intake', name: 'South Intake', start: '2036-04-07', impacts: { 'hawk-forage': 180, 'hawk-nest': 20, 'crane-forage': 310, 'crane-roost': 40, 'snake-aquatic': 40, 'turtle-aquatic': 30, beetle: 10, cuckoo: 20, smelt: 12 } },
     { id: 'south-launch-shaft', name: 'South Launch Shaft', start: '2032-11-01', impacts: { 'hawk-forage': 410, 'hawk-nest': 10, owl: 160, 'crane-forage': 120, blackbird: 170, 'snake-aquatic': 20, 'snake-upland': 40, 'turtle-upland': 50, beetle: 10 } },
   ],
 };
@@ -197,8 +199,16 @@ const CREDITS: readonly Seed<Credit>[] = [
   { id: 'bank-salamander-aquatic', source: 'Mitigation Bank', habitat: 'salamander-aquatic', status: 'Purchased', acres: 44, yearAvailable: 2034, assigned: { 2034: 44 }, since: 'rev-4' },
   { id: 'bank-frog', source: 'Mitigation Bank', habitat: 'frog', status: 'Purchased', acres: 30, yearAvailable: 2032, assigned: { 2032: 30 }, since: 'rev-3' },
   { id: 'bank-fox', source: 'Mitigation Bank', habitat: 'fox', status: 'Purchased', acres: 90, yearAvailable: 2032, assigned: { 2032: 60 }, since: 'rev-3' },
+  { id: 'bank-smelt', source: 'Mitigation Bank', habitat: 'smelt', status: 'Purchased', acres: 45, yearAvailable: 2034, assigned: { 2034: 45 }, since: 'rev-4' },
   { id: 'third-owl', source: 'Third-Party Procurement', habitat: 'owl', status: 'Targeted', acres: 700, yearAvailable: null, assigned: {}, since: 'rev-4' },
   { id: 'third-frog', source: 'Third-Party Procurement', habitat: 'frog', status: 'Targeted', acres: 110, yearAvailable: 2035, assigned: {}, since: 'rev-4' },
+];
+
+// Whole-species totals: the owl's permit asks for more than its impacts ever reach, and the
+// pond turtle's Biological Opinion caps both of its habitats together.
+const SPECIES_TOTALS: readonly SpeciesTotal[] = [
+  { id: 'total-owl', species: 'Western Burrowing Owl', document: ITP, applies: 'At Least', acres: 2400 },
+  { id: 'total-turtle', species: 'Western Pond Turtle', document: BIOP, applies: 'At Most', acres: 150 },
 ];
 
 /** The plan a revision was published with: what that one added plus everything carried in. */
@@ -212,6 +222,7 @@ function planIn(revision: string): MitigationPlan {
     groups: GROUPS.map((g) => ({ ...g, members: g.members.filter(held).map(drop) })).filter((g) => g.members.length),
     credits: CREDITS.filter(held).map(drop),
     terms: TERMS,
+    speciesTotals: SPECIES_TOTALS,
   };
 }
 

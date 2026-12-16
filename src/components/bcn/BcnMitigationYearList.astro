@@ -1,8 +1,10 @@
 ---
 // <BcnMitigationYearList> — one card per year. Closed, it carries the year's totals; open,
-// every habitat with acres needed or available that year, deficits first; a row opens the
-// habitat in <BcnMitigationHabitatDialog>. With a comparison
-// on, the rows show both schedules and the change, largest loss first.
+// every habitat with acres needed or available that year, by the permit that covers it in
+// priority order (ITP, then BO, then EIR), terrestrial before aquatic and deficits first in
+// each; a row opens the habitat in <BcnMitigationHabitatDialog>. With a comparison on, the
+// rows show both schedules and the change, largest loss first. After the last year, No Year
+// holds what an At Least species total asks for beyond every year's need.
 //
 // bcn-lego-checked: esa-collapsible is compile-time with a title-only summary; these cards
 // re-render on every filter and their summary is a row of figures. Same native
@@ -31,7 +33,8 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
 
 <script>
   import '@esa/ecology/esa-popover';
-  import type { HabitatYear, PlanYear, SourceAcres } from '../../data/comp-mitigation';
+  import { PRIORITY, YEARS, realmOf, tierOf } from '../../data/comp-mitigation';
+  import type { HabitatYear, NoYearSpecies, PlanYear, SourceAcres } from '../../data/comp-mitigation';
   import { acres, acresUnit, badges, current, deficit, escapeHtml, meterHtml, namesHtml, plain, signed, subscribe, tone } from './comp-mitigation-store';
   import type { MitigationResult } from './comp-mitigation-store';
 
@@ -97,22 +100,24 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
       .filter(({ now, before }) => now.needed || now.available || before?.needed);
     const columns = other ? 7 : 8;
     const row = other ? compareRow : planRow;
-    const group = (name: string, cls: string, list: Row[]) =>
+    const group = (name: string, list: Row[]) =>
       list.length
-        ? `<tbody class="${cls}"><tr class="bcn-myl__group"><th scope="colgroup" colspan="${columns}"><span class="bcn-myl__dot"></span>${name}<span class="bcn-myl__count">${list.length}</span></th></tr>${list.map((x) => row(x, y.year)).join('')}</tbody>`
+        ? `<tbody><tr class="bcn-myl__group"><th scope="colgroup" colspan="${columns}">${name}<span class="bcn-myl__count">${list.length}</span></th></tr>${list.map((x) => row(x, y.year)).join('')}</tbody>`
         : '';
+    // Terrestrial first, then deficits, largest first; a surplus by the most needed.
+    const realm = (x: Row) => (realmOf(x.now.habitat) === 'Aquatic' ? 1 : 0);
+    const short = (x: Row) => (x.now.difference < 0 ? 0 : 1);
     const order = other
-      ? (a: Row, b: Row) => a.change - b.change || a.now.difference - b.now.difference
-      : (a: Row, b: Row) => a.now.difference - b.now.difference;
-    const deficit = rows.filter((x) => x.now.difference < 0).sort(order);
-    const surplus = rows.filter((x) => x.now.difference >= 0).sort(other ? order : (a, b) => b.now.needed - a.now.needed || b.now.difference - a.now.difference);
+      ? (a: Row, b: Row) => realm(a) - realm(b) || a.change - b.change || a.now.difference - b.now.difference
+      : (a: Row, b: Row) => realm(a) - realm(b) || short(a) - short(b) || (short(a) ? b.now.needed - a.now.needed : a.now.difference - b.now.difference);
     if (!rows.length) return '<div class="bcn-myl__body bcn-myl__none">No Acres Needed</div>';
+    const groups = PRIORITY.map((d) => group(d, rows.filter((x) => tierOf(r.plan, x.now.habitat) === d).sort(order))).join('');
     const pair = r.comparison ? `<th scope="col" class="bcn-myl__num">${escapeHtml(r.comparison.older.name)}</th><th scope="col" class="bcn-myl__num">${escapeHtml(r.comparison.newer.name)}</th>` : '';
     const head = other
       ? `<tr class="bcn-myl__groups"><th scope="col" rowspan="2">Habitat</th><th scope="col" rowspan="2">Sources</th><th scope="colgroup" colspan="2"><span>Acres Needed</span></th><th scope="colgroup" colspan="2"><span>Difference</span></th><th scope="col" rowspan="2" class="bcn-myl__num">Change</th></tr><tr>${pair}${pair}</tr>`
       : `<tr><th scope="col">Habitat</th><th scope="col">Sources</th><th scope="col" class="bcn-myl__bar">Needed vs Available</th><th scope="col" class="bcn-myl__num">Acres Needed</th>
         <th scope="col" class="bcn-myl__num">New Acres Needed</th><th scope="col" class="bcn-myl__num">Acres Available</th><th scope="col" class="bcn-myl__num">Difference</th><th scope="col" class="bcn-myl__num">Still to Secure</th></tr>`;
-    return `<div class="bcn-myl__body"><table class="${other ? 'is-compare' : ''}"><thead>${head}</thead>${group('Deficit', 'is-deficit', deficit)}${group('Surplus', 'is-surplus', surplus)}</table></div>`;
+    return `<div class="bcn-myl__body"><table class="${other ? 'is-compare' : ''}"><thead>${head}</thead>${groups}</table></div>`;
   }
 
   function card(y: PlanYear, r: MitigationResult): string {
@@ -126,9 +131,31 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     return `<details class="bcn-myl__card" id="year-${y.year}" data-year="${y.year}" ${open.has(y.year) ? 'open' : ''}><summary>${summary}</summary>${body(y, r)}</details>`;
   }
 
+  // What an At Least species total asks for beyond the last year's need: owed, in no year yet.
+  function noYearCard(list: NoYearSpecies[], r: MitigationResult): string {
+    const fact = (label: string, value: string, cls = '') => `<span class="bcn-myl__fact"><span>${label}</span><strong class="${cls}">${value}</strong></span>`;
+    const t = r.noYearShown!;
+    const last = YEARS[YEARS.length - 1];
+    const still = t.still;
+    const summary = `${CHEVRON}<span class="bcn-myl__year">No Year</span>
+      <span class="bcn-myl__facts">${fact('Acres Needed', acresUnit(t.needed))}${fact('New This Year', '–')}${fact('Acres Available', acresUnit(t.available))}
+      ${fact('Deficit', acresUnit(still), still ? 'is-negative' : '')}${fact('Still to Secure', acresUnit(still), still ? 'is-negative' : '')}</span>`;
+    const rows = list
+      .map((s) => `<tr><th scope="row"><span class="bcn-myl__species">${escapeHtml(s.species)}</span><span class="bcn-myl__type">${escapeHtml(s.total.document)}</span></th>
+        ${num(`${s.total.applies} ${plain(s.total.acres)} ac`)}${num(acres(s.needed))}${num(acres(s.noYear))}${num(acres(s.available))}
+        ${num(acres(s.still), s.still ? 'is-negative' : '')}</tr>`)
+      .join('');
+    const head = `<tr><th scope="col">Species</th><th scope="col" class="bcn-myl__num">Species Total</th><th scope="col" class="bcn-myl__num">Needed Through ${last}</th>
+      <th scope="col" class="bcn-myl__num">No Year</th><th scope="col" class="bcn-myl__num">Acres Available</th><th scope="col" class="bcn-myl__num">Still to Secure</th></tr>`;
+    const opened = open.has(0) || (!r.years.length && list.length);
+    return `<details class="bcn-myl__card" id="year-none" data-year="0" ${opened ? 'open' : ''}><summary>${summary}</summary>
+      <div class="bcn-myl__body"><table class="is-no-year"><thead>${head}</thead><tbody>${rows}</tbody></table></div></details>`;
+  }
+
   const paint = (r: MitigationResult) => {
     const { years } = r;
-    cards.innerHTML = years.map((y) => card(y, r)).join('');
+    const extra = r.noYearShown ? noYearCard(r.noYear, r) : '';
+    cards.innerHTML = years.map((y) => card(y, r)).join('') + extra;
     root.querySelector<HTMLElement>('.bcn-myl__empty')!.hidden = years.length > 0;
     root.querySelector<HTMLElement>('.bcn-myl__actions')!.hidden = years.length === 0;
   };
@@ -162,7 +189,8 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   );
 
   document.addEventListener('bcn:mitigation-open-year', (e) => {
-    const el = document.getElementById(`year-${(e as CustomEvent<{ year: number }>).detail.year}`);
+    const { year } = (e as CustomEvent<{ year: number }>).detail;
+    const el = document.getElementById(year ? `year-${year}` : 'year-none');
     if (el instanceof HTMLDetailsElement) el.open = true;
     el?.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   });
@@ -331,19 +359,8 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
     font-size: 0.875rem;
     font-weight: var(--typography-font-weight-semibold);
   }
-  .is-deficit + .is-surplus .bcn-myl__group th {
+  tbody + tbody .bcn-myl__group th {
     padding-block-start: var(--spacing-600);
-  }
-  .bcn-myl__dot {
-    display: inline-block;
-    inline-size: 10px;
-    block-size: 10px;
-    margin-inline-end: var(--spacing-200);
-    border-radius: var(--radius-full, 999px);
-    background: var(--color-content-utility-success);
-  }
-  .is-deficit .bcn-myl__dot {
-    background: var(--color-content-utility-danger);
   }
   .bcn-myl__count {
     margin-inline-start: var(--spacing-200);

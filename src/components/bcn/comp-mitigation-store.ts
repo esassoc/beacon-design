@@ -8,8 +8,8 @@
 //
 // Revision and comparison live in the URL so a view can be linked. Edits and schedules live
 // in this browser (localStorage); ?reset=1 puts the starting data back.
-import { DATASET, HISTORY, PLANS, REVISIONS, habitatName, planYears } from '../../data/comp-mitigation';
-import type { HabitatYear, MitigationPlan, PlanYear, ScheduleRevision, YearStatus } from '../../data/comp-mitigation';
+import { DATASET, HISTORY, PLANS, REVISIONS, documentsOf, habitatName, noYearSpecies, noYearTotal, planYears, realmOf } from '../../data/comp-mitigation';
+import type { Habitat, HabitatYear, MitigationPlan, NoYearSpecies, NoYearTotal, PlanYear, ScheduleRevision, YearStatus } from '../../data/comp-mitigation';
 import { carryOver } from '../../lib/comp-mitigation-schedule';
 import type { Change, Edit, HistoryEntry, Saved } from '../../lib/comp-mitigation-edit';
 
@@ -21,6 +21,11 @@ export interface MitigationState {
   compare: string;
   view: View;
   query: string;
+  /** Source documents picked in the Document filter; empty is every one. */
+  documents: readonly string[];
+  /** Terrestrial, Aquatic, or both when empty. */
+  realms: readonly string[];
+  species: readonly string[];
 }
 
 export interface MitigationResult {
@@ -44,6 +49,12 @@ export interface MitigationResult {
   shown: PlanYear[];
   /** Those after the View filter. */
   years: PlanYear[];
+  /** The habitats the filters and search leave. */
+  habitats: readonly Habitat[];
+  /** Species whose At Least total is more than the shown schedule's years need. */
+  noYear: NoYearSpecies[];
+  /** No Year's figures added up, when the year list and table show it: every status, and a species owing some. */
+  noYearShown: NoYearTotal | null;
   comparison: Comparison | null;
   /** Sites whose construction start moved when this revision was made current, until dismissed. */
   moved: readonly MovedDate[];
@@ -132,7 +143,7 @@ function allowed(s: MitigationState): MitigationState {
   const revision = revisionsNow().some((r) => r.id === s.revision) ? s.revision : kept.current;
   return { ...s, revision, compare: revision === kept.current && s.compare !== revision ? s.compare : '' };
 }
-let state = allowed({ revision: known(params.get('revision')), compare: known(params.get('compare')), view: 'all', query: '' });
+let state = allowed({ revision: known(params.get('revision')), compare: known(params.get('compare')), view: 'all', query: '', documents: [], realms: [], species: [] });
 
 const listeners = new Set<(r: MitigationResult) => void>();
 
@@ -148,23 +159,36 @@ function compute(): MitigationResult {
   const history = held.history;
   const plan = steps?.length && state.revision === kept.current ? steps.at(-1)!.plan : held.plan;
   const words = state.query.toLowerCase().split(/\s+/).filter(Boolean);
+  const picked = (list: readonly string[], values: readonly string[]) => !list.length || values.some((v) => list.includes(v));
+  // A species no longer in this plan drops out of the filter rather than hiding everything.
+  const named = new Set(plan.habitats.map((h) => h.species));
+  const species = state.species.filter((s) => named.has(s));
   const habitats = plan.habitats.filter((h) => {
     const name = habitatName(h).toLowerCase();
-    return words.every((w) => name.includes(w));
+    return (
+      words.every((w) => name.includes(w)) &&
+      picked(state.documents, documentsOf(plan, h.id).length ? documentsOf(plan, h.id) : [h.governingPermit]) &&
+      picked(state.realms, [realmOf(h)]) &&
+      picked(species, [h.species])
+    );
   });
   // No habitat matches the search: no years, rather than ten empty ones.
   const under = (s: ScheduleRevision) => (habitats.length ? planYears(plan, s, habitats) : []);
   const all = under(revision);
   const next = nextNow();
   let shown = all;
+  let shownSchedule = revision;
   let comparison: Comparison | null = null;
   if (state.compare) {
     const other = scheduleOf(state.compare);
     const theirs = under(other);
     const ahead = other === next;
     shown = ahead ? theirs : all;
+    if (ahead) shownSchedule = other;
     comparison = { older: ahead ? revision : other, newer: ahead ? other : revision, before: new Map((ahead ? all : theirs).map((y) => [y.year, y])) };
   }
+  // A total from a document the Document filter leaves out stays out of No Year too.
+  const noYear = (habitats.length ? noYearSpecies(plan, shownSchedule, habitats) : []).filter((n) => !state.documents.length || state.documents.includes(n.total.document));
   return {
     state,
     revision,
@@ -177,6 +201,9 @@ function compute(): MitigationResult {
     all,
     shown,
     years: state.view === 'all' ? shown : shown.filter((y) => y.status === state.view),
+    habitats,
+    noYear,
+    noYearShown: state.view === 'all' && !comparison && noYear.length ? noYearTotal(noYear) : null,
     comparison,
     moved: kept.moved?.revision === state.revision ? kept.moved.rows : [],
     // A change is one thing done, as Undo takes it back: a Move is one, though it logs two entries.

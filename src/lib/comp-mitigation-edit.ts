@@ -1,10 +1,10 @@
 // Edits to a mitigation plan: the rules each record must meet, the new plan a save makes,
 // and what the history says about it. Pure, so the panels and the dialog share one set of
 // rules. The store (src/components/bcn/comp-mitigation-store.ts) keeps the result.
-import { PERMITS, PERMIT_SHORT, governing, habitatName, shortName, stayAheadOf, supplyOf, termRows, termsOf, tidy } from '../data/comp-mitigation';
-import type { AcresByYear, Credit, Habitat, HabitatGroup, LandCover, MitigationPlan, PermitTerm, Site } from '../data/comp-mitigation';
+import { PERMITS, PERMIT_SHORT, governing, habitatName, realmOf, shortName, stayAheadOf, supplyOf, termRows, termsOf, tidy } from '../data/comp-mitigation';
+import type { AcresByYear, Credit, Habitat, HabitatGroup, LandCover, MitigationPlan, PermitTerm, Site, SpeciesTotal } from '../data/comp-mitigation';
 
-export type RecordType = 'Habitat' | 'Site' | 'Habitat Group' | 'Credit' | 'Eligibility' | 'Schedule' | 'Revision' | 'Plan';
+export type RecordType = 'Habitat' | 'Site' | 'Habitat Group' | 'Credit' | 'Species Total' | 'Eligibility' | 'Schedule' | 'Revision' | 'Plan';
 /** A record's own verbs, then a revision's: the words on the button that did it. */
 export type Action = 'Added' | 'Changed' | 'Deleted' | 'Published' | 'Made Current' | 'Undid Make Current' | 'Removed' | 'Undid Save';
 
@@ -76,6 +76,24 @@ export function checkTerms(rows: readonly PermitTerm[]): Errors {
   const first = rows[0];
   if (first && !rows.some((t) => t.ratio !== null)) e[termField(first, 'ratio')] ??= 'One document needs a ratio';
   if (first && !rows.some((t) => t.required !== null)) e[termField(first, 'required')] ??= 'One document needs Mitigation Required';
+  return e;
+}
+
+/** One total per species, document and way it applies. */
+export function checkSpeciesTotal(plan: MitigationPlan, t: SpeciesTotal): Errors {
+  const e: Errors = {};
+  if (!t.species) e.species = REQUIRED;
+  if (!t.document) e.document = REQUIRED;
+  if (!t.applies) e.applies = REQUIRED;
+  if (!positive(t.acres)) e.acres = 'Enter acres above 0';
+  if (t.species && t.document && t.applies && (plan.speciesTotals ?? []).some((x) => x.id !== t.id && x.species === t.species && x.document === t.document && x.applies === t.applies)) {
+    e.applies = `${t.species} already has an ${t.applies} total from this document`;
+  }
+  // At Most below At Least would owe more than it allows.
+  const others = (plan.speciesTotals ?? []).filter((x) => x.id !== t.id && x.species === t.species);
+  const least = Math.max(0, ...others.filter((x) => x.applies === 'At Least').map((x) => x.acres), t.applies === 'At Least' ? t.acres : 0);
+  const most = Math.min(Infinity, ...others.filter((x) => x.applies === 'At Most').map((x) => x.acres), t.applies === 'At Most' ? t.acres : Infinity);
+  if (!e.acres && !e.applies && most < least) e.acres = t.applies === 'At Most' ? `Below the At Least total of ${ac(least)}` : `Above the At Most total of ${ac(most)}`;
   return e;
 }
 
@@ -168,6 +186,7 @@ const blank = (n: number | null, say: (n: number) => string) => (n === null ? 'B
 type HabitatTerms = Habitat & { rows: readonly PermitTerm[] };
 const HABITAT_FIELDS: Fields<HabitatTerms> = [
   ['Lands', (h) => h.lands],
+  ['Terrestrial or Aquatic', (h) => realmOf(h)],
   ...PERMITS.flatMap((doc): Fields<HabitatTerms> => {
     const at = (h: HabitatTerms) => h.rows.find((t) => t.document === doc) ?? { ratio: null, impact: null, required: null };
     return [
@@ -313,4 +332,28 @@ export function saveAssigned(plan: MitigationPlan, habitat: string, year: number
     return assigned ? { ...c, assigned } : c;
   });
   return { plan: { ...plan, groups, credits }, edits };
+}
+
+// ── Species totals ──────────────────────────────────────────────────────────
+
+const SPECIES_TOTAL_FIELDS: Fields<SpeciesTotal> = [
+  ['Species', (t) => t.species],
+  ['Document', (t) => t.document],
+  ['Applies', (t) => t.applies],
+  ['Acres', (t) => ac(t.acres)],
+];
+const speciesTotalName = (t: SpeciesTotal) => `${t.species}, ${PERMIT_SHORT[t.document]} ${t.applies}`;
+const ofSpecies = (plan: MitigationPlan, ...species: string[]) => plan.habitats.filter((h) => species.includes(h.species)).map((h) => h.id);
+
+export function saveSpeciesTotal(plan: MitigationPlan, t: SpeciesTotal): Saved {
+  const list = plan.speciesTotals ?? [];
+  const before = list.find((x) => x.id === t.id);
+  const habitats = ofSpecies(plan, t.species, before?.species ?? t.species);
+  return result({ ...plan, speciesTotals: put(list, t) }, { record: 'Species Total', recordId: t.id, name: speciesTotalName(t), habitats, changes: describe(SPECIES_TOTAL_FIELDS, before, t) }, before, t);
+}
+
+export function deleteSpeciesTotal(plan: MitigationPlan, id: string): Saved {
+  const list = plan.speciesTotals ?? [];
+  const t = list.find((x) => x.id === id)!;
+  return result({ ...plan, speciesTotals: list.filter((x) => x.id !== id) }, { record: 'Species Total', recordId: id, name: speciesTotalName(t), habitats: ofSpecies(plan, t.species), changes: describe(SPECIES_TOTAL_FIELDS, t, undefined) }, t, undefined);
 }

@@ -51,11 +51,11 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   import '@esa/ecology/esa-select';
   import '@esa/ecology/esa-side-dialog';
   import '@esa/ecology/esa-text-field';
-  import { CREDIT_SOURCES, LANDS, LAND_COVERS, YEARS, habitatName, habitatYears, shortName, termRows } from '../../data/comp-mitigation';
-  import type { Credit, Habitat, HabitatGroup, LandCover, Lands, MitigationPlan, PermitTerm, Site } from '../../data/comp-mitigation';
+  import { APPLIES, CREDIT_SOURCES, LANDS, LAND_COVERS, PRIORITY, REALMS, YEARS, habitatName, habitatYears, realmOf, shortName, termRows } from '../../data/comp-mitigation';
+  import type { Credit, GoverningPermit, Habitat, HabitatGroup, LandCover, Lands, MitigationPlan, PermitTerm, Realm, Site, SpeciesTotal, SpeciesTotalApplies } from '../../data/comp-mitigation';
   import {
-    checkCredit, checkEligibility, checkGroup, checkSite, checkTerms, termField, creditUsed, deleteCredit, deleteGroup, deleteSite, inGroups,
-    saveAssigned, saveCredit, saveEligibility, saveGroup, saveHabitat, saveSite, siteName,
+    checkCredit, checkEligibility, checkGroup, checkSite, checkSpeciesTotal, checkTerms, termField, creditUsed, deleteCredit, deleteGroup, deleteSite, deleteSpeciesTotal, inGroups,
+    saveAssigned, saveCredit, saveEligibility, saveGroup, saveHabitat, saveSite, saveSpeciesTotal, siteName,
   } from '../../lib/comp-mitigation-edit';
   import type { Errors, RecordType, Saved } from '../../lib/comp-mitigation-edit';
   import { look } from '../../lib/app-look';
@@ -130,7 +130,10 @@ import EsaButton from '@esa/ecology/esa-button.astro';
   function habitatForm(plan: MitigationPlan, h: Habitat): Form {
     const rows = termRows(plan, h.id);
     const value = (n: number | null) => (n === null ? '' : String(n));
-    const fields: FieldSpec[] = [{ name: 'lands', label: 'Lands', kind: 'select', value: h.lands, options: opts(LANDS), required: true }];
+    const fields: FieldSpec[] = [
+      { name: 'lands', label: 'Lands', kind: 'select', value: h.lands, options: opts(LANDS), half: true, required: true },
+      { name: 'realm', label: 'Terrestrial or Aquatic', kind: 'select', value: realmOf(h), options: opts(REALMS), half: true, required: true },
+    ];
     for (const t of rows) {
       fields.push(
         { name: termField(t, 'ratio'), label: 'Ratio', kind: 'number', value: value(t.ratio), third: true, section: t.document },
@@ -145,7 +148,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
       fields,
       read: (now) => {
         const typed: PermitTerm[] = rows.map((t) => ({ ...t, ratio: blankable(termField(t, 'ratio')), impact: blankable(termField(t, 'impact')), required: blankable(termField(t, 'required')) }));
-        return { errors: checkTerms(typed), saved: () => saveHabitat(now, { ...h, lands: str('lands') as Lands }, typed) };
+        return { errors: checkTerms(typed), saved: () => saveHabitat(now, { ...h, lands: str('lands') as Lands, realm: str('realm') as Realm }, typed) };
       },
     };
   }
@@ -381,6 +384,27 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     };
   }
 
+  /** What one document requires for a whole species, across its habitats. */
+  function speciesTotalForm(plan: MitigationPlan, total?: SpeciesTotal): Form {
+    const id = total?.id ?? `total-${Date.now()}`;
+    const species = [...new Set(plan.habitats.map((h) => h.species))].sort();
+    return {
+      title: total ? 'Edit Species Total' : 'Add Species Total',
+      name: total?.species ?? '',
+      fields: [
+        { name: 'species', label: 'Species', kind: 'select', value: total?.species ?? '', options: opts(species), required: true },
+        { name: 'document', label: 'Document', kind: 'select', value: total?.document ?? 'Biological Opinion', options: opts(PRIORITY), required: true },
+        { name: 'applies', label: 'Applies', kind: 'select', value: total?.applies ?? 'At Least', options: opts(APPLIES), half: true, required: true },
+        { name: 'acres', label: 'Acres', kind: 'acres', value: total ? String(total.acres) : '', half: true, required: true },
+      ],
+      read: (now) => {
+        const next: SpeciesTotal = { id, species: str('species'), document: str('document') as GoverningPermit, applies: str('applies') as SpeciesTotalApplies, acres: num('acres') };
+        return { errors: checkSpeciesTotal(now, next), saved: () => saveSpeciesTotal(now, next) };
+      },
+      remove: total && ((now) => deleteSpeciesTotal(now, id)),
+    };
+  }
+
   function eligibilityForm(plan: MitigationPlan, h: Habitat): Form {
     const others = plan.habitats.filter((x) => x.id !== h.id).map((x) => ({ label: shortName(x), value: x.id })).sort(byName);
     return {
@@ -415,6 +439,7 @@ import EsaButton from '@esa/ecology/esa-button.astro';
       case 'Habitat': return habitatForm(plan, habitat);
       case 'Eligibility': return eligibilityForm(plan, habitat);
       case 'Site': return siteForm(plan, plan.sites.find((s) => s.id === id));
+      case 'Species Total': return speciesTotalForm(plan, plan.speciesTotals?.find((t) => t.id === id));
       case 'Habitat Group': return pin && !id && joining ? joinForm(plan, pin) : groupForm(plan, plan.groups.find((g) => g.id === id), pin);
       default: return creditForm(plan, plan.credits.find((c) => c.id === id), pin, year);
     }
@@ -586,7 +611,8 @@ import EsaButton from '@esa/ecology/esa-button.astro';
     }
     const [edit] = removed.edits;
     const credit = current().plan.credits.find((c) => c.id === edit.recordId);
-    const n = credit && !creditUsed(credit) ? 0 : edit.habitats.length;
+    // A species total changes what is needed, not acres held.
+    const n = (credit && !creditUsed(credit)) || edit.record === 'Species Total' ? 0 : edit.habitats.length;
     confirm.heading = `Delete ${edit.record}?`;
     confirm.message = n ? `${edit.name} will be deleted, and ${n === 1 ? '1 habitat' : `${n} habitats`} will lose acres.` : `${edit.name} will be deleted.`;
     confirm.show();
