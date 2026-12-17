@@ -84,9 +84,13 @@ import BcnFilterBar from './BcnFilterBar.astro';
         realms: REALMS.map((r) => ({ label: r, value: r })),
         species: [],
       };
-      subscribe(({ plan }) => {
+      // The page opens on ITP terrestrial species (Leah, 12-14); the dropdowns show what the state holds.
+      subscribe(({ plan, state }) => {
         options.species = [...new Set(plan.habitats.map((h) => h.species))].sort().map((s) => ({ label: s, value: s }));
-        for (const f of facets) f.options = options[facetOf(f)];
+        for (const f of facets) {
+          f.options = options[facetOf(f)];
+          f._selected = [...state[facetOf(f)]];
+        }
       });
     });
 

@@ -143,7 +143,7 @@ function allowed(s: MitigationState): MitigationState {
   const revision = revisionsNow().some((r) => r.id === s.revision) ? s.revision : kept.current;
   return { ...s, revision, compare: revision === kept.current && s.compare !== revision ? s.compare : '' };
 }
-let state = allowed({ revision: known(params.get('revision')), compare: known(params.get('compare')), view: 'all', query: '', documents: [], realms: [], species: [] });
+let state = allowed({ revision: known(params.get('revision')), compare: known(params.get('compare')), view: 'all', query: '', documents: ['Incidental Take Permit'], realms: ['Terrestrial'], species: [] });
 
 const listeners = new Set<(r: MitigationResult) => void>();
 
