@@ -100,9 +100,18 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
       .filter(({ now, before }) => now.needed || now.available || before?.needed);
     const columns = other ? 7 : 8;
     const row = other ? compareRow : planRow;
+    // Each permit splits into Deficit then Surplus; a comparison keeps one list, ordered by change.
+    const sub = (name: string, cls: string, list: Row[]) =>
+      list.length
+        ? `<tr class="bcn-myl__sub ${cls}"><th scope="colgroup" colspan="${columns}"><span class="bcn-myl__dot"></span>${name}<span class="bcn-myl__count">${list.length}</span></th></tr>${list.map((x) => row(x, y.year)).join('')}`
+        : '';
     const group = (name: string, list: Row[]) =>
       list.length
-        ? `<tbody><tr class="bcn-myl__group"><th scope="colgroup" colspan="${columns}">${name}<span class="bcn-myl__count">${list.length}</span></th></tr>${list.map((x) => row(x, y.year)).join('')}</tbody>`
+        ? `<tbody><tr class="bcn-myl__group"><th scope="colgroup" colspan="${columns}">${name}<span class="bcn-myl__count">${list.length}</span></th></tr>${
+            other
+              ? list.map((x) => row(x, y.year)).join('')
+              : sub('Deficit', 'is-deficit', list.filter((x) => x.now.difference < 0)) + sub('Surplus', 'is-surplus', list.filter((x) => x.now.difference >= 0))
+          }</tbody>`
         : '';
     // Terrestrial first, then deficits, largest first; a surplus by the most needed.
     const realm = (x: Row) => (realmOf(x.now.habitat) === 'Aquatic' ? 1 : 0);
@@ -361,6 +370,23 @@ const COLLAPSE = "<path d='m7 20 5-5 5 5'/><path d='m7 4 5 5 5-5'/>";
   }
   tbody + tbody .bcn-myl__group th {
     padding-block-start: var(--spacing-600);
+  }
+  .bcn-myl__body .bcn-myl__sub th {
+    padding-block: var(--spacing-300) var(--spacing-200);
+    font-size: 0.8125rem;
+    font-weight: var(--typography-font-weight-regular, 400);
+    color: var(--color-content-default-secondary);
+  }
+  .bcn-myl__dot {
+    display: inline-block;
+    inline-size: 8px;
+    block-size: 8px;
+    margin-inline-end: var(--spacing-200);
+    border-radius: var(--radius-full, 999px);
+    background: var(--color-content-utility-success);
+  }
+  .is-deficit .bcn-myl__dot {
+    background: var(--color-content-utility-danger);
   }
   .bcn-myl__count {
     margin-inline-start: var(--spacing-200);
