@@ -4,7 +4,7 @@
 // carry 15 to 20 components; the GHG tool reports on a handful. So the card lists ONLY
 // the tracked ones, and the rest are one "Add years" away (Jamie, 2026-12-17).
 //
-// ANATOMY (third review pass, Jamie 2026-12-17)
+// ANATOMY (fourth review pass, Jamie 2026-12-17: equal gaps between all columns)
 //   Years    4 of 18 tracked                                          [+ Add years]
 //   Year                                              Targets
 //   ───────────────────────────────────────────────────────────────────────────────
@@ -106,6 +106,8 @@ const sourceOptions = [
     <div class="bcn-ghg-cs__table" role="table" aria-label={`Tracked ${many}`}>
       <div class="bcn-ghg-cs__cols bcn-ghg-cs__colhead" role="row" data-cs-colhead hidden={tracked === 0}>
         <span role="columnheader">{COMPONENT_TERM.singular}</span>
+        <span role="columnheader" aria-label="Dates"></span>
+        <span role="columnheader" aria-label="Reports"></span>
         <span role="columnheader">Targets</span>
         <span role="columnheader" aria-label="Actions"></span>
       </div>
@@ -117,11 +119,9 @@ const sourceOptions = [
             const reportsLabel = c.reports === 0 ? 'No reports' : `${c.reports} report${c.reports === 1 ? '' : 's'}`;
             return (
               <li class="bcn-ghg-cs__cols bcn-ghg-cs__row" role="row" data-cs-row={c.id} hidden={!c.tracked}>
-                <span class="bcn-ghg-cs__year" role="cell" title={`${c.name}, ${dates ?? 'No dates'}, ${reportsLabel}`}>
-                  <span class="bcn-ghg-cs__name">{c.name}</span>
-                  <span class:list={['bcn-ghg-cs__dates', !dates && 'bcn-ghg-cs__dates--none']}>{dates ?? 'No dates'}</span>
-                  <span class:list={['bcn-ghg-cs__reports', c.reports === 0 && 'bcn-ghg-cs__reports--none']}>{reportsLabel}</span>
-                </span>
+                <span class="bcn-ghg-cs__name" role="cell">{c.name}</span>
+                <span class:list={['bcn-ghg-cs__dates', !dates && 'bcn-ghg-cs__dates--none']} role="cell">{dates ?? 'No dates'}</span>
+                <span class:list={['bcn-ghg-cs__reports', c.reports === 0 && 'bcn-ghg-cs__reports--none']} role="cell">{reportsLabel}</span>
                 <span class="bcn-ghg-cs__cell" role="cell">
                   <button
                     type="button"
@@ -354,15 +354,19 @@ const sourceOptions = [
      it, so a content-sized column is sized by its widest cell across ALL rows. */
   .bcn-ghg-cs__table {
     display: grid;
-    /* Evenly spaced: Year is as wide as its widest line (name, dates, report count), so
-       every box starts the same 2rem after it with no valley in between. Targets fills
-       the rest (22rem floor). Stop tracking is a fixed track. Year is capped at 55% of the
-       card, so only a genuinely narrow card truncates the year line. */
+    /* Evenly spaced: name, dates and report count are content-sized columns, the Targets
+       box a moderate 18 to 24rem, Stop tracking fixed. The spare width goes BETWEEN the
+       columns (space-between), so every gap is equal and they grow together on wide
+       cards. A narrow card first shrinks the gaps to the 1.5rem minimum, then the box
+       toward 18rem. */
     grid-template-columns:
-      fit-content(55%)
-      minmax(min(22rem, 40%), 1fr)
+      max-content
+      max-content
+      max-content
+      minmax(18rem, 24rem)
       2rem;
-    column-gap: var(--spacing-600);
+    justify-content: space-between;
+    column-gap: var(--spacing-500);
   }
   .bcn-ghg-cs__cols,
   .bcn-ghg-cs__list {
@@ -394,24 +398,19 @@ const sourceOptions = [
     border-top: 1px solid var(--color-border-default-subtle);
   }
 
-  /* Year on one line: the name, then its dates and its report count in quieter, smaller
-     ink, each a clear 1.5rem apart. Never wraps; an overflow ends in an ellipsis (the
-     full text is the cell's title). */
-  .bcn-ghg-cs__year {
-    display: block;
-    min-width: 0;
-    overflow: hidden;
+  /* The year's line: the name, then its dates and its report count in quieter, smaller
+     ink, each its own column so they line up down the list. */
+  .bcn-ghg-cs__name,
+  .bcn-ghg-cs__dates,
+  .bcn-ghg-cs__reports {
     white-space: nowrap;
-    text-overflow: ellipsis;
   }
   .bcn-ghg-cs__name {
     font-size: var(--font-size-200);
     font-weight: var(--typography-font-weight-medium);
     color: var(--color-content-default);
   }
-  .bcn-ghg-cs__dates,
-  .bcn-ghg-cs__reports {
-    margin-inline-start: var(--spacing-500);
+  .bcn-ghg-cs__dates {
     font-size: var(--font-size-150);
     color: var(--color-content-default-tertiary);
     font-variant-numeric: tabular-nums;
