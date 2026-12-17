@@ -52,7 +52,7 @@ export function setupGhgComponentSettings(): void {
     if (opt) opt.hidden = c.tracked;
   }
 
-  // The figures box (or "Add EIR estimate") opens the year; the circle-x stops tracking it.
+  // The targets box (or "Add targets") opens the year; the circle-x stops tracking it.
   $('[data-cs-list]').addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
     const row = target.closest<HTMLElement>('[data-cs-row]');

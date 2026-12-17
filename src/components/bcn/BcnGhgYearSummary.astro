@@ -202,7 +202,7 @@ const widthOf = (t: number) => (maxArea > 0 ? `${((t / maxArea) * 100).toFixed(2
                 {y.status === 'current' && <span class="bcn-ghg-sum__year-tag">to date</span>}
               </th>
               <td class="bcn-ghg-sum__num">
-                {y.eir === null ? <a class="bcn-ghg-sum__set" href={setTargets}>Add EIR estimate</a> : `${y.eir.toLocaleString('en-US')} t`}
+                {y.eir === null ? <a class="bcn-ghg-sum__set" href={setTargets}>Add targets</a> : `${y.eir.toLocaleString('en-US')} t`}
               </td>
               <td class="bcn-ghg-sum__num">{y.actual === null ? '—' : `${fmtTons(y.actual)} t`}</td>
               <td>
