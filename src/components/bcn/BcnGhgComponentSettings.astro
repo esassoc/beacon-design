@@ -350,14 +350,22 @@ const sourceOptions = [
   }
 
   /* ── The list: Year | Reports | Targets | Stop tracking ──
-     One grid template shared by the column header and every row. Year takes what its
-     one line needs (and truncates when space runs out), Reports sizes to its content,
-     Targets takes the rest, and Stop tracking is a fixed track at the end. */
+     One grid template shared by the column header and every row (see the table's
+     track notes below). */
   /* The table owns the tracks; the header row, the list and every row are subgrids of
      it, so a content-sized column is sized by its widest cell across ALL rows. */
   .bcn-ghg-cs__table {
     display: grid;
-    grid-template-columns: minmax(7rem, max-content) max-content minmax(15rem, 1fr) 2rem;
+    /* Year takes the leftover space and starts at 18rem (one line for "Year 10  Jan 2030
+       to Dec 2030"). Reports sizes to its count. Targets sits in a moderate 22 to 28rem
+       range and never takes the slack. Stop tracking is a fixed track. On a narrow card
+       Targets' floor gives way first (to 35% of the card), then Year's (to 40%), and only
+       then does the year line truncate. */
+    grid-template-columns:
+      minmax(min(18rem, 40%), 1fr)
+      max-content
+      minmax(min(22rem, 35%), 28rem)
+      2rem;
     column-gap: var(--spacing-400);
   }
   .bcn-ghg-cs__cols,
