@@ -354,16 +354,15 @@ const sourceOptions = [
      it, so a content-sized column is sized by its widest cell across ALL rows. */
   .bcn-ghg-cs__table {
     display: grid;
-    /* Year takes the leftover space and starts at 24rem (one line for "Year 10  Jan 2030
-       to Dec 2030  212 reports" with its gaps). Targets sits in a moderate 22 to 28rem
-       range and never takes the slack. Stop tracking is a fixed track. On a narrow card
-       Targets' floor gives way first (to 35% of the card), then Year's (to 50%), and only
-       then does the year line truncate. */
+    /* Evenly spaced: Year is as wide as its widest line (name, dates, report count), so
+       every box starts the same 2rem after it with no valley in between. Targets fills
+       the rest (22rem floor). Stop tracking is a fixed track. Year is capped at 55% of the
+       card, so only a genuinely narrow card truncates the year line. */
     grid-template-columns:
-      minmax(min(24rem, 50%), 1fr)
-      minmax(min(22rem, 35%), 28rem)
+      fit-content(55%)
+      minmax(min(22rem, 40%), 1fr)
       2rem;
-    column-gap: var(--spacing-400);
+    column-gap: var(--spacing-600);
   }
   .bcn-ghg-cs__cols,
   .bcn-ghg-cs__list {
@@ -447,9 +446,12 @@ const sourceOptions = [
     column-gap: var(--spacing-400);
     inline-size: 100%;
     padding: var(--spacing-150) var(--spacing-300);
-    border: 1px solid var(--color-border-default);
+    /* A very light blue at rest so the figures read as one editable unit. The semantic
+       info-subtle tint (blue-1) is indistinguishable from the card, so the box uses the
+       next steps of the same blue scale the info tokens resolve to. */
+    border: 1px solid var(--color-blue-5);
     border-radius: var(--radius-200);
-    background: var(--color-background-elevation-raised, transparent);
+    background: var(--color-blue-2);
     font: inherit;
     text-align: start;
     cursor: pointer;
@@ -457,8 +459,8 @@ const sourceOptions = [
   }
   .bcn-ghg-cs__fig:hover,
   .bcn-ghg-cs__fig:focus-visible {
-    border-color: var(--color-background-brand);
-    background: color-mix(in srgb, var(--color-background-brand) 6%, transparent);
+    border-color: var(--color-border-info);
+    background: var(--color-blue-3);
   }
   .bcn-ghg-cs__fig:focus-visible {
     outline: 2px solid var(--color-border-default-focus);
