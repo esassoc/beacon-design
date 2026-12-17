@@ -10,7 +10,7 @@ type Valued = HTMLElement & { value: string };
 type Checkbox = HTMLElement & { checked: boolean };
 type Confirm = HTMLElement & { open: boolean; heading: string; message: string };
 
-const tons = (n: number) => `${n.toLocaleString('en-US')} t CO2e`;
+const tons = (n: number) => `${n.toLocaleString('en-US')} t`;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const dates = (c: GhgComponent) => (c.start && c.end ? `${c.start} to ${c.end}` : c.start ?? c.end ?? null);
 
@@ -52,17 +52,14 @@ export function setupGhgComponentSettings(): void {
     if (opt) opt.hidden = c.tracked;
   }
 
-  // The whole row opens the record; Stop tracking is the one control that does not.
+  // The figures box (or "Add EIR estimate") opens the year; the circle-x stops tracking it.
   $('[data-cs-list]').addEventListener('click', (e) => {
     const target = e.target as HTMLElement;
     const row = target.closest<HTMLElement>('[data-cs-row]');
     if (!row) return;
     const id = row.dataset.csRow!;
-    if (target.closest('[data-cs-stop]')) {
-      stop(id);
-      return;
-    }
-    openEdit(id);
+    if (target.closest('[data-cs-stop]')) stop(id);
+    else if (target.closest('[data-cs-open]')) openEdit(id);
   });
 
   /* ── Stop tracking ── */
