@@ -5,7 +5,7 @@
 // the tracked ones, and which ones that is gets configured in a panel (Jamie, 2026-12-17).
 //
 // ANATOMY (fifth review pass, Jamie 2026-12-17)
-//   Years    4 of 18 tracked                                        [⚙ Configure Years]
+//   Years                                                           4 of 18 years tracked  [⚙ Configure]
 //   Year                                              Targets
 //   ───────────────────────────────────────────────────────────────────────────────
 //   Year 1    Jan 2027 to Dec 2027    14 reports      ┌ EIR 6,040 t    Credits 6,000 t ┐ [⊗]
@@ -86,13 +86,13 @@ const manyTitle = COMPONENT_TERM.plural;
     {/* esa-card's header slot replaces its whole header (title AND actions), so the
          title, the count beside it, and the Add button are all laid out here. */}
     <div slot="header" class="bcn-ghg-cs__header">
-      <div class="bcn-ghg-cs__title">
-        <h3 class="bcn-ghg-cs__title-text typography-title-sm-strong">{COMPONENT_TERM.plural}</h3>
-        <span class="bcn-ghg-cs__count" data-cs-count>{tracked} of {components.length} tracked</span>
-      </div>
-      <EsaButton size="sm" variant="ghost" appearance="outline" icon="settings" data-cs-add>
-        Configure {manyTitle}
-      </EsaButton>
+      <h3 class="bcn-ghg-cs__title-text typography-title-sm-strong">{COMPONENT_TERM.plural}</h3>
+      <span class="bcn-ghg-cs__tools">
+        <span class="bcn-ghg-cs__count" data-cs-count>{tracked} of {components.length} {many} tracked</span>
+        <EsaButton size="sm" variant="ghost" appearance="outline" icon="settings" data-cs-add aria-label={`Configure ${manyTitle}`}>
+          Configure
+        </EsaButton>
+      </span>
     </div>
 
     <div class="bcn-ghg-cs__table" role="table" aria-label={`Tracked ${many}`}>
@@ -260,8 +260,8 @@ const manyTitle = COMPONENT_TERM.plural;
     display: none !important;
   }
 
-  /* Card header: the term, then how many of the project's components are tracked, in
-     quiet ink after a clear gap. Add sits alone at the right (esa-card's actions slot). */
+  /* Card header: the term at the left; at the right, how many of the project's
+     components are tracked (quiet ink), then Configure. */
   .bcn-ghg-cs__header {
     display: flex;
     align-items: center;
@@ -273,11 +273,10 @@ const manyTitle = COMPONENT_TERM.plural;
     margin: 0;
     color: var(--color-content-default);
   }
-  .bcn-ghg-cs__title {
+  .bcn-ghg-cs__tools {
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: var(--spacing-400);
-    min-width: 0;
   }
   .bcn-ghg-cs__count {
     font-size: var(--font-size-150);
