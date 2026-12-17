@@ -35,8 +35,9 @@ export function setupGhgComponentSettings(): void {
   /* ── The list ── */
   function paintCount() {
     const n = state.filter((c) => c.tracked).length;
-    $('[data-cs-count]').textContent = `${n} of ${state.length} ${many} tracked`;
+    $('[data-cs-count]').textContent = `${n} of ${state.length} tracked`;
     $('[data-cs-empty]').hidden = n > 0;
+    $('[data-cs-colhead]').hidden = n === 0;
   }
   function paintRow(c: GhgComponent) {
     const row = rowOf(c.id);

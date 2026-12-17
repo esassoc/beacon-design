@@ -4,31 +4,32 @@
 // carry 15 to 20 components; the GHG tool reports on a handful. So the card lists ONLY
 // the tracked ones, and the rest are one "Add years" away (Jamie, 2026-12-17).
 //
-// ANATOMY
-//   [Years]                                  4 of 18 years tracked   [+ Add years]
-//   Year 1                                                  [Edit] [Stop tracking]
-//   Dates Jan 2027 to Dec 2027 · EIR estimate 6,040 t CO2e · Credits purchased 6,000 t CO2e
-//   Year 3                                                  [Edit] [Stop tracking]
-//   Dates Jan 2029 to Dec 2029 · Set targets
-//   ┌ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -┐
-//   │ + Add years                                                                 │
-//   └ - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -┘
+// ANATOMY (revised after Jamie's review, 2026-12-17)
+//   Years    4 of 18 tracked                                          [+ Add years]
+//   Year                    EIR estimate        Credits purchased
+//   ───────────────────────────────────────────────────────────────────────────────
+//   Year 1                  6,040 t CO2e        6,000 t CO2e                [✎] [⊗]
+//   Jan 2027 to Dec 2027
+//   Year 3                  + Set targets                                   [✎] [⊗]
+//   Jan 2029 to Dec 2029
 // The card is titled with the tenant's component term (Terminology), so Valley Water reads
 // "Years" even where a component is a civil work.
 //
-// THE ROW is BcnRecordRows' anatomy (lead cell, labelled meta pairs, quiet sm actions at
-// the end) with one change: the whole row opens the record, so it takes a hover surface
-// and its name underlines, and the name is the row's real <button>. "Edit" (pencil) says
-// the same thing in words for anyone who never hovers. "Stop tracking" sits beside it in
-// BcnRecordRows' quiet deactivate register: it is a state change, not a delete.
-// A row with no targets says "Set targets" where the dashes would be.
+// THE ROWS are aligned columns across the card, one grid template shared with a column
+// header row (the header carries the only labels, so the values need none of their own).
+// The targets are the data the page exists for: primary ink, semibold. The year leads with
+// its dates under it in quiet ink. The whole row opens the year, so it takes a hover
+// surface and its name underlines; the name is the row's real <button>. The actions are
+// paired icon-only ghost buttons, pencil (Edit) and circle-x (Stop tracking, in secondary
+// ink: a state change, not a delete), each with a tooltip and an aria-label naming the
+// action and the year. A year with no targets says "Set targets" in the EIR column.
 //
-// ADD YEARS is in two places: the card header (reachable without scrolling a long list)
-// and a dashed ghost row closing the list (where the eye lands after the last year). Both
-// open one drawer, BcnListAddMembers' searchable checkbox list (bcn-list-add.css), over
+// ADD YEARS lives in the card header only (the ghost row at the list's foot was dropped in
+// review). It opens BcnListAddMembers' searchable checkbox drawer (bcn-list-add.css) over
 // the untracked components only, each with its dates or "no dates".
 //
-// EDIT opens a right side drawer, as every record in this product does: EIR estimate,
+// EDIT opens a right side drawer, as every record in this product does: a note on what
+// tracking means (esa-alert-box, the port of prod's ui-notification), EIR estimate,
 // purchased credits, the EIR source (a source document and page, or a note, so the target
 // stays traceable), and Stop tracking. Stopping a year that has reports asks first and
 // says the reports are kept; a year with no reports just goes.
@@ -38,17 +39,18 @@
 // Deep link: ?edit=<componentId> opens that year's drawer (the Annual Summary's
 // "Set targets" link lands here).
 //
-// bcn-lego-checked: the card IS esa-card (its actions slot carries the count and the
-// header button), every button IS esa-button (the ghost row is esa-button's own dashed
-// appearance, stretched to the list's width), both drawers ARE esa-side-dialog, the fields
-// ARE esa-text-field / esa-select / esa-radio-group / esa-textarea, the add list IS
+// bcn-lego-checked: the card IS esa-card (its header slot carries the title, the count and
+// the Add button), every button IS esa-button (icon-only ones wrapped in
+// esa-tooltip), both drawers ARE esa-side-dialog, the fields ARE esa-text-field /
+// esa-select / esa-radio-group / esa-textarea, the note IS esa-alert-box, the add list IS
 // esa-checkbox rows in bcn-list-add.css, the confirmation IS esa-confirm-dialog, toasts
-// are lib/snackbar. No esa- lego is a record row (BcnRecordRows' own lookup, which this
-// row ports); BcnRecordRows itself does not fit because it edits in a modal and these
-// records are edited in a side drawer. The CSS below is row geometry, the hover surface,
-// and drawer layout glue. bcn-ghg-component-settings is the reusable home.
+// are lib/snackbar. No esa- lego is a records table or record row (BcnRecordRows' own
+// lookup); BcnRecordRows itself does not fit because it edits in a modal and these records
+// are edited in a side drawer. The CSS below is the column grid, the hover surface, and
+// drawer layout glue. bcn-ghg-component-settings is the reusable home.
 import EsaCard from '@esa/ecology/esa-card.astro';
 import EsaButton from '@esa/ecology/esa-button.astro';
+import EsaAlertBox from '@esa/ecology/esa-alert-box.astro';
 import {
   COMPONENT_TERM,
   EIR_DOCUMENTS,
@@ -85,73 +87,80 @@ const sourceOptions = [
 >
   <script type="application/json" data-cs-state set:html={json(components)} />
 
-  <EsaCard variant="outlined" title={COMPONENT_TERM.plural}>
-    <span slot="actions" class="bcn-ghg-cs__head">
-      <span class="bcn-ghg-cs__count" data-cs-count>{tracked} of {components.length} {many} tracked</span>
+  <EsaCard variant="outlined">
+    {/* esa-card's header slot replaces its whole header (title AND actions), so the
+         title, the count beside it, and the Add button are all laid out here. */}
+    <div slot="header" class="bcn-ghg-cs__header">
+      <div class="bcn-ghg-cs__title">
+        <h3 class="bcn-ghg-cs__title-text typography-title-sm-strong">{COMPONENT_TERM.plural}</h3>
+        <span class="bcn-ghg-cs__count" data-cs-count>{tracked} of {components.length} tracked</span>
+      </div>
       <EsaButton size="sm" variant="ghost" appearance="outline" icon="plus" data-cs-add>
         Add {many}
       </EsaButton>
-    </span>
+    </div>
 
-    <p class="bcn-ghg-cs__desc typography-body-md">
-      GHG Emissions reports only on the {many} tracked here. Untracked {many} stay in the project and keep their
-      reports; they just do not appear in the GHG views.
-    </p>
-
-    <ul class="bcn-ghg-cs__list" data-cs-list>
-      {
-        components.map((c) => {
-          const dates = componentDates(c);
-          const hasTargets = c.eir !== null || c.credits !== null;
-          return (
-            <li class="bcn-ghg-cs__row" data-cs-row={c.id} hidden={!c.tracked}>
-              <div class="bcn-ghg-cs__content">
-                <p class="bcn-ghg-cs__lead">
+    <div class="bcn-ghg-cs__table" role="table" aria-label={`Tracked ${many}`}>
+      <div class="bcn-ghg-cs__cols bcn-ghg-cs__colhead" role="row" data-cs-colhead hidden={tracked === 0}>
+        <span role="columnheader">{COMPONENT_TERM.singular}</span>
+        <span role="columnheader">EIR estimate</span>
+        <span role="columnheader">Credits purchased</span>
+        <span role="columnheader" aria-label="Actions"></span>
+      </div>
+      <ul class="bcn-ghg-cs__list" data-cs-list role="rowgroup">
+        {
+          components.map((c) => {
+            const dates = componentDates(c);
+            const hasTargets = c.eir !== null || c.credits !== null;
+            return (
+              <li class="bcn-ghg-cs__cols bcn-ghg-cs__row" role="row" data-cs-row={c.id} hidden={!c.tracked}>
+                <span class="bcn-ghg-cs__year" role="cell">
                   <button type="button" class="bcn-ghg-cs__name" data-cs-open aria-label={`Edit ${c.name}`}>
                     {c.name}
                   </button>
-                </p>
-                <p class="bcn-ghg-cs__meta typography-body-sm">
-                  <span class="bcn-ghg-cs__pair">
-                    <span class="bcn-ghg-cs__label">Dates</span>
-                    <span class:list={['bcn-ghg-cs__value', !dates && 'bcn-ghg-cs__value--none']}>{dates ?? 'No dates'}</span>
+                  <span class:list={['bcn-ghg-cs__dates', !dates && 'bcn-ghg-cs__dates--none']}>{dates ?? 'No dates'}</span>
+                </span>
+                <span class="bcn-ghg-cs__cell" role="cell">
+                  <span class="bcn-ghg-cs__target" data-cs-has-targets data-cs-eir hidden={!hasTargets}>
+                    {c.eir === null ? '—' : tons(c.eir)}
                   </span>
-                  <span class="bcn-ghg-cs__pair" data-cs-has-targets hidden={!hasTargets}>
-                    <span class="bcn-ghg-cs__label">EIR estimate</span>
-                    <span class="bcn-ghg-cs__value" data-cs-eir>{c.eir === null ? '—' : tons(c.eir)}</span>
-                  </span>
-                  <span class="bcn-ghg-cs__pair" data-cs-has-targets hidden={!hasTargets}>
-                    <span class="bcn-ghg-cs__label">Credits purchased</span>
-                    <span class="bcn-ghg-cs__value" data-cs-credits>{c.credits === null ? '—' : tons(c.credits)}</span>
-                  </span>
-                  <span class="bcn-ghg-cs__pair" data-cs-no-targets hidden={hasTargets}>
-                    <EsaButton size="xs" variant="ghost" icon="plus" class="bcn-ghg-cs__set" data-cs-open>
+                  <span data-cs-no-targets hidden={hasTargets}>
+                    <EsaButton size="md" variant="ghost" icon="plus" class="bcn-ghg-cs__set" data-cs-open>
                       Set targets
                     </EsaButton>
                   </span>
-                </p>
-              </div>
-              <div class="bcn-ghg-cs__actions">
-                <EsaButton size="sm" variant="ghost" appearance="outline" icon="pencil" data-cs-open>
-                  Edit
-                </EsaButton>
-                <EsaButton size="sm" variant="ghost" appearance="outline" icon="circle-x" class="bcn-ghg-cs__quiet" data-cs-stop>
-                  Stop tracking
-                </EsaButton>
-              </div>
-            </li>
-          );
-        })
-      }
-    </ul>
+                </span>
+                <span class="bcn-ghg-cs__cell" role="cell">
+                  <span class="bcn-ghg-cs__target" data-cs-has-targets data-cs-credits hidden={!hasTargets}>
+                    {c.credits === null ? '—' : tons(c.credits)}
+                  </span>
+                </span>
+                <span class="bcn-ghg-cs__actions" role="cell">
+                  <esa-tooltip text={`Edit ${c.name}`} align="end">
+                    <EsaButton size="sm" variant="ghost" iconOnly icon="pencil" label={`Edit ${c.name}`} data-cs-open />
+                  </esa-tooltip>
+                  <esa-tooltip text={`Stop tracking ${c.name}`} align="end">
+                    <EsaButton
+                      size="sm"
+                      variant="ghost"
+                      iconOnly
+                      icon="circle-x"
+                      label={`Stop tracking ${c.name}`}
+                      class="bcn-ghg-cs__quiet"
+                      data-cs-stop
+                    />
+                  </esa-tooltip>
+                </span>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </div>
 
     <p class="bcn-ghg-cs__empty" data-cs-empty hidden={tracked > 0}>
       No {many} tracked yet. Add the {many} GHG Emissions should report on.
     </p>
-
-    <EsaButton variant="ghost" appearance="dashed" icon="plus" class="bcn-ghg-cs__ghost" data-cs-add>
-      Add {many}
-    </EsaButton>
   </EsaCard>
 
   {/* ── Add years: the untracked components, searchable, several at once ── */}
@@ -175,7 +184,7 @@ const sourceOptions = [
                 <li class="bcn-lao__opt bcn-ghg-cs__opt" data-cs-opt={c.id} data-label={c.name} hidden={c.tracked}>
                   <esa-checkbox size="sm" aria-label={c.name} />
                   <span class="bcn-lao__label" data-opt-label>{c.name}</span>
-                  <span class:list={['bcn-ghg-cs__opt-dates', !dates && 'bcn-ghg-cs__value--none']}>{dates ?? 'No dates'}</span>
+                  <span class:list={['bcn-ghg-cs__opt-dates', !dates && 'bcn-ghg-cs__dates--none']}>{dates ?? 'No dates'}</span>
                 </li>
               );
             })
@@ -196,6 +205,11 @@ const sourceOptions = [
   <esa-side-dialog class="bcn-ghg-cs__drawer" data-cs-edit-drawer heading="" position="right" show-close-button>
     <form class="stack" data-gap="lg" data-cs-form novalidate>
       <p class="bcn-ghg-cs__sub typography-body-sm" data-cs-edit-sub></p>
+
+      <EsaAlertBox variant="info">
+        GHG Emissions reports only on tracked {many}. Untracked {many} stay in the project and keep their reports;
+        they just do not appear in the GHG views.
+      </EsaAlertBox>
 
       <section class="stack" data-gap="md">
         <h3 class="bcn-ghg-cs__heading typography-label-md-strong">Targets</h3>
@@ -279,6 +293,7 @@ const sourceOptions = [
   import '@esa/ecology/esa-radio-group';
   import '@esa/ecology/esa-checkbox';
   import '@esa/ecology/esa-confirm-dialog';
+  import '@esa/ecology/esa-tooltip';
   import { setupGhgComponentSettings } from './ghg-component-settings';
 
   setupGhgComponentSettings();
@@ -290,22 +305,56 @@ const sourceOptions = [
     display: none !important;
   }
 
-  /* Card header: the count reads as a caption for the button beside it. */
-  .bcn-ghg-cs__head {
-    display: inline-flex;
+  /* Card header: the term, then how many of the project's components are tracked, in
+     quiet ink after a clear gap. Add sits alone at the right (esa-card's actions slot). */
+  .bcn-ghg-cs__header {
+    display: flex;
     align-items: center;
-    gap: var(--spacing-300);
+    justify-content: space-between;
+    gap: var(--spacing-400);
+    inline-size: 100%;
+  }
+  .bcn-ghg-cs__title-text {
+    margin: 0;
+    color: var(--color-content-default);
+  }
+  .bcn-ghg-cs__title {
+    display: inline-flex;
+    align-items: baseline;
+    gap: var(--spacing-400);
+    min-width: 0;
   }
   .bcn-ghg-cs__count {
     font-size: var(--font-size-150);
-    color: var(--color-content-default-secondary);
+    font-weight: var(--typography-font-weight-regular, 400);
+    color: var(--color-content-default-tertiary);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
-  .bcn-ghg-cs__desc {
-    margin: 0 0 var(--spacing-300);
-    line-height: 1.4;
+
+  /* ── The list: aligned columns across the card ──
+     Year | EIR estimate | Credits purchased | actions. One grid template shared by the
+     column header and every row, so the columns line up without a <table>'s chrome.
+     The target columns are where the eye should land, so they get the space and the
+     strong ink; the column header is the only muted text besides the dates. */
+  .bcn-ghg-cs__cols {
+    display: grid;
+    grid-template-columns: minmax(10rem, 1.3fr) minmax(8rem, 1fr) minmax(8rem, 1fr) auto;
+    align-items: center;
+    column-gap: var(--spacing-500);
+    margin-inline: calc(-1 * var(--spacing-200));
+    padding-inline: var(--spacing-200);
+  }
+  .bcn-ghg-cs__colhead {
+    padding-block-end: var(--spacing-200);
+    border-bottom: 1px solid var(--color-border-default);
+    font-size: var(--font-size-150);
+    font-weight: var(--typography-font-weight-medium);
     color: var(--color-content-default-secondary);
+  }
+  /* The actions column header is empty; keep its track as wide as the buttons below. */
+  .bcn-ghg-cs__colhead > :last-child {
+    inline-size: calc(2 * 32px + var(--spacing-100));
   }
 
   .bcn-ghg-cs__list {
@@ -314,15 +363,11 @@ const sourceOptions = [
     padding: 0;
   }
 
-  /* The row: BcnRecordRows' geometry, plus a hover surface because the whole row opens
-     the record. The surface bleeds a little past the text so the hover reads as the row,
-     not as the text; the negative margin keeps the text on the card's content edge. */
+  /* A row opens its year, so it takes a hover surface and its name underlines. The
+     surface bleeds a little past the text (negative margin on .bcn-ghg-cs__cols) so the
+     hover reads as the row; the text stays on the card's content edge. */
   .bcn-ghg-cs__row {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-300);
-    margin-inline: calc(-1 * var(--spacing-200));
-    padding: var(--spacing-250) var(--spacing-200);
+    padding-block: var(--spacing-250);
     border-radius: var(--radius-200);
     cursor: pointer;
   }
@@ -330,21 +375,17 @@ const sourceOptions = [
     border-top: 1px solid var(--color-border-default-subtle);
   }
   .bcn-ghg-cs__row:hover {
-    background: var(--color-background-default-hover, var(--color-background-elevation-sunken));
+    background: var(--color-background-elevation-sunken);
   }
 
-  .bcn-ghg-cs__content {
-    flex: 1;
-    min-inline-size: 0;
+  /* Year: the name leads, its dates under it in quiet ink. */
+  .bcn-ghg-cs__year {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-100);
+    align-items: flex-start;
+    gap: var(--spacing-050);
+    min-width: 0;
   }
-  .bcn-ghg-cs__lead {
-    margin: 0;
-    line-height: 1.4;
-  }
-  /* The name is the row's real control: a bare button in the lead cell's type. */
   .bcn-ghg-cs__name {
     padding: 0;
     border: 0;
@@ -352,6 +393,7 @@ const sourceOptions = [
     font: inherit;
     font-size: var(--font-size-200);
     font-weight: var(--typography-font-weight-semibold);
+    line-height: 1.4;
     color: var(--color-content-default);
     text-align: start;
     text-underline-offset: 3px;
@@ -366,53 +408,49 @@ const sourceOptions = [
     outline-offset: 2px;
     border-radius: var(--radius-100);
   }
-
-  /* Labelled meta pairs, BcnRecordRows' rhythm: wider between pairs than inside one. */
-  .bcn-ghg-cs__meta {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--spacing-100) var(--spacing-500);
-    margin: 0;
+  .bcn-ghg-cs__dates {
+    font-size: var(--font-size-150);
     line-height: 1.4;
-  }
-  .bcn-ghg-cs__pair {
-    display: inline-flex;
-    align-items: baseline;
-    gap: var(--spacing-150);
-    min-inline-size: 0;
-  }
-  .bcn-ghg-cs__label {
-    color: var(--color-content-default-tertiary);
-  }
-  .bcn-ghg-cs__value {
     color: var(--color-content-default-secondary);
     font-variant-numeric: tabular-nums;
   }
-  .bcn-ghg-cs__value--none {
+  .bcn-ghg-cs__dates--none {
     color: var(--color-content-default-tertiary);
     font-style: italic;
   }
 
-  .bcn-ghg-cs__actions {
-    flex-shrink: 0;
-    display: inline-flex;
-    gap: var(--spacing-150);
+  /* The targets: the data this page exists for, in primary ink at a stronger weight. */
+  .bcn-ghg-cs__cell {
+    min-width: 0;
+  }
+  .bcn-ghg-cs__target {
+    font-size: var(--font-size-200);
+    font-weight: var(--typography-font-weight-semibold);
+    color: var(--color-content-default);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
-  /* Stop tracking is a state change, not a delete: BcnRecordRows' quiet deactivate
-     register, re-pointing the semantic tokens the lego already reads. */
-  .bcn-ghg-cs :global(.bcn-ghg-cs__quiet) {
-    --color-content-default: var(--color-content-default-secondary);
-    --color-border-default: var(--color-border-default-subtle);
-  }
-
-  /* "Set targets" stands where the two target pairs would: a text button in brand ink,
-     pulled into the meta line's height so a row without targets is no taller. */
+  /* "Set targets" stands where the EIR value would, at body size in brand ink. The
+     negative inline margin puts its icon on the column's edge, where the values start. */
   .bcn-ghg-cs :global(.bcn-ghg-cs__set) {
     --color-content-default: var(--color-content-brand);
-    margin-block: calc(-1 * var(--spacing-100));
-    margin-inline-start: calc(-1 * var(--spacing-150));
+    margin-inline-start: calc(-1 * var(--spacing-300));
+    margin-block: calc(-1 * var(--spacing-150));
+  }
+
+  /* Icon-only actions, paired: the same quiet ghost square, tooltip and aria-label name
+     the action and the year. */
+  .bcn-ghg-cs__actions {
+    display: inline-flex;
+    gap: var(--spacing-100);
+    justify-self: end;
+  }
+
+  /* Stop tracking is a state change, not a delete: secondary ink, like BcnRecordRows'
+     deactivate, re-pointing the semantic token the lego already reads. */
+  .bcn-ghg-cs :global(.bcn-ghg-cs__quiet) {
+    --color-content-default: var(--color-content-default-secondary);
   }
 
   .bcn-ghg-cs__empty {
@@ -420,22 +458,6 @@ const sourceOptions = [
     padding: var(--spacing-300) 0;
     color: var(--color-content-default-tertiary);
     font-style: italic;
-  }
-
-  /* The ghost row: esa-button's dashed appearance, stretched to the list's width and
-     left-aligned so it reads as the list's next row rather than as a floating button. */
-  .bcn-ghg-cs :global(.bcn-ghg-cs__ghost) {
-    display: block;
-    /* The lego's ghost dashes are the faint default border; one step stronger so the
-       row reads at rest, and the label in secondary ink like a placeholder row. */
-    --color-border-default: var(--color-border-default-strong);
-    --color-content-default: var(--color-content-default-secondary);
-    margin-block-start: var(--spacing-200);
-  }
-  .bcn-ghg-cs :global(.bcn-ghg-cs__ghost .esa-button__native) {
-    width: 100%;
-    justify-content: flex-start;
-    padding-block: var(--spacing-250);
   }
 
   /* ── Drawers ── */
