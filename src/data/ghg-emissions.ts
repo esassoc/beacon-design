@@ -289,20 +289,6 @@ export const CHART_DECREASING =
 /** The tenant's term for a component (Terminology settings). */
 export const COMPONENT_TERM = { singular: 'Year', plural: 'Years' } as const;
 
-/** Where a target came from, so it stays traceable to the EIR. */
-export type EirSource =
-  | { kind: 'document'; documentId: string; page: string }
-  | { kind: 'note'; note: string };
-
-/** Project source documents a target can cite (the project's Source Documents). */
-export const EIR_DOCUMENTS = [
-  { id: 'feir', title: 'Anderson Dam Seismic Retrofit Project Final EIR' },
-  { id: 'feir-app-e', title: 'Final EIR Appendix E, Air Quality and GHG Calculations' },
-  { id: 'mmrp', title: 'Mitigation Monitoring and Reporting Program' },
-  { id: 'rincon-memo', title: 'Rincon GHG Reduction Feasibility Memo (draft)' },
-] as const;
-export const eirDocumentTitle = (id: string) => EIR_DOCUMENTS.find((d) => d.id === id)?.title ?? id;
-
 export interface GhgComponent {
   id: string;
   name: string;
@@ -314,7 +300,8 @@ export interface GhgComponent {
   eir: number | null;
   /** Offset credits purchased, t CO2e; null until set. */
   credits: number | null;
-  eirSource?: EirSource;
+  /** Optional free-text note on the targets, e.g. where the figures come from. */
+  notes?: string;
   /** Reports filed under the component; stopping tracking keeps them. */
   reports: number;
 }
@@ -328,15 +315,14 @@ const C = (id: string, name: string, start: string | null, end: string | null, e
 export const GHG_COMPONENTS: GhgComponent[] = [
   C('year-0', 'Year 0', 'Jan 2026', 'Dec 2026', {
     tracked: true, eir: 2180, credits: 2200, reports: 212,
-    eirSource: { kind: 'note', note: 'Pre-construction year, not in the EIR tables. Rincon estimate from the early-works schedule, Nov 2025.' },
+    notes: 'Pre-construction year, not in the EIR tables. Rincon estimate, Nov 2025.',
   }),
   C('year-1', 'Year 1', 'Jan 2027', 'Dec 2027', {
     tracked: true, eir: 6040, credits: 6000, reports: 14,
-    eirSource: { kind: 'document', documentId: 'feir', page: '3.9-41, Table 3.9-7' },
+    notes: 'Final EIR, Table 3.9-7. Credits bought from the Climate Action Reserve, Mar 2027.',
   }),
   C('year-2', 'Year 2', 'Jan 2028', 'Dec 2028', {
     tracked: true, eir: 7450, credits: 7400,
-    eirSource: { kind: 'document', documentId: 'feir', page: '3.9-41, Table 3.9-7' },
   }),
   C('year-3', 'Year 3', 'Jan 2029', 'Dec 2029', { tracked: true }),
   C('year-4', 'Year 4', 'Jan 2030', 'Dec 2030'),

@@ -1,18 +1,20 @@
-// Controller for <BcnGhgComponentSettings>: tracking, the Add drawer, the Edit drawer,
-// and the Stop tracking confirmation. State is the component list the page rendered
-// (a JSON island), changed in place for the session; nothing persists.
-import { paintLabel, wireOptionLabels } from './list-add';
+// Controller for <BcnGhgComponentSettings>: the list, the Configure Years panel, the
+// Targets drawer, and the Stop tracking confirmation. State is the component list the
+// page rendered (a JSON island), changed in place for the session; nothing persists.
+import { paintLabel } from './list-add';
 import { toast } from '../../lib/snackbar';
-import type { EirSource, GhgComponent } from '../../data/ghg-emissions';
+import type { GhgComponent } from '../../data/ghg-emissions';
 
 type Drawer = HTMLElement & { open: boolean; heading: string };
 type Valued = HTMLElement & { value: string };
-type Checkbox = HTMLElement & { checked: boolean };
+type Switch = HTMLElement & { checked: boolean };
 type Confirm = HTMLElement & { open: boolean; heading: string; message: string };
 
 const tons = (n: number) => `${n.toLocaleString('en-US')} t`;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? '' : 's'}`;
-const dates = (c: GhgComponent) => (c.start && c.end ? `${c.start} to ${c.end}` : c.start ?? c.end ?? null);
+/** "Year 0", "Year 0 and Year 1", "Year 0, Year 1 and Year 2". */
+const names = (list: GhgComponent[]) =>
+  list.length < 2 ? (list[0]?.name ?? '') : `${list.slice(0, -1).map((c) => c.name).join(', ')} and ${list.at(-1)!.name}`;
 
 export function setupGhgComponentSettings(): void {
   const root = document.querySelector<HTMLElement>('[data-bcn-ghg-settings]');
@@ -23,14 +25,6 @@ export function setupGhgComponentSettings(): void {
   const many = root.dataset.many ?? 'years';
   const $ = <T extends HTMLElement = HTMLElement>(sel: string) => root.querySelector<T>(sel)!;
   const rowOf = (id: string) => root.querySelector<HTMLElement>(`[data-cs-row="${id}"]`);
-  const optOf = (id: string) => root.querySelector<HTMLElement>(`[data-cs-opt="${id}"]`);
-
-  // esa-button paints its disabled look from a wrapper class; state and look move together.
-  const setEnabled = (btn: HTMLButtonElement | null, on: boolean) => {
-    if (!btn) return;
-    btn.disabled = !on;
-    btn.closest('.esa-button')?.classList.toggle('esa-button--disabled', !on);
-  };
 
   /* ── The list ── */
   function paintCount() {
@@ -48,8 +42,6 @@ export function setupGhgComponentSettings(): void {
     row.querySelector<HTMLElement>('[data-cs-no-targets]')!.hidden = has;
     row.querySelector<HTMLElement>('[data-cs-eir]')!.textContent = c.eir === null ? '—' : tons(c.eir);
     row.querySelector<HTMLElement>('[data-cs-credits]')!.textContent = c.credits === null ? '—' : tons(c.credits);
-    const opt = optOf(c.id);
-    if (opt) opt.hidden = c.tracked;
   }
 
   // The targets box (or "Add targets") opens the year; the circle-x stops tracking it.
@@ -62,135 +54,130 @@ export function setupGhgComponentSettings(): void {
     else if (target.closest('[data-cs-open]')) openEdit(id);
   });
 
-  /* ── Stop tracking ── */
+  /* ── The confirmation: turning off years that have reports ── */
   const confirm = $<Confirm>('[data-cs-confirm]');
-  let pendingStop: string | null = null;
-  function doStop(id: string) {
-    const c = byId.get(id);
-    if (!c) return;
-    c.tracked = false;
-    paintRow(c);
-    paintCount();
-    toast(`${c.name} is no longer tracked`, 'info');
-  }
-  function stop(id: string) {
-    const c = byId.get(id);
-    if (!c) return;
-    if (c.reports === 0) {
-      doStop(id);
-      return;
-    }
-    pendingStop = id;
-    confirm.heading = `Stop tracking ${c.name}?`;
+  let onConfirm: (() => void) | null = null;
+  function ask(withReports: GhgComponent[], then: () => void) {
+    const who = names(withReports);
+    const n = withReports.reduce((sum, c) => sum + c.reports, 0);
+    const single = withReports.length === 1;
+    confirm.heading = `Stop tracking ${who}?`;
     confirm.message =
-      `${c.name}'s ${plural(c.reports, 'report')} are kept, but ${c.name} leaves the GHG views: ` +
-      `the ${one} selector, the Annual Summary and Activity. You can add it back any time.`;
+      `${single ? `${who}'s` : 'Their'} ${plural(n, 'report')} are kept, but ${single ? 'it leaves' : 'they leave'} the GHG views: ` +
+      `the ${one} selector, the Annual Summary and Activity. You can track ${single ? 'it' : 'them'} again any time.`;
+    onConfirm = then;
     confirm.open = true;
   }
   confirm.addEventListener('confirm', () => {
-    if (pendingStop) {
-      editDrawer.open = false;
-      doStop(pendingStop);
-    }
-    pendingStop = null;
+    onConfirm?.();
+    onConfirm = null;
   });
-  confirm.addEventListener('cancel', () => (pendingStop = null));
+  confirm.addEventListener('cancel', () => (onConfirm = null));
 
-  /* ── Add years ── */
-  const addDrawer = $<Drawer>('[data-cs-add-drawer]');
-  const tree = $('[data-cs-tree]');
+  function stop(id: string) {
+    const c = byId.get(id);
+    if (!c) return;
+    const go = () => {
+      c.tracked = false;
+      paintRow(c);
+      paintCount();
+      toast(`${c.name} is no longer tracked`, 'info');
+    };
+    if (c.reports > 0) ask([c], go);
+    else go();
+  }
+
+  /* ── Configure Years: switches are a draft until Save ── */
+  const panel = $<Drawer>('[data-cs-add-drawer]');
+  const list = $('[data-cs-tree]');
   const search = root.querySelector<Valued>('esa-text-field[name="cs-search"]');
-  const addBtn = root.querySelector<HTMLButtonElement>('button[data-cs-add-confirm]');
-  wireOptionLabels(tree);
-  const opts = () => [...tree.querySelectorAll<HTMLElement>('[data-cs-opt]')];
-  const available = () => opts().filter((o) => !byId.get(o.dataset.csOpt!)?.tracked);
-  const boxOf = (o: HTMLElement) => o.querySelector('esa-checkbox') as Checkbox | null;
-  const checked = () => available().filter((o) => boxOf(o)?.checked);
-  const syncSelected = () => {
-    const n = checked().length;
-    $('[data-cs-n]').textContent = String(n);
-    setEnabled(addBtn, n > 0);
+  const picks = () => [...list.querySelectorAll<HTMLElement>('[data-cs-opt]')];
+  const switchOf = (o: HTMLElement) => o.querySelector('esa-switch-toggle') as Switch | null;
+  const draft = () =>
+    picks().map((o) => ({ c: byId.get(o.dataset.csOpt!)!, on: !!switchOf(o)?.checked }));
+  const changes = () => {
+    const d = draft();
+    return {
+      added: d.filter((x) => x.on && !x.c.tracked).map((x) => x.c),
+      removed: d.filter((x) => !x.on && x.c.tracked).map((x) => x.c),
+    };
   };
-  tree.addEventListener('change', syncSelected);
-  const needle = () => (search?.value ?? '').trim().toLowerCase();
+  function paintPending() {
+    const { added, removed } = changes();
+    const parts = [added.length && `${added.length} added`, removed.length && `${removed.length} removed`].filter(Boolean);
+    $('[data-cs-pending]').textContent = parts.join(', ');
+  }
+  list.addEventListener('change', paintPending);
+  // A click on the row's name, dates or count flips its switch, as a label would.
+  list.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+    if (target.closest('esa-switch-toggle')) return;
+    const sw = target.closest<HTMLElement>('[data-cs-opt]') && switchOf(target.closest<HTMLElement>('[data-cs-opt]')!);
+    if (!sw) return;
+    sw.checked = !sw.checked;
+    sw.dispatchEvent(new CustomEvent('change', { detail: { checked: sw.checked }, bubbles: true, composed: true }));
+  });
+
   function filter() {
-    const q = needle();
+    const q = (search?.value ?? '').trim().toLowerCase();
     let shown = 0;
-    for (const o of opts()) {
-      const open = !byId.get(o.dataset.csOpt!)?.tracked;
-      const hit = open && (!q || (o.dataset.label ?? '').toLowerCase().includes(q));
+    for (const o of picks()) {
+      const hit = !q || (o.dataset.label ?? '').toLowerCase().includes(q);
       o.hidden = !hit;
       paintLabel(o, hit ? q : '');
       if (hit) shown += 1;
     }
-    const none = available().length === 0;
-    $('[data-cs-none]').hidden = !none;
-    $('[data-cs-nomatch]').hidden = none || shown > 0;
-    if (search) search.style.display = none ? 'none' : '';
+    $('[data-cs-nomatch]').hidden = shown > 0;
   }
   search?.addEventListener('input', filter);
   search?.addEventListener('change', filter);
-  function openAdd() {
-    Promise.all(['esa-side-dialog', 'esa-text-field', 'esa-checkbox'].map((t) => customElements.whenDefined(t))).then(() => {
-      for (const o of opts()) {
-        const box = boxOf(o);
-        if (box) box.checked = false;
+
+  function openPanel() {
+    Promise.all(['esa-side-dialog', 'esa-text-field', 'esa-switch-toggle'].map((t) => customElements.whenDefined(t))).then(() => {
+      for (const o of picks()) {
+        const sw = switchOf(o);
+        if (sw) sw.checked = !!byId.get(o.dataset.csOpt!)?.tracked;
       }
       if (search) search.value = '';
       filter();
-      syncSelected();
-      addDrawer.open = true;
+      paintPending();
+      panel.open = true;
     });
   }
-  root.querySelectorAll('[data-cs-add]').forEach((b) => b.addEventListener('click', openAdd));
-  root.querySelector('[data-cs-add-cancel]')?.addEventListener('click', () => (addDrawer.open = false));
-  addBtn?.addEventListener('click', () => {
-    const picked = checked().map((o) => byId.get(o.dataset.csOpt!)!);
-    if (!picked.length) return;
-    for (const c of picked) {
-      c.tracked = true;
-      paintRow(c);
-    }
-    paintCount();
-    addDrawer.open = false;
-    toast(picked.length === 1 ? `${picked[0].name} added` : `${picked.length} ${many} added`, 'success');
+  root.querySelectorAll('[data-cs-add]').forEach((b) => b.addEventListener('click', openPanel));
+  root.querySelector('[data-cs-add-cancel]')?.addEventListener('click', () => (panel.open = false));
+  root.querySelector('[data-cs-add-confirm]')?.addEventListener('click', () => {
+    const { added, removed } = changes();
+    const apply = () => {
+      for (const c of added) c.tracked = true;
+      for (const c of removed) c.tracked = false;
+      [...added, ...removed].forEach(paintRow);
+      paintCount();
+      panel.open = false;
+      const parts = [added.length && `${plural(added.length, one)} added`, removed.length && `${plural(removed.length, one)} removed`].filter(Boolean);
+      if (parts.length) toast(`Tracked ${many} saved: ${parts.join(', ')}`, 'success');
+    };
+    const withReports = removed.filter((c) => c.reports > 0);
+    if (withReports.length) ask(withReports, apply);
+    else apply();
   });
 
-  /* ── Edit ── */
+  /* ── Targets ── */
   const editDrawer = $<Drawer>('[data-cs-edit-drawer]');
   const eirField = root.querySelector<Valued>('esa-text-field[name="eir"]')!;
   const creditsField = root.querySelector<Valued>('esa-text-field[name="credits"]')!;
-  const kind = $<Valued>('[data-cs-source-kind]');
-  const doc = $<Valued>('[data-cs-doc]');
-  const page = $<Valued>('[data-cs-page]');
-  const note = $<Valued>('[data-cs-note]');
+  const notes = $<Valued>('[data-cs-notes]');
   let editing: string | null = null;
-
-  const showKind = (k: string) =>
-    root.querySelectorAll<HTMLElement>('[data-cs-source]').forEach((el) => (el.hidden = el.dataset.csSource !== k));
-  kind.addEventListener('change', () => showKind(kind.value));
 
   function openEdit(id: string) {
     const c = byId.get(id);
     if (!c) return;
     editing = id;
-    const tags = ['esa-side-dialog', 'esa-text-field', 'esa-select', 'esa-radio-group', 'esa-textarea'];
-    Promise.all(tags.map((t) => customElements.whenDefined(t))).then(() => {
-      editDrawer.heading = c.name;
-      const d = dates(c);
-      $('[data-cs-edit-sub]').textContent = [d ?? 'No dates', c.reports ? plural(c.reports, 'report') : 'No reports yet'].join('  ·  ');
+    Promise.all(['esa-side-dialog', 'esa-text-field', 'esa-textarea'].map((t) => customElements.whenDefined(t))).then(() => {
+      editDrawer.heading = `${c.name} Targets`;
       eirField.value = c.eir === null ? '' : String(c.eir);
       creditsField.value = c.credits === null ? '' : String(c.credits);
-      const src = c.eirSource;
-      kind.value = src?.kind ?? 'document';
-      doc.value = src?.kind === 'document' ? src.documentId : '';
-      page.value = src?.kind === 'document' ? src.page : '';
-      note.value = src?.kind === 'note' ? src.note : '';
-      showKind(kind.value);
-      $('[data-cs-stop-text]').textContent =
-        c.reports > 0
-          ? `${c.name} leaves the GHG views. Its ${plural(c.reports, 'report')} are kept, and you can add it back any time.`
-          : `${c.name} leaves the GHG views. It has no reports yet, and you can add it back any time.`;
+      notes.value = c.notes ?? '';
       editDrawer.open = true;
     });
   }
@@ -201,18 +188,10 @@ export function setupGhgComponentSettings(): void {
     if (!c) return;
     c.eir = num(eirField.value);
     c.credits = num(creditsField.value);
-    const src: EirSource | undefined =
-      kind.value === 'note'
-        ? note.value.trim()
-          ? { kind: 'note', note: note.value.trim() }
-          : undefined
-        : doc.value
-          ? { kind: 'document', documentId: doc.value, page: page.value.trim() }
-          : undefined;
-    c.eirSource = src;
+    c.notes = notes.value.trim() || undefined;
     paintRow(c);
     editDrawer.open = false;
-    toast(`${c.name} saved`, 'success');
+    toast(`${c.name} targets saved`, 'success');
   }
   root.querySelector('[data-cs-save]')?.addEventListener('click', save);
   $('[data-cs-form]').addEventListener('submit', (e) => {
@@ -220,12 +199,6 @@ export function setupGhgComponentSettings(): void {
     save();
   });
   root.querySelector('[data-cs-cancel]')?.addEventListener('click', () => (editDrawer.open = false));
-  root.querySelector('[data-cs-edit-stop]')?.addEventListener('click', () => {
-    if (!editing) return;
-    const c = byId.get(editing);
-    if (c && c.reports === 0) editDrawer.open = false;
-    stop(editing);
-  });
   editDrawer.addEventListener('close', (e) => {
     if (e.target === editDrawer) editing = null;
   });
