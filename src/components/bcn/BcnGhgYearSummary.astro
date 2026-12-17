@@ -23,7 +23,7 @@
 import EsaCard from '@esa/ecology/esa-card.astro';
 import EsaStat from '@esa/ecology/esa-stat.astro';
 import EsaIcon from '@esa/ecology/esa-icon.astro';
-import { PROJECT, BASIS_SHARE, WORK_AREAS, CONSTRUCTION_YEARS } from '../../data/ghg-emissions';
+import { PROJECT, BASIS_SHARE, WORK_AREAS, CONSTRUCTION_YEARS, GHG_SETTINGS_HREF } from '../../data/ghg-emissions';
 import type { ConstructionYear } from '../../data/ghg-emissions';
 
 interface BasisSlice {
@@ -192,14 +192,18 @@ const widthOf = (t: number) => (maxArea > 0 ? `${((t / maxArea) * 100).toFixed(2
       </thead>
       <tbody>
         {years.map((y) => {
-          const pct = y.actual === null ? null : (y.actual / y.eir) * 100;
+          const pct = y.actual === null || y.eir === null ? null : (y.actual / y.eir) * 100;
+          // A tracked year whose targets the tenant admin has not set yet (GHG settings).
+          const setTargets = `${GHG_SETTINGS_HREF}?edit=${y.componentId}`;
           return (
             <tr class:list={[y.status === 'current' && 'is-current']}>
               <th scope="row">
                 <span class="bcn-ghg-sum__year">{y.year}</span>
                 {y.status === 'current' && <span class="bcn-ghg-sum__year-tag">to date</span>}
               </th>
-              <td class="bcn-ghg-sum__num">{y.eir.toLocaleString('en-US')} t</td>
+              <td class="bcn-ghg-sum__num">
+                {y.eir === null ? <a class="bcn-ghg-sum__set" href={setTargets}>Set targets</a> : `${y.eir.toLocaleString('en-US')} t`}
+              </td>
               <td class="bcn-ghg-sum__num">{y.actual === null ? '—' : `${fmtTons(y.actual)} t`}</td>
               <td>
                 {pct === null ? (
@@ -213,7 +217,7 @@ const widthOf = (t: number) => (maxArea > 0 ? `${((t / maxArea) * 100).toFixed(2
                   </span>
                 )}
               </td>
-              <td class="bcn-ghg-sum__num">{y.credits.toLocaleString('en-US')} t</td>
+              <td class="bcn-ghg-sum__num">{y.credits === null ? '—' : `${y.credits.toLocaleString('en-US')} t`}</td>
               <td class="bcn-ghg-sum__num">
                 {y.reduction === null ? '—' : <span class="bcn-ghg-sum__reduced">{fmtTons(y.reduction)} t</span>}
               </td>
@@ -496,6 +500,12 @@ const widthOf = (t: number) => (maxArea > 0 ? `${((t / maxArea) * 100).toFixed(2
   }
   .bcn-ghg-sum__muted {
     color: var(--color-content-default-tertiary);
+  }
+  /* A year tracked before its targets were set: the gap links to where they are set. */
+  .bcn-ghg-sum__set {
+    color: var(--color-content-brand);
+    text-decoration: underline;
+    text-underline-offset: 2px;
   }
   .bcn-ghg-sum__reduced {
     font-weight: var(--typography-font-weight-semibold);

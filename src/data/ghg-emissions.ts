@@ -279,8 +279,90 @@ export const MONITORING_NAV = [
 export const CHART_DECREASING =
   '<path d="M13 17V9"/><path d="M18 17v-3"/><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M8 17V5"/>';
 
-/** Anderson Dam's components are construction years; each wears its identity mark (prod). */
-export const YEAR_COMPONENTS = ['Year 0', 'Year 1', 'Year 2', 'Year 3'];
+/* ── GHG settings: which of the project's components the GHG tool tracks ──
+   A project carries every component it has (construction years and civil works alike);
+   the tenant admin marks the few the GHG tool reports on, and sets each one's targets.
+   Untracked components stay in the project; they only stay out of the GHG views. Valley
+   Water's component label is "Year", so the settings card speaks in years even where a
+   component is a civil work (slice 5 of the GHG epic; Jamie, 2026-12-17). */
+
+/** The tenant's term for a component (Terminology settings). */
+export const COMPONENT_TERM = { singular: 'Year', plural: 'Years' } as const;
+
+/** Where a target came from, so it stays traceable to the EIR. */
+export type EirSource =
+  | { kind: 'document'; documentId: string; page: string }
+  | { kind: 'note'; note: string };
+
+/** Project source documents a target can cite (the project's Source Documents). */
+export const EIR_DOCUMENTS = [
+  { id: 'feir', title: 'Anderson Dam Seismic Retrofit Project Final EIR' },
+  { id: 'feir-app-e', title: 'Final EIR Appendix E, Air Quality and GHG Calculations' },
+  { id: 'mmrp', title: 'Mitigation Monitoring and Reporting Program' },
+  { id: 'rincon-memo', title: 'Rincon GHG Reduction Feasibility Memo (draft)' },
+] as const;
+export const eirDocumentTitle = (id: string) => EIR_DOCUMENTS.find((d) => d.id === id)?.title ?? id;
+
+export interface GhgComponent {
+  id: string;
+  name: string;
+  /** Month labels; null when the component has no dates set. */
+  start: string | null;
+  end: string | null;
+  tracked: boolean;
+  /** EIR estimate, t CO2e; null until set. */
+  eir: number | null;
+  /** Offset credits purchased, t CO2e; null until set. */
+  credits: number | null;
+  eirSource?: EirSource;
+  /** Reports filed under the component; stopping tracking keeps them. */
+  reports: number;
+}
+
+const C = (id: string, name: string, start: string | null, end: string | null, extra: Partial<GhgComponent> = {}): GhgComponent => ({
+  id, name, start, end, tracked: false, eir: null, credits: null, reports: 0, ...extra,
+});
+
+/** Anderson Dam's 18 components, in the project's own order. Four are tracked: three
+ *  with targets, one (Year 3) still waiting on them. */
+export const GHG_COMPONENTS: GhgComponent[] = [
+  C('year-0', 'Year 0', 'Jan 2026', 'Dec 2026', {
+    tracked: true, eir: 2180, credits: 2200, reports: 212,
+    eirSource: { kind: 'note', note: 'Pre-construction year, not in the EIR tables. Rincon estimate from the early-works schedule, Nov 2025.' },
+  }),
+  C('year-1', 'Year 1', 'Jan 2027', 'Dec 2027', {
+    tracked: true, eir: 6040, credits: 6000, reports: 14,
+    eirSource: { kind: 'document', documentId: 'feir', page: '3.9-41, Table 3.9-7' },
+  }),
+  C('year-2', 'Year 2', 'Jan 2028', 'Dec 2028', {
+    tracked: true, eir: 7450, credits: 7400,
+    eirSource: { kind: 'document', documentId: 'feir', page: '3.9-41, Table 3.9-7' },
+  }),
+  C('year-3', 'Year 3', 'Jan 2029', 'Dec 2029', { tracked: true }),
+  C('year-4', 'Year 4', 'Jan 2030', 'Dec 2030'),
+  C('year-5', 'Year 5', 'Jan 2031', 'Dec 2031'),
+  C('year-6', 'Year 6', 'Jan 2032', 'Dec 2032'),
+  C('year-7', 'Year 7', 'Jan 2033', 'Dec 2033'),
+  C('year-8', 'Year 8', 'Jan 2034', 'Dec 2034'),
+  C('spillway', 'Spillway', 'Mar 2027', 'Oct 2029'),
+  C('outlet-works', 'Outlet works', 'Jan 2027', 'Dec 2028'),
+  C('main-embankment', 'Main dam embankment', 'Jun 2028', 'Nov 2032'),
+  C('pipeline-relocation', 'Pipeline relocation', null, null),
+  C('ogier-ponds', 'Ogier Ponds', 'Apr 2031', 'Dec 2033'),
+  C('staging-area', 'Staging area', 'Jan 2026', 'Dec 2034'),
+  C('access-road', 'Access road', null, null),
+  C('borrow-area', 'Borrow area', 'Sep 2027', 'Dec 2030'),
+  C('utility-relocation', 'Utility relocation', null, null),
+];
+export const ghgComponent = (name: string) => GHG_COMPONENTS.find((c) => c.name === name) ?? null;
+/** "Jan 2027 to Dec 2027", or null when the component has no dates. */
+export const componentDates = (c: Pick<GhgComponent, 'start' | 'end'>) =>
+  c.start && c.end ? `${c.start} to ${c.end}` : c.start ?? c.end ?? null;
+export const GHG_SETTINGS_HREF = withBase('/prototypes/ghg-emissions/settings');
+
+/** The GHG page's year selector lists only the tracked components (the picker itself
+ *  stays standard; it has no "track another" item). Each wears its identity mark (prod). */
+export const YEAR_COMPONENTS = GHG_COMPONENTS.filter((c) => c.tracked).map((c) => c.name);
 export const YEAR_MARKS: Record<string, { glyph: string; color: string; style: 'fill' }> = {
   'Year 0': { glyph: 'home', color: 'red', style: 'fill' },
   'Year 1': { glyph: 'sun', color: 'orange', style: 'fill' },
@@ -751,18 +833,27 @@ export const WORK_AREAS = [
  *  conventional diesel for renewable diesel and zero-emission sources. Illustrative. */
 export interface ConstructionYear {
   year: string;
+  /** The component id, for a "Set targets" link into GHG settings. */
+  componentId: string;
   status: 'closed' | 'current' | 'upcoming';
-  eir: number;
+  /** null until the tenant admin sets the year's targets (GHG settings). */
+  eir: number | null;
   actual: number | null;
-  credits: number;
+  credits: number | null;
   reduction: number | null;
 }
-export const CONSTRUCTION_YEARS: ConstructionYear[] = [
-  { year: 'Year 0, 2026', status: 'closed', eir: 2180, actual: 1945, credits: 2200, reduction: 118 },
-  { year: 'Year 1, 2027', status: 'current', eir: 6040, actual: 42.9, credits: 6000, reduction: 9.6 },
-  { year: 'Year 2, 2028', status: 'upcoming', eir: 7450, actual: null, credits: 7400, reduction: null },
-  { year: 'Year 3, 2029', status: 'upcoming', eir: 5210, actual: null, credits: 5200, reduction: null },
-];
+/** Beacon's side of each tracked year; the targets come from GHG settings. */
+const YEAR_ACTUALS: Record<string, Pick<ConstructionYear, 'status' | 'actual' | 'reduction'>> = {
+  'Year 0': { status: 'closed', actual: 1945, reduction: 118 },
+  'Year 1': { status: 'current', actual: 42.9, reduction: 9.6 },
+};
+export const CONSTRUCTION_YEARS: ConstructionYear[] = GHG_COMPONENTS.filter((c) => c.tracked).map((c) => ({
+  year: c.start ? `${c.name}, ${c.start.slice(-4)}` : c.name,
+  componentId: c.id,
+  eir: c.eir,
+  credits: c.credits,
+  ...(YEAR_ACTUALS[c.name] ?? { status: 'upcoming', actual: null, reduction: null }),
+}));
 
 /* ── Activity ─────────────────────────────────────────────────────────── */
 

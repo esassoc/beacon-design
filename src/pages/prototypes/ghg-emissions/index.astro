@@ -7,6 +7,7 @@
 // Data: src/data/ghg-emissions.ts.
 import AppShell from '../../../layouts/AppShell.astro';
 import PageLayout from '../../../layouts/PageLayout.astro';
+import EsaButton from '@esa/ecology/esa-button.astro';
 import BcnComponentPicker from '../../../components/bcn/BcnComponentPicker.astro';
 import BcnGhgReportsGrid from '../../../components/bcn/BcnGhgReportsGrid.astro';
 import BcnGhgDataGrids from '../../../components/bcn/BcnGhgDataGrids.astro';
@@ -15,13 +16,14 @@ import BcnGhgActivity from '../../../components/bcn/BcnGhgActivity.astro';
 import BcnGhgEquipmentPanel from '../../../components/bcn/BcnGhgEquipmentPanel.astro';
 import BcnGhgFactorPanel from '../../../components/bcn/BcnGhgFactorPanel.astro';
 import BcnGhgAssumptionPanel from '../../../components/bcn/BcnGhgAssumptionPanel.astro';
-import { CHART_DECREASING, MONITORING_NAV, PROJECT, YEAR_COMPONENTS, YEAR_MARKS } from '../../../data/ghg-emissions';
+import { CHART_DECREASING, GHG_SETTINGS_HREF, MONITORING_NAV, PROJECT, YEAR_COMPONENTS, YEAR_MARKS } from '../../../data/ghg-emissions';
 ---
 
 <!-- manifest:
   layout: stack(lg)
   sections:
     - component switcher (title badge) -> bcn-component-picker
+    - settings link (utilities, tenant admins) -> esa-button
     - tabs (Reports / Data / Annual Summary / Activity) -> esa-tab-layout
     - daily reports queue -> bcn-ghg-reports-grid
     - data views (Equipment / Emission Factors / Assumptions) -> bcn-ghg-data-grids
@@ -48,6 +50,12 @@ import { CHART_DECREASING, MONITORING_NAV, PROJECT, YEAR_COMPONENTS, YEAR_MARKS 
   >
     <span slot="title-badge">
       <BcnComponentPicker components={YEAR_COMPONENTS} active={PROJECT.component} marks={YEAR_MARKS} />
+    </span>
+    <!-- GHG settings (tenant admins): which components are tracked, and their targets.
+         The picker lists only tracked components and stays standard; tracking another
+         is done here, not from the picker (Jamie, 2026-12-17). -->
+    <span slot="utilities">
+      <EsaButton variant="ghost" appearance="outline" size="sm" icon="settings" href={GHG_SETTINGS_HREF}>Settings</EsaButton>
     </span>
 
     <esa-tab-layout id="ghg-tabs" appearance="underline">

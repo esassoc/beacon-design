@@ -113,6 +113,14 @@ export const prototypeGroups: PrototypeGroup[] = [
         createdAt: '2026-12-01',
         status: 'in-progress',
       },
+      {
+        slug: 'ghg-emissions-settings',
+        title: 'GHG Settings',
+        description: "The tenant admin's list of the components GHG Emissions tracks (4 of 18 years), with Add years from the header or a ghost row, targets and their EIR source edited in a side drawer, and Stop tracking that keeps a year's reports.",
+        route: '/prototypes/ghg-emissions/settings',
+        createdAt: '2026-12-17',
+        status: 'in-progress',
+      },
     ],
   },
   {

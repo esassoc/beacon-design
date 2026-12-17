@@ -1,0 +1,44 @@
+---
+// GHG Settings — Valley Water, Anderson Dam Seismic Retrofit. Monitoring › GHG Emissions ›
+// Settings. Where a tenant admin marks which of the project's components the GHG tool
+// tracks, and sets each tracked one's targets (EIR estimate, purchased credits, and the
+// EIR source that keeps them traceable). Slice 5 of the GHG epic; the blueprint for it.
+//
+// A ROUTE, not a tab: the tabs on GHG Emissions are views of the emissions data, and this
+// is project configuration a tenant admin visits rarely. Its own route keeps it out of the
+// everyday tab strip, gives it a breadcrumb back, and lets the Annual Summary deep-link a
+// year's targets (?edit=<componentId>). Reached from the Settings button in the GHG
+// Emissions title row. Data: src/data/ghg-emissions.ts (GHG_COMPONENTS).
+import AppShell from '../../../layouts/AppShell.astro';
+import PageLayout from '../../../layouts/PageLayout.astro';
+import BcnGhgComponentSettings from '../../../components/bcn/BcnGhgComponentSettings.astro';
+import { MONITORING_NAV, PROJECT } from '../../../data/ghg-emissions';
+import { withBase } from '../../../lib/base';
+---
+
+<!-- manifest:
+  layout: stack(lg)
+  sections:
+    - tracked components card, add drawer, edit drawer, stop confirmation -> bcn-ghg-component-settings
+-->
+<AppShell
+  title="GHG Settings — Monitoring"
+  activeNavId="ghg-emissions"
+  expandedSections={['monitoring']}
+  sectionItems={{ monitoring: MONITORING_NAV }}
+  tenantName={PROJECT.tenant}
+  projectName={PROJECT.project}
+>
+  <PageLayout
+    title="GHG Settings"
+    icon="settings"
+    iconColor="var(--color-content-brand)"
+    breadcrumbs={[
+      { label: PROJECT.project, href: '#project' },
+      { label: 'GHG Emissions', href: withBase('/prototypes/ghg-emissions') },
+      { label: 'Settings' },
+    ]}
+  >
+    <BcnGhgComponentSettings />
+  </PageLayout>
+</AppShell>
