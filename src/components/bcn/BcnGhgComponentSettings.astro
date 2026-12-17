@@ -6,17 +6,17 @@
 //
 // ANATOMY (third review pass, Jamie 2026-12-17)
 //   Years    4 of 18 tracked                                          [+ Add years]
-//   Year                          Reports      Targets
+//   Year                                              Targets
 //   ───────────────────────────────────────────────────────────────────────────────
-//   Year 1   Jan 2027 to Dec 2027 14 reports   ┌ EIR 6,040 t        Credits 6,000 t  ┐ [⊗]
-//   Year 3   Jan 2029 to Dec 2029 No reports   ┌ + Add targets (dashed) - - - - - - ┐ [⊗]
+//   Year 1    Jan 2027 to Dec 2027    14 reports      ┌ EIR 6,040 t    Credits 6,000 t ┐ [⊗]
+//   Year 3    Jan 2029 to Dec 2029    No reports      ┌ + Add targets (dashed) - - - - ┐ [⊗]
 // The card is titled with the tenant's component term (Terminology), so Valley Water reads
 // "Years" even where a component is a civil work.
 //
 // THE ROWS are a grid shared with a column header row. The year column is one line: the
 // name in medium weight, its dates after it in quieter, smaller ink, ellipsis on overflow.
-// Reports is the year's report count, sized to its content (plain text: the Reports tab
-// cannot be scoped to a year by URL). The Targets column takes the spare width: a bordered box per row holding two label/value pairs
+// The year's line ends with its report count (plain text: the Reports tab cannot be
+// scoped to a year by URL). The Targets column takes the spare width: a bordered box per row holding two label/value pairs
 // (muted small labels, medium primary values, amounts in "t" like the Construction Years
 // table). THE BOX IS THE EDIT CONTROL: a real <button> ("Edit targets for Year 1")
 // that takes the accent border, a light accent wash and a pencil at its right end on hover
@@ -106,7 +106,6 @@ const sourceOptions = [
     <div class="bcn-ghg-cs__table" role="table" aria-label={`Tracked ${many}`}>
       <div class="bcn-ghg-cs__cols bcn-ghg-cs__colhead" role="row" data-cs-colhead hidden={tracked === 0}>
         <span role="columnheader">{COMPONENT_TERM.singular}</span>
-        <span role="columnheader">Reports</span>
         <span role="columnheader">Targets</span>
         <span role="columnheader" aria-label="Actions"></span>
       </div>
@@ -115,14 +114,13 @@ const sourceOptions = [
           components.map((c) => {
             const dates = componentDates(c);
             const hasFigures = c.eir !== null || c.credits !== null;
+            const reportsLabel = c.reports === 0 ? 'No reports' : `${c.reports} report${c.reports === 1 ? '' : 's'}`;
             return (
               <li class="bcn-ghg-cs__cols bcn-ghg-cs__row" role="row" data-cs-row={c.id} hidden={!c.tracked}>
-                <span class="bcn-ghg-cs__year" role="cell" title={dates ? `${c.name}, ${dates}` : c.name}>
+                <span class="bcn-ghg-cs__year" role="cell" title={`${c.name}, ${dates ?? 'No dates'}, ${reportsLabel}`}>
                   <span class="bcn-ghg-cs__name">{c.name}</span>
                   <span class:list={['bcn-ghg-cs__dates', !dates && 'bcn-ghg-cs__dates--none']}>{dates ?? 'No dates'}</span>
-                </span>
-                <span class:list={['bcn-ghg-cs__reports', c.reports === 0 && 'bcn-ghg-cs__reports--none']} role="cell">
-                  {c.reports === 0 ? 'No reports' : `${c.reports} report${c.reports === 1 ? '' : 's'}`}
+                  <span class:list={['bcn-ghg-cs__reports', c.reports === 0 && 'bcn-ghg-cs__reports--none']}>{reportsLabel}</span>
                 </span>
                 <span class="bcn-ghg-cs__cell" role="cell">
                   <button
@@ -349,21 +347,20 @@ const sourceOptions = [
     white-space: nowrap;
   }
 
-  /* ── The list: Year | Reports | Targets | Stop tracking ──
+  /* ── The list: Year (name, dates, report count) | Targets | Stop tracking ──
      One grid template shared by the column header and every row (see the table's
      track notes below). */
   /* The table owns the tracks; the header row, the list and every row are subgrids of
      it, so a content-sized column is sized by its widest cell across ALL rows. */
   .bcn-ghg-cs__table {
     display: grid;
-    /* Year takes the leftover space and starts at 18rem (one line for "Year 10  Jan 2030
-       to Dec 2030"). Reports sizes to its count. Targets sits in a moderate 22 to 28rem
+    /* Year takes the leftover space and starts at 24rem (one line for "Year 10  Jan 2030
+       to Dec 2030  212 reports" with its gaps). Targets sits in a moderate 22 to 28rem
        range and never takes the slack. Stop tracking is a fixed track. On a narrow card
-       Targets' floor gives way first (to 35% of the card), then Year's (to 40%), and only
+       Targets' floor gives way first (to 35% of the card), then Year's (to 50%), and only
        then does the year line truncate. */
     grid-template-columns:
-      minmax(min(18rem, 40%), 1fr)
-      max-content
+      minmax(min(24rem, 50%), 1fr)
       minmax(min(22rem, 35%), 28rem)
       2rem;
     column-gap: var(--spacing-400);
@@ -398,8 +395,9 @@ const sourceOptions = [
     border-top: 1px solid var(--color-border-default-subtle);
   }
 
-  /* Year on one line: the name, then its dates in quieter, smaller ink. Never wraps;
-     an overflow ends in an ellipsis (the full text is the cell's title). */
+  /* Year on one line: the name, then its dates and its report count in quieter, smaller
+     ink, each a clear 1.5rem apart. Never wraps; an overflow ends in an ellipsis (the
+     full text is the cell's title). */
   .bcn-ghg-cs__year {
     display: block;
     min-width: 0;
@@ -412,8 +410,9 @@ const sourceOptions = [
     font-weight: var(--typography-font-weight-medium);
     color: var(--color-content-default);
   }
-  .bcn-ghg-cs__dates {
-    margin-inline-start: var(--spacing-300);
+  .bcn-ghg-cs__dates,
+  .bcn-ghg-cs__reports {
+    margin-inline-start: var(--spacing-500);
     font-size: var(--font-size-150);
     color: var(--color-content-default-tertiary);
     font-variant-numeric: tabular-nums;
@@ -426,14 +425,13 @@ const sourceOptions = [
     min-width: 0;
   }
 
-  /* Reports: how much of the year's record exists, sized to its content. Plain text: the
-     Reports tab has no year scope a link could carry (the year is the session's
-     component, not a URL parameter). */
+  /* The report count: how much of the year's record exists. Plain text: the Reports tab
+     has no year scope a link could carry (the year is the session's component, not a
+     URL parameter). */
   .bcn-ghg-cs__reports {
     font-size: var(--font-size-150);
     color: var(--color-content-default-secondary);
     font-variant-numeric: tabular-nums;
-    white-space: nowrap;
   }
   .bcn-ghg-cs__reports--none {
     color: var(--color-content-default-tertiary);
