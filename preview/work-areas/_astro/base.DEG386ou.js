@@ -1,0 +1,1 @@
+var e=e=>`/beacon-design/preview/work-areas/`+e.replace(/^\//,``);export{e as t};
