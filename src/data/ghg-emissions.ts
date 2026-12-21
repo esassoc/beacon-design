@@ -343,7 +343,7 @@ export const GHG_COMPONENTS: GhgComponent[] = [
 export const ghgComponent = (name: string) => GHG_COMPONENTS.find((c) => c.name === name) ?? null;
 /** "Jan 2027 to Dec 2027", or null when the component has no dates. */
 export const componentDates = (c: Pick<GhgComponent, 'start' | 'end'>) =>
-  c.start && c.end ? `${c.start} to ${c.end}` : c.start ?? c.end ?? null;
+  c.start && c.end ? `${c.start} – ${c.end}` : c.start ?? c.end ?? null;
 export const GHG_SETTINGS_HREF = withBase('/prototypes/ghg-emissions/settings');
 
 /** The GHG page's year selector lists only the tracked components (the picker itself
