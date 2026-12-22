@@ -40,6 +40,7 @@ html[data-theme='beacon'] {
   --bcn-dq-success-bg: #e5f6e8;
   --bcn-dq-success-border: #a1cda9;
   --bcn-dq-danger: #8b4740;
+  --bcn-dq-pin-concern: #b21a1a;
   --bcn-dq-danger-bg: #ffebe9;
   --bcn-dq-danger-border: #f2aca3;
   --bcn-dq-commitment: #58508d;
@@ -101,10 +102,8 @@ html[data-theme='beacon'] .bcn-dq .bcn-dq-quiet .esa-button:not(.esa-button--ico
 .bcn-dq-badge[data-tone='warning'] { color: var(--bcn-dq-warning); background: var(--bcn-dq-warning-bg); }
 .bcn-dq-badge[data-tone='success'] { color: var(--bcn-dq-success); background: var(--bcn-dq-success-bg); }
 .bcn-dq-badge[data-tone='commitment'] { color: var(--bcn-dq-commitment); background: var(--bcn-dq-commitment-bg); }
-.bcn-dq-badge[data-tone='outline'],
-.bcn-dq-badge[data-change] { background: none; border-color: var(--bcn-dq-border-strong); color: var(--color-content-default-secondary); }
+.bcn-dq-badge[data-tone='outline'] { background: none; border-color: var(--bcn-dq-border-strong); color: var(--color-content-default-secondary); }
 .bcn-dq-badge[data-tone='outline'] { font-weight: 500; }
-[data-highlights='on'] .bcn-dq-badge[data-change] { border-color: transparent; color: var(--color-content-default); }
 [data-highlights='on'] .bcn-dq-badge[data-change='beacon'] { background: var(--bcn-dq-ink-beacon); }
 [data-highlights='on'] .bcn-dq-badge[data-change='fulcrum'] { background: var(--bcn-dq-ink-fulcrum); }
 [data-highlights='on'] .bcn-dq-badge[data-change='both'] { background: var(--bcn-dq-ink-both); }
