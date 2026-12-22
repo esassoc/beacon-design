@@ -32,7 +32,7 @@ Disciplines, agencies and organizations, each a reorderable list.
 
 ## Markup and styles
 
-_85 repeated elements are collapsed in the markup below; the comments say where._
+_80 repeated elements are collapsed in the markup below; the comments say where._
 
 - [settings-lists.markup-1.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.markup-1.md) (47 KB)
 - [settings-lists.markup-2.md](https://esassoc.github.io/beacon-design/handoff/prototypes-program-budget-settings/claude/settings-lists.markup-2.md) (46 KB)

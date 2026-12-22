@@ -38,7 +38,7 @@ _22 repeated elements are collapsed in the markup below; the comments say where.
     <div class="ctb__axis" id="ctb-axis">
       <span class="ctb-tick" style="left: 0%">Jun ’26</span
       ><span class="ctb-tick" style="left: 14.0187%">Jul</span
-      ><span class="ctb-tick ctb-tick--today" style="left: 92.0561%">Today</span
+      ><span class="ctb-tick ctb-tick--today" style="left: 95.3271%">Today</span
       ><!-- …and 5 more like this (<span class="ctb-tick">) -->
     </div>
     <span></span>
@@ -51,7 +51,7 @@ _22 repeated elements are collapsed in the markup below; the comments say where.
           class="ctb-row__bar"
           style="
             left: 0.46728971962616817%;
-            width: 91.58878504672897%;
+            width: 94.85981308411215%;
             background: var(--st-cleared);
           "
         ></span>
@@ -69,7 +69,7 @@ _22 repeated elements are collapsed in the markup below; the comments say where.
           class="ctb-row__bar"
           style="
             left: 0.46728971962616817%;
-            width: 91.58878504672897%;
+            width: 94.85981308411215%;
             background: var(--st-cleared);
           "
         ></span>

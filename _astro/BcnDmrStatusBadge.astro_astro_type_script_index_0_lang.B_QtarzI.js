@@ -1,0 +1,1 @@
+import{c as e,t}from"./dmr-qaqc-store.DD8osKjy.js";var n=()=>{let n=e[t.state.status];document.querySelectorAll(`[data-dq-status]`).forEach(e=>{e.dataset.tone=n.tone,e.querySelector(`[data-badge-label]`).textContent=n.label})};t.addEventListener(`change`,n),n();

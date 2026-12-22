@@ -7,7 +7,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="207"
+                                comp-id="204"
                                 col-id="level"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"
@@ -18,7 +18,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="211"
+                                comp-id="208"
                                 col-id="wikLimit"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-right-aligned-cell"
                                 tabindex="-1"
@@ -27,11 +27,11 @@
                               >
                                 $4,750,000
                               </div>
-                              <!-- …and 4 more like this (<div class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height">) -->
+                              <!-- …and 3 more like this (<div class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height">) -->
                             </div>
                             <div
                               role="row"
-                              comp-id="213"
+                              comp-id="209"
                               tabindex="0"
                               row-index="1"
                               class="ag-row-odd ag-row-no-focus ag-row ag-row-level-0 ag-row-position-absolute"
@@ -41,7 +41,7 @@
                             >
                               <div
                                 role="gridcell"
-                                comp-id="214"
+                                comp-id="210"
                                 col-id="drag"
                                 class="ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first"
                                 tabindex="-1"
@@ -65,7 +65,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="216"
+                                comp-id="212"
                                 col-id="color"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"
@@ -81,7 +81,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="217"
+                                comp-id="213"
                                 col-id="name"
                                 tabindex="-1"
                                 class="ag-cell ag-cell-not-inline-editing ag-cell-auto-height ag-cell-wrap-text bcn-bsl__lead"
@@ -96,7 +96,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="218"
+                                comp-id="214"
                                 col-id="short"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"
@@ -107,7 +107,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="219"
+                                comp-id="215"
                                 col-id="level"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"
@@ -118,7 +118,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="223"
+                                comp-id="219"
                                 col-id="wikLimit"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-right-aligned-cell"
                                 tabindex="-1"
@@ -127,11 +127,11 @@
                               >
                                 $1,400,000
                               </div>
-                              <!-- …and 4 more like this (<div class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height">) -->
+                              <!-- …and 3 more like this (<div class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height">) -->
                             </div>
                             <div
                               role="row"
-                              comp-id="225"
+                              comp-id="220"
                               tabindex="0"
                               row-index="2"
                               class="ag-row-even ag-row-no-focus ag-row ag-row-level-0 ag-row-position-absolute"
@@ -141,7 +141,7 @@
                             >
                               <div
                                 role="gridcell"
-                                comp-id="226"
+                                comp-id="221"
                                 col-id="drag"
                                 class="ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first"
                                 tabindex="-1"
@@ -165,7 +165,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="228"
+                                comp-id="223"
                                 col-id="color"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"
@@ -181,7 +181,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="229"
+                                comp-id="224"
                                 col-id="name"
                                 tabindex="-1"
                                 class="ag-cell ag-cell-not-inline-editing ag-cell-auto-height ag-cell-wrap-text bcn-bsl__lead"
@@ -196,7 +196,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="230"
+                                comp-id="225"
                                 col-id="short"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"
@@ -207,7 +207,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="231"
+                                comp-id="226"
                                 col-id="level"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"
@@ -218,7 +218,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="235"
+                                comp-id="230"
                                 col-id="wikLimit"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-right-aligned-cell"
                                 tabindex="-1"
@@ -227,11 +227,11 @@
                               >
                                 —
                               </div>
-                              <!-- …and 4 more like this (<div class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height">) -->
+                              <!-- …and 3 more like this (<div class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height">) -->
                             </div>
                             <div
                               role="row"
-                              comp-id="237"
+                              comp-id="231"
                               tabindex="0"
                               row-index="3"
                               class="ag-row-odd ag-row-no-focus ag-row ag-row-level-0 ag-row-position-absolute ag-row-last"
@@ -241,7 +241,7 @@
                             >
                               <div
                                 role="gridcell"
-                                comp-id="238"
+                                comp-id="232"
                                 col-id="drag"
                                 class="ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first"
                                 tabindex="-1"
@@ -265,7 +265,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="240"
+                                comp-id="234"
                                 col-id="color"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"
@@ -281,7 +281,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="241"
+                                comp-id="235"
                                 col-id="name"
                                 tabindex="-1"
                                 class="ag-cell ag-cell-not-inline-editing ag-cell-auto-height ag-cell-wrap-text bcn-bsl__lead"
@@ -296,7 +296,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="242"
+                                comp-id="236"
                                 col-id="short"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"
@@ -307,7 +307,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="243"
+                                comp-id="237"
                                 col-id="level"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"
@@ -318,7 +318,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="247"
+                                comp-id="241"
                                 col-id="wikLimit"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-right-aligned-cell"
                                 tabindex="-1"
@@ -327,7 +327,7 @@
                               >
                                 —
                               </div>
-                              <!-- …and 4 more like this (<div class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height">) -->
+                              <!-- …and 3 more like this (<div class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height">) -->
                             </div>
                           </div>
                         </div>

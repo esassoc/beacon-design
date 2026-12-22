@@ -833,7 +833,7 @@
                                 </div>
                               </div>
                             </div>
-                            <!-- …and 7 more like this (<div class="ag-header-cell ag-column-first ag-header-parent-hidden ag-header-cell-wrap-text ag-header-cell-auto-height ag-focus-managed">) -->
+                            <!-- …and 6 more like this (<div class="ag-header-cell ag-column-first ag-header-parent-hidden ag-header-cell-wrap-text ag-header-cell-auto-height ag-focus-managed">) -->
                           </div>
                         </div>
                       </div>
@@ -916,7 +916,7 @@
                           >
                             <div
                               role="row"
-                              comp-id="201"
+                              comp-id="198"
                               tabindex="0"
                               row-index="0"
                               class="ag-row-even ag-row-no-focus ag-row ag-row-level-0 ag-row-position-absolute ag-row-first"
@@ -926,7 +926,7 @@
                             >
                               <div
                                 role="gridcell"
-                                comp-id="202"
+                                comp-id="199"
                                 col-id="drag"
                                 class="ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-first"
                                 tabindex="-1"
@@ -950,7 +950,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="204"
+                                comp-id="201"
                                 col-id="color"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"
@@ -966,7 +966,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="205"
+                                comp-id="202"
                                 col-id="name"
                                 tabindex="-1"
                                 class="ag-cell ag-cell-not-inline-editing ag-cell-auto-height ag-cell-wrap-text bcn-bsl__lead"
@@ -981,7 +981,7 @@
                               </div>
                               <div
                                 role="gridcell"
-                                comp-id="206"
+                                comp-id="203"
                                 col-id="short"
                                 class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height"
                                 tabindex="-1"

@@ -215,7 +215,7 @@
                           </div>
                           <div
                             role="gridcell"
-                            comp-id="137"
+                            comp-id="138"
                             col-id="total"
                             class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-forecast-table__strong"
                             tabindex="-1"
@@ -260,7 +260,7 @@
                           </div>
                           <div
                             role="gridcell"
-                            comp-id="145"
+                            comp-id="146"
                             col-id="total"
                             class="ag-cell-value ag-cell ag-cell-not-inline-editing ag-cell-normal-height ag-column-last bcn-forecast-table__strong"
                             tabindex="-1"
@@ -290,7 +290,7 @@
                   </div>
                   <!--AG-FAKE-HORIZONTAL-SCROLL-->
                   <div
-                    class="ag-body-horizontal-scroll ag-scrollbar-scrolling ag-scrollbar-invisible"
+                    class="ag-body-horizontal-scroll ag-scrollbar-invisible"
                     aria-hidden="true"
                     style="bottom: 88px; height: 16px; max-height: 16px; min-height: 16px"
                   >
