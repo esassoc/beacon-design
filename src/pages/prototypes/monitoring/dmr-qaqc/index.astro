@@ -1,0 +1,15 @@
+---
+// Daily Monitoring Reports: the list a reviewer works from. Tue Aug 4 opens the record.
+import DmrQaqcLayout from '../../../../layouts/DmrQaqcLayout.astro';
+import BcnDmrReportsGrid from '../../../../components/bcn/BcnDmrReportsGrid.astro';
+---
+
+<!-- manifest:
+  layout: DmrQaqcLayout (AppShell > PageLayout)
+  sections:
+    - reports table -> bcn-dmr-reports-grid
+-->
+<DmrQaqcLayout title="Daily Monitoring Reports" trail={[{ label: 'Daily Monitoring Reports' }]}>
+  <span slot="utilities" class="bcn-dq-note">Fulcrum synced 6:12 AM</span>
+  <BcnDmrReportsGrid />
+</DmrQaqcLayout>

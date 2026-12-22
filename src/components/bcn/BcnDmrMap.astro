@@ -1,0 +1,17 @@
+---
+// <BcnDmrMap> — the record's base map with a pin per monitoring location and compliance
+// concern. A pin goes to its card.
+//
+// bcn-lego-checked: no esa- map component; checked Beacon (its map is a live Mapbox canvas,
+// which this fixture has no service for). bcn-dmr-map is the reusable home.
+import { PINS } from '../../lib/dmr-qaqc-map';
+import { withBase } from '../../lib/base';
+interface Props {
+  large?: boolean;
+}
+const { large = false } = Astro.props;
+---
+
+<div class:list={['bcn-dq-map', { 'bcn-dq-map-large': large }]} role="group" aria-label="Map" style={`background-image:url(${withBase('/images/dmr-qaqc/map.jpg')})`}>
+  {PINS.map((p) => <button type="button" class="bcn-dq-pin" data-pin={p.id} data-kind={p.kind} aria-label={p.title} title={p.title} style={`left:${p.left};top:${p.top}`} set:html={p.svg} />)}
+</div>

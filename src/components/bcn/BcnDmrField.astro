@@ -1,0 +1,138 @@
+---
+// <BcnDmrField> — one field of a record card: label, value, where it came from, and the
+// controls that change it in place (edit, compare Beacon with Fulcrum, photos for the report).
+//
+// bcn-lego-checked: bcn-key-value and bcn-field-section draw a label over a static value; this
+// row carries highlighter ink, a Beacon/Fulcrum choice group and an in-place editor built from
+// esa-textarea, esa-text-field, esa-checkbox and esa-button. Checked Beacon (none).
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnDmrBadge from './BcnDmrBadge.astro';
+import { photoById, type Field } from '../../data/dmr-qaqc';
+import { icon } from '../../lib/dmr-qaqc-icons';
+import { withBase } from '../../lib/base';
+
+interface Props {
+  field: Field;
+}
+const { field: f } = Astro.props;
+const photos = (f.photos ?? []).map(photoById);
+const ink = f.change;
+---
+
+<div class="bcn-dq-field" data-field={f.id} data-both={f.fulcrumValue ? '' : undefined}>
+  <div class="bcn-dq-field__label">
+    <span data-label>{f.label}</span>
+    {f.photos && <span class="bcn-dq-count" data-photo-count>{photos.length}</span>}
+  </div>
+  <div class="bcn-dq-field__body">
+    {
+      f.photos ? (
+        <div class="bcn-dq-photos">
+          {photos.map((p) => (
+            <figure class="bcn-dq-photo" data-photo={p.id} data-out={p.inReport ? undefined : ''}>
+              <img src={withBase(p.src)} alt={`${p.caption} ${p.time}`} width="132" height="88" />
+              <figcaption>
+                <div class="bcn-dq-photo__caption" data-caption>{p.caption}</div>
+                <div class="bcn-dq-photo__time" data-time>{p.time}</div>
+                <div class="bcn-dq-photo__check">
+                  <esa-checkbox size="sm" checked={p.inReport ? true : undefined} aria-label={`In Report, photo ${p.time}`} />
+                  <span class="bcn-dq-ink" data-check-label data-ink={p.inReport ? undefined : 'beacon'}>{p.inReport ? 'In Report' : 'Left Out'}</span>
+                </div>
+              </figcaption>
+            </figure>
+          ))}
+        </div>
+      ) : f.fulcrumValue ? (
+        <>
+          <div class="bcn-dq-field__row">
+            <div class="bcn-dq-choice" role="group" aria-label={f.label}>
+              <button type="button" class="bcn-dq-choice__item" data-pick="beacon" aria-pressed="false">
+                <Fragment set:html={icon('pencil-line', 13)} />
+                <span class="bcn-dq-steady" data-text="Beacon">Beacon</span>
+              </button>
+              <button type="button" class="bcn-dq-choice__item" data-pick="fulcrum" aria-pressed="false">
+                <Fragment set:html={icon('smartphone', 13)} />
+                <span class="bcn-dq-steady" data-text="Fulcrum">Fulcrum</span>
+              </button>
+              <button type="button" class="bcn-dq-choice__item" data-compare aria-pressed="false">
+                <Fragment set:html={icon('columns', 13)} />
+                <span class="bcn-dq-steady" data-text="Compare">Compare</span>
+              </button>
+            </div>
+            <BcnDmrBadge change="both" data-change-badge />
+          </div>
+          <div class="bcn-dq-value" data-value-wrap role="button" tabindex="0" aria-label={`Edit ${f.label}`}>
+            <span class="bcn-dq-ink" data-value data-ink={ink}>{f.value}</span>
+          </div>
+          <div class="bcn-dq-compare" role="radiogroup" aria-label={f.label} data-compare-box hidden>
+            <button type="button" class="bcn-dq-compare__row" role="radio" aria-checked="true" data-pick="beacon">
+              <span class="bcn-dq-compare__radio" aria-hidden="true" />
+              <span>
+                <span class="bcn-dq-compare__who">
+                  <Fragment set:html={icon('pencil-line', 13)} />
+                  <b>Beacon</b> <span data-compare-by="beacon">Darius M. Davis, Aug 5, 8:20 AM</span>
+                </span>
+                <span class="bcn-dq-ink" data-ink="both" data-compare-value="beacon">{f.value}</span>
+              </span>
+            </button>
+            <button type="button" class="bcn-dq-compare__row" role="radio" aria-checked="false" data-pick="fulcrum">
+              <span class="bcn-dq-compare__radio" aria-hidden="true" />
+              <span>
+                <span class="bcn-dq-compare__who">
+                  <Fragment set:html={icon('smartphone', 13)} />
+                  <b>Fulcrum</b> <span>Mitch Wayman, Aug 5, 2:40 PM</span>
+                </span>
+                <span class="bcn-dq-ink" data-ink="both" data-compare-value="fulcrum">{f.fulcrumValue}</span>
+              </span>
+            </button>
+          </div>
+        </>
+      ) : (
+        <div class="bcn-dq-field__row" data-tall={f.fulcrum === 'link' ? '' : undefined} data-view>
+          {f.tone ? (
+            <div class="bcn-dq-value" data-value-wrap>
+              <BcnDmrBadge label={f.value} tone={f.tone} data-value-badge />
+            </div>
+          ) : (
+            <div class="bcn-dq-value" data-value-wrap role={f.fulcrum ? undefined : 'button'} tabindex={f.fulcrum ? undefined : 0} aria-label={f.fulcrum ? undefined : `Edit ${f.label}`}>
+              <span class="bcn-dq-ink" data-value data-ink={ink}>{f.value}</span>
+            </div>
+          )}
+          {f.fulcrum === 'link' ? (
+            <div class="bcn-dq-choice">
+              <span class="bcn-dq-choice__item" data-locked>
+                <Fragment set:html={icon('lock', 13)} />
+                Fulcrum Only
+              </span>
+              <button type="button" class="bcn-dq-choice__item" data-brand aria-disabled="true">
+                <Fragment set:html={icon('external-link', 13)} />
+                Edit in Fulcrum
+              </button>
+            </div>
+          ) : f.fulcrum === 'lock' ? (
+            <BcnDmrBadge label="Fulcrum Only" tone="outline" glyph="lock" />
+          ) : (
+            <>
+              <BcnDmrBadge change="fulcrum" data-change-badge hidden={ink !== 'fulcrum'} />
+              <BcnDmrBadge change="beacon" data-change-badge hidden={ink !== 'beacon'} />
+            </>
+          )}
+        </div>
+      )
+    }
+    {
+      !f.fulcrum && !f.photos && (
+        <div class="bcn-dq-edit" data-edit hidden>
+          <esa-textarea size="sm" rows={3} auto-resize aria-label={f.label} data-edit-value />
+          <div class="bcn-dq-edit__label">Reason (optional)</div>
+          <esa-text-field size="sm" aria-label="Reason (optional)" data-edit-reason />
+          <div class="bcn-dq-edit__foot">
+            <span class="bcn-dq-note">Saves to Beacon only.</span>
+            <EsaButton size="sm" data-edit-save>Save in Beacon</EsaButton>
+            <EsaButton size="sm" variant="secondary" appearance="outline" data-edit-cancel>Cancel</EsaButton>
+          </div>
+        </div>
+      )
+    }
+  </div>
+</div>

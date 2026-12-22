@@ -1,0 +1,49 @@
+---
+// DmrQaqcLayout — the frame the three DMR QA/QC pages share: Beacon's shell with this
+// tenant's side nav, the breadcrumb trail, and the page title.
+import AppShell from './AppShell.astro';
+import PageLayout, { type Breadcrumb } from './PageLayout.astro';
+import { NAV_ITEMS, PROJECT, ROUTES } from '../data/dmr-qaqc';
+import { DQ_ICONS } from '../lib/dmr-qaqc-icons';
+import { withBase } from '../lib/base';
+import '../styles/bcn-dmr-qaqc.css';
+
+interface Props {
+  title: string;
+  /** Crumbs after the project name. */
+  trail: Breadcrumb[];
+}
+const { title, trail } = Astro.props;
+---
+
+<AppShell
+  title={`${title} | Beacon`}
+  tenantName="Grid Lines"
+  projectName="GridLiance West – Core…"
+  envLabel="Dev"
+  compassTopbar
+  showHelpBar={false}
+  activeNavId="dmr-qaqc"
+  expandedSections={['monitoring']}
+  hiddenSections={['setup-wizard']}
+  sectionOverrides={{
+    tracking: { icon: 'map-pinned', iconPaths: DQ_ICONS['map-pinned'] },
+    monitoring: { icon: 'radar', iconPaths: DQ_ICONS.radar },
+    reporting: { icon: 'files', iconPaths: DQ_ICONS.files },
+  }}
+  sectionItems={{
+    monitoring: NAV_ITEMS.map((i) => (i.id === 'dmr-qaqc' ? { ...i, href: withBase(ROUTES.index) } : { ...i })),
+  }}
+>
+  <PageLayout
+    title={title}
+    icon="map-pinned"
+    iconPaths={DQ_ICONS['map-pinned']}
+    iconColor="var(--color-background-brand)"
+    breadcrumbs={[{ label: PROJECT }, ...trail]}
+  >
+    <slot name="title-badge" slot="title-badge" />
+    <slot name="utilities" slot="utilities" />
+    <slot />
+  </PageLayout>
+</AppShell>

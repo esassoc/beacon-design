@@ -1,0 +1,113 @@
+---
+// <BcnDmrRecord> — a Fulcrum daily monitoring record under review: the filter and search bar,
+// the section list, and every card with its fields. Behavior lives in
+// src/lib/dmr-qaqc-record.ts, which also drives <BcnDmrRecordRail>.
+//
+// bcn-lego-checked: esa-card has no disclosure header with chevron, badges and a right-hand
+// meta; checked Beacon (its accordion has no badge row either). The controls inside are legos
+// (esa-switch-toggle, esa-text-field, esa-button) and bcn-dmr-* parts.
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnFilterBar from './BcnFilterBar.astro';
+import BcnDmrBadge from './BcnDmrBadge.astro';
+import BcnDmrField from './BcnDmrField.astro';
+import BcnDmrRecordRail from './BcnDmrRecordRail.astro';
+import BcnDmrToggle from './BcnDmrToggle.astro';
+import { CARDS, CHANGES, SECTIONS, type ChangeKind, type SectionId } from '../../data/dmr-qaqc';
+import { icon } from '../../lib/dmr-qaqc-icons';
+
+const bySection = (id: SectionId) => CARDS.filter((c) => c.section === id);
+const count = (kind: ChangeKind) => CHANGES.filter((c) => c.kind === kind).length;
+const SEARCH =
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>';
+---
+
+<section class="bcn-dq" data-dqr data-highlights="off" aria-label="Record">
+  <BcnFilterBar leadLabel="Show" singleBand>
+    <BcnDmrToggle
+      slot="lead"
+      label="Show"
+      data-dqr-filter
+      options={[
+        { value: 'all', label: 'All Data' },
+        { value: 'beacon', label: 'Changed in Beacon', count: count('beacon'), ink: 'beacon' },
+        { value: 'fulcrum', label: 'Changed in Fulcrum', count: count('fulcrum'), ink: 'fulcrum' },
+        { value: 'both', label: 'Changed in Both', count: count('both'), ink: 'both' },
+      ]}
+    />
+    <esa-switch-toggle slot="search" size="sm" label="Highlights" label-position="before" data-dqr-highlights></esa-switch-toggle>
+    <div slot="search" class="bcn-dq-search">
+      <Fragment set:html={SEARCH} />
+      <esa-text-field placeholder="Search this record…" size="sm" aria-label="Search this record" data-dqr-search></esa-text-field>
+      <span class="bcn-dq-search__nav" data-dqr-search-nav hidden>
+        <span class="bcn-dq-search__count" role="status" data-dqr-hits></span>
+        <button type="button" class="bcn-dq-icon" aria-label="Previous match" data-dqr-prev set:html={icon('chevron-up', 16)} />
+        <button type="button" class="bcn-dq-icon" aria-label="Next match" data-dqr-next set:html={icon('chevron-down', 16)} />
+        <button type="button" class="bcn-dq-icon" aria-label="Clear search" data-dqr-clear set:html={icon('x', 16)} />
+      </span>
+    </div>
+  </BcnFilterBar>
+
+  <div class="bcn-dq-record">
+    <nav class="bcn-dq-box bcn-dq-list bcn-dq-sticky" aria-label="Sections" data-dqr-list>
+      {
+        SECTIONS.map((s, i) => (
+          <button type="button" class="bcn-dq-list__item" data-goto={s.id} aria-current={i === 0 ? 'true' : undefined}>
+            <span class="bcn-dq-list__name">
+              <span class="bcn-dq-steady" data-text={s.title}>{s.title}</span>
+            </span>
+            <span class="bcn-dq-dots" data-dots />
+            <span class="bcn-dq-count" data-count>{bySection(s.id).length}</span>
+          </button>
+        ))
+      }
+    </nav>
+
+    <div>
+      {
+        SECTIONS.map((s) => (
+          <section class="bcn-dq-section" data-section={s.id} aria-label={s.title}>
+            <div class="bcn-dq-section__head">
+              <h2>{s.title}</h2>
+              <span class="bcn-dq-count" data-count>{bySection(s.id).length}</span>
+              <span class="bcn-dq-section__all bcn-dq-quiet">
+                <EsaButton size="sm" appearance="ghost" variant="secondary" data-all={s.id}>Expand All</EsaButton>
+              </span>
+            </div>
+            {bySection(s.id).map((c) => (
+              <article class="bcn-dq-box bcn-dq-card" data-card={c.id} data-open={c.open ? '' : undefined}>
+                <div class="bcn-dq-card__head">
+                  <button type="button" class="bcn-dq-card__toggle" aria-expanded={String(c.open)} aria-controls={`body-${c.id}`}>
+                    <Fragment set:html={icon('chevron-down', 16)} />
+                    <span class="bcn-dq-card__title" data-title>{c.title}</span>
+                  </button>
+                  {c.badge && <BcnDmrBadge label={c.badge} class="bcn-dq-closed-only" />}
+                  {c.fulcrumOnly && <BcnDmrBadge label="Fulcrum Only" tone="outline" glyph="lock" class="bcn-dq-closed-only" />}
+                  <span class="bcn-dq-card__meta">
+                    {c.status && <BcnDmrBadge label={c.status.label} tone={c.status.tone} class="bcn-dq-closed-only" />}
+                    {c.meta && <span class="bcn-dq-closed-only" data-meta>{c.meta}</span>}
+                  </span>
+                  <Fragment set:html={icon('ellipsis', 16)} />
+                </div>
+                <div id={`body-${c.id}`} data-body hidden={!c.open}>
+                  {c.fields.map((f) => <BcnDmrField field={f} />)}
+                </div>
+              </article>
+            ))}
+          </section>
+        ))
+      }
+      <p class="bcn-dq-empty" data-dqr-empty hidden>No matches</p>
+    </div>
+
+    <BcnDmrRecordRail />
+  </div>
+</section>
+
+<script>
+  import '@esa/ecology/esa-switch-toggle';
+  import '@esa/ecology/esa-text-field';
+  import '@esa/ecology/esa-textarea';
+  import '@esa/ecology/esa-checkbox';
+  import { mountRecord } from '../../lib/dmr-qaqc-record';
+  document.querySelectorAll<HTMLElement>('[data-dqr]').forEach(mountRecord);
+</script>

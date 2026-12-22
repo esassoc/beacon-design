@@ -1,0 +1,26 @@
+---
+// <BcnDmrBadge> — the 16px badge the DMR QA/QC pages use for a report status, and for where
+// a value came from (Changed in Beacon / Fulcrum / Both, Fulcrum Only), with its icon.
+//
+// bcn-lego-checked: esa-badge has no icon slot, no commitment tone and a bordered, taller box;
+// the approved screens draw a 16px badge with an 11px glyph whose fill follows the page's
+// Highlights switch. Checked Beacon (none). bcn-dmr-badge is the reusable home.
+import { CHANGE_LABEL, type ChangeKind, type Tone } from '../../data/dmr-qaqc';
+import { icon, type DqIcon } from '../../lib/dmr-qaqc-icons';
+
+interface Props {
+  label?: string;
+  tone?: Tone | 'outline';
+  change?: ChangeKind;
+  glyph?: DqIcon;
+  class?: string;
+  [attr: string]: unknown;
+}
+const { label, tone = 'neutral', change, glyph, class: cls, ...rest } = Astro.props;
+const GLYPH: Record<ChangeKind, DqIcon> = { beacon: 'pencil-line', fulcrum: 'smartphone', both: 'arrow-left-right' };
+const mark = glyph ?? (change ? GLYPH[change] : undefined);
+---
+
+<span class:list={['bcn-dq-badge', cls]} data-tone={change ? undefined : tone} data-change={change} {...rest}
+  >{mark && <Fragment set:html={icon(mark, 11)} />}<span data-badge-label>{label ?? (change && CHANGE_LABEL[change])}</span></span
+>

@@ -1,0 +1,168 @@
+---
+// <BcnDmrReport> — the report built from a reviewed record: outline, letter-size pages made of
+// blocks, and the actions, Comments and Versions rail. Behavior lives in
+// src/lib/dmr-qaqc-report.ts; the page markup comes from src/lib/dmr-qaqc-report-html.ts so
+// the server and the browser draw the same thing.
+//
+// bcn-lego-checked: no esa- document canvas, block toolbar or slash menu (esa-command-palette is
+// a modal; esa-dropdown-menu takes focus, which would drop the caret). Checked Beacon (its letter
+// editor is a TipTap field inside a form, not a paged document). bcn-dmr-report is the home.
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnDmrTabs from './BcnDmrTabs.astro';
+import { REPORT_COMMENT, REVIEWER, ROUTES, fieldById } from '../../data/dmr-qaqc';
+import { icon, type DqIcon } from '../../lib/dmr-qaqc-icons';
+import { initialState } from '../../lib/dmr-qaqc-store';
+import { BASE_BLOCKS, blockList, drawnHeight, pagesHtml, paginate, renderBlock, type BlockType } from '../../lib/dmr-qaqc-report-html';
+import { withBase } from '../../lib/base';
+
+const state = initialState();
+const atoms = blockList(state).flatMap((b) => renderBlock(b.id, b.type, { state, value: (id) => fieldById(id)?.value ?? '', commenting: false }));
+const pages = pagesHtml(atoms, paginate(atoms, drawnHeight));
+
+const counts: Record<string, number> = { activities: 2, photos: 7 };
+const MENU: { group: string; items: [BlockType, string, DqIcon, string?][] }[] = [
+  {
+    group: 'Blocks',
+    items: [
+      ['paragraph', 'Paragraph', 'paragraph'],
+      ['heading', 'Heading', 'h2', '##'],
+      ['bullets', 'Bullet List', 'bullets', '-'],
+      ['numbers', 'Numbered List', 'numbers', '1.'],
+      ['table', 'Table', 'table'],
+      ['fields', 'Field Table', 'fields'],
+      ['columns', 'Columns', 'columns'],
+      ['image', 'Image', 'image'],
+      ['gallery', 'Photo Gallery', 'gallery'],
+    ],
+  },
+  {
+    group: 'From This Record',
+    items: [
+      ['rec-general', 'General Information', 'record'],
+      ['rec-locations', 'Monitoring Locations', 'record'],
+      ['rec-concerns', 'Compliance Concerns', 'record'],
+      ['rec-activities', 'Construction Activities', 'record'],
+      ['rec-photos', 'Photos', 'record'],
+    ],
+  },
+];
+const TOOLS: [string, string, DqIcon][][] = [
+  [['list', 'Numbered List', 'numbers']],
+  [['up', 'Move Up', 'chevron-up'], ['down', 'Move Down', 'chevron-down']],
+  [['bold', 'Bold', 'bold'], ['italic', 'Italic', 'italic']],
+  [['more', 'More', 'ellipsis-vertical']],
+];
+---
+
+<section class="bcn-dq bcn-dq-report" data-dqd aria-label="Report">
+  <nav class="bcn-dq-box bcn-dq-sticky" aria-label="Outline">
+    <div class="bcn-dq-outline__head"><h2>Outline</h2><span class="bcn-dq-note">DMR template</span></div>
+    <div class="bcn-dq-outline">
+      {
+        Object.entries(BASE_BLOCKS).map(([id, label]) => (
+          <button type="button" class="bcn-dq-outline__item" data-outline={id}>
+            <span>{label}</span>
+            {counts[id] && <span class="bcn-dq-count" data-count>{counts[id]}</span>}
+          </button>
+        ))
+      }
+    </div>
+  </nav>
+
+  <div class="bcn-dq-doc" data-dqd-canvas>
+    <div class="bcn-dq-doc__pages" data-dqd-pages set:html={pages} />
+    <div class="bcn-dq-toolbar" role="toolbar" aria-label="Block" data-dqd-toolbar hidden>
+      {
+        TOOLS.map((g) => (
+          <div>
+            {g.map(([id, label, glyph]) => (
+              <button type="button" class="bcn-dq-icon" aria-label={label} title={label} data-tool={id} aria-disabled={id === 'more' ? 'true' : undefined} set:html={icon(glyph, 16)} />
+            ))}
+          </div>
+        ))
+      }
+    </div>
+    <div class="bcn-dq-menu" role="listbox" aria-label="Insert a block" data-dqd-menu hidden>
+      {
+        MENU.map((g) => (
+          <>
+            <div class="bcn-dq-menu__group" data-group={g.group}>{g.group}</div>
+            {g.items.map(([type, label, glyph, keys]) => (
+              <div class="bcn-dq-menu__item" role="option" aria-selected="false" data-type={type} data-label={label} data-in={g.group}>
+                <Fragment set:html={icon(glyph, 16)} />
+                <span>{label}</span>
+                {keys && <kbd>{keys}</kbd>}
+              </div>
+            ))}
+          </>
+        ))
+      }
+    </div>
+  </div>
+
+  <aside class="bcn-dq-rail" aria-label="Report actions">
+    <div class="bcn-dq-box bcn-dq-actions">
+      <div class="bcn-dq-block"><EsaButton data-dqd-final>Mark Final</EsaButton></div>
+      <div class="bcn-dq-block"><EsaButton appearance="outline" variant="secondary" data-dqd-pdf>Download PDF</EsaButton></div>
+      <div class="bcn-dq-block"><EsaButton appearance="outline" variant="secondary" href={withBase(ROUTES.record)}>Back to Record</EsaButton></div>
+      <div class="bcn-dq-note" data-dqd-qc hidden>QC complete <span data-dqd-qc-at>Aug 6, 9:02 AM</span> · {REVIEWER}</div>
+    </div>
+    <div class="bcn-dq-box">
+      <BcnDmrTabs id="report-tabs" label="Comments and Versions" closed data-dqd-tabs tabs={[{ label: 'Comments', count: 2 }, { label: 'Versions', count: 3 }]}>
+        <div slot="panel-0">
+          <div class="bcn-dq-entry bcn-dq-comment" data-comment-card="suggested">
+            <div>Suggested Edit · Construction Activities</div>
+            <div class="bcn-dq-comment__text"><s>DT </s><u>desert tortoise</u> surveys</div>
+            <div class="bcn-dq-entry__by">{REVIEWER} · Aug 6, 9:20 AM</div>
+            <div class="bcn-dq-entry__pair bcn-dq-block">
+              <EsaButton appearance="outline" variant="secondary" data-comment="reject">Reject</EsaButton>
+              <EsaButton appearance="outline" variant="secondary" data-comment="accept">Accept</EsaButton>
+            </div>
+          </div>
+          <div class="bcn-dq-entry bcn-dq-comment" data-comment-card="photo">
+            <div>{REPORT_COMMENT.title}</div>
+            <div class="bcn-dq-comment__text">{REPORT_COMMENT.text}</div>
+            <div class="bcn-dq-entry__by">{REPORT_COMMENT.by}</div>
+            <div class="bcn-dq-comment__text" data-replies></div>
+            <div class="bcn-dq-comment__reply" data-reply hidden>
+              <esa-textarea size="sm" rows={2} auto-resize aria-label="Reply"></esa-textarea>
+              <div class="bcn-dq-entry__pair bcn-dq-block">
+                <EsaButton data-comment="send">Reply</EsaButton>
+                <EsaButton appearance="outline" variant="secondary" data-comment="cancel">Cancel</EsaButton>
+              </div>
+            </div>
+            <div class="bcn-dq-entry__pair bcn-dq-block" data-comment-actions>
+              <EsaButton appearance="outline" variant="secondary" data-comment="reply">Reply</EsaButton>
+              <EsaButton appearance="outline" variant="secondary" data-comment="resolve">Resolve</EsaButton>
+            </div>
+          </div>
+          <div class="bcn-dq-entry bcn-dq-note" data-no-comments hidden>No open comments</div>
+        </div>
+        <div slot="panel-1">
+          <div class="bcn-dq-entry bcn-dq-comment">
+            <div>Current Version</div>
+            <div class="bcn-dq-entry__by">{REVIEWER} · Aug 6, 9:24 AM</div>
+          </div>
+          <div class="bcn-dq-entry bcn-dq-comment" data-selected data-version-qc hidden>
+            <div>QC Complete</div>
+            <div class="bcn-dq-entry__by">{REVIEWER} · Aug 6, 9:02 AM</div>
+            <div class="bcn-dq-entry__pair bcn-dq-block">
+              <EsaButton appearance="outline" variant="secondary" aria-disabled="true">Compare</EsaButton>
+              <EsaButton appearance="outline" variant="secondary" aria-disabled="true">Restore</EsaButton>
+            </div>
+          </div>
+          <div class="bcn-dq-entry bcn-dq-comment">
+            <div>Created From Record</div>
+            <div class="bcn-dq-entry__by">{REVIEWER} · Aug 6, 8:58 AM</div>
+          </div>
+        </div>
+      </BcnDmrTabs>
+    </div>
+  </aside>
+</section>
+
+<script>
+  import '@esa/ecology/esa-textarea';
+  import { mountReport } from '../../lib/dmr-qaqc-report';
+  document.querySelectorAll<HTMLElement>('[data-dqd]').forEach(mountReport);
+</script>

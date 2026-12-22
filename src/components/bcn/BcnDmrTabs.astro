@@ -1,0 +1,61 @@
+---
+// <BcnDmrTabs> — underline tabs whose labels carry a count chip. Panels are the slots
+// `panel-0`, `panel-1`, …. `closed` starts with no tab open; picking the open tab again
+// closes it. Fires `dq-tab` with the index (-1 when closed).
+//
+// bcn-lego-checked: esa-tab-layout always has an open tab and draws its count as a filled pill
+// inside a shadow root. The approved screens use a bordered count and a set of tabs that starts
+// closed. Checked Beacon (ui-tabs: same limits). bcn-dmr-tabs is the reusable home.
+interface Props {
+  tabs: { label: string; count?: number }[];
+  label: string;
+  closed?: boolean;
+  id: string;
+  [attr: string]: unknown;
+}
+const { tabs, label, closed = false, id, ...rest } = Astro.props;
+---
+
+<div data-dq-tabs data-closable={closed ? '' : undefined} {...rest}>
+  <div class="bcn-dq-tabs" role="tablist" aria-label={label} data-closed={closed ? '' : undefined}>
+    {
+      tabs.map((t, i) => (
+        <button type="button" class="bcn-dq-tabs__tab" role="tab" id={`${id}-tab-${i}`} aria-controls={`${id}-panel-${i}`} aria-selected={String(!closed && i === 0)} tabindex={i === 0 ? 0 : -1}>
+          <span class="bcn-dq-steady" data-text={t.label}>{t.label}</span>
+          {t.count != null && <span class="bcn-dq-count" data-count>{t.count}</span>}
+        </button>
+      ))
+    }
+  </div>
+  <div role="tabpanel" id={`${id}-panel-0`} aria-labelledby={`${id}-tab-0`} data-panel hidden={closed}><slot name="panel-0" /></div>
+  <div role="tabpanel" id={`${id}-panel-1`} aria-labelledby={`${id}-tab-1`} data-panel hidden><slot name="panel-1" /></div>
+  {tabs.length > 2 && <div role="tabpanel" id={`${id}-panel-2`} aria-labelledby={`${id}-tab-2`} data-panel hidden><slot name="panel-2" /></div>}
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-dq-tabs]').forEach((root) => {
+    const list = root.querySelector<HTMLElement>('[role="tablist"]')!;
+    const tabs = [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>(':scope > [data-panel]')];
+    const open = (index: number) => {
+      tabs.forEach((t, i) => {
+        t.setAttribute('aria-selected', String(i === index));
+        t.tabIndex = i === Math.max(index, 0) ? 0 : -1;
+      });
+      panels.forEach((p, i) => (p.hidden = i !== index));
+      list.toggleAttribute('data-closed', index < 0);
+      root.dispatchEvent(new CustomEvent('dq-tab', { detail: { index } }));
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => open('closable' in root.dataset && t.getAttribute('aria-selected') === 'true' ? -1 : i));
+      t.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        const next = (i + step + tabs.length) % tabs.length;
+        tabs[next].focus();
+        open(next);
+      });
+    });
+    root.addEventListener('dq-open-tab', (e) => open((e as CustomEvent<number>).detail));
+  });
+</script>

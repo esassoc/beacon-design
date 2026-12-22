@@ -1,0 +1,83 @@
+---
+// <BcnDmrRecordRail> — the record's right column: actions, General Information, Map, then
+// Changes, Comments and Activity. Driven by src/lib/dmr-qaqc-record.ts.
+//
+// bcn-lego-checked: composes esa-button, esa-dialog and bcn-dmr-* parts; the stacked
+// label-over-value list has no esa- equivalent and bcn-key-value lays its pairs side by side.
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnDmrBadge from './BcnDmrBadge.astro';
+import BcnDmrMap from './BcnDmrMap.astro';
+import BcnDmrTabs from './BcnDmrTabs.astro';
+import { CARDS, CHANGES, GENERAL, REPORT_COMMENT, ROUTES } from '../../data/dmr-qaqc';
+import { icon } from '../../lib/dmr-qaqc-icons';
+import { withBase } from '../../lib/base';
+
+const locations = CARDS.filter((c) => c.section === 'locations').length;
+const concerns = CARDS.filter((c) => c.section === 'concerns').length;
+const mapCount = `${locations} locations · ${concerns} concerns`;
+---
+
+<aside class="bcn-dq-rail" data-dqr-rail aria-label="Record details">
+  <div class="bcn-dq-box bcn-dq-actions">
+    <div class="bcn-dq-actions__nav">
+      <button type="button" class="bcn-dq-icon" aria-label="Previous record" aria-disabled="true" set:html={icon('chevron-left', 16)} />
+      <span>Record 4 of 30</span>
+      <button type="button" class="bcn-dq-icon" aria-label="Next record" aria-disabled="true" set:html={icon('chevron-right', 16)} />
+    </div>
+    <div class="bcn-dq-block"><EsaButton data-dqr-complete data-href={withBase(ROUTES.report)}>Mark QC Complete</EsaButton></div>
+    <div class="bcn-dq-block"><EsaButton appearance="outline" data-dqr-review>Run AI Review</EsaButton></div>
+    <div class="bcn-dq-block"><EsaButton appearance="outline" variant="secondary" href={withBase(ROUTES.report)}>Preview Report</EsaButton></div>
+    <div class="bcn-dq-block"><EsaButton appearance="outline" variant="secondary" aria-disabled="true">Open in Fulcrum</EsaButton></div>
+    <div class="bcn-dq-note">Fulcrum synced Aug 6, 6:12 AM</div>
+  </div>
+
+  <section class="bcn-dq-box" data-general aria-label="General Information">
+    <div class="bcn-dq-rail__head"><h2 data-title>General Information</h2></div>
+    {
+      GENERAL.map((f) => (
+        <div class="bcn-dq-info" data-field={f.id}>
+          <div class="bcn-dq-info__label" data-label>{f.label}</div>
+          <BcnDmrBadge change="beacon" data-change-badge hidden={f.change !== 'beacon'} />
+          <div class="bcn-dq-value" data-value-wrap>
+            <span class="bcn-dq-ink" data-value data-ink={f.change}>{f.value || '—'}</span>
+          </div>
+          {f.fulcrumValue && <div class="bcn-dq-info__fulcrum">Fulcrum: {f.fulcrumValue}</div>}
+        </div>
+      ))
+    }
+  </section>
+
+  <section class="bcn-dq-box" data-map-card aria-label="Map">
+    <div class="bcn-dq-rail__head">
+      <h2>Map</h2>
+      <span class="bcn-dq-note" data-map-count>{mapCount}</span>
+      <button type="button" class="bcn-dq-link" data-dqr-expand>Expand</button>
+    </div>
+    <BcnDmrMap />
+    <div class="bcn-dq-map__legend"><span>Monitoring Location</span><span>Compliance Concern</span></div>
+  </section>
+
+  <section class="bcn-dq-box" aria-label="Changes, Comments and Activity">
+    <BcnDmrTabs id="record-tabs" label="Record history" data-dqr-tabs tabs={[{ label: 'Changes', count: CHANGES.length }, { label: 'Comments', count: 1 }, { label: 'Activity' }]}>
+      <div slot="panel-0" data-changes></div>
+      <div slot="panel-1">
+        <div class="bcn-dq-entry">
+          <div>{REPORT_COMMENT.title}</div>
+          <div>{REPORT_COMMENT.text}</div>
+          <div class="bcn-dq-entry__by" style="margin-top:4px">{REPORT_COMMENT.by}</div>
+        </div>
+      </div>
+      <div slot="panel-2" data-activity></div>
+    </BcnDmrTabs>
+  </section>
+
+  <esa-dialog heading="Map" size="xl" show-close-button data-dqr-map-dialog>
+    <BcnDmrMap large />
+  </esa-dialog>
+
+  {(['beacon', 'fulcrum', 'both'] as const).map((k) => <template data-badge={k}><BcnDmrBadge change={k} /></template>)}
+</aside>
+
+<script>
+  import '@esa/ecology/esa-dialog';
+</script>

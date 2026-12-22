@@ -1,0 +1,109 @@
+---
+// <BcnDmrAiReview> — the AI Review panel: a short pass over the record's sections, then the
+// suggestions to approve, edit or dismiss, and the instructions the next run reads. Opens on
+// the document event `dq-ai-open`. Approved changes go through the shared store to Beacon.
+//
+// bcn-lego-checked: the panel is esa-side-dialog with esa-button and esa-textarea inside; the
+// Current / Suggested pair and the progress rings have no esa- part (esa-loading-spinner has no
+// waiting or done state). Checked Beacon (none).
+import EsaButton from '@esa/ecology/esa-button.astro';
+import BcnDmrBadge from './BcnDmrBadge.astro';
+import BcnDmrTabs from './BcnDmrTabs.astro';
+import BcnDmrToggle from './BcnDmrToggle.astro';
+import { INSPECTOR, INSTRUCTIONS, RECORD_DATE, SUGGESTIONS, SUGGESTION_KIND, type SuggestionKind } from '../../data/dmr-qaqc';
+import { icon } from '../../lib/dmr-qaqc-icons';
+
+const STEPS = ['General Information', 'Monitoring Locations', 'Compliance Concerns', 'Construction Activities'];
+const kinds = Object.entries(SUGGESTION_KIND) as [SuggestionKind, string][];
+---
+
+<esa-side-dialog position="right" show-close-button="false" class="bcn-dq-panel" data-dqa>
+  <span slot="header" class="bcn-dq-hidden">AI Review</span>
+  <div class="bcn-dq-panel__in">
+    <header class="bcn-dq-panel__head">
+      <h2>AI Review</h2>
+      <div class="bcn-dq-panel__sub">
+        {INSPECTOR} · {RECORD_DATE} · Instructions: GridLiance DMR<span data-dqa-last hidden> · Last run Aug 6, 9:00 AM</span>
+      </div>
+      <button type="button" class="bcn-dq-icon bcn-dq-panel__close" aria-label="Close" data-dqa-close set:html={icon('x', 20)} />
+    </header>
+    <BcnDmrTabs id="ai-tabs" label="AI Review" data-dqa-tabs tabs={[{ label: 'Suggestions', count: SUGGESTIONS.length }, { label: 'Instructions' }]}>
+      <div slot="panel-0" class="bcn-dq-panel__pane">
+        <div class="bcn-dq-panel__tools" data-dqa-tools hidden>
+          <BcnDmrToggle
+            label="Suggestions"
+            data-dqa-filter
+            options={[
+              { value: 'all', label: 'All', count: SUGGESTIONS.length },
+              ...kinds.map(([value, label]) => ({ value, label, count: SUGGESTIONS.filter((s) => s.kind === value).length })),
+            ]}
+          />
+          <EsaButton size="sm" variant="secondary" appearance="outline" data-dqa-all="dismiss">Dismiss All</EsaButton>
+          <EsaButton size="sm" data-dqa-all="approve">Approve All</EsaButton>
+        </div>
+        <div class="bcn-dq-panel__scroll">
+          <div class="bcn-dq-box bcn-dq-review" role="status" data-dqa-run>
+            <h3>Reviewing Record</h3>
+            {STEPS.map((s) => <div class="bcn-dq-review__row" data-step="wait"><span class="bcn-dq-ring" />{s}</div>)}
+          </div>
+          <div class="bcn-dq-suggestions" data-dqa-list hidden>
+            {
+              SUGGESTIONS.map((s) => (
+                <article class="bcn-dq-box bcn-dq-suggestion" data-suggestion={s.id} data-kind={s.kind}>
+                  <div class="bcn-dq-suggestion__head">
+                    <span>{s.place}</span>
+                    <BcnDmrBadge label={SUGGESTION_KIND[s.kind]} tone="outline" />
+                    <BcnDmrBadge label="Dismissed" data-state="dismissed" hidden />
+                    <BcnDmrBadge label="Approved" tone="success" data-state="approved" hidden />
+                  </div>
+                  <div class="bcn-dq-suggestion__line" data-line hidden />
+                  <div data-full>
+                    <div class="bcn-dq-suggestion__pair">
+                      <div class="bcn-dq-suggestion__side"><h4>Current</h4><div data-current-text /></div>
+                      <div class="bcn-dq-suggestion__side" data-side="new">
+                        <h4>Suggested</h4>
+                        <div data-suggested-text />
+                        <esa-textarea size="sm" rows={3} auto-resize aria-label="Suggested" data-suggested-edit hidden />
+                      </div>
+                    </div>
+                    <div class="bcn-dq-suggestion__foot">
+                      <span class="bcn-dq-note">Instruction: {s.instruction}</span>
+                      <EsaButton size="sm" variant="secondary" appearance="ghost" data-act="dismiss">Dismiss</EsaButton>
+                      <EsaButton size="sm" variant="secondary" appearance="outline" data-act="edit">Edit</EsaButton>
+                      <EsaButton size="sm" data-act="approve">Approve</EsaButton>
+                    </div>
+                  </div>
+                </article>
+              ))
+            }
+          </div>
+        </div>
+        <footer class="bcn-dq-panel__foot" data-dqa-foot hidden>Approved changes save to Beacon only.</footer>
+      </div>
+      <div slot="panel-1" class="bcn-dq-panel__pane">
+        <div class="bcn-dq-instructions">
+          <div class="bcn-dq-instructions__head">
+            <div>
+              <h3>Review Instructions</h3>
+              <div class="bcn-dq-note">GridLiance West · Daily Monitoring Reports · Edited by Darius M. Davis, Dec 18</div>
+            </div>
+            <span class="bcn-dq-instructions__set">GridLiance DMR</span>
+          </div>
+          <div class="bcn-dq-instructions__editor" contenteditable="plaintext-only" role="textbox" aria-multiline="true" aria-label="Review Instructions" spellcheck="false" data-dqa-instructions>{INSTRUCTIONS}</div>
+          <div class="bcn-dq-instructions__foot">
+            <span class="bcn-dq-note">Applies to the next run.</span>
+            <EsaButton size="sm" variant="secondary" appearance="outline" data-dqa-cancel>Cancel</EsaButton>
+            <EsaButton size="sm" data-dqa-save>Save and Run Review</EsaButton>
+          </div>
+        </div>
+      </div>
+    </BcnDmrTabs>
+  </div>
+</esa-side-dialog>
+
+<script>
+  import '@esa/ecology/esa-side-dialog';
+  import '@esa/ecology/esa-textarea';
+  import { mountAiReview } from '../../lib/dmr-qaqc-ai-review';
+  document.querySelectorAll<HTMLElement>('[data-dqa]').forEach(mountAiReview);
+</script>

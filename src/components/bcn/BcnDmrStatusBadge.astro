@@ -1,0 +1,26 @@
+---
+// <BcnDmrStatusBadge> — the QA/QC status beside a report's title. Follows the shared store,
+// so Mark QC Complete and Mark Final show on every page.
+import BcnDmrBadge from './BcnDmrBadge.astro';
+import { QC_STATUS, type QcStatus } from '../../data/dmr-qaqc';
+interface Props {
+  status: QcStatus;
+}
+const s = QC_STATUS[Astro.props.status];
+---
+
+<BcnDmrBadge label={s.label} tone={s.tone} data-dq-status />
+
+<script>
+  import { QC_STATUS } from '../../data/dmr-qaqc';
+  import { dmrQc } from '../../lib/dmr-qaqc-store';
+  const paint = () => {
+    const s = QC_STATUS[dmrQc.state.status];
+    document.querySelectorAll<HTMLElement>('[data-dq-status]').forEach((el) => {
+      el.dataset.tone = s.tone;
+      el.querySelector('[data-badge-label]')!.textContent = s.label;
+    });
+  };
+  dmrQc.addEventListener('change', paint);
+  paint();
+</script>

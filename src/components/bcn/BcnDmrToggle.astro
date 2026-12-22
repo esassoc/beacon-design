@@ -1,0 +1,58 @@
+---
+// <BcnDmrToggle> — a single-choice toggle whose options can carry a count, tinted with the
+// change color when Highlights is on. Fires `dq-pick` with the option's value.
+//
+// bcn-lego-checked: esa-button-toggle draws a label and an icon only, inside a shadow root, so
+// it cannot show a count or tint one. Checked Beacon (ui-button-toggle: same). bcn-dmr-toggle
+// is the reusable home; it keeps the lego's radiogroup roles and arrow keys.
+import type { ChangeKind } from '../../data/dmr-qaqc';
+
+export interface ToggleOption {
+  value: string;
+  label: string;
+  count?: number;
+  ink?: ChangeKind;
+}
+interface Props {
+  options: ToggleOption[];
+  label: string;
+  value?: string;
+  [attr: string]: unknown;
+}
+const { options, label, value = options[0].value, ...rest } = Astro.props;
+---
+
+<div class="bcn-dq-toggle" role="radiogroup" aria-label={label} data-dq-toggle {...rest}>
+  {
+    options.map((o) => (
+      <button type="button" class="bcn-dq-toggle__item" role="radio" aria-checked={String(o.value === value)} tabindex={o.value === value ? 0 : -1} data-value={o.value}>
+        <span class="bcn-dq-steady" data-text={o.label}>{o.label}</span>
+        {o.count != null && <span class="bcn-dq-count" data-ink={o.ink} data-count>{o.count}</span>}
+      </button>
+    ))
+  }
+</div>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-dq-toggle]').forEach((group) => {
+    const items = [...group.querySelectorAll<HTMLButtonElement>('[role="radio"]')];
+    const pick = (item: HTMLButtonElement) => {
+      for (const i of items) {
+        i.setAttribute('aria-checked', String(i === item));
+        i.tabIndex = i === item ? 0 : -1;
+      }
+      group.dispatchEvent(new CustomEvent('dq-pick', { detail: { value: item.dataset.value }, bubbles: true }));
+    };
+    items.forEach((item, n) => {
+      item.addEventListener('click', () => pick(item));
+      item.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' || e.key === 'ArrowDown' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 0;
+        if (!step) return;
+        e.preventDefault();
+        const next = items[(n + step + items.length) % items.length];
+        next.focus();
+        pick(next);
+      });
+    });
+  });
+</script>

@@ -56,8 +56,10 @@ interface Props {
   /** Every control on both bands lands on the facets' 32px — pivots, search, sort —
    *  so the two bands read as one set. Off by default; existing bars keep their sizes. */
   compact?: boolean;
+  /** One band only: a bar whose lead and search are the whole of it. */
+  singleBand?: boolean;
 }
-const { leadLabel, scopeLabel, sortLabel, filtersLabel = 'Filters', searchPlacement = 'top', compact = false } = Astro.props;
+const { leadLabel, scopeLabel, sortLabel, filtersLabel = 'Filters', searchPlacement = 'top', compact = false, singleBand = false } = Astro.props;
 
 const hasLead = Astro.slots.has('lead');
 const hasScope = Astro.slots.has('scope');
@@ -94,6 +96,7 @@ const hasActions = Astro.slots.has('actions');
     )
   }
 
+  {!singleBand && (
   <div class="bcn-filterbar__bottom">
     {/* Passing filtersLabel="" drops the label entirely — a bar whose facets are each
         labelled already has nothing for a leading "Filters" to add. */}
@@ -122,6 +125,7 @@ const hasActions = Astro.slots.has('actions');
       )
     }
   </div>
+  )}
 </div>
 
 <style>

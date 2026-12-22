@@ -1,0 +1,164 @@
+---
+// <BcnDmrReportsGrid> — the Daily Monitoring Reports table: status toggle, search, three
+// filters and Beacon's AG Grid. The report with a record behind it takes its status and
+// edit counts from the shared store, so it follows what happens on the record page.
+//
+// bcn-lego-checked: Beacon's lists are AG Grid through src/lib/beacon-grid.ts; the bar is
+// bcn-filter-bar with esa-text-field, esa-filter-dropdown and esa-filter-clear-button.
+// What is left here is grid-host geometry and the cells AG Grid draws outside Astro's scope.
+import FilterClearButton from '@esa/ecology/esa-filter-clear-button.astro';
+import BcnFilterBar from './BcnFilterBar.astro';
+import BcnDmrBadge from './BcnDmrBadge.astro';
+import BcnDmrToggle from './BcnDmrToggle.astro';
+import { QC_STATUS, RECORD_ID, REPORTS, ROUTES, type QcStatus } from '../../data/dmr-qaqc';
+import { icon } from '../../lib/dmr-qaqc-icons';
+import { withBase } from '../../lib/base';
+
+const statuses = Object.entries(QC_STATUS) as [QcStatus, (typeof QC_STATUS)[QcStatus]][];
+---
+
+<section class="bcn-dq bcn-dq-index" data-dqi aria-label="Daily Monitoring Reports">
+  <BcnFilterBar leadLabel="Status" filtersLabel="Filters">
+    <BcnDmrToggle slot="lead" label="Status" data-dqi-status options={[{ value: 'all', label: 'All' }, ...statuses.map(([value, s]) => ({ value, label: s.label }))]} />
+    <div slot="search" class="bcn-dq-search">
+      <Fragment set:html={'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 21-4.34-4.34"/><circle cx="11" cy="11" r="8"/></svg>'} />
+      <esa-text-field placeholder="Search reports…" size="sm" data-dqi-search aria-label="Search reports"></esa-text-field>
+      <span class="bcn-dq-search__nav" data-dqi-search-clear hidden>
+        <button type="button" class="bcn-dq-icon" aria-label="Clear search" set:html={icon('x', 16)} />
+      </span>
+    </div>
+    <esa-filter-dropdown label="Date" multiple size="sm" data-dqi-facet="dateLabel"></esa-filter-dropdown>
+    <esa-filter-dropdown label="Inspector" multiple size="sm" data-dqi-facet="inspector"></esa-filter-dropdown>
+    <esa-filter-dropdown label="Work Location" multiple size="sm" data-dqi-facet="workLocation"></esa-filter-dropdown>
+    <span slot="actions" data-dqi-clear-filters><FilterClearButton /></span>
+  </BcnFilterBar>
+
+  <div class="bcn-dq-index__host" data-dqi-host></div>
+
+  <script type="application/json" data-dqi-data set:html={JSON.stringify({ rows: REPORTS, recordId: RECORD_ID, href: withBase(ROUTES.record) })}></script>
+  {statuses.map(([id, s]) => <template data-dqi-tpl={id}><BcnDmrBadge label={s.label} tone={s.tone} /></template>)}
+</section>
+
+<script>
+  import type { ColDef, GridOptions, ICellRendererParams } from 'ag-grid-community';
+  import { beaconTheme, mountBeaconGrid } from '../../lib/beacon-grid';
+  import { dmrQc } from '../../lib/dmr-qaqc-store';
+  import { QC_STATUS, type ReportRow } from '../../data/dmr-qaqc';
+  import '@esa/ecology/esa-text-field';
+  import '@esa/ecology/esa-filter-dropdown';
+
+  type Row = ReportRow & { statusLabel: string };
+  type Facet = 'dateLabel' | 'inspector' | 'workLocation';
+  type FilterEl = HTMLElement & { options: { value: string; label: string }[]; _selected: string[] };
+
+  // The approved Figma variables; AG Grid resolves theme params before CSS tokens apply.
+  const theme = beaconTheme.withParams({
+    foregroundColor: '#2d2f30',
+    headerBackgroundColor: '#006a76',
+    backgroundColor: '#fcfdfd',
+    oddRowBackgroundColor: '#fcfdfd',
+    rowHoverColor: '#eff1f1',
+    borderColor: '#bdc1c2',
+    wrapperBorder: '1px solid #bdc1c2',
+    wrapperBorderRadius: '6px',
+    headerColumnBorder: '1px solid rgba(255, 255, 255, 0.25)',
+    headerColumnBorderHeight: '100%',
+    headerColumnResizeHandleColor: 'transparent',
+    rowBorder: '1px solid #ced2d2',
+    headerHeight: 48,
+    rowHeight: 45,
+  });
+
+  for (const mount of document.querySelectorAll<HTMLElement>('[data-dqi]')) {
+    const { rows: seed, recordId, href } = JSON.parse(mount.querySelector('[data-dqi-data]')!.textContent || '{}') as {
+      rows: ReportRow[];
+      recordId: string;
+      href: string;
+    };
+    const live = (): Row[] =>
+      seed.map((r) => {
+        const row =
+          r.id === recordId ? { ...r, status: dmrQc.state.status, beaconEdits: dmrQc.beaconEdits, changedInBoth: dmrQc.changedInBoth } : r;
+        return { ...row, statusLabel: QC_STATUS[row.status].label };
+      });
+
+    let status = 'all';
+    const picked: Record<Facet, string[]> = { dateLabel: [], inspector: [], workLocation: [] };
+    const facets = [...mount.querySelectorAll<FilterEl>('[data-dqi-facet]')];
+    for (const el of facets) {
+      const key = el.dataset.dqiFacet as Facet;
+      el.options = [...new Set(seed.map((r) => r[key]))].map((v) => ({ value: v, label: v }));
+      el.addEventListener('selection-change', (e) => {
+        picked[key] = ((e as CustomEvent).detail?.value as string[]) ?? [];
+        handle?.api.onFilterChanged();
+      });
+    }
+
+    const dateCell = (p: ICellRendererParams<Row>) => {
+      const a = document.createElement('a');
+      a.className = 'bcn-dq-index__link';
+      a.textContent = String(p.value ?? '');
+      if (p.data?.id === recordId) a.href = href;
+      return a;
+    };
+    const statusCell = (p: ICellRendererParams<Row>) =>
+      mount.querySelector<HTMLTemplateElement>(`[data-dqi-tpl="${p.data?.status}"]`)!.content.firstElementChild!.cloneNode(true) as HTMLElement;
+    const count = (p: { value: unknown }) => (p.value ? String(p.value) : '—');
+
+    const columnDefs: ColDef<Row>[] = [
+      {
+        field: 'dateLabel',
+        headerName: 'Date',
+        flex: 151,
+        cellRenderer: dateCell,
+        comparator: (_a, _b, a, b) => (a.data?.date ?? '').localeCompare(b.data?.date ?? ''),
+      },
+      { field: 'inspector', headerName: 'Inspector', flex: 188 },
+      { field: 'workLocation', headerName: 'Work Location', flex: 201 },
+      { field: 'statusLabel', headerName: 'Status', flex: 163, cellRenderer: statusCell, cellClass: 'bcn-dq-index__chip' },
+      { field: 'activities', headerName: 'Activities', flex: 151 },
+      { field: 'photos', headerName: 'Photos', flex: 138 },
+      { field: 'beaconEdits', headerName: 'Beacon Edits', flex: 176, valueFormatter: count },
+      { field: 'changedInBoth', headerName: 'Changed in Both', flex: 206, valueFormatter: count },
+    ];
+
+    const gridOptions: GridOptions<Row> = {
+      theme,
+      rowData: live(),
+      columnDefs,
+      getRowId: (p) => p.data.id,
+      domLayout: 'autoHeight',
+      suppressCellFocus: false,
+      defaultColDef: { sortable: true, resizable: true, filter: true, suppressHeaderMenuButton: true, minWidth: 110 },
+      rowClassRules: { 'bcn-dq-index__open': (p) => p.data?.id === recordId },
+      isExternalFilterPresent: () => true,
+      doesExternalFilterPass: ({ data }) =>
+        !data ||
+        ((status === 'all' || data.status === status) &&
+          (Object.keys(picked) as Facet[]).every((k) => !picked[k].length || picked[k].includes(data[k]))),
+      onRowClicked: (e) => {
+        if (e.data?.id !== recordId || (e.event?.target as HTMLElement | null)?.closest('a')) return;
+        window.location.href = href;
+      },
+    };
+    const handle = mountBeaconGrid<Row>({ mount, prefix: 'dqi', gridOptions, csvName: 'daily-monitoring-reports.csv', totalRows: () => seed.length });
+
+    mount.querySelector('[data-dqi-status]')?.addEventListener('dq-pick', (e) => {
+      status = (e as CustomEvent<{ value: string }>).detail.value;
+      handle?.api.onFilterChanged();
+    });
+    mount.querySelector('[data-dqi-clear-filters]')?.addEventListener('click', () => {
+      for (const k of Object.keys(picked) as Facet[]) picked[k] = [];
+      for (const el of facets) el._selected = [];
+      handle?.api.onFilterChanged();
+    });
+    dmrQc.addEventListener('change', () => handle?.api.setGridOption('rowData', live()));
+  }
+</script>
+
+<style>
+  .bcn-dq-index { display: grid; gap: 16px; margin-top: 4px; }
+  .bcn-dq-index :global(.bcn-dq-index__open) { cursor: pointer; }
+  .bcn-dq-index :global(.bcn-dq-index__link) { color: var(--bcn-dq-brand-text); font-weight: 500; text-decoration: underline; text-underline-offset: 2px; }
+  .bcn-dq-index :global(.ag-cell.bcn-dq-index__chip) { display: flex; align-items: center; }
+</style>

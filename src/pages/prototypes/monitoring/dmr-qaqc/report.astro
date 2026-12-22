@@ -1,0 +1,25 @@
+---
+// The report for Tue Aug 4, 2026, built from the reviewed record.
+import DmrQaqcLayout from '../../../../layouts/DmrQaqcLayout.astro';
+import BcnDmrReport from '../../../../components/bcn/BcnDmrReport.astro';
+import BcnDmrStatusBadge from '../../../../components/bcn/BcnDmrStatusBadge.astro';
+import { INSPECTOR, RECORD_DATE, ROUTES } from '../../../../data/dmr-qaqc';
+import { withBase } from '../../../../lib/base';
+---
+
+<!-- manifest:
+  layout: DmrQaqcLayout (AppShell > PageLayout)
+  sections:
+    - outline, pages and rail -> bcn-dmr-report
+-->
+<DmrQaqcLayout
+  title={`${INSPECTOR} · ${RECORD_DATE}`}
+  trail={[
+    { label: 'Daily Monitoring Reports', href: withBase(ROUTES.index) },
+    { label: RECORD_DATE, href: withBase(ROUTES.record) },
+    { label: 'Report' },
+  ]}
+>
+  <BcnDmrStatusBadge slot="title-badge" status="in-qaqc" />
+  <BcnDmrReport />
+</DmrQaqcLayout>

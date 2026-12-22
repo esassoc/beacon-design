@@ -1,0 +1,21 @@
+---
+// Mitch Wayman, Tue Aug 4, 2026: one day's Fulcrum record in review.
+import DmrQaqcLayout from '../../../../layouts/DmrQaqcLayout.astro';
+import BcnDmrRecord from '../../../../components/bcn/BcnDmrRecord.astro';
+import BcnDmrAiReview from '../../../../components/bcn/BcnDmrAiReview.astro';
+import BcnDmrStatusBadge from '../../../../components/bcn/BcnDmrStatusBadge.astro';
+import { INSPECTOR, RECORD_DATE, ROUTES } from '../../../../data/dmr-qaqc';
+import { withBase } from '../../../../lib/base';
+---
+
+<!-- manifest:
+  layout: DmrQaqcLayout (AppShell > PageLayout)
+  sections:
+    - bar, section list, cards and rail -> bcn-dmr-record
+    - AI Review panel -> bcn-dmr-ai-review
+-->
+<DmrQaqcLayout title={`${INSPECTOR} · ${RECORD_DATE}`} trail={[{ label: 'Daily Monitoring Reports', href: withBase(ROUTES.index) }, { label: RECORD_DATE }]}>
+  <BcnDmrStatusBadge slot="title-badge" status="in-qaqc" />
+  <BcnDmrRecord />
+  <BcnDmrAiReview />
+</DmrQaqcLayout>
