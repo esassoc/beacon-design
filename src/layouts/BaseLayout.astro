@@ -17,8 +17,10 @@ import HandoffInspector from '@esa/handoff/HandoffInspector.astro';
 
 interface Props {
   title?: string;
+  /** Asks search engines not to list the page. */
+  noindex?: boolean;
 }
-const { title = 'Beacon Design' } = Astro.props;
+const { title = 'Beacon Design', noindex = false } = Astro.props;
 ---
 <!doctype html>
 <html lang="en" data-theme="beacon">
@@ -33,6 +35,7 @@ const { title = 'Beacon Design' } = Astro.props;
       href="https://fonts.googleapis.com/css2?family=Besley:ital,wght@0,400..900;1,400..900&family=DM+Sans:ital,opsz,wght@0,9..40,100..1000;1,9..40,100..1000&family=Roboto+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
     <title>{title}</title>
     <style is:global>
       *, *::before, *::after { box-sizing: border-box; }

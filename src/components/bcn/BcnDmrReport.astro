@@ -82,6 +82,9 @@ const TOOLS: [string, string, DqIcon][][] = [
         ))
       }
     </div>
+    <div class="bcn-dq-menu bcn-dq-menu--small" data-dqd-remove hidden>
+      <button type="button" class="bcn-dq-menu__item">Delete Block</button>
+    </div>
     <div class="bcn-dq-menu" role="listbox" aria-label="Insert a block" data-dqd-menu hidden>
       {
         MENU.map((g) => (
@@ -145,7 +148,7 @@ const TOOLS: [string, string, DqIcon][][] = [
           </div>
           <div class="bcn-dq-entry bcn-dq-comment" data-selected data-version-qc hidden>
             <div>QC Complete</div>
-            <div class="bcn-dq-entry__by">{REVIEWER} · Aug 6, 9:02 AM</div>
+            <div class="bcn-dq-entry__by">{REVIEWER} · <span data-dqd-qc-at>Aug 6, 9:02 AM</span></div>
             <div class="bcn-dq-entry__pair bcn-dq-block">
               <EsaButton appearance="outline" variant="secondary" aria-disabled="true">Compare</EsaButton>
               <EsaButton appearance="outline" variant="secondary" aria-disabled="true">Restore</EsaButton>

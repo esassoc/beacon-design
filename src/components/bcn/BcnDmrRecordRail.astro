@@ -61,17 +61,19 @@ const mapCount = `${locations} locations · ${concerns} concerns`;
     <BcnDmrTabs id="record-tabs" label="Record history" data-dqr-tabs tabs={[{ label: 'Changes', count: CHANGES.length }, { label: 'Comments', count: 1 }, { label: 'Activity' }]}>
       <div slot="panel-0" data-changes></div>
       <div slot="panel-1">
-        <div class="bcn-dq-entry">
+        <div class="bcn-dq-entry" data-record-comment>
           <div>{REPORT_COMMENT.title}</div>
           <div>{REPORT_COMMENT.text}</div>
           <div class="bcn-dq-entry__by" style="margin-top:4px">{REPORT_COMMENT.by}</div>
+          <div data-record-replies></div>
         </div>
+        <div class="bcn-dq-entry bcn-dq-note" data-record-no-comments hidden>No open comments</div>
       </div>
       <div slot="panel-2" data-activity></div>
     </BcnDmrTabs>
   </section>
 
-  <esa-dialog heading="Map" size="xl" show-close-button data-dqr-map-dialog>
+  <esa-dialog heading="Map" size="lg" class="bcn-dq-map-dialog" show-close-button data-dqr-map-dialog>
     <BcnDmrMap large />
   </esa-dialog>
 

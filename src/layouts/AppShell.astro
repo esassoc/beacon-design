@@ -55,6 +55,8 @@ interface Props {
   userEmail?: string;
   navSections?: NavSection[];
   showQaBadge?: boolean;
+  /** Asks search engines not to list the page. */
+  noindex?: boolean;
   /** Text of the environment badge. */
   envLabel?: string;
   /** Beacon's current topbar: a command button beside the sidebar toggle, and the
@@ -116,6 +118,7 @@ const {
   userName = 'Andy Lovseth',
   userEmail = 'andy.lovseth@esassoc.com',
   showQaBadge = true,
+  noindex = false,
   envLabel = 'QA',
   compassTopbar = false,
   showHelpBar = true,
@@ -263,7 +266,7 @@ if (activeNavId) {
 
 ---
 
-<BaseLayout title={title}>
+<BaseLayout title={title} noindex={noindex}>
   <div class="modern-layout">
     <!-- ═══ TOPBAR (header-nav-modern) ═══ -->
     <header class="topbar">

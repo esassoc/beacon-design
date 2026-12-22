@@ -32,7 +32,8 @@ export function mountRecord(root: HTMLElement) {
   /** Cards closed by hand while a filter or search has them open. */
   let closedNow = new Set<string>();
   let comparing = false;
-  let editing: string | null = null;
+  /** Fields with an open editor. An unsaved draft reopens with the page. */
+  const editing = new Set(Object.keys(dmrQc.state.drafts));
 
   const narrowed = () => filter !== 'all' || query !== '';
   const has = (text: string) => query !== '' && text.toLowerCase().includes(query);
@@ -94,6 +95,7 @@ export function mountRecord(root: HTMLElement) {
       return;
     }
     const kind = changeOf(f.id)?.kind;
+    if (f.tone) paint($(el, '[data-value-badge] [data-badge-label]'), f.value);
     const value = $(el, '[data-value]');
     if (value) {
       paint(value, shown(f));
@@ -103,8 +105,8 @@ export function mountRecord(root: HTMLElement) {
     for (const badge of $$(el, '[data-change-badge]')) badge.hidden = badge.dataset.change !== kind;
     if (f.fulcrumValue && $(el, '[data-compare-box]')) {
       const pick = dmrQc.state.picks[f.id];
-      $(el, '[data-compare-box]')!.hidden = !comparing || editing === f.id;
-      $(el, '[data-value-wrap]')!.hidden = comparing || editing === f.id;
+      $(el, '[data-compare-box]')!.hidden = !comparing || editing.has(f.id);
+      $(el, '[data-value-wrap]')!.hidden = comparing || editing.has(f.id);
       $(el, '[data-compare]')!.setAttribute('aria-pressed', String(comparing));
       for (const b of $$(el, '.bcn-dq-choice [data-pick]')) b.setAttribute('aria-pressed', String(!comparing && pick === b.dataset.pick));
       for (const b of $$(el, '[role="radio"]')) b.setAttribute('aria-checked', String((pick ?? 'beacon') === b.dataset.pick));
@@ -112,10 +114,10 @@ export function mountRecord(root: HTMLElement) {
       const by = changeOf(f.id)?.by.find((l) => l.startsWith('Beacon'));
       if (by) $(el, '[data-compare-by="beacon"]')!.textContent = by.replace('Beacon · ', '').replace(' · ', ', ');
     } else if ($(el, '[data-view]')) {
-      $(el, '[data-view]')!.hidden = editing === f.id;
+      $(el, '[data-view]')!.hidden = editing.has(f.id);
     }
     const edit = $(el, '[data-edit]');
-    if (edit) edit.hidden = editing !== f.id;
+    if (edit) edit.hidden = !editing.has(f.id);
   }
 
   function render() {
@@ -218,6 +220,17 @@ export function mountRecord(root: HTMLElement) {
       $(root, `[data-dqr-filter] [data-value="${k}"] [data-count]`)!.textContent = String(dmrQc.state.changes.filter((c) => c.kind === k).length);
     }
 
+    root.dataset.highlights = dmrQc.state.highlights ? 'on' : 'off';
+    const toggle = $<CheckEl>(root, '[data-dqr-highlights]')!;
+    if (toggle.checked !== dmrQc.state.highlights) toggle.checked = dmrQc.state.highlights;
+
+    const comments = dmrQc.state.comments;
+    const talking = comments.photo === 'open';
+    $(root, '[data-record-comment]')!.hidden = !talking;
+    $(root, '[data-record-no-comments]')!.hidden = talking;
+    $(root, '#record-tabs-tab-1 [data-count]')!.textContent = talking ? '1' : '0';
+    $(root, '[data-record-replies]')!.innerHTML = comments.replies.map((r) => `<div>${esc(r)}</div>`).join('');
+
     const done = dmrQc.state.status === 'qc-complete' || dmrQc.state.status === 'final';
     const complete = $<HTMLButtonElement>(root, '[data-dqr-complete]')!;
     complete.disabled = done;
@@ -292,7 +305,8 @@ export function mountRecord(root: HTMLElement) {
     render();
   });
   $(root, '[data-dqr-highlights]')!.addEventListener('change', (e) => {
-    root.dataset.highlights = (e as CustomEvent<{ checked: boolean }>).detail.checked ? 'on' : 'off';
+    dmrQc.state.highlights = (e as CustomEvent<{ checked: boolean }>).detail.checked;
+    dmrQc.commit();
   });
 
   // ── Cards ──
@@ -306,22 +320,25 @@ export function mountRecord(root: HTMLElement) {
     $$(root, '[data-goto]').forEach((i) => (i.dataset.goto === section ? i.setAttribute('aria-current', 'true') : i.removeAttribute('aria-current')));
   }
 
+  function fillEditor(id: string): ValueEl {
+    const area = $<ValueEl>(root, `[data-field="${id}"] [data-edit-value]`)!;
+    area.value = dmrQc.state.drafts[id] ?? dmrQc.value(id);
+    return area;
+  }
   function startEdit(id: string) {
-    editing = id;
+    editing.add(id);
     render();
     const el = $(root, `[data-field="${id}"]`)!;
-    const area = $<ValueEl>(el, '[data-edit-value]')!;
-    area.value = dmrQc.value(id);
+    const area = fillEditor(id);
     $<ValueEl>(el, '[data-edit-reason]')!.value = '';
     void area.updateComplete.then(() => area.shadowRoot?.querySelector('textarea')?.focus({ preventScroll: true }));
   }
-  function endEdit(save: boolean) {
-    if (!editing) return;
-    const id = editing;
+  function endEdit(id: string, save: boolean) {
     const el = $(root, `[data-field="${id}"]`)!;
     const value = $<ValueEl>(el, '[data-edit-value]')!.value.trim();
-    editing = null;
-    if (save && value && value !== dmrQc.value(id)) dmrQc.setValue(id, value);
+    editing.delete(id);
+    dmrQc.draft(id, null);
+    if (save && value !== dmrQc.value(id)) dmrQc.setValue(id, value);
     else render();
     $(el, '[data-value-wrap]')?.focus({ preventScroll: true });
   }
@@ -366,16 +383,16 @@ export function mountRecord(root: HTMLElement) {
       const pick = t.closest<HTMLElement>('[data-pick]')?.dataset.pick as 'beacon' | 'fulcrum' | undefined;
       if (pick) {
         comparing = false;
-        editing = null;
+        editing.delete(field);
         return dmrQc.pick(field, pick);
       }
       if (t.closest('[data-compare]')) {
         comparing = !comparing;
-        editing = null;
+        editing.delete(field);
         return render();
       }
-      if (t.closest('[data-edit-save]')) return endEdit(true);
-      if (t.closest('[data-edit-cancel]')) return endEdit(false);
+      if (t.closest('[data-edit-save]')) return endEdit(field, true);
+      if (t.closest('[data-edit-cancel]')) return endEdit(field, false);
       if (t.closest('[data-value-wrap][role="button"]') && !getSelection()?.toString()) return startEdit(field);
     }
     if (t.closest('[data-dqr-expand]')) ($(root, '[data-dqr-map-dialog]') as HTMLElement & { open: boolean }).open = true;
@@ -393,7 +410,13 @@ export function mountRecord(root: HTMLElement) {
       e.preventDefault();
       startEdit(wrap.closest<HTMLElement>('[data-field]')!.dataset.field!);
     }
-    if (e.key === 'Escape' && editing && (e.target as HTMLElement).closest('[data-edit]')) endEdit(false);
+    const editor = e.key === 'Escape' ? (e.target as HTMLElement).closest('[data-edit]') : null;
+    if (editor) endEdit(editor.closest<HTMLElement>('[data-field]')!.dataset.field!, false);
+  });
+  root.addEventListener('input', (e) => {
+    const area = (e.target as HTMLElement).closest<ValueEl>('[data-edit-value]');
+    // The lego updates its own value on the same event; read it after.
+    if (area) queueMicrotask(() => dmrQc.draft(area.closest<HTMLElement>('[data-field]')!.dataset.field!, area.value));
   });
 
   root.addEventListener('change', (e) => {
@@ -403,4 +426,5 @@ export function mountRecord(root: HTMLElement) {
 
   dmrQc.addEventListener('change', render);
   render();
+  editing.forEach(fillEditor);
 }

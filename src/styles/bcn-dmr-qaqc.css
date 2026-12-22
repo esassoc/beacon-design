@@ -199,7 +199,7 @@ html[data-theme='beacon'] .bcn-dq .bcn-dq-quiet .esa-button:not(.esa-button--ico
 
 /* ── Record layout ── */
 .bcn-dq-record { display: grid; grid-template-columns: 240px minmax(0, 776px) 320px; column-gap: 20px; align-items: start; margin-top: 16px; }
-.bcn-dq-rail { display: grid; gap: 12px; }
+.bcn-dq-rail { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .bcn-dq-sticky { position: sticky; top: 16px; }
 .bcn-dq-list { padding: 8px; display: grid; gap: 2px; }
 .bcn-dq-list__item {
@@ -225,7 +225,7 @@ html[data-theme='beacon'] .bcn-dq .bcn-dq-quiet .esa-button:not(.esa-button--ico
 .bcn-dq-dot[data-ink='fulcrum'] { background: var(--bcn-dq-ink-fulcrum); }
 .bcn-dq-dot[data-ink='both'] { background: var(--bcn-dq-ink-both); }
 
-.bcn-dq-section { display: grid; gap: 12px; }
+.bcn-dq-section { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .bcn-dq-section + .bcn-dq-section { margin-top: 12px; }
 .bcn-dq-section__head { display: flex; align-items: center; gap: 8px; height: 32px; padding-top: 10px; scroll-margin-top: 16px; }
 .bcn-dq-section__head h2 { margin: 0; font-size: 16.56px; font-weight: 600; line-height: 22px; color: var(--color-content-default); }
@@ -415,8 +415,6 @@ button.bcn-dq-choice__item:hover { background: var(--color-background-elevation-
 .bcn-dq-instructions__foot .bcn-dq-note { margin-right: auto; }
 
 @media (prefers-reduced-motion: reduce) { .bcn-dq-ring { animation: none !important; } }
-@media (max-width: 1500px) { .bcn-dq-record { grid-template-columns: 200px minmax(0, 1fr) 300px; } }
-@media (max-width: 1100px) { .bcn-dq-record { grid-template-columns: minmax(0, 1fr); row-gap: 16px; } .bcn-dq-sticky { position: static; } html[data-theme='beacon'] .bcn-filterbar__top { flex-wrap: wrap; } }
 
 /* Breadcrumb: a text separator, as drawn. */
 html[data-theme='beacon'] .breadcrumbs__items { gap: 8px; }
@@ -529,7 +527,40 @@ ul.bcn-dq-doc__list li::before { content: '•'; }
 .bcn-dq-comment .bcn-dq-entry__by { margin-top: 6px; }
 .bcn-dq-comment__reply { margin-top: 10px; }
 
-@media (max-width: 1420px) { .bcn-dq-report { grid-template-columns: 200px minmax(720px, 1fr) 240px; column-gap: 16px; } }
+
+.bcn-dq-menu--small { width: 160px; }
+.bcn-dq-menu--small .bcn-dq-menu__item { width: 100%; font: inherit; color: inherit; }
+.bcn-dq-menu--small .bcn-dq-menu__item:hover { background: var(--bcn-dq-selected); }
+.bcn-dq-map-dialog { --dialog-width-lg: min(1000px, 92vw); }
+html[data-theme='beacon'] .bcn-dq .esa-button__native:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ── Narrower windows ── */
+@media (max-width: 1660px) {
+  .bcn-dq-record { grid-template-columns: 230px minmax(0, 1fr) 300px; }
+  /* The outline joins the rail, so the page keeps its true size. */
+  .bcn-dq-report { grid-template-columns: 720px minmax(0, 360px); justify-content: space-between; grid-template-rows: auto 1fr; gap: 12px 20px; }
+  .bcn-dq-report > .bcn-dq-doc { grid-area: 1 / 1 / 3 / 2; }
+  .bcn-dq-report > nav { position: static; grid-area: 1 / 2; }
+  .bcn-dq-report > aside { grid-area: 2 / 2; }
+}
+@media (max-width: 1460px) {
+  .bcn-dq .bcn-filterbar__top .bcn-dq-search { width: 270px; }
+  .bcn-dq-record { grid-template-columns: 215px minmax(0, 1fr) 270px; column-gap: 16px; }
+  .bcn-dq-list__item { gap: 6px; padding: 0 8px; font-size: 13px; }
+  .bcn-dq-field__label { width: 120px; }
+  .bcn-dq-field__row { flex-wrap: wrap; }
+  .bcn-dq-field__row > .bcn-dq-value { flex-basis: 150px; }
+}
+@media (max-width: 1430px) {
+  html[data-theme='beacon'] .bcn-filterbar__top { flex-wrap: wrap; }
+  .bcn-dq .bcn-filterbar__top .bcn-dq-search { width: 320px; }
+}
+@media (max-width: 1340px) { .bcn-dq-report { column-gap: 12px; } .bcn-dq-report .bcn-dq-tabs { padding: 0; } .bcn-dq-report .bcn-dq-tabs__tab { gap: 4px; padding: 0 6px; font-size: 13px; } }
+@media (max-width: 1240px) {
+  .bcn-dq-record, .bcn-dq-report { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; row-gap: 16px; }
+  .bcn-dq-sticky { position: static; }
+  .bcn-dq-report > * { grid-area: auto !important; }
+}
 
 @media print {
   @page { size: letter; margin: 0; }

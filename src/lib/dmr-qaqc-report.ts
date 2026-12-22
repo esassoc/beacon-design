@@ -2,7 +2,7 @@
 // in place, the line that takes "/", and the Comments and Versions rail.
 import { PHOTOS, QC_STATUS, stamp } from '../data/dmr-qaqc';
 import { dmrQc, esc } from './dmr-qaqc-store';
-import { blockList, pagesHtml, paginate, renderBlock, type Atom } from './dmr-qaqc-report-html';
+import { BASE_BLOCKS, blockList, fromRecord, pagesHtml, paginate, renderBlock, type Atom } from './dmr-qaqc-report-html';
 
 const $ = <T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string) => root.querySelector<T>(sel);
 const $$ = <T extends HTMLElement = HTMLElement>(root: ParentNode, sel: string) => [...root.querySelectorAll<T>(sel)];
@@ -31,12 +31,15 @@ export function mountReport(root: HTMLElement) {
   const layer = $(root, '[data-dqd-canvas]')!;
   const toolbar = $(root, '[data-dqd-toolbar]')!;
   const menu = $(root, '[data-dqd-menu]')!;
+  const remover = $(root, '[data-dqd-remove]')!;
   const options = $$(menu, '[role="option"]');
   const scroller = root.closest<HTMLElement>('.modern-layout__content');
   let selected: string | null = null;
   let commenting = false;
   let slash = false;
   let option = 0;
+  /** Which part of a block that runs over pages was clicked. */
+  let part = 0;
   /** What the pages were last drawn from, so an unrelated store change leaves the caret alone. */
   let drawn = '';
   /** Replacing the pages blurs the line; that is not the person leaving it. */
@@ -93,20 +96,28 @@ export function mountReport(root: HTMLElement) {
 
   /** Puts the toolbar over the selected block and the menu under the line. */
   function place() {
-    const block = selected ? $(canvas, `[data-block="${selected}"]`) : null;
+    const parts = selected ? $$(canvas, `[data-block="${selected}"]`) : [];
+    const block = parts[Math.min(part, parts.length - 1)] ?? null;
     toolbar.hidden = !block || slash;
     const box = layer.getBoundingClientRect();
     if (block && selected) {
       const r = block.getBoundingClientRect();
-      toolbar.style.top = `${r.top - box.top - 40}px`;
+      // Over the block, or held under the top bar while the block's top is scrolled away.
+      const bar = document.querySelector('.topbar')?.getBoundingClientRect().bottom ?? 0;
+      const top = Math.max(r.top - 40, Math.min(bar + 8, r.bottom - 44));
+      toolbar.style.top = `${top - box.top}px`;
       toolbar.style.left = `${r.right - box.left - 197}px`;
       const order = dmrQc.state.report.order;
       const isList = LISTS.includes(typeOf(selected));
       const set = (act: string, off: boolean) => ($<HTMLButtonElement>(toolbar, `[data-tool="${act}"]`)!.disabled = off);
       set('list', !isList);
+      const more = $(toolbar, '[data-tool="more"]')!;
+      if (selected in BASE_BLOCKS) more.setAttribute('aria-disabled', 'true');
+      else more.removeAttribute('aria-disabled');
       set('up', order.indexOf(selected) === 0);
       set('down', order.indexOf(selected) === order.length - 1);
     }
+    remover.hidden ||= !block || slash;
     menu.hidden = !slash;
     const line = $(canvas, '[data-dqd-line]');
     if (slash && line) {
@@ -130,11 +141,17 @@ export function mountReport(root: HTMLElement) {
 
   function select(id: string | null, caret?: { x: number; y: number }) {
     if (id === selected) return;
+    part = 0;
+    remover.hidden = true;
+    if (caret) {
+      const hit = document.elementFromPoint(caret.x, caret.y)?.closest('[data-block]');
+      part = Math.max(0, $$(canvas, `[data-block="${id}"]`).findIndex((b) => b === hit));
+    }
     selected = id;
     slash = false;
     draw(true);
     if (!id) return;
-    const block = $(canvas, `[data-block="${id}"]`);
+    const block = $$(canvas, `[data-block="${id}"]`)[part] ?? $(canvas, `[data-block="${id}"]`);
     if (!block) return;
     if (caret) {
       const pos = document.caretRangeFromPoint?.(caret.x, caret.y);
@@ -150,9 +167,13 @@ export function mountReport(root: HTMLElement) {
     if (first) caretEnd(first);
   }
 
+  function saveText(key: string, html: string) {
+    dmrQc.state.report.html[key] = html;
+    dmrQc.state.report.base[key] = fromRecord.get(key) ?? '';
+  }
   function saveRegion(region: HTMLElement) {
     const key = region.dataset.edit!;
-    dmrQc.state.report.html[key] = clean(region);
+    saveText(key, clean(region));
     dmrQc.commit(true);
   }
 
@@ -213,7 +234,7 @@ export function mountReport(root: HTMLElement) {
   });
   document.addEventListener('mousedown', (e) => {
     const t = e.target as HTMLElement;
-    if (!selected || t.closest('[data-block], [data-dqd-toolbar], [data-dqd-menu], [data-outline]')) return;
+    if (!selected || t.closest('[data-block], [data-dqd-toolbar], [data-dqd-menu], [data-dqd-remove], [data-outline]')) return;
     select(null);
   });
   canvas.addEventListener('input', (e) => {
@@ -283,6 +304,8 @@ export function mountReport(root: HTMLElement) {
       point();
     }
   });
+  remover.addEventListener('mousedown', (e) => e.preventDefault());
+  remover.addEventListener('click', () => selected && remove(selected));
   // Keep the caret in the text while a tool is pressed.
   toolbar.addEventListener('mousedown', (e) => e.preventDefault());
   toolbar.addEventListener('click', (e) => {
@@ -292,6 +315,13 @@ export function mountReport(root: HTMLElement) {
     if (tool === 'bold' || tool === 'italic') {
       document.execCommand('styleWithCSS', false, 'false');
       document.execCommand(tool);
+      return;
+    }
+    if (tool === 'more') {
+      if (id in BASE_BLOCKS) return;
+      remover.style.top = `${parseFloat(toolbar.style.top) + 40}px`;
+      remover.style.left = `${parseFloat(toolbar.style.left) + 197 - 160}px`;
+      remover.hidden = !remover.hidden;
       return;
     }
     const report = dmrQc.state.report;
@@ -326,7 +356,7 @@ export function mountReport(root: HTMLElement) {
       if (region) {
         $$(region, 's[data-suggest]').forEach((s) => s.remove());
         $$(region, 'u[data-suggest]').forEach((u) => u.replaceWith(u.textContent!));
-        dmrQc.state.report.html['activities.items'] = clean(region);
+        saveText('activities.items', clean(region));
       }
       comments.suggested = 'accepted';
     }
@@ -360,7 +390,7 @@ export function mountReport(root: HTMLElement) {
     const photos = PHOTOS.filter((p) => s.photos[p.id]).length;
     $(root, '[data-outline="photos"] [data-count]')!.textContent = String(photos);
     $(root, '[data-dqd-qc]')!.hidden = !done;
-    $(root, '[data-dqd-qc-at]')!.textContent = stamp(dmrQc.qcAt);
+    for (const el of $$(root, '[data-dqd-qc-at]')) el.textContent = stamp(dmrQc.qcAt);
     const final = $<HTMLButtonElement>(root, '[data-dqd-final]')!;
     final.disabled = s.status !== 'qc-complete';
     ($(final, '.esa-button__label') ?? final).textContent = s.status === 'final' ? QC_STATUS.final.label : 'Mark Final';
@@ -381,4 +411,5 @@ export function mountReport(root: HTMLElement) {
   rail();
   void document.fonts.ready.then(() => draw(true));
   window.addEventListener('resize', place);
+  document.addEventListener('scroll', () => selected && !slash && place(), { capture: true, passive: true });
 }

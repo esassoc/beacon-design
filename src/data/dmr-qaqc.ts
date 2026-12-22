@@ -22,6 +22,9 @@ export const CHANGE_LABEL: Record<ChangeKind, string> = {
   both: 'Changed in Both',
 };
 
+/** One entry opens all three pages for the tab. Hides them in the browser only: see bcn-password-gate. */
+export const GATE = { password: 'esa', storageKey: 'bcn-dmr-qaqc-open' };
+
 export const ROUTES = {
   index: '/prototypes/monitoring/dmr-qaqc',
   record: '/prototypes/monitoring/dmr-qaqc/record',

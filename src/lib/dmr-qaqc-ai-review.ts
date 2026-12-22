@@ -24,6 +24,15 @@ export function mountAiReview(panel: HTMLElement) {
   let running = false;
   let timers: number[] = [];
 
+  /** An open edit is kept as the suggestion's text when the panel moves on from it. */
+  const keep = () => {
+    if (!editing) return;
+    const value = q<Area>(`[data-suggestion="${editing}"] [data-suggested-edit]`).value.trim();
+    if (value) dmrQc.state.suggestionText[editing] = value;
+    editing = null;
+    dmrQc.commit(true);
+  };
+
   const openIds = () => SUGGESTIONS.filter((s) => dmrQc.state.suggestions[s.id] === 'open' && (kind === 'all' || s.kind === kind)).map((s) => s.id);
 
   function render() {
@@ -56,8 +65,8 @@ export function mountAiReview(panel: HTMLElement) {
 
   function run() {
     timers.forEach(clearTimeout);
+    keep();
     running = true;
-    editing = null;
     q('[data-dqa-tabs]').dispatchEvent(new CustomEvent('dq-open-tab', { detail: 0 }));
     const at = (n: number) => steps.forEach((s, i) => (s.dataset.step = i < n ? 'done' : i === n ? 'on' : 'wait'));
     at(0);
@@ -84,11 +93,7 @@ export function mountAiReview(panel: HTMLElement) {
   };
 
   const approve = (id: string) => {
-    if (editing === id) {
-      const value = q<Area>(`[data-suggestion="${id}"] [data-suggested-edit]`).value.trim();
-      if (value) dmrQc.state.suggestionText[id] = value;
-      editing = null;
-    }
+    if (editing === id) keep();
     dmrQc.approve(id);
   };
 
@@ -105,7 +110,11 @@ export function mountAiReview(panel: HTMLElement) {
         if (editing === id) editing = null;
         return dmrQc.dismiss(id);
       }
-      editing = editing === id ? null : id;
+      if (editing === id) editing = null;
+      else {
+        keep();
+        editing = id;
+      }
       render();
       if (editing) {
         const area = q<Area>(`[data-suggestion="${id}"] [data-suggested-edit]`);
@@ -115,14 +124,21 @@ export function mountAiReview(panel: HTMLElement) {
       return;
     }
     if (t.closest('[data-dqa-cancel]')) {
+      dmrQc.state.instructionsDraft = null;
+      dmrQc.commit(true);
       paintInstructions(dmrQc.state.instructions);
       q('[data-dqa-tabs]').dispatchEvent(new CustomEvent('dq-open-tab', { detail: 0 }));
     }
     if (t.closest('[data-dqa-save]')) {
       dmrQc.state.instructions = editor.innerText;
+      dmrQc.state.instructionsDraft = null;
       dmrQc.commit();
       run();
     }
+  });
+  editor.addEventListener('input', () => {
+    dmrQc.state.instructionsDraft = editor.innerText;
+    dmrQc.commit(true);
   });
   editor.addEventListener('blur', () => paintInstructions(editor.innerText));
   q('[data-dqa-filter]').addEventListener('dq-pick', (e) => {
@@ -131,11 +147,12 @@ export function mountAiReview(panel: HTMLElement) {
   });
   // Esc or a click on the scrim closes the panel from inside the lego.
   panel.addEventListener('close', () => {
+    keep();
     timers.forEach(clearTimeout);
     running = false;
   });
   document.addEventListener('dq-ai-open', () => {
-    paintInstructions(dmrQc.state.instructions);
+    paintInstructions(dmrQc.state.instructionsDraft ?? dmrQc.state.instructions);
     dialog.show();
     run();
   });

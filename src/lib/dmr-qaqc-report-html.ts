@@ -36,12 +36,33 @@ export type BlockType =
   | 'paragraph' | 'heading' | 'bullets' | 'numbers' | 'table' | 'fields' | 'columns' | 'image' | 'gallery'
   | 'rec-general' | 'rec-locations' | 'rec-concerns' | 'rec-activities' | 'rec-photos';
 
+/** What each region would say from the record alone, as last rendered. */
+export const fromRecord = new Map<string, string>();
+
+/** The report's own edit, with any item the record has changed since brought up to date. */
+function merge(saved: string, base: string, now: string): string {
+  if (base === now) return saved;
+  const items = (html: string) => [...html.matchAll(/<li>([\s\S]*?)<\/li>/g)].map((m) => m[1]);
+  const [was, is, mine] = [items(base), items(now), items(saved)];
+  if (!is.length || was.length !== is.length) return now;
+  is.forEach((text, i) => {
+    if (text === was[i]) return;
+    const at = mine.length === is.length ? i : mine.indexOf(was[i]);
+    if (at >= 0) mine[at] = text;
+  });
+  return mine.map((t) => `<li>${t}</li>`).join('');
+}
+
 export function renderBlock(id: string, type: string, src: ReportSource): Atom[] {
   const { state, value } = src;
   const saved = state.report.html;
   /** A region that becomes editable while its block is selected. */
-  const edit = (key: string, fallback: string, tag = 'div', cls = '', hint = '') =>
-    `<${tag} class="bcn-dq-doc__edit ${cls}" data-edit="${id}.${key}"${hint ? ` data-hint="${esc(hint)}"` : ''}>${saved[`${id}.${key}`] ?? fallback}</${tag}>`;
+  const edit = (key: string, fallback: string, tag = 'div', cls = '', hint = '') => {
+    const full = `${id}.${key}`;
+    fromRecord.set(full, fallback);
+    const html = saved[full] == null ? fallback : merge(saved[full], state.report.base[full] ?? fallback, fallback);
+    return `<${tag} class="bcn-dq-doc__edit ${cls}" data-edit="${id}.${key}"${hint ? ` data-hint="${esc(hint)}"` : ''}>${html}</${tag}>`;
+  };
   const one = (html: string): Atom[] => [{ block: id, html, gap: 20 }];
 
   const photoCard = (p: Photo) =>

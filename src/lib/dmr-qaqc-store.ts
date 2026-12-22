@@ -38,11 +38,17 @@ export interface DmrQcState {
   suggestionText: Record<string, string>;
   aiRan: boolean;
   instructions: string;
+  /** Typed and not saved yet, so moving away never loses it. */
+  drafts: Record<string, string>;
+  instructionsDraft: string | null;
+  highlights: boolean;
+  /** When the record was marked QC Complete. */
+  qcAt: number | null;
   comments: { suggested: CommentState; photo: CommentState; replies: string[] };
-  report: { order: string[]; inserted: InsertedBlock[]; html: Record<string, string> };
+  report: { order: string[]; inserted: InsertedBlock[]; html: Record<string, string>; base: Record<string, string> };
 }
 
-const KEY = 'bcn-dmr-qaqc-v1';
+const KEY = 'bcn-dmr-qaqc-v2';
 
 export const initialState = (): DmrQcState => ({
   status: 'in-qaqc',
@@ -55,8 +61,12 @@ export const initialState = (): DmrQcState => ({
   suggestionText: {},
   aiRan: false,
   instructions: INSTRUCTIONS,
+  drafts: {},
+  instructionsDraft: null,
+  highlights: false,
+  qcAt: null,
   comments: { suggested: 'open', photo: 'open', replies: [] },
-  report: { order: ['details', 'activities', 'photos'], inserted: [], html: {} },
+  report: { order: ['details', 'activities', 'photos'], inserted: [], html: {}, base: {} },
 });
 
 function load(): DmrQcState {
@@ -110,7 +120,7 @@ class DmrQcStore extends EventTarget {
 
   /** 9:02 AM as drawn, or just after the last edit when edits ran later. */
   get qcAt(): number {
-    return Math.max(TIMES.qcComplete, ...this.state.changes.map((c) => c.at + 1));
+    return this.state.qcAt ?? Math.max(TIMES.qcComplete, ...this.state.changes.map((c) => c.at + 1));
   }
 
   private now(): number {
@@ -139,6 +149,13 @@ class DmrQcStore extends EventTarget {
     this.commit();
   }
 
+  /** Keeps what is typed in an open editor; null when it is saved or cancelled. */
+  draft(id: string, text: string | null) {
+    if (text === null) delete this.state.drafts[id];
+    else this.state.drafts[id] = text;
+    this.commit(true);
+  }
+
   pick(id: string, side: 'beacon' | 'fulcrum') {
     this.state.picks[id] = side;
     this.commit();
@@ -156,6 +173,7 @@ class DmrQcStore extends EventTarget {
   }
 
   setStatus(status: QcStatus) {
+    if (status === 'qc-complete') this.state.qcAt ??= this.qcAt;
     this.state.status = status;
     this.commit();
   }

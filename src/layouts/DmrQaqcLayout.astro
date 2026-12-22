@@ -3,7 +3,8 @@
 // tenant's side nav, the breadcrumb trail, and the page title.
 import AppShell from './AppShell.astro';
 import PageLayout, { type Breadcrumb } from './PageLayout.astro';
-import { NAV_ITEMS, PROJECT, ROUTES } from '../data/dmr-qaqc';
+import BcnPasswordGate from '../components/bcn/BcnPasswordGate.astro';
+import { GATE, NAV_ITEMS, PROJECT, ROUTES } from '../data/dmr-qaqc';
 import { DQ_ICONS } from '../lib/dmr-qaqc-icons';
 import { withBase } from '../lib/base';
 import '../styles/bcn-dmr-qaqc.css';
@@ -20,6 +21,7 @@ const { title, trail } = Astro.props;
   title={`${title} | Beacon`}
   tenantName="Grid Lines"
   projectName="GridLiance West – Core…"
+  noindex
   envLabel="Dev"
   compassTopbar
   showHelpBar={false}
@@ -42,6 +44,7 @@ const { title, trail } = Astro.props;
     iconColor="var(--color-background-brand)"
     breadcrumbs={[{ label: PROJECT }, ...trail]}
   >
+    <BcnPasswordGate {...GATE} />
     <slot name="title-badge" slot="title-badge" />
     <slot name="utilities" slot="utilities" />
     <slot />
