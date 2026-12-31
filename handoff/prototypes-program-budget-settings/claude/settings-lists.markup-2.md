@@ -1,4 +1,4 @@
-# Settings lists: markup, part 2 of 6
+# Settings lists: markup, part 2 of 3
 
 ```html
                                     >
