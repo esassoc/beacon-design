@@ -47,6 +47,14 @@ dialog shell geometry). Treat it now as the **reference for how a page SHOULD lo
 not what to avoid. Token rule it also enforces: components read the **semantic** layer
 (`--color-*`, `--form-*`, `--bcn-status-*`), never the raw `--bcn-gray-*` ramp.
 
+## Labels are Title Case
+
+Labels, tabs, buttons, headings and status chips use **Title Case** ("Due Soon", "In Progress"), not sentence case. Sentences (descriptions, hints, empty states, errors) stay in sentence case.
+
+- Beacon never adopted Microsoft's editorial standards. CB Fish did, which is why CB Fish keeps sentence case; don't carry its casing over (Andy, 2026-11-23).
+- Prod has the same rule, with the minor-word list: Decree 6 in Beacon's `docs/ux-decrees.md`. The build copies a prototype's labels, so get the casing right here.
+- Some older prototypes still have sentence-case labels. Don't copy their casing into new work.
+
 ## Escape hatch — `bcn-lego-checked:`
 
 A **PreToolUse hook** (`check-component-first`, shipped by the **spoke-kit plugin** from the ecology marketplace) **blocks** Write/Edit/MultiEdit that introduces bespoke UI in `.astro`/`.css`/`.scss`. To legitimately proceed (you walked Ecology → Beacon and nothing fits), assert it in the content:
